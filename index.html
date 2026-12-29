@@ -4,120 +4,174 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>나의 별을 찾아서</title>
-<meta name="claude:search" content="3D flying game in the browser, in Korean and English (Find your stars). Fly a small red plane over low-poly islands at dusk and collect seven hidden stars that complete the Big Dipper, against the clock. Keyboard, mouse or touch controls, with sound, music and a saved best time.">
+<meta name="claude:search" content="3D flying game in the browser, in Korean and English (Find your stars). Fly a small red plane over low-poly islands, collect as many stars as you can in three minutes, dodge or shoot down enemy planes, and climb the online ranking. Mouse or touch controls, with sound and music.">
 <style>
   :root { --ink: #12183a; --cream: #fff3e2; --star: #ffdf6e; --screen: 100vh; }
   @supports (height: 100dvh) { :root { --screen: 100dvh; } } /* older phones lack dvh, and without a height the settings could not scroll */
   * { box-sizing: border-box; }
   html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; overscroll-behavior: none; margin: 0; word-break: keep-all; height: 100%; overflow: hidden; background: var(--ink); color: var(--cream);
     font: 18px/1.5 Bahnschrift, "DIN Alternate", "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif; }
+  /* Korean sits 3px high in lines measured by a Latin font, so a Korean font leads wherever Korean is shown. */
+  :lang(ko) body, #lang:lang(ko), #name, .ranks li :nth-child(2) { font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif; }
   canvas { position: fixed; inset: 0; display: block; }
   canvas { touch-action: none; }
   [data-control=mouse] canvas { cursor: crosshair; }
   [hidden] { display: none !important; }
 
-  .hud { pointer-events: none; position: fixed; background: rgb(18 24 58 / .72); border-radius: 10px; padding: 10px 16px; font-variant-numeric: tabular-nums; }
-  #tally { top: 20px; left: 20px; }
-  #tally svg { display: block; width: 168px; }
-  #tally path { fill: none; stroke: rgb(255 243 226 / .35); }
-  #tally circle { fill: var(--ink); stroke: var(--cream); stroke-width: 1.2; transition: fill .4s; }
-  #tally circle.lit { fill: var(--star); stroke: var(--star); }
-  #lang { position: fixed; z-index: 1; top: 20px; right: 20px; width: 104px; padding: 0; }
-  #sound { position: fixed; z-index: 1; top: 20px; right: 134px; width: 48px; padding: 12px; }
+  .hud { pointer-events: none; position: fixed; background: rgb(18 24 58 / .72); border-radius: 12px; padding: 10px 16px; font-variant-numeric: tabular-nums; }
+  #tally { top: 20px; left: 20px; width: 200px; }
+  #score { display: flex; justify-content: space-between; align-items: center; white-space: nowrap; }
+  #place { font-size: 14px; font-weight: 600; color: var(--star); }
+  #others { margin-top: 6px; font-size: 14px; font-weight: 600; color: #8fdcff; }
+  #others:empty { display: none; }
+  #bar { position: fixed; z-index: 1; top: 20px; right: 20px; display: flex; gap: 10px; }
+  #lang { width: 104px; padding: 0; }
+  #sound, #gear { width: 48px; padding: 12px; }
   #sound svg { display: block; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   #sound:not(.off) .mute, #sound.off .waves { display: none; }
-  #clock { top: 78px; right: 78px; height: 48px; }
-  #gear { position: fixed; z-index: 1; top: 78px; right: 20px; width: 48px; padding: 12px; }
+  #clock { top: 20px; right: 250px; height: 48px; } /* left of the buttons */
   #gear svg { display: block; fill: none; stroke: currentColor; stroke-width: 3; }
-  #control { margin-bottom: 8px; }
-  #quit { margin-top: 8px; }
-  dialog { width: min(380px, calc(100vw - 40px)); padding: 20px 24px 24px; border: 0; border-radius: 14px; background: var(--ink); color: var(--cream); }
+  #control { margin-bottom: 10px; }
+  #quit { margin-top: 10px; }
+  #extras { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+  #extras:empty { display: none; }
+  #extras button { width: 100%; }
+  #extras svg { width: 24px; margin: auto; }
+  dialog { width: min(380px, calc(100vw - 40px)); padding: 24px; border: 0; border-radius: 12px; background: var(--ink); color: var(--cream); }
   dialog::backdrop { background: rgb(18 24 58 / .6); }
   dialog h2 { margin: 0 0 8px; font-size: 24px; line-height: 1.3; }
   .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; } /* always equal; stacked when two do not fit */
   .pair button { padding: 0 8px; }
-  #askNo, #home { color: var(--cream); background: var(--ink); box-shadow: inset 0 0 0 1px rgb(255 243 226 / .5); }
-  #askNo:hover, #home:hover { background: #353a57; }
-  #finder { bottom: 24px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; width: max-content; max-width: calc(100vw - 40px); }
-  #boost { position: fixed; right: 24px; bottom: 104px; width: 92px; height: 92px; padding: 0; border-radius: 50%; opacity: .85; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  #askNo, #home, #resetRanks { color: var(--cream); background: var(--ink); box-shadow: inset 0 0 0 1px rgb(255 243 226 / .5); }
+  :is(#askNo, #home, #resetRanks):hover { background: #353a57; }
+  #hint { bottom: 20px; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 40px); text-align: center; text-wrap: balance; }
+  #hint:empty { display: none; }
+  #boost { position: fixed; right: 20px; bottom: 104px; width: 88px; height: 88px; padding: 0; border-radius: 50%; opacity: .85; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
   #stick { position: fixed; width: 120px; height: 120px; margin: -60px 0 0 -60px; border: 2px solid rgb(255 243 226 / .6); border-radius: 50%; pointer-events: none; }
   #knob { position: absolute; left: 34px; top: 34px; width: 48px; height: 48px; border-radius: 50%; background: rgb(255 243 226 / .75); }
-  #pop { position: fixed; top: 24%; left: 0; right: 0; text-align: center; font-size: 52px; font-weight: 600; line-height: 1; color: var(--star); text-shadow: 0 2px 12px var(--ink), 0 0 3px var(--ink); opacity: 0; pointer-events: none; }
-  #finder svg { flex: none; width: 30px; fill: var(--star); }
+  #pop { position: fixed; top: 24%; left: 0; right: 0; text-align: center; font-size: 76px; font-weight: 600; line-height: 1; color: var(--star); text-shadow: 0 2px 12px var(--ink), 0 0 3px var(--ink); opacity: 0; pointer-events: none; }
+  #pop.small { font-size: 46px; }
+
+  #gauges { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 1px 10px; margin-top: 4px; font-size: 14px; line-height: 20px; }
+  .bar { height: 8px; border-radius: 4px; background: rgb(255 243 226 / .25); overflow: hidden; }
+  .bar i { display: block; height: 100%; background: #4fe6d2; transform-origin: left; }
+  .bar.ammo i { background: #ff8fb3; }
+  .bar.low i { background: #ff7d61; }
+  #hearts { color: #ff7d61; letter-spacing: 2px; line-height: 20px; }
+  #hurt { position: fixed; inset: 0; opacity: 0; pointer-events: none; box-shadow: inset 0 0 120px 30px #ff3b2f; }
+  #fire { position: fixed; right: 20px; bottom: 204px; width: 88px; height: 88px; padding: 0; border-radius: 50%; opacity: .85; background: #ff8fb3; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  [data-control=touch] :is(#pauseHow, #pauseHow + dd) { display: none; } /* the gear is in plain sight */
+  #boost.spent, #fire.spent { opacity: .4; }
 
   .panel { --gap: clamp(20px, 5vh, 60px); position: fixed; --side: clamp(20px, 7vw, 110px); left: var(--side); bottom: var(--gap); width: min(430px, calc(100vw - 2 * var(--side)));
-    max-height: calc(var(--screen) - 20px - var(--gap)); overflow: auto; background: rgb(18 24 58 / .88); border-radius: 14px; padding: 20px 32px 24px; scrollbar-width: thin; outline: none; }
+    max-height: calc(var(--screen) - 20px - var(--gap)); overflow: auto; background: rgb(18 24 58 / .88); border-radius: 12px; padding: 24px 32px; scrollbar-width: thin; scrollbar-color: rgb(255 243 226 / .4) transparent; outline: none; }
   h1 { font-size: clamp(34px, 6vw, 46px); line-height: 1.15; margin: 0 0 14px; font-weight: 600; text-wrap: balance; }
-  p { margin: 0 0 16px; }
-  fieldset { border: 0; padding: 0; margin: 0 0 16px; display: flex; flex-wrap: wrap; gap: 4px 20px; }
+  p { margin: 0 0 16px; text-wrap: balance; }
+  fieldset { border: 0; padding: 0; margin: 0 0 16px; display: flex; flex-wrap: wrap; gap: 4px 12px; }
+  fieldset label + label { margin-left: 8px; }
   legend { float: left; padding: 0; } /* floated so it sits in the flex row */
   label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
   input { width: 18px; height: 18px; margin: 0; accent-color: var(--star); }
-  .sense { margin: 0 0 16px; }
-  .sense label { justify-content: flex-end; }
-  .sense:not(.hud) label { justify-content: flex-start; }
-  .sense:not(.hud) span { min-width: 8.2em; }
-  :lang(ko) .sense:not(.hud) span { min-width: 5.4em; }
-  .sense input[type=range] { width: 120px; }
-  .sense output { min-width: 3em; font-variant-numeric: tabular-nums; }
-  .sense.hud { z-index: 1; max-height: calc(var(--screen) - 146px); overflow: auto; pointer-events: auto; top: 136px; right: 20px; margin: 0; padding: 8px 12px; font-size: 16px; }
-  .sense.hud input[type=range] { width: 90px; }
-  [data-control=touch] .sense input { height: 34px; } /* easier to hit with a finger */
-  [data-control=keys] .aimOnly, body:not([data-control=touch]) #boost { display: none; }
-  dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 18px; margin: 0 0 16px; }
+  .panel { --label: 6.4em; }
+  :lang(en) .panel { --label: 8.4em; }
+  .options { margin: 0 0 16px; }
+  .options label, .options output { min-height: 28px; }
+  .options label { gap: 12px; }
+  .options span, legend, [data-control]:not([data-control=touch]) dt { flex: none; width: var(--label); } /* one column edge down the whole panel */
+  .options input[type=range] { flex: 1; min-width: 0; }
+  .options output { width: 3em; text-align: right; font-variant-numeric: tabular-nums; }
+  .options.hud { --label: 5.4em; z-index: 1; width: 300px; max-height: calc(var(--screen) - 98px); overflow: auto; pointer-events: auto; top: 78px; right: 20px; margin: 0; padding: 16px; }
+  :lang(en) .options.hud { --label: 7.6em; }
+  [data-control=touch] .options input { height: 34px; } /* easier to hit with a finger */
+  body:not([data-control=touch]) :is(#boost, #fire) { display: none; }
+  dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; margin: 0 0 16px; }
   dt { color: var(--star); }
   dd { margin: 0; }
   button { font: inherit; font-size: 18px; font-weight: 600; color: var(--ink); background: var(--star); border: 0; border-radius: 8px; height: 48px; padding: 0 16px; white-space: nowrap; cursor: pointer; }
   #start, #control, #quit { width: 100%; }
   button:hover { background: #ffeba3; }
   button:focus-visible { outline: 3px solid var(--cream); outline-offset: 3px; }
-  .best { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 14px; margin: -8px 0 8px; }
-  .resetBest { color: var(--cream); background: none; box-shadow: inset 0 0 0 1px rgb(255 243 226 / .5); }
-  .resetBest:hover { background: rgb(255 243 226 / .15); }
-  /* Phones: Take off stays in reach if the panel scrolls. */
-  [data-control=touch] #startPanel .sense { display: none; }
-  [data-control=touch] #start { position: sticky; bottom: -24px; }
-  #settings:not([hidden]) ~ #hud #boost { display: none; }
+  .best { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 16px; }
+  #best { display: grid; place-content: center; border-radius: 8px; background: rgb(255 243 226 / .12); }
+  #board { margin: 0 0 4px; font-size: 16px; color: var(--star); }
+  .ranks { list-style: none; margin: 0 0 16px; padding: 0; font-variant-numeric: tabular-nums; }
+  .ranks li { display: grid; grid-template-columns: 2em 1fr 3em 4.4em; gap: 8px; padding: 3px 8px; border-radius: 6px; }
+  .ranks li :nth-child(2) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ranks li :nth-child(4) { text-align: right; opacity: .8; }
+  #ranks[open] { display: flex; flex-direction: column; box-sizing: border-box; max-height: calc(var(--screen) - 40px); } /* the title and buttons stay, the list scrolls */
+  #allRanks { min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / .35) transparent; }
+  .ranks .me { background: rgb(255 217 94 / .22); }
+  #clock.low { color: #ff9d86; }
+  /* One box with its label inside, as tall and wide as the buttons. */
+  #nameRow { gap: 14px; height: 48px; margin: 0 0 10px; padding: 0 16px; border-radius: 8px; background: rgb(255 243 226 / .12); box-shadow: inset 0 0 0 1px rgb(255 243 226 / .5); cursor: text; }
+  #nameRow:focus-within { box-shadow: inset 0 0 0 2px var(--star); }
+  #nameRow span { color: var(--star); }
+  #name { flex: 1; min-width: 0; width: auto; height: 100%; font: inherit; font-weight: 600; color: var(--cream); background: none; border: 0; padding: 0; outline: none; }
+  #name::placeholder { color: inherit; opacity: .7; }
+  .quiet { color: var(--cream); background: none; box-shadow: inset 0 0 0 1px rgb(255 243 226 / .5); }
+  .quiet:hover { background: rgb(255 243 226 / .15); }
+  /* Take off stays in reach if the panel scrolls. */
+  [data-control=touch] #startPanel .options { display: none; }
+  #start { position: sticky; bottom: -24px; }
+  #settings:not([hidden]) ~ #hud :is(#boost, #fire) { display: none; }
   /* Start screen: phones get the gear, others have the settings in the panel. */
   [data-mode=start]:not([data-control=touch]) :is(#gear, #settings), [data-mode=start] #control, body:not([data-mode=play]) #quit { display: none; }
   body:not([data-mode=play]) #settings { background: var(--ink); box-shadow: 0 0 0 1px rgb(255 243 226 / .5); }
-  @media (max-width: 420px) {
-    #tally { padding: 10px 12px; }
-    #tally svg { width: 130px; }
+  @media (max-width: 500px) {
+    #tally { width: 154px; padding: 10px 12px; }
     #lang { width: 84px; }
-    #sound { right: 114px; }
-    .panel { max-height: calc(var(--screen) - 80px - var(--gap)); padding-inline: 24px; }
-    h1 { font-size: 32px; }
+    .panel { --side: 20px; --gap: 20px; max-height: calc(var(--screen) - 98px); padding: 20px; }
+    #start { bottom: -20px; }
+    dialog { padding: 20px; }
+    h1 { font-size: 30px; }
+    .ranks { font-size: 16px; }
   }
-  @media (max-width: 359px) { /* the tally ends 10px before the sound button, and above the settings */
-    #tally { width: calc(100vw - 192px); font-size: 16px; line-height: 1.25; }
-    #tally svg { width: 100%; }
-    .sense.hud { max-width: calc(100vw - 40px); }
-    .sense.hud input[type=range] { width: 70px; }
+  @media (max-width: 359px) {
+    .pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .pair button { padding: 0; font-size: 16px; }
+  }
+  @media (max-width: 500px) and (min-height: 501px) { /* a phone held upright: clock and buttons in one row, the tally under it, the settings under that */
+    #clock { left: 20px; right: auto; }
+    #tally { top: 78px; }
+    #pop { top: 202px; }
+    .options.hud { left: 20px; width: auto; }
+    [data-mode=play] .options.hud { top: 202px; max-height: calc(var(--screen) - 222px); }
+    /* With touch only the gear is on top: tally, clock and gear share the first row. */
+    [data-control=touch] #clock { left: auto; right: 78px; padding-inline: 12px; }
+    [data-control=touch] #tally { top: 20px; }
+    [data-control=touch] #pop { top: 172px; }
+    [data-control=touch][data-mode=play] .options.hud { top: 144px; max-height: calc(var(--screen) - 164px); }
   }
   @media (max-height: 500px) { /* a phone held sideways: one row of buttons on top, boost under the right thumb */
-    #gear { top: 20px; right: 192px; }
-    #clock { top: 20px; right: 250px; }
-    .sense.hud { top: 78px; max-height: calc(var(--screen) - 98px); }
-    #boost { right: 32px; bottom: 40px; }
-    #finder { bottom: 20px; }
-    #settings:not([hidden]) ~ #hud #finder { left: 20px; transform: none; max-width: calc(100vw - 322px); }
+    #boost { bottom: 24px; }
+    #fire { bottom: 124px; }
+    #pop { font-size: 48px; }
+    #pop.small { font-size: 34px; }
+    #settings:not([hidden]) ~ #hud #hint { left: 20px; transform: none; max-width: calc(100vw - 350px); }
     h1 { font-size: 30px; margin-bottom: 8px; }
-    #winPanel { left: 20px; max-width: calc(100vw - 270px); padding: 16px 24px; }
-    #winPanel .pair { position: sticky; bottom: -16px; }
-    #winPanel p { margin-bottom: 8px; }
-    #winPanel .best { margin-top: 0; }
+    #winPanel { --gap: 20px; left: 20px; width: calc(100vw - 40px); max-height: calc(var(--screen) - 98px); padding: 16px 24px;
+      display: grid; grid-template: auto 1fr auto / repeat(2, minmax(0, 1fr)); column-gap: 32px; }
+    #winPanel > * { grid-column: 1; margin-block: 0; }
+    #winPanel h1 { margin-bottom: 4px; }
+    #board { margin-bottom: 4px; }
+    #board { grid-area: 1 / 2; align-self: end; }
+    #topRanks { grid-area: 2 / 2 / span 2; }
+    #winPanel .pair { align-self: end; margin-top: 8px; }
     [data-control=touch] #settings input { height: 28px; }
-    [data-control=touch] #startPanel { left: 20px; width: calc(100vw - 40px); max-height: calc(var(--screen) - 98px); padding: 16px 24px;
-      display: grid; grid-template-columns: 1fr 1fr; column-gap: 32px; align-items: center; }
+    [data-control=touch] #startPanel { --gap: 20px; left: 20px; width: calc(100vw - 40px); max-height: calc(var(--screen) - 98px); padding: 16px 24px;
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; align-items: center; }
     [data-control=touch] #startPanel > * { grid-column: 1; margin-block: 0 8px; }
-    [data-control=touch] #startPanel dl { grid-area: 1 / 2 / span 2; }
-    [data-control=touch] #start { grid-area: 3 / 2; bottom: -16px; }
+    [data-control=touch] #startPanel dl { grid-area: 1 / 2 / span 3; align-self: start; }
+    #nameRow, #showRanks, #winPanel button, [data-control=touch] #start { height: 40px; }
+    #winPanel li { padding-block: 0; }
+    [data-control=touch] #startPanel > :is(.best, #start) { margin-bottom: 0; }
+    [data-control=touch] #start { grid-area: 4 / 2; bottom: -16px; }
   }
   @media (max-height: 500px) and (max-width: 700px) {
     #startPanel, #winPanel { font-size: 16px; }
     #winPanel .pair { grid-template-columns: 1fr 1fr; }
     #winPanel .pair button { padding: 0; font-size: 16px; }
+    #winPanel { padding: 12px 16px; column-gap: 20px; }
     h1 { font-size: 24px; }
     [data-control=touch] #startPanel { padding: 12px 16px; column-gap: 20px; }
     [data-control=touch] #start { bottom: -12px; }
@@ -127,14 +181,14 @@
 </style>
 </head>
 <body data-mode="start">
-<button id="lang"></button>
-<button id="sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 4V5L7 9Z"/><path class="waves" d="M16 9a4 4 0 0 1 0 6M18.5 6a8 8 0 0 1 0 12"/><path class="mute" d="m16 9 6 6m0-6-6 6"/></svg></button>
-<button id="gear" data-label="settings" aria-expanded="false" aria-controls="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="9" stroke-dasharray="3.534"/></svg></button>
-<div id="settings" class="sense hud" hidden>
+<div id="bar">
+  <button id="sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 4V5L7 9Z"/><path class="waves" d="M16 9a4 4 0 0 1 0 6M18.5 6a8 8 0 0 1 0 12"/><path class="mute" d="m16 9 6 6m0-6-6 6"/></svg></button>
+  <button id="lang"></button>
+  <button id="gear" data-label="settings" aria-expanded="false" aria-controls="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="9" stroke-dasharray="3.534"/></svg></button>
+</div>
+<div id="settings" class="options hud" hidden>
+  <div id="extras"></div>
   <button id="control" data-t="useMouse"></button>
-  <label class="aimOnly"><span data-t="senseX"></span><input type="range" data-axis="x" min="50" max="200" step="10" value="100"><output>100%</output></label>
-  <label class="aimOnly"><span data-t="senseY"></span><input type="range" data-axis="y" min="50" max="200" step="10" value="100"><output>100%</output></label>
-  <label><span data-t="invert"></span><input type="checkbox" class="invert"></label>
   <label><span data-t="musicVolume"></span><input type="range" class="volume" data-bus="music" min="0" max="100" step="10"><output></output></label>
   <label><span data-t="effectsVolume"></span><input type="range" class="volume" data-bus="effects" min="0" max="100" step="10"><output></output></label>
   <label><span data-t="engineVolume"></span><input type="range" class="volume" data-bus="engine" min="0" max="100" step="10"><output></output></label>
@@ -142,22 +196,28 @@
 </div>
 <div id="hud" hidden>
   <div id="tally" class="hud">
-    <svg viewBox="0 0 134 64" aria-hidden="true">
-      <path d="M8 20 34 14 54 22 76 30 84 52 122 54 126 26 76 30"/>
-      <circle cx="8" cy="20" r="4"/><circle cx="34" cy="14" r="4"/><circle cx="54" cy="22" r="4"/><circle cx="76" cy="30" r="4"/>
-      <circle cx="84" cy="52" r="4"/><circle cx="122" cy="54" r="4"/><circle cx="126" cy="26" r="4"/>
-    </svg>
-    <span id="count" aria-live="polite"></span>
+    <div id="score"><span id="count" aria-live="polite"></span><span id="place"></span></div>
+    <div id="gauges">
+      <span data-t="fuel"></span><div id="fuel" class="bar"><i></i></div>
+      <span data-t="ammo"></span><div id="ammo" class="bar ammo"><i></i></div>
+      <span data-t="health"></span><span id="hearts"></span>
+    </div>
+    <div id="others"></div>
   </div>
   <div id="clock" class="hud"></div>
   <div id="pop" aria-hidden="true"></div>
+  <div id="hurt"></div>
+  <button id="fire" data-t="fireButton"></button>
   <button id="boost" data-t="boostButton"></button>
   <div id="stick" hidden><div id="knob"></div></div>
-  <div id="finder" class="hud">
-    <svg id="arrow" viewBox="0 0 30 30" aria-hidden="true"><path d="M15 2 26 27 15 21 4 27Z"/></svg>
-    <span id="hint"></span>
-  </div>
+  <div id="hint" class="hud"></div>
 </div>
+
+<dialog id="ranks" aria-labelledby="ranksTitle">
+  <h2 id="ranksTitle"></h2>
+  <ol class="ranks" id="allRanks"></ol>
+  <div class="pair"><button id="resetRanks" data-t="resetBest"></button><button id="ranksClose" data-t="close" autofocus></button></div>
+</dialog>
 
 <dialog id="ask" aria-labelledby="askTitle" aria-describedby="askText">
   <h2 id="askTitle" data-t="quitTitle"></h2>
@@ -168,26 +228,24 @@
 <main id="startPanel" class="panel" tabindex="-1">
   <h1 data-t="title"></h1>
   <p id="intro" data-t="intro"></p>
-  <p class="best"><span id="best"></span><button class="resetBest" data-t="resetBest"></button></p>
-  <fieldset>
+  <label id="nameRow"><span data-t="name"></span><input id="name" maxlength="10" autocomplete="off" spellcheck="false"></label>
+  <p class="best"><span id="best"></span><button id="showRanks" class="quiet" data-t="ranking"></button></p>
+  <fieldset id="controlSet">
     <legend data-t="controls"></legend>
-    <label><input type="radio" name="control" value="keys" checked><span data-t="keys"></span></label>
     <label><input type="radio" name="control" value="mouse"><span data-t="mouse"></span></label>
     <label><input type="radio" name="control" value="touch"><span data-t="touch"></span></label>
   </fieldset>
-  <div class="sense">
-    <label class="aimOnly"><span data-t="senseX"></span><input type="range" data-axis="x" min="50" max="200" step="10" value="100"><output>100%</output></label>
-    <label class="aimOnly"><span data-t="senseY"></span><input type="range" data-axis="y" min="50" max="200" step="10" value="100"><output>100%</output></label>
-    <label><span data-t="invert"></span><input type="checkbox" class="invert"></label>
+  <div class="options">
     <label><span data-t="musicVolume"></span><input type="range" class="volume" data-bus="music" min="0" max="100" step="10"><output></output></label>
     <label><span data-t="effectsVolume"></span><input type="range" class="volume" data-bus="effects" min="0" max="100" step="10"><output></output></label>
     <label><span data-t="engineVolume"></span><input type="range" class="volume" data-bus="engine" min="0" max="100" step="10"><output></output></label>
   </div>
   <dl>
-    <dt id="turnHow" data-t="turnKeys"></dt><dd data-t="turn"></dd>
-    <dt id="climbHow" data-t="climbKeys"></dt><dd id="climbWhat" data-t="climb"></dd>
-    <dt id="boostHow" data-t="boostKeys"></dt><dd data-t="boost"></dd>
-    <dt id="pauseHow" data-t="pauseKeys"></dt><dd data-t="pause"></dd>
+    <dt id="turnHow" data-t="turnMouse"></dt><dd data-t="turn"></dd>
+    <dt id="climbHow" data-t="climbMouse"></dt><dd data-t="climb"></dd>
+    <dt id="fireHow" data-t="fireMouse"></dt><dd data-t="fire"></dd>
+    <dt id="boostHow" data-t="boostMouse"></dt><dd data-t="boost"></dd>
+    <dt id="pauseHow" data-t="pauseMouse"></dt><dd data-t="pause"></dd>
   </dl>
   <button id="start" data-t="loading" disabled></button>
 </main>
@@ -195,7 +253,8 @@
 <section id="winPanel" class="panel" tabindex="-1" aria-labelledby="winTitle" hidden>
   <h1 id="winTitle" data-t="winTitle"></h1>
   <p id="result"></p>
-  <p class="best"><span id="record"></span><button class="resetBest" data-t="resetBest"></button></p>
+  <p id="board"></p>
+  <ol class="ranks" id="topRanks"></ol>
   <div class="pair"><button id="home" data-t="quit"></button><button id="again" data-t="again"></button></div>
 </section>
 
@@ -204,43 +263,41 @@
   const TEXT = {
     ko: {
       title: '나의 별을 찾아서',
-      intro: '북두칠성에서 별 일곱 개가 떨어져 이 섬들 어딘가에 숨었습니다. 비행기를 타고 별을 모두 찾아 주세요.',
-      turnKeys: '← → 또는 A D', turn: '좌우 회전',
-      climbKeys: '↑ ↓ 또는 W S', climb: '상승, 하강', climbInverted: '하강, 상승',
-      boostKeys: '스페이스바', boost: '누르는 동안 가속', pause: '잠시 멈춤, 설정',
-      controls: '조작 방식', senseX: '좌우 감도', senseY: '상하 감도', invert: '상하 반전', musicVolume: '음악 음량', effectsVolume: '효과음 음량', engineVolume: '엔진 음량', keys: '키보드', mouse: '마우스', useKeys: '키보드로 조작', useMouse: '마우스로 조작', quit: '처음 화면으로', quitTitle: '하던 판을 끝낼까요?', quitText: '지금까지 찾은 별과 시간은 사라집니다.', cancel: '취소', touch: '터치', useTouch: '터치로 조작', boostButton: '가속', settings: '설정',
-      turnMouse: '좌우로 이동', climbMouse: '위아래로 이동', boostMouse: '왼쪽 버튼',
+      intro: '3분 동안 별을 최대한 많이 모아 주세요. 적 비행기를 조심하세요.',
+      turn: '좌우 회전',
+      climb: '상승, 하강',
+      boost: '가속, 연료 사용', ammo: '총알', health: '체력', fire: '총알 발사', fireButton: '발사', fireMouse: '왼쪽 버튼', fireTouch: '발사 버튼', reloaded: '총알 가득!', noAmmo: '분홍색 고리를 지나면 총알이 찹니다', downed: '격추!', shotDown: '다시 출발! −10초', kills: n => ` 적 비행기 ${n}대를 격추했습니다.`, fuel: '연료', refuelled: '연료 가득!', empty: '청록색 고리를 지나면 연료가 찹니다', pause: '잠시 멈춤, 설정',
+      controls: '조작 방식', musicVolume: '음악 음량', effectsVolume: '효과음 음량', engineVolume: '엔진 음량', mouse: '마우스', useMouse: '마우스로 조작', quit: '처음 화면으로', quitTitle: '하던 판을 끝낼까요?', quitText: '지금까지 모은 별은 랭킹에 남지 않습니다.', cancel: '취소', touch: '터치', useTouch: '터치로 조작', boostButton: '가속', settings: '설정',
+      turnMouse: '좌우로 이동', climbMouse: '위아래로 이동', boostMouse: '오른쪽 버튼',
       turnTouch: '좌우로 끌기', climbTouch: '위아래로 끌기', boostTouch: '가속 버튼',
-      pauseKeys: 'Esc', pauseMouse: 'Esc', pauseTouch: '톱니바퀴',
+      pauseMouse: 'Esc', pauseTouch: '톱니바퀴',
       loading: '불러오는 중…', start: '이륙하기',
-      winTitle: '북두칠성 완성!', again: '다시 비행하기',
+      winTitle: '비행 끝!', again: '다시 비행하기',
       noLibrary: '3D 라이브러리를 내려받지 못했습니다. 인터넷 연결을 확인한 뒤 페이지를 새로고침해 주세요.',
       noWebgl: '이 브라우저에서 3D 그래픽을 시작하지 못했습니다. 하드웨어 가속을 켜거나 다른 브라우저를 사용해 주세요.',
-      count: (found, total) => `별 ${total}개 중 ${found}개 찾음`,
-      result: time => `별 일곱 개를 모두 찾았습니다. 기록은 ${time}입니다. 다음 판에는 별이 새로운 곳에 숨습니다.`,
-      best: time => `최고 기록 ${time}`, newBest: '새로운 최고 기록입니다!', resetBest: '기록 초기화', resetTitle: '최고 기록을 지울까요?', resetText: '지운 기록은 되돌릴 수 없습니다.', resetYes: '지우기', soundOn: '소리 켜기', soundOff: '소리 끄기',
+      count: found => `별 ${found}개`,
+      result: (found, place) => `별 ${found}개를 모았습니다.${place ? ` 랭킹 ${place}위입니다.` : ''}`,
+      best: found => `최고 별 ${found}개`, noBest: '기록 없음', name: '이름', player: '조종사', ranking: '랭킹 보기', online: '온라인 랭킹', onDevice: '이 기기의 랭킹', nameHint: '모두에게 보입니다', downs: n => `격추 ${n}`, others: n => `함께 나는 사람 ${n}명`, place: (n, last) => n > last ? `${last}위 밖` : `${n}위`, close: '닫기', resetBest: '내 기록 지우기', resetTitle: '내 기록을 지울까요?', resetText: '이 기기에 저장된 기록만 지웁니다. 온라인 랭킹은 그대로입니다. 되돌릴 수 없습니다.', resetYes: '지우기', soundOn: '소리 켜기', soundOff: '소리 끄기',
       outside: '섬 쪽으로 돌아가는 중', paused: '잠시 멈춤. 톱니바퀴나 Esc를 누르면 이어집니다', pausedTouch: '잠시 멈춤. 톱니바퀴를 누르면 이어집니다',
-      nearest: (m, dy) => `가장 가까운 별 ${m}m${dy > 20 ? ', 위쪽' : dy < -20 ? ', 아래쪽' : ''}`,
     },
     en: {
       title: 'Find your stars',
-      intro: 'Seven stars fell out of the Big Dipper and landed somewhere in these islands. Fly out and bring them home.',
-      turnKeys: '← → or A D', turn: 'Turn',
-      climbKeys: '↑ ↓ or W S', climb: 'Climb and dive', climbInverted: 'Dive and climb',
-      boostKeys: 'Space', boost: 'Hold to go faster', pause: 'Pause and settings',
-      controls: 'Controls', senseX: 'Turn sensitivity', senseY: 'Climb sensitivity', invert: 'Invert up, down', musicVolume: 'Music volume', effectsVolume: 'Effects volume', engineVolume: 'Engine volume', keys: 'Keyboard', mouse: 'Mouse', useKeys: 'Use keyboard', useMouse: 'Use mouse', quit: 'Back to start', quitTitle: 'End this round?', quitText: 'The stars you found and your time will be lost.', cancel: 'Cancel', touch: 'Touch', useTouch: 'Use touch', boostButton: 'Boost', settings: 'Settings',
-      turnMouse: 'Move left, right', climbMouse: 'Move up, down', boostMouse: 'Left button',
+      intro: 'Collect as many stars as you can in three minutes, and watch out for enemy planes.',
+      turn: 'Turn',
+      climb: 'Climb and dive',
+      boost: 'Go faster, uses fuel', ammo: 'Ammo', health: 'Health', fire: 'Shoot', fireButton: 'Fire', fireMouse: 'Left button', fireTouch: 'Fire button', reloaded: 'Reloaded!', noAmmo: 'Fly through a pink ring to reload', downed: 'Got one!', shotDown: 'Try again! −10 s', kills: n => ` You shot down ${n} enemy plane${n > 1 ? 's' : ''}.`, fuel: 'Fuel', refuelled: 'Full tank!', empty: 'Fly through a teal ring to refuel', pause: 'Pause and settings',
+      controls: 'Controls', musicVolume: 'Music volume', effectsVolume: 'Effects volume', engineVolume: 'Engine volume', mouse: 'Mouse', useMouse: 'Use mouse', quit: 'Back to start', quitTitle: 'End this round?', quitText: 'The stars you collected will not be ranked.', cancel: 'Cancel', touch: 'Touch', useTouch: 'Use touch', boostButton: 'Boost', settings: 'Settings',
+      turnMouse: 'Move left, right', climbMouse: 'Move up, down', boostMouse: 'Right button',
       turnTouch: 'Drag left, right', climbTouch: 'Drag up, down', boostTouch: 'Boost button',
-      pauseKeys: 'Esc', pauseMouse: 'Esc', pauseTouch: 'Gear button',
+      pauseMouse: 'Esc', pauseTouch: 'Gear button',
       loading: 'Loading…', start: 'Take off',
-      winTitle: 'The Dipper is whole', again: 'Fly again',
+      winTitle: 'Time is up', again: 'Fly again',
       noLibrary: 'The 3D library could not be downloaded. Check your internet connection, then reload the page.',
       noWebgl: 'This browser could not start 3D graphics. Turn on hardware acceleration or try another browser.',
-      count: (found, total) => `${found} of ${total} stars found`,
-      result: time => `You found all seven stars in ${time}. Next time they will land somewhere new.`,
-      best: time => `Best time ${time}`, newBest: 'That is a new best time!', resetBest: 'Reset record', resetTitle: 'Delete your best time?', resetText: 'This cannot be undone.', resetYes: 'Delete', soundOn: 'Turn sound on', soundOff: 'Turn sound off',
+      count: found => `${found} star${found === 1 ? '' : 's'}`,
+      result: (found, place) => `You collected ${found} star${found === 1 ? '' : 's'}.${place ? ` That is number ${place} in the ranking.` : ''}`,
+      best: found => `Best: ${found} star${found === 1 ? '' : 's'}`, noBest: 'No record yet', name: 'Name', player: 'Pilot', ranking: 'Ranking', online: 'Online ranking', onDevice: 'Ranking on this device', nameHint: 'Everyone can see it', downs: n => `${n} down`, others: n => `${n} other pilot${n > 1 ? 's' : ''} here`, place: (n, last) => n > last ? `No. ${last}+` : `No. ${n}`, close: 'Close', resetBest: 'Clear mine', resetTitle: 'Clear your rounds?', resetText: 'Clears the rounds saved on this device. The online ranking stays. This cannot be undone.', resetYes: 'Delete', soundOn: 'Turn sound on', soundOff: 'Turn sound off',
       outside: 'Turning back to the islands', paused: 'Paused. Press the gear or Esc to continue', pausedTouch: 'Paused. Tap the gear to continue',
-      nearest: (m, dy) => `Nearest star ${m} m${dy > 20 ? ', above you' : dy < -20 ? ', below you' : ''}`,
     },
   };
   const langButton = document.getElementById('lang');
@@ -268,7 +325,7 @@
   langButton.onclick = () => {
     setLang(lang === 'ko' ? 'en' : 'ko');
     try { localStorage.setItem('lang', lang); } catch {}
-    if (!document.getElementById('hud').hidden) langButton.blur(); // mid-flight, Space must boost, not press this
+    if (!document.getElementById('hud').hidden) langButton.blur(); // mid-flight, a stray Space must not press this
   };
   function fail(key) {
     setText('intro', key);
@@ -281,7 +338,8 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';
 
 const $ = id => document.getElementById(id);
-const TOTAL = 7, EDGE = 680, CEILING = 260, PICKUP = 15;
+const BURN = 5, REFILL = 10; // seconds from full to empty while boosting, and back
+const TOTAL = 7, ROUND = 180, /* seconds */ EDGE = 680, CEILING = 260, PICKUP = 15;
 const { clamp, lerp, smoothstep } = THREE.MathUtils;
 const wrapAngle = a => Math.atan2(Math.sin(a), Math.cos(a));
 
@@ -312,15 +370,12 @@ try {
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 document.body.prepend(renderer.domElement);
 
-const HORIZON = '#eda184';
 const scene = new THREE.Scene();
-scene.fog = new THREE.Fog(HORIZON, 260, 1050);
+scene.fog = new THREE.Fog('#fff', 260, 1050); // the colours of fog, lights and sky come from setSky
 const camera = new THREE.PerspectiveCamera(62, 1, .5, 2500);
-scene.add(new THREE.HemisphereLight('#b9b4ff', '#6a4a5a', 2));
-const sunDir = new THREE.Vector3(-.6, .28, -.75).normalize();
-const sun = new THREE.DirectionalLight('#ffc795', 3);
-sun.position.copy(sunDir);
-scene.add(sun);
+const ambient = new THREE.HemisphereLight();
+const sun = new THREE.DirectionalLight();
+scene.add(ambient, sun);
 
 const flat = (color, extra) => new THREE.MeshStandardMaterial({ color, flatShading: true, roughness: .85, ...extra });
 
@@ -336,16 +391,16 @@ function glowSprite(color, size, extra) {
 }
 
 // Sky dome, sun and distant stars travel with the camera.
+const SKIES = [ // sky: horizon, middle, top; ambient: from above, from below, strength; glow: colour and size of the sun or moon
+  { name: 'dusk', sky: ['#eda184', '#75559a', '#141b4d'], ambient: ['#b9b4ff', '#6a4a5a', 2], sun: ['#ffc795', 3], from: [-.6, .28, -.75], glow: ['#ffd9a0', 700], stars: .7 },
+  { name: 'night', sky: ['#33457f', '#18225a', '#060a22'], ambient: ['#8fa2f0', '#252c55', 1.7], sun: ['#bccdff', 1.6], from: [.35, .42, -.8], glow: ['#cfdcff', 380], stars: 1 },
+  { name: 'morning', sky: ['#ffdcc0', '#86bfe8', '#3a7fca'], ambient: ['#d8ecff', '#8d7f63', 2.3], sun: ['#fff0cf', 3], from: [.6, .4, -.7], glow: ['#fff0c4', 600], stars: 0 },
+];
 const sky = new THREE.Group();
+let skyIndex, setSky;
 {
-  const dome = new THREE.SphereGeometry(1800, 32, 40), p = dome.attributes.position, colors = [], c = new THREE.Color();
-  const low = new THREE.Color(HORIZON), mid = new THREE.Color('#75559a'), top = new THREE.Color('#141b4d');
-  for (let i = 0; i < p.count; i++) {
-    const t = p.getY(i) / 1800;
-    c.lerpColors(low, mid, smoothstep(t, .02, .32)).lerp(top, smoothstep(t, .25, .75));
-    colors.push(c.r, c.g, c.b);
-  }
-  dome.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+  const dome = new THREE.SphereGeometry(1800, 32, 40), p = dome.attributes.position;
+  dome.setAttribute('color', new THREE.BufferAttribute(new Float32Array(p.count * 3), 3));
   sky.add(new THREE.Mesh(dome, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false })));
   const pts = [];
   for (let i = 0; i < 500; i++) {
@@ -353,11 +408,32 @@ const sky = new THREE.Group();
     pts.push(Math.cos(a) * r * 1700, y * 1700, Math.sin(a) * r * 1700);
   }
   const far = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
-  sky.add(new THREE.Points(far, new THREE.PointsMaterial({ color: '#dfe3ff', size: 2, sizeAttenuation: false, fog: false, transparent: true, opacity: .7 })));
-  const disc = glowSprite('#ffd9a0', 700, { fog: false });
-  disc.position.copy(sunDir).multiplyScalar(1600);
-  sky.add(disc);
+  const farMat = new THREE.PointsMaterial({ color: '#dfe3ff', size: 2, sizeAttenuation: false, fog: false, transparent: true });
+  const disc = glowSprite('#fff', 1, { fog: false });
+  sky.add(new THREE.Points(far, farMat), disc);
   scene.add(sky);
+  setSky = index => {
+    skyIndex = index % SKIES.length;
+    const look = SKIES[skyIndex], [low, mid, top] = look.sky.map(color => new THREE.Color(color)), c = new THREE.Color(), colors = dome.attributes.color;
+    for (let i = 0; i < p.count; i++) {
+      const t = p.getY(i) / 1800;
+      c.lerpColors(low, mid, smoothstep(t, .02, .32)).lerp(top, smoothstep(t, .25, .75));
+      colors.setXYZ(i, c.r, c.g, c.b);
+    }
+    colors.needsUpdate = true;
+    scene.fog.color.copy(low);
+    ambient.color.set(look.ambient[0]);
+    ambient.groundColor.set(look.ambient[1]);
+    ambient.intensity = look.ambient[2];
+    sun.color.set(look.sun[0]);
+    sun.intensity = look.sun[1];
+    sun.position.fromArray(look.from).normalize();
+    disc.position.copy(sun.position).multiplyScalar(1600);
+    disc.material.color.set(look.glow[0]);
+    disc.scale.setScalar(look.glow[1]);
+    farMat.opacity = look.stars;
+  };
+  setSky(Math.floor(Math.random() * SKIES.length));
 }
 
 { // Land
@@ -401,24 +477,27 @@ for (let i = 0; i < 22; i++) {
 }
 
 // ---------- Plane (nose points to -Z) ----------
-const plane = new THREE.Group();
-plane.rotation.order = 'YXZ';
-const red = flat('#e4513f'), cream = flat('#fff0da'), dark = flat('#2a2f55');
-function part(geo, mat, x, y, z) {
-  const mesh = new THREE.Mesh(geo, mat);
-  mesh.position.set(x, y, z);
-  plane.add(mesh);
-  return mesh;
+function makePlane(paint, wings) {
+  const group = new THREE.Group(), dark = flat('#2a2f55');
+  group.rotation.order = 'YXZ';
+  const part = (geo, mat, x, y, z) => {
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.position.set(x, y, z);
+    group.add(mesh);
+    return mesh;
+  };
+  part(new THREE.CylinderGeometry(.35, .85, 5, 8).rotateX(Math.PI / 2), paint, 0, 0, .9);
+  part(new THREE.CylinderGeometry(.85, .6, 1.2, 8).rotateX(-Math.PI / 2), wings, 0, 0, -2.2);
+  part(new THREE.BoxGeometry(9, .16, 1.6), wings, 0, .1, -.6);
+  part(new THREE.BoxGeometry(1.4, .18, 1.62), paint, -3.9, .1, -.6);
+  part(new THREE.BoxGeometry(1.4, .18, 1.62), paint, 3.9, .1, -.6);
+  part(new THREE.BoxGeometry(3.4, .12, .9), wings, 0, .15, 3);
+  part(new THREE.BoxGeometry(.12, 1.5, 1), wings, 0, .85, 3);
+  part(new THREE.SphereGeometry(.62, 8, 6), dark, 0, .7, -.3);
+  group.prop = part(new THREE.BoxGeometry(3, .22, .08), dark, 0, 0, -2.9);
+  return group;
 }
-part(new THREE.CylinderGeometry(.35, .85, 5, 8).rotateX(Math.PI / 2), red, 0, 0, .9);
-part(new THREE.CylinderGeometry(.85, .6, 1.2, 8).rotateX(-Math.PI / 2), cream, 0, 0, -2.2);
-part(new THREE.BoxGeometry(9, .16, 1.6), cream, 0, .1, -.6);
-part(new THREE.BoxGeometry(1.4, .18, 1.62), red, -3.9, .1, -.6);
-part(new THREE.BoxGeometry(1.4, .18, 1.62), red, 3.9, .1, -.6);
-part(new THREE.BoxGeometry(3.4, .12, .9), cream, 0, .15, 3);
-part(new THREE.BoxGeometry(.12, 1.5, 1), cream, 0, .85, 3);
-part(new THREE.SphereGeometry(.62, 8, 6), dark, 0, .7, -.3);
-const prop = part(new THREE.BoxGeometry(3, .22, .08), dark, 0, 0, -2.9);
+const plane = makePlane(flat('#e4513f'), flat('#fff0da'));
 scene.add(plane);
 const shadow = new THREE.Mesh(new THREE.CircleGeometry(3, 16).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#0b1030', transparent: true, opacity: .35, depthWrite: false }));
 scene.add(shadow);
@@ -443,31 +522,37 @@ const stars = Array.from({ length: TOTAL }, () => {
 // Sparks for a found star. They travel with the plane, which would otherwise be past them at once.
 const sparks = (() => {
   const pts = [], v = new THREE.Vector3();
-  for (let i = 0; i < 60; i++) pts.push(...v.randomDirection().multiplyScalar(lerp(.4, 1, Math.random())));
+  for (let i = 0; i < 130; i++) pts.push(...v.randomDirection().multiplyScalar(lerp(.4, 1, Math.random())));
   const geo = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
   const { map } = glowSprite('#fff', 1).material;
-  return new THREE.Points(geo, new THREE.PointsMaterial({ map, color: '#ffd95e', size: 2.6, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+  return new THREE.Points(geo, new THREE.PointsMaterial({ map, color: '#ffd95e', size: 4.5, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
 })();
 sparks.frustumCulled = false;
 sparks.visible = false;
 scene.add(sparks);
-let sparkAge = 1; // 0 when a star is found, 1 when the sparks are gone
+let sparkAt, sparkAge = 1; // 0 when a star is found, 1 when the sparks are gone
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
-function celebrate() {
+// at: where the sparks fly; left out, they travel with the plane.
+function celebrate(text, { color = '#ffd95e', size = 4.5, small = false, buzz = 60, at = null } = {}) {
   sparkAge = 0;
-  $('pop').textContent = `★ ${state.found}/${TOTAL}`;
+  sparkAt = at?.clone();
+  sparks.material.size = size;
+  sparks.material.color.set(color);
+  $('pop').textContent = text;
+  $('pop').style.color = small ? color : '';
+  $('pop').classList.toggle('small', small);
   $('pop').animate([
     { opacity: 0, transform: calm.matches ? 'none' : 'scale(.4)' },
     { opacity: 1, transform: calm.matches ? 'none' : 'scale(1.15)', offset: .15 },
     { opacity: 1, transform: 'none', offset: .65 },
     { opacity: 0, transform: calm.matches ? 'none' : 'translateY(-30px)' },
-  ], 1200);
-  navigator.vibrate?.(state.found === TOTAL ? [60, 60, 60, 60, 200] : 60); // iPhones have no vibration
+  ], 2000);
+  navigator.vibrate?.(buzz); // iPhones have no vibration
 }
 function moveSparks(dt) {
-  sparkAge = Math.min(1, sparkAge + dt / .9);
+  sparkAge = Math.min(1, sparkAge + dt / 1.6);
   sparks.visible = sparkAge < 1 && !calm.matches;
-  sparks.position.copy(plane.position);
+  sparks.position.copy(sparkAt ?? plane.position);
   sparks.scale.setScalar(2 + 14 * (1 - (1 - sparkAge) ** 3));
   sparks.material.opacity = 1 - sparkAge;
 }
@@ -478,23 +563,350 @@ function isHollow(x, z) {
   return heightAt(x, z) > 2 && around > heightAt(x, z) + 8;
 }
 // Four stars sit in valleys, two inside clouds, one low over open water.
-function hideStars() {
+function hideStar(star) {
+  const i = stars.indexOf(star), others = stars.filter(other => other !== star && other.visible);
   const cloudPicks = clouds.map(c => c.position).sort(() => Math.random() - .5);
-  stars.forEach((star, i) => {
-    const farFromOthers = (x, z) => stars.slice(0, i).every(s => Math.hypot(s.position.x - x, s.position.z - z) > 130);
-    let x, y, z, tries = 0;
+  const roomy = (x, z) => others.every(s => Math.hypot(s.position.x - x, s.position.z - z) > 130) && Math.hypot(plane.position.x - x, plane.position.z - z) > 150;
+  let x, y, z, tries = 0;
+  do {
+    if (i === 4 || i === 5) ({ x, y, z } = cloudPicks[tries % cloudPicks.length]);
+    else {
+      const a = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random()) * 580;
+      x = Math.cos(a) * r; z = Math.sin(a) * r; y = groundAt(x, z) + 9;
+    }
+    // Give up on the ideal spot after 300 tries, as this also runs mid-flight; any point above ground is still playable.
+  } while (++tries < 300 && !(roomy(x, z) && (i < 4 ? isHollow(x, z) : i === 6 ? heightAt(x, z) < -8 : true)));
+  star.position.set(x, y, z);
+  star.visible = true;
+}
+function hideStars() {
+  stars.forEach(star => { star.visible = false; });
+  stars.forEach(hideStar);
+}
+
+// ---------- Rings: round ones fill the fuel, square ones the ammo; a used ring is back after a while ----------
+const RING = 11, RING_BACK = 30; // radius; seconds
+const RINGS = { fuel: ['#4fe6d2', '#1fb8a6', 28], ammo: ['#ff8fb3', '#e0406f', 4] }; // colour, glow, corners
+const rings = Array.from({ length: 10 }, (_, i) => {
+  const kind = i % 2 ? 'ammo' : 'fuel', [color, emissive, corners] = RINGS[kind];
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(RING, .8, 8, corners).rotateZ(Math.PI / 4), flat(color, { emissive, emissiveIntensity: .9 }));
+  return Object.assign(ring, { kind, color });
+});
+scene.add(...rings);
+function placeRings() { // after hideStars, to keep clear of the stars
+  rings.forEach((ring, i) => {
+    let x, z, tries = 0;
+    const clear = (other, gap) => Math.hypot(other.position.x - x, other.position.z - z) > gap;
     do {
-      if (i === 4 || i === 5) ({ x, y, z } = cloudPicks[tries % cloudPicks.length]);
-      else {
-        const a = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random()) * 580;
-        x = Math.cos(a) * r; z = Math.sin(a) * r; y = groundAt(x, z) + 9;
-      }
-      // Give up on the ideal spot after 3000 tries; any point above ground is still playable.
-    } while (++tries < 3000 && !(farFromOthers(x, z) && (i < 4 ? isHollow(x, z) : i === 6 ? heightAt(x, z) < -8 : true)));
-    star.position.set(x, y, z);
-    star.visible = true;
+      const a = Math.random() * Math.PI * 2, d = Math.sqrt(Math.random()) * 520;
+      x = Math.cos(a) * d; z = Math.sin(a) * d;
+    } while (++tries < 1000 && !(groundAt(x, z) < 80 && stars.every(star => clear(star, 60)) && rings.slice(0, i).every(other => clear(other, 120))));
+    ring.position.set(x, groundAt(x, z) + 35 + Math.random() * 30, z);
+    ring.visible = true;
   });
 }
+
+// ---------- Enemy planes and bullets ----------
+const AMMO = 40, HEALTH = 5, FOE_HEALTH = 3, FOE_SPEED = 43, CHASE = 450, PENALTY = 10; // PENALTY: seconds lost when shot down
+const FOES = 4, FOE_GUN = 1.3, ATTACKERS = 2; // how many, seconds between their shots, how many attack at once
+const foes = Array.from({ length: FOES }, () => {
+  const body = makePlane(flat('#2b2440'), flat('#a99ad0'));
+  body.add(glowSprite('#ff4d4d', 9)); // tells them apart, also at night
+  body.visible = false;
+  scene.add(body);
+  return { body, yaw: 0, pitch: 0, roll: 0, health: 0, goal: new THREE.Vector3(), away: 0, gun: 0, shots: 0, back: 0 };
+});
+const bullets = (() => {
+  const geo = new THREE.BoxGeometry(.35, .35, 5);
+  return Array.from({ length: 60 }, () => {
+    const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ fog: false }));
+    mesh.visible = false;
+    scene.add(mesh);
+    return Object.assign(mesh, { velocity: new THREE.Vector3(), life: 0, hostile: false });
+  });
+})();
+const sight = (() => { // shows where the bullets go; red when they will home in on an enemy
+  const c = document.createElement('canvas');
+  c.width = c.height = 64;
+  const g = c.getContext('2d');
+  g.strokeStyle = '#fff'; g.lineWidth = 5;
+  g.beginPath(); g.arc(32, 32, 22, 0, 7); g.stroke();
+  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, opacity: .8, depthTest: false, fog: false }));
+  sprite.scale.setScalar(7);
+  scene.add(sprite);
+  return sprite;
+})();
+const heading = new THREE.Vector3(), step3 = new THREE.Vector3(), path = new THREE.Line3(), near = new THREE.Vector3();
+const headingOf = foe => heading.set(-Math.sin(foe.yaw) * Math.cos(foe.pitch), Math.sin(foe.pitch), -Math.cos(foe.yaw) * Math.cos(foe.pitch));
+
+function randomSpot(target) {
+  const a = Math.random() * Math.PI * 2, d = Math.sqrt(Math.random()) * 480;
+  target.set(Math.cos(a) * d, 0, Math.sin(a) * d);
+  target.y = groundAt(target.x, target.z) + 45 + Math.random() * 60;
+}
+function placeFoe(foe) {
+  do randomSpot(foe.body.position); while (foe.body.position.distanceTo(plane.position) < 280);
+  randomSpot(foe.goal);
+  Object.assign(foe, { yaw: Math.random() * 6, pitch: 0, roll: 0, health: FOE_HEALTH, away: 0, gun: 0, shots: 0 });
+  foe.body.visible = true;
+}
+function resetFight() {
+  bullets.forEach(bullet => { bullet.visible = false; });
+  foes.forEach(placeFoe);
+}
+function shoot(from, direction, speed, hostile, harmless = false) { // harmless: only drawn, as the shooter's own game decides what it hits
+  const bullet = bullets.find(b => !b.visible);
+  if (!bullet) return;
+  bullet.position.copy(from).addScaledVector(direction, 4);
+  bullet.velocity.copy(direction).multiplyScalar(speed);
+  bullet.lookAt(near.copy(from).addScaledVector(direction, 50));
+  bullet.material.color.set(hostile ? '#ff5a4a' : '#fff2b0');
+  Object.assign(bullet, { hostile, harmless, life: 1.3, visible: true });
+}
+function shootAhead(dt, fire) {
+  let target = null, closest = 320;
+  for (const foe of [...foes, ...flyers.values()]) {
+    const d = foe.body.position.distanceTo(plane.position);
+    if (foe.body.visible && d < closest && step3.subVectors(foe.body.position, plane.position).angleTo(forward) < .22) { closest = d; target = foe; }
+  }
+  sight.position.copy(plane.position).addScaledVector(forward, 110);
+  sight.material.color.set(target ? '#ff5a4a' : '#fff3e2');
+  state.gun -= dt;
+  if (!fire || state.gun > 0 || state.ammo === 0) return;
+  state.gun = .14;
+  state.ammo--;
+  if (link) link.shots++;
+  // Aiming a whole plane is hard, so a shot at an enemy in the sight goes to where it will be.
+  if (target) step3.copy(target.body.position).addScaledVector(headingOf(target), (target.speed ?? FOE_SPEED) * closest / 300).sub(plane.position).normalize();
+  else step3.copy(forward);
+  shoot(plane.position, step3, 300, false);
+  tone(900, 0, .08, 300, .12);
+}
+function moveFoes(dt, playing) {
+  let attackers = 0;
+  for (const foe of foes) {
+    const { body } = foe, at = body.position;
+    if (!body.visible) {
+      if (playing && state.time >= foe.back) placeFoe(foe);
+      continue;
+    }
+    const distance = at.distanceTo(plane.position);
+    foe.away -= dt;
+    foe.gun -= dt;
+    const chase = playing && state.shield < 2 && foe.away <= 0 && distance < CHASE && attackers < ATTACKERS;
+    if (chase) attackers++;
+    if (chase && distance < 40 || !chase && at.distanceTo(foe.goal) < 50) { // passed close by, or arrived: fly somewhere else
+      randomSpot(foe.goal);
+      if (chase) foe.away = 6;
+    }
+    step3.subVectors(chase ? plane.position : foe.goal, at);
+    const off = wrapAngle(Math.atan2(-step3.x, -step3.z) - foe.yaw), turn = clamp(off * 2, -1, 1);
+    foe.yaw += turn * .7 * dt;
+    foe.roll = lerp(foe.roll, turn * .8, 1 - Math.exp(-4 * dt));
+    foe.pitch = lerp(foe.pitch, clamp(Math.atan2(step3.y, Math.hypot(step3.x, step3.z)), -.5, .5), 1 - Math.exp(-2 * dt));
+    at.addScaledVector(headingOf(foe), FOE_SPEED * dt);
+    at.y = Math.max(at.y, groundAt(at.x, at.z) + 14);
+    body.rotation.set(foe.pitch, foe.yaw, foe.roll);
+    body.prop.rotation.z += dt * 30;
+    if (chase && distance < 200 && foe.gun <= 0 && step3.angleTo(headingOf(foe)) < .3) {
+      foe.gun = FOE_GUN;
+      if (++foe.shots % 4 === 0) foe.away = 6; // a breather after every fourth shot
+      shoot(at, step3.normalize(), 150, true); // at where you are, not where you will be: turning dodges it
+      tone(420, 0, .1, 180, .08);
+    }
+  }
+}
+function moveBullets(dt, playing) {
+  for (const bullet of bullets) {
+    if (!bullet.visible) continue;
+    path.start.copy(bullet.position);
+    bullet.position.addScaledVector(bullet.velocity, dt);
+    path.end.copy(bullet.position);
+    const hits = (target, reach) => path.closestPointToPoint(target, true, near).distanceTo(target) < reach; // along the whole step: bullets are fast
+    bullet.life -= dt;
+    if (bullet.life <= 0 || !playing || bullet.position.y < groundAt(bullet.position.x, bullet.position.z)) bullet.visible = false;
+    else if (bullet.harmless) continue;
+    else if (bullet.hostile) {
+      if (state.shield <= 0 && hits(plane.position, 4)) { bullet.visible = false; getHit(); }
+    } else {
+      const foe = foes.find(({ body }) => body.visible && hits(body.position, 7));
+      if (foe) { bullet.visible = false; hitFoe(foe); continue; }
+      const flyer = [...flyers.values()].find(({ body }) => body.visible && hits(body.position, 7));
+      if (flyer) { bullet.visible = false; hitFlyer(flyer); }
+    }
+  }
+}
+function hitFoe(foe) {
+  tone(700, 0, .06, 500, .2);
+  if (--foe.health > 0) return;
+  foe.body.visible = false;
+  foe.back = state.time + 12;
+  shotOneDown(foe.body.position);
+}
+function shotOneDown(at) {
+  state.kills++;
+  showCount();
+  Object.assign(state, { fuel: 1, spent: false, ammo: Math.min(AMMO, state.ammo + 10) }); // the reward
+  tone(200, 0, .6, 40, .6);
+  celebrate(TEXT[lang].downed, { color: '#ffab5e', small: true, at });
+}
+function getHit(by) { // by: the id of the player who shot, if it was one
+  state.health--;
+  state.shield = 1; // never two hits at once
+  tone(240, 0, .2, 80, .5);
+  $('hurt').animate([{ opacity: .8 }, { opacity: 0 }], 500);
+  navigator.vibrate?.(90);
+  if (state.health > 0) return;
+  if (by && link) { link.downs[by] = (link.downs[by] ?? 0) + 1; link.wait = 0; }
+  // Shot down: the stars stay found, but the flight starts over from the edge and costs time.
+  Object.assign(state, { yaw: 0, pitch: 0, roll: 0, speed: 45, health: HEALTH, fuel: 1, spent: false, ammo: Math.max(state.ammo, AMMO / 2), shield: 4 });
+  state.time += PENALTY;
+  toRunway();
+  tone(200, 0, .6, 40, .6);
+  celebrate(TEXT[lang].shotDown, { color: '#ff9d86', size: 2.2, small: true, buzz: [100, 60, 200] });
+}
+function toRunway() {
+  plane.position.set((Math.random() - .5) * 120, 75, 600); // apart from others who take off at the same moment
+  camera.position.set(plane.position.x, 82, 620);
+}
+
+// ---------- Flying together ----------
+// Everyone in a round keeps one row under /planes of the database and listens to all the others.
+// The shooter's game decides what is hit, the game of the one who was hit decides when it goes down; both send running totals, so a lost message does no harm.
+// Stars, rings and enemy planes are each player's own.
+// shortcut: no login, so a row could be faked; and the traffic grows with the square of the players, so split them into rooms from about ten at a time
+const SEND = .2, SEND_ALONE = 2, SILENT = 6, FORGOTTEN = 20, MOST = 12; // seconds between messages, with and without company; until a silent plane is hidden, and its row removed; planes shown
+const flyers = new Map(); // id => { body, tag, name, ... }
+let link = null; // while connected: { id, stream, wait, busy, shots, hits, downs }
+const putPlane = (id, row) => fetch(`${SERVER}/planes/${id}.json?print=silent&x-http-method-override=PUT`, { method: 'POST', body: JSON.stringify(row), keepalive: true }); // a plain POST needs no extra permission request each time; null removes
+function join() {
+  leave();
+  if (!SERVER) return;
+  const mine = link = { id: Math.random().toString(36).slice(2, 12), stream: new EventSource(`${SERVER}/planes.json`), wait: 0, busy: false, shots: 0, hits: {}, downs: {} };
+  const listen = type => mine.stream.addEventListener(type, e => { if (link === mine) hear(JSON.parse(e.data)); });
+  listen('put');
+  listen('patch');
+}
+function leave() {
+  if (!link) return;
+  const { id, stream, busy } = link;
+  link = null;
+  stream.close();
+  for (const id of [...flyers.keys()]) dropFlyer(id);
+  const remove = () => putPlane(id, null).catch(() => {});
+  remove();
+  if (busy) setTimeout(remove, 1500); // the message still under way could put the row back
+}
+function hear({ path, data }) { // one change: the whole list first, then a row at a time
+  const id = path.split('/')[1];
+  if (id) return path === '/' + id ? hearRow(id, data, true) : undefined;
+  for (const known of [...flyers.keys()]) if (!data?.[known]) dropFlyer(known);
+  for (const id in data) hearRow(id, data[id], false);
+}
+function hearRow(id, row, live) {
+  if (id === link.id) return;
+  if (!row) return dropFlyer(id);
+  const at = String(row.at).split(',').map(Number), { name, score, shots, t } = row; // anyone could have written this
+  if (at.length !== 6 || !at.every(n => Math.abs(n) < 1000) || typeof name !== 'string' || !(score >= 0 && score < 1e5) || !(shots >= 0) || !(t > 0)) return;
+  let flyer = flyers.get(id);
+  const isNew = !flyer;
+  if (isNew) {
+    if (flyers.size >= MOST) return;
+    flyers.set(id, flyer = { body: makePlane(flat('#2f8fd8'), flat('#e6f4ff')), tag: makeTag(), goal: new THREE.Vector3(), speed: 45, t, shots, hits: 0, downs: 0 });
+    flyer.body.visible = flyer.tag.visible = false;
+    scene.add(flyer.body, flyer.tag);
+  }
+  const hits = Number(row.hits?.[link.id]) || 0, downs = Number(row.downs?.[link.id]) || 0;
+  if (!isNew && hits > flyer.hits && state.shield <= 0) getHit(id);
+  if (!isNew && downs > flyer.downs) shotOneDown(flyer.body.position);
+  if (!isNew && shots > flyer.shots) flyer.burst = Math.min(3, shots - flyer.shots);
+  const [x, y, z, yaw, pitch, roll] = at, goal = near.set(x, y, z);
+  const moved = goal.distanceTo(flyer.heard ??= goal.clone()), took = (t - flyer.t) / 1000;
+  if (took > 0 && moved < 200) flyer.speed = clamp(moved / took, 30, 100);
+  flyer.heard.copy(goal);
+  flyer.goal.copy(goal);
+  // The first list can hold planes long gone, so a plane shows once it is heard again.
+  const awake = live || t !== flyer.t;
+  if (!flyer.body.visible || flyer.body.position.distanceTo(goal) > 120) { flyer.body.position.copy(goal); Object.assign(flyer, { yaw, pitch, roll }); } // new, or back at the start
+  Object.assign(flyer, { t, shots, hits, downs, goalYaw: yaw, goalPitch: pitch, goalRoll: roll, silent: awake ? 0 : flyer.silent ?? 0 });
+  const changed = flyer.name !== name.slice(0, 10) || flyer.score !== score, appears = awake && !flyer.body.visible;
+  if (awake) flyer.body.visible = flyer.tag.visible = true;
+  if (changed) {
+    Object.assign(flyer, { name: name.slice(0, 10), score, found: Math.floor(score / 1000), kills: score % 1000 });
+    flyer.tag.write(`${flyer.name}  ★ ${flyer.found}`);
+  }
+  if (changed || appears) showCount();
+}
+function dropFlyer(id) {
+  const flyer = flyers.get(id);
+  if (!flyer) return;
+  flyers.delete(id);
+  scene.remove(flyer.body, flyer.tag);
+  flyer.body.traverse(part => { part.geometry?.dispose(); part.material?.dispose(); });
+  flyer.tag.material.map.dispose();
+  flyer.tag.material.dispose();
+  showCount();
+}
+function makeTag() { // a name that keeps its size at any distance and shows through hills, so that players find each other
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 64;
+  const g = c.getContext('2d'), map = new THREE.CanvasTexture(c);
+  map.colorSpace = THREE.SRGBColorSpace;
+  const tag = new THREE.Sprite(new THREE.SpriteMaterial({ map, transparent: true, depthTest: false, fog: false, sizeAttenuation: false }));
+  tag.scale.set(.36, .045, 1);
+  tag.write = text => {
+    g.clearRect(0, 0, 512, 64);
+    g.font = '700 40px "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif';
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.lineWidth = 8; g.lineJoin = 'round';
+    g.strokeStyle = 'rgb(18 24 58 / .85)'; g.strokeText(text, 256, 34, 500);
+    g.fillStyle = '#8fdcff'; g.fillText(text, 256, 34, 500);
+    map.needsUpdate = true;
+  };
+  return tag;
+}
+function hitFlyer(flyer) {
+  tone(700, 0, .06, 500, .2);
+  const id = [...flyers].find(([, other]) => other === flyer)[0];
+  link.hits[id] = (link.hits[id] ?? 0) + 1;
+  link.wait = 0;
+}
+function moveFlyers(dt) {
+  if (!link) return;
+  const ease = 1 - Math.exp(-8 * dt);
+  for (const [id, flyer] of flyers) {
+    const { body } = flyer;
+    flyer.silent += dt;
+    if (flyer.silent > SILENT && body.visible) { body.visible = flyer.tag.visible = false; showCount(); }
+    if (flyer.silent > FORGOTTEN) { putPlane(id, null).catch(() => {}); dropFlyer(id); continue; } // its browser closed without a goodbye
+    if (!body.visible) continue;
+    flyer.yaw += wrapAngle(flyer.goalYaw - flyer.yaw) * ease;
+    flyer.pitch = lerp(flyer.pitch, flyer.goalPitch, ease);
+    flyer.roll = lerp(flyer.roll, flyer.goalRoll, ease);
+    if (flyer.silent < SEND_ALONE) flyer.goal.addScaledVector(headingOf(flyer), flyer.speed * dt); // carries on until the next message
+    body.position.addScaledVector(headingOf(flyer), flyer.speed * dt).lerp(flyer.goal, ease);
+    body.rotation.set(flyer.pitch, flyer.yaw, flyer.roll);
+    body.prop.rotation.z += dt * 30;
+    flyer.tag.position.copy(body.position).y += 9;
+    if (flyer.burst > 0 && (flyer.gun = (flyer.gun ?? 0) - dt) <= 0) {
+      flyer.burst--;
+      flyer.gun = .07;
+      shoot(body.position, headingOf(flyer), 300, true, true);
+    }
+  }
+  link.wait -= dt;
+  if (link.wait > 0 || link.busy) return; // one message at a time, so they arrive in order
+  const mine = link, { position: p } = plane;
+  mine.wait = flyers.size ? SEND : SEND_ALONE;
+  mine.busy = true;
+  putPlane(mine.id, {
+    name: myName(), t: { '.sv': 'timestamp' }, score: state.found * 1000 + state.kills, shots: mine.shots, hits: mine.hits, downs: mine.downs,
+    at: [p.x, p.y, p.z].map(n => n.toFixed(1)).concat([wrapAngle(state.yaw), state.pitch, state.roll].map(n => n.toFixed(2))).join(),
+  }).then(answer => { if (!answer.ok && link === mine) leave(); }, () => { mine.wait = SEND_ALONE; }) // refused: this round is flown alone
+    .finally(() => { mine.busy = false; });
+}
+addEventListener('pagehide', leave);
+addEventListener('pageshow', e => { if (e.persisted && state.mode === 'play' && !paused()) join(); });
 
 // ---------- Sound: all synthesised, so there are no audio files ----------
 const LOUDEST = .7; // gain at 100%; higher could clip when sounds overlap
@@ -631,57 +1043,84 @@ volumeSliders.forEach(slider => {
 });
 $('sound').onclick = () => {
   setSound(!soundOn);
-  if (state.mode === 'play') $('sound').blur(); // Space must boost, not press this
+  if (state.mode === 'play') $('sound').blur(); // a stray Space must not press this
 };
 
 // ---------- Game ----------
-const keys = new Set();
-const aim = { x: 0, y: 0, down: false }; // mouse or finger: x and y from -1 to 1, down means boost
+const aim = { x: 0, y: 0, down: false, fire: false }; // mouse or finger: x and y from -1 to 1, down means boost
 let stickId = null, stickX, stickY; // the finger that steers, and where it first touched
-const sense = { x: 100, y: 100 }; // mouse sensitivity in percent, shared by mouse and touch: x turns, y climbs
-const invert = { keys: false, mouse: false, touch: false }; // when true, up dives; each control keeps its own choice
-let control = 'keys';
+let control = 'mouse';
 function releaseInput() {
-  keys.clear();
-  Object.assign(aim, { x: 0, y: 0, down: false });
+  Object.assign(aim, { x: 0, y: 0, down: false, fire: false });
   stickId = null;
   $('stick').hidden = true;
 }
-const state = { mode: 'start', yaw: 0, pitch: 0, roll: 0, speed: 45, time: 0, found: 0 };
+const state = { mode: 'start', yaw: 0, pitch: 0, roll: 0, speed: 45, time: 0, found: 0, fuel: 1, spent: false, ammo: AMMO, health: HEALTH, kills: 0, gun: 0, shield: 0 }; // shield: seconds left in which nothing hits
 const forward = new THREE.Vector3(), camGoal = new THREE.Vector3(), look = new THREE.Vector3();
 const clockText = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
 function reset() {
-  Object.assign(state, { yaw: 0, pitch: 0, roll: 0, speed: 45, time: 0, found: 0 });
-  plane.position.set(0, 75, 600);
-  camera.position.set(0, 82, 620);
+  Object.assign(state, { yaw: 0, pitch: 0, roll: 0, speed: 45, time: 0, found: 0, fuel: 1, spent: false, ammo: AMMO, health: HEALTH, kills: 0, gun: 0, shield: 0 });
+  toRunway();
+  resetFight();
   hideStars();
+  placeRings();
   showCount();
   sparkAge = 1;
 }
 function showCount() {
-  $('count').textContent = TEXT[lang].count(state.found, TOTAL);
-  document.querySelectorAll('#tally circle').forEach((c, i) => c.classList.toggle('lit', i < state.found));
+  $('count').textContent = TEXT[lang].count(state.found);
+  // The place this round would take among the others if it ended now; as in the ranking, a tie goes to the earlier round.
+  const me = myName(), here = [...flyers.values()].filter(flyer => flyer.body.visible);
+  const ahead = new Set([...(board ?? ranks), ...here].filter(row => row.name !== me && (row.found > state.found || row.found === state.found && row.kills >= state.kills)).map(row => row.name)).size;
+  $('others').textContent = here.length ? TEXT[lang].others(here.length) : '';
+  $('place').textContent = state.found ? TEXT[lang].place(ahead + 1, RANKS) : ''; // no stars, no place
 }
-// Best time in whole seconds, as shown on the clock; null until the first win.
-let best = null, isNewBest = false;
+// The best round of each name on this device: { name, found, kills }, best first.
+const RANKS = 100, REFRESH = 20; // rows kept and shown; seconds between looks at the online ranking in flight
+// The shared ranking: address of a Firebase Realtime Database, its rules are in firebase-rules.json. Empty: device only.
+// shortcut: anyone can send a made-up score within the limits of the rules; checking rounds needs a server of our own, when cheating shows up.
+const SERVER = location.hash === '#test' ? '' : 'https://find-your-stars-default-rtdb.asia-southeast1.firebasedatabase.app';
+// shortcut: the online ranking is made from the best 500 rounds, and a name is a person; keep one row per player in the database once a few people fill those 500
+const ROUNDS = 500;
+let board = null, syncs = 0; // board: the best of everyone, null while out of reach
+let ranks = [];
+const myName = () => $('name').value.trim() || TEXT[lang].player;
+function bestEach(rows) { // rows come best first, so the first of a name is its best
+  const seen = new Set();
+  return rows.filter(({ name }) => !seen.has(name) && seen.add(name));
+}
 try {
-  const saved = localStorage.getItem('best');
-  if (/^\d+$/.test(saved)) best = Number(saved);
+  const saved = JSON.parse(localStorage.getItem('ranks'));
+  if (Array.isArray(saved)) ranks = bestEach(saved.filter(row => typeof row?.name === 'string' && row.found >= 0 && row.kills >= 0));
 } catch {}
-function saveTime(time) {
-  const seconds = Math.floor(time);
-  isNewBest = best === null || seconds < best;
-  if (!isNewBest) return;
-  best = seconds;
-  try { localStorage.setItem('best', best); } catch {}
-}
-function clearBest() {
-  best = null;
-  isNewBest = false;
-  try { localStorage.removeItem('best'); } catch {}
+function saveRanks() {
+  try { localStorage.setItem('ranks', JSON.stringify(ranks)); } catch {}
   showResult();
 }
+async function syncRanks(round) { // sends the round, if any, then fetches the ranking of everyone
+  if (!SERVER) return;
+  const turn = ++syncs, url = `${SERVER}/ranks.json`;
+  let next = null;
+  try {
+    if (round) await fetch(url, { method: 'POST', body: JSON.stringify({ name: round.name, score: round.found * 1000 + round.kills }) }); // one number, as the database sorts by one only
+    const got = await fetch(`${url}?orderBy=%22score%22&limitToLast=${ROUNDS}`);
+    if (got.ok) next = bestEach(Object.entries(await got.json() ?? {}).map(([key, { name, score }]) => ({ key, name, score, found: Math.floor(score / 1000), kills: score % 1000 })).sort((a, b) => b.score - a.score || (a.key < b.key ? -1 : 1)));
+  } catch {} // offline, or blocked where the game is hosted: the ranking of this device shows instead
+  if (turn !== syncs) return; // a newer round by now
+  board = next;
+  showCount();
+  showResult();
+}
+function addRank(found, kills) {
+  const round = found ? { name: myName(), found, kills } : null;
+  if (round) ranks = bestEach([...ranks, round].sort((a, b) => b.found - a.found || b.kills - a.kills)).slice(0, RANKS); // a tie goes to the earlier round
+  board = null;
+  saveRanks();
+  syncRanks(round);
+}
+$('name').oninput = () => { try { localStorage.setItem('name', $('name').value); } catch {} };
+try { $('name').value = localStorage.getItem('name') ?? ''; } catch {}
 // Our own question box: confirm() is blocked where the game is hosted.
 function ask(title, text, yes, action) {
   setText('askTitle', title);
@@ -691,51 +1130,81 @@ function ask(title, text, yes, action) {
   $('ask').showModal();
 }
 $('askNo').onclick = () => $('ask').close();
-document.querySelectorAll('.resetBest').forEach(button => button.onclick = () => ask('resetTitle', 'resetText', 'resetYes', () => {
-  clearBest();
-  $(state.mode === 'won' ? 'winPanel' : 'startPanel').focus(); // the pressed button is gone now
-}));
+$('showRanks').onclick = () => { $('ranks').showModal(); $('allRanks').scrollTop = 0; syncRanks(); };
+$('ranksClose').onclick = () => $('ranks').close();
+$('resetRanks').onclick = () => ask('resetTitle', 'resetText', 'resetYes', () => {
+  ranks = [];
+  saveRanks();
+});
+function listRanks(list, rows, all, mine) {
+  list.replaceChildren(...rows.map(row => {
+    const item = document.createElement('li'), place = all.indexOf(row);
+    item.classList.toggle('me', row === mine);
+    item.append(...[place + 1, row.name, '★ ' + row.found, TEXT[lang].downs(row.kills)].map(text => {
+      const cell = document.createElement('span');
+      cell.textContent = text;
+      return cell;
+    }));
+    return item;
+  }));
+}
 function showResult() {
-  const text = best === null ? '' : TEXT[lang].best(clockText(best));
-  $('best').textContent = text;
-  document.querySelectorAll('.best').forEach(row => row.hidden = !text);
-  $('result').textContent = TEXT[lang].result(clockText(state.time));
-  $('record').textContent = isNewBest ? TEXT[lang].newBest : text;
+  const best = ranks[0]?.found ?? 0;
+  $('best').textContent = best ? TEXT[lang].best(best) : TEXT[lang].noBest;
+  const all = board ?? ranks, me = myName(), mine = all.find(row => row.name === me);
+  $('ranksTitle').textContent = $('board').textContent = TEXT[lang][board ? 'online' : 'onDevice'];
+  $('name').placeholder = SERVER && TEXT[lang].nameHint;
+  $('resetRanks').disabled = !ranks.length;
+  listRanks($('allRanks'), all.slice(0, RANKS), all, mine);
+  const top = all.slice(0, 5);
+  listRanks($('topRanks'), mine && !top.includes(mine) ? [...top.slice(0, 4), mine] : top, all, mine); // your own best always shows
+  const kills = state.kills ? TEXT[lang].kills(state.kills) : '';
+  const isBest = mine?.found === state.found && mine.kills === state.kills; // the place belongs to your best round, so it is told only then
+  $('result').textContent = TEXT[lang].result(state.found, isBest ? all.indexOf(mine) + 1 : 0) + kills;
 }
 onLang = () => { showCount(); showResult(); showSound(); showPaused(); };
 function play() {
   if (!$('settings').hidden) $('gear').click(); // left open on the start or win screen
+  if (state.mode !== 'start') setSky(skyIndex + 1); // the start screen already shows the sky of the coming round
   reset();
   releaseInput();
   state.mode = 'play';
   resize();
+  join();
   $('startPanel').hidden = $('winPanel').hidden = true;
   $('hud').hidden = false;
 }
 function win() {
   state.mode = 'won';
+  leave();
   resize();
-  saveTime(state.time);
-  showResult();
-  // Starts after the last star's own chime.
+  addRank(state.found, state.kills);
+  // Whoever is still shooting or boosting when time runs out must not press a button here.
+  $('winPanel').style.pointerEvents = 'none';
+  setTimeout(() => { $('winPanel').style.pointerEvents = ''; }, 1000);
+  // Starts after a last star's own chime.
   [440, 554, 659, 880, 1109].forEach((note, i) => tone(note, .35 + i * .13, .7));
   $('hud').hidden = true;
   $('winPanel').hidden = false;
-  $('winPanel').focus(); // not the button: a held Space (boost) would press it
+  $('winPanel').focus(); // not the button: a held Space or Enter would press it
 }
 function readInput() {
-  if (control !== 'keys') {
-    // Small dead zone in the middle so flying straight is easy; full effect well before the window edge.
-    const axis = a => Math.sign(aim[a]) * clamp((Math.abs(aim[a]) - .08) / .6 * sense[a] / 100, 0, 1);
-    return { turn: axis('x'), climb: axis('y') * (invert[control] ? -1 : 1), boost: aim.down ? 1 : 0 };
-  }
-  const on = (...codes) => codes.some(c => keys.has(c)) ? 1 : 0;
-  return { turn: on('ArrowRight', 'KeyD') - on('ArrowLeft', 'KeyA'), climb: (on('ArrowUp', 'KeyW') - on('ArrowDown', 'KeyS')) * (invert.keys ? -1 : 1), boost: on('Space') };
+  // Small dead zone in the middle so flying straight is easy; full effect well before the window edge.
+  const axis = a => Math.sign(aim[a]) * clamp((Math.abs(aim[a]) - .08) / .6, 0, 1);
+  return { turn: axis('x'), climb: axis('y'), boost: aim.down ? 1 : 0, fire: aim.fire };
 }
 
 function update(dt, input) {
   const pos = plane.position, playing = state.mode === 'play';
   let { turn, climb, boost } = playing ? input : { turn: .25, climb: 0, boost: 0 };
+  // Once empty, boost must be let go first; otherwise holding it would stutter on every drop refilled.
+  if (!boost) state.spent = false;
+  else if (state.spent) boost = 0;
+  state.fuel = clamp(state.fuel + (boost ? -dt / BURN : dt / REFILL), 0, 1);
+  if (state.fuel === 0) state.spent = true;
+  state.shield -= dt;
+  plane.visible = state.shield <= 0 || Math.floor(state.shield * 8) % 2 === 0; // blinks while nothing can hit it
+  sight.visible = playing;
   const outside = Math.hypot(pos.x, pos.z) > EDGE;
   if (outside) turn = clamp(-wrapAngle(Math.atan2(pos.x, pos.z) - state.yaw) * 2, -1, 1);
 
@@ -751,7 +1220,7 @@ function update(dt, input) {
   const floor = groundAt(pos.x, pos.z) + 3;
   if (pos.y < floor) { pos.y = floor; state.pitch = Math.max(state.pitch, .35); if (playing) bumpSound(); } // bounce, never crash
   plane.rotation.set(state.pitch, state.yaw, state.roll);
-  prop.rotation.z += dt * 30;
+  plane.prop.rotation.z += dt * 30;
   shadow.position.set(pos.x, floor - 2.5, pos.z);
 
   camGoal.copy(pos).addScaledVector(forward, -15);
@@ -761,48 +1230,80 @@ function update(dt, input) {
   camera.lookAt(look.copy(pos).addScaledVector(forward, 14));
   sky.position.copy(camera.position);
 
-  let nearest = null, distance = Infinity;
   for (const star of stars) {
     if (!star.visible) continue;
     star.rotation.y += dt * 1.6;
-    const d = star.position.distanceTo(pos);
-    if (playing && d < PICKUP) { star.visible = false; state.found++; showCount(); starSound(state.found); celebrate(); }
-    else if (d < distance) { distance = d; nearest = star; }
+    if (playing && star.position.distanceTo(pos) < PICKUP) {
+      state.found++;
+      showCount();
+      const step = (state.found - 1) % TOTAL + 1; // the chime climbs, and starts over every seven stars
+      starSound(step);
+      celebrate(`★ ${state.found}`, { buzz: step === TOTAL ? [60, 60, 60, 60, 200] : 60 });
+      hideStar(star); // straight on to a new place
+    }
   }
+  for (const ring of rings) {
+    if (!ring.visible) {
+      if (state.time >= ring.back) ring.visible = true;
+      continue;
+    }
+    ring.rotation.y = Math.atan2(pos.x - ring.position.x, pos.z - ring.position.z); // always open towards the plane
+    if (!playing || ring.position.distanceTo(pos) > RING) continue;
+    ring.visible = false;
+    ring.back = state.time + RING_BACK;
+    if (ring.kind === 'fuel') Object.assign(state, { fuel: 1, spent: false });
+    else state.ammo = AMMO;
+    tone(330, 0, .35, 880);
+    celebrate(TEXT[lang][ring.kind === 'fuel' ? 'refuelled' : 'reloaded'], { color: ring.color, size: 2.2, small: true, buzz: 30 }); // small sparks keep the way ahead visible
+  }
+  if (playing) shootAhead(dt, input.fire);
+  moveFoes(dt, playing);
+  if (playing) moveFlyers(dt);
+  moveBullets(dt, playing);
   moveSparks(dt);
   if (!playing) return;
   state.time += dt;
-  $('clock').textContent = clockText(state.time);
-  if (state.found === TOTAL) return win();
+  const left = Math.max(0, Math.ceil(ROUND - state.time));
+  $('clock').textContent = clockText(left);
+  $('clock').classList.toggle('low', left <= 15);
+  document.querySelector('#fuel i').style.transform = `scaleX(${state.fuel})`;
+  $('fuel').classList.toggle('low', state.fuel < .25);
+  $('boost').classList.toggle('spent', state.spent);
+  document.querySelector('#ammo i').style.transform = `scaleX(${state.ammo / AMMO})`;
+  $('ammo').classList.toggle('low', state.ammo < AMMO / 4);
+  $('fire').classList.toggle('spent', state.ammo === 0);
+  $('hearts').textContent = '♥'.repeat(state.health) + '♡'.repeat(HEALTH - state.health);
+  if (state.time >= ROUND) return win();
+  if (Math.floor(state.time / REFRESH) > Math.floor((state.time - dt) / REFRESH)) syncRanks(); // others finish rounds meanwhile
 
-  const dx = nearest.position.x - pos.x, dy = nearest.position.y - pos.y, dz = nearest.position.z - pos.z;
-  $('arrow').style.transform = `rotate(${-wrapAngle(Math.atan2(-dx, -dz) - state.yaw)}rad)`;
-  $('hint').textContent = outside ? TEXT[lang].outside : TEXT[lang].nearest(Math.round(distance / 10) * 10, dy);
+  const dry = !!input.fire && state.ammo === 0;
+  $('hint').textContent = outside ? TEXT[lang].outside : state.spent ? TEXT[lang].empty : dry ? TEXT[lang].noAmmo : '';
 }
 
-const GAME_KEYS = /^(Arrow(Up|Down|Left|Right)|Space|Key[WASD])$/;
 addEventListener('keydown', e => {
   if ($('ask').open) return; // Esc only closes the question
-  if (e.code === 'Escape' && state.mode === 'play' && !e.repeat) return $('gear').click();
-  if (state.mode !== 'play' || paused() || control === 'mouse' || !GAME_KEYS.test(e.code) || e.ctrlKey || e.metaKey || e.altKey) return;
-  if (control === 'touch') setControl('keys'); // a keyboard connected to a phone
-  e.preventDefault();
-  keys.add(e.code);
+  if (e.code === 'Escape' && state.mode === 'play' && !e.repeat) $('gear').click();
 });
-addEventListener('keyup', e => keys.delete(e.code));
 addEventListener('blur', releaseInput);
 addEventListener('mousemove', e => {
   if (control !== 'mouse') return; // phones also send mouse events after a tap
   aim.x = e.clientX / innerWidth * 2 - 1;
   aim.y = 1 - e.clientY / innerHeight * 2;
-  if (!(e.buttons & 1)) aim.down = false; // released outside the window
+  if (!(e.buttons & 1)) aim.fire = false; // released outside the window
+  if (!(e.buttons & 2)) aim.down = false;
 });
 renderer.domElement.addEventListener('mousedown', e => {
-  if (control !== 'mouse' || e.button !== 0) return;
+  if (control !== 'mouse') return;
   e.preventDefault(); // no text selection while holding
-  aim.down = true;
+  if (e.button === 0) aim.fire = true;
+  if (e.button === 2) aim.down = true;
 });
-addEventListener('mouseup', e => { if (control === 'mouse' && e.button === 0) aim.down = false; });
+addEventListener('contextmenu', e => { if (control === 'mouse' && state.mode === 'play') e.preventDefault(); }); // the right button boosts
+addEventListener('mouseup', e => {
+  if (control !== 'mouse') return;
+  if (e.button === 0) aim.fire = false;
+  if (e.button === 2) aim.down = false;
+});
 document.documentElement.addEventListener('mouseleave', () => { if (control === 'mouse') releaseInput(); });
 
 // Touch: the first finger on the scene becomes a joystick centred where it lands; the boost button takes another finger.
@@ -834,28 +1335,30 @@ for (const type of ['pointerup', 'pointercancel']) {
     $('stick').hidden = true;
   });
   $('boost').addEventListener(type, () => { aim.down = false; });
+  $('fire').addEventListener(type, () => { aim.fire = false; });
 }
 $('boost').addEventListener('pointerdown', () => { aim.down = true; });
-$('boost').addEventListener('contextmenu', e => e.preventDefault()); // long press
+$('fire').addEventListener('pointerdown', () => { aim.fire = true; });
+for (const id of ['boost', 'fire']) $(id).addEventListener('contextmenu', e => e.preventDefault()); // long press
 
-// Offer only what the device has: a phone has no mouse and usually no keyboard, a desktop has no touch screen.
+// Offer only what the device has: a phone has no mouse, a desktop has no touch screen.
 const hasTouch = navigator.maxTouchPoints > 0, hasMouse = !hasTouch || matchMedia('(any-pointer: fine)').matches;
-const controls = [...(hasMouse ? ['keys', 'mouse'] : []), ...(hasTouch ? ['touch'] : [])];
+const controls = [...(hasMouse ? ['mouse'] : []), ...(hasTouch ? ['touch'] : [])];
 const nextControl = () => controls[(controls.indexOf(control) + 1) % controls.length];
-const named = (prefix, name) => prefix + name[0].toUpperCase() + name.slice(1); // turn + keys = turnKeys
+const named = (prefix, name) => prefix + name[0].toUpperCase() + name.slice(1); // turn + mouse = turnMouse
 const radios = document.querySelectorAll('input[name=control]');
 radios.forEach(radio => radio.parentElement.hidden = !controls.includes(radio.value));
-document.querySelector('fieldset').hidden = $('control').hidden = controls.length === 1;
+$('controlSet').hidden = $('control').hidden = controls.length === 1;
 function setControl(next) {
   control = next;
   releaseInput();
   document.body.dataset.control = control;
+  placeButtons();
   radios.forEach(radio => radio.checked = radio.value === control);
-  for (const action of ['turn', 'climb', 'boost', 'pause']) setText(action + 'How', named(action, control));
-  showInvert();
+  for (const action of ['turn', 'climb', 'fire', 'boost', 'pause']) setText(action + 'How', named(action, control));
   setText('control', named('use', nextControl()));
   showPaused();
-  try { localStorage.setItem('control', control); } catch {}
+  try { localStorage.setItem('steer', control); } catch {}
 }
 radios.forEach(radio => radio.onchange = () => setControl(radio.value));
 const paused = () => state.mode === 'play' && !$('settings').hidden;
@@ -865,16 +1368,18 @@ function showPaused() {
 $('gear').onclick = () => {
   $('settings').hidden = !$('settings').hidden;
   $('gear').setAttribute('aria-expanded', !$('settings').hidden);
-  $('arrow').toggleAttribute('hidden', paused());
   releaseInput(); // nothing held before the pause carries over
+  if (state.mode === 'play') paused() ? leave() : join(); // the others fly on, so a paused plane leaves the sky
   showPaused();
-  if (state.mode === 'play' && !paused()) $('gear').blur(); // Space must boost, not press this
+  if (state.mode === 'play' && !paused()) $('gear').blur(); // a stray Space must not press this
 };
 $('control').onclick = () => setControl(nextControl());
 function toStart() {
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   if (!$('settings').hidden) $('gear').click();
+  leave();
   reset();
+  setSky(skyIndex + 1);
   state.mode = 'start';
   resize();
   $('hud').hidden = $('winPanel').hidden = true;
@@ -882,43 +1387,16 @@ function toStart() {
   $('startPanel').focus(); // not the button: a held Enter would take off again
 }
 $('quit').onclick = () => ask('quitTitle', 'quitText', 'quit', toStart);
-$('home').onclick = toStart; // the round is over and its time saved, so nothing to ask
-const sliders = document.querySelectorAll('.sense [data-axis]');
-function setSense(axis, value) {
-  for (const slider of sliders) {
-    if (slider.dataset.axis !== axis) continue;
-    slider.value = value;
-    sense[axis] = Number(slider.value); // read back: the slider corrects anything out of range
-    slider.nextElementSibling.textContent = sense[axis] + '%';
-  }
-  try { localStorage.setItem('sense-' + axis, sense[axis]); } catch {}
+$('home').onclick = toStart; // the round is over and ranked, so nothing to ask
+const upright = matchMedia('(max-width: 500px) and (min-height: 501px)'); // as in the styles
+function placeButtons() { // a phone held upright keeps only the gear on top; sound and language move into the settings
+  const home = $(upright.matches && control === 'touch' ? 'extras' : 'bar');
+  if ($('sound').parentElement !== home) home.prepend($('sound'), $('lang'));
 }
-sliders.forEach(slider => slider.oninput = () => setSense(slider.dataset.axis, slider.value));
-
-const invertBoxes = document.querySelectorAll('.invert');
-function showInvert() {
-  invertBoxes.forEach(box => box.checked = invert[control]);
-  setText('climbWhat', invert[control] ? 'climbInverted' : 'climb');
-}
-function setInvert(on) {
-  invert[control] = on;
-  showInvert();
-  try { localStorage.setItem('invert-' + control, on); } catch {}
-}
-invertBoxes.forEach(box => box.onchange = () => setInvert(box.checked));
-
 let savedControl;
-const savedSense = {};
 try {
-  savedControl = localStorage.getItem('control');
-  invert.keys = localStorage.getItem('invert-keys') === 'true';
-  invert.touch = localStorage.getItem('invert-touch') === 'true';
-  // 'invert' was saved when only the mouse could be inverted.
-  invert.mouse = (localStorage.getItem('invert-mouse') ?? localStorage.getItem('invert')) === 'true';
-  // 'sense' is the single value saved before the two directions were split.
-  for (const axis of ['x', 'y']) savedSense[axis] = localStorage.getItem('sense-' + axis) ?? localStorage.getItem('sense');
+  savedControl = localStorage.getItem('steer'); // not the older 'control': it was saved without a choice, when the keyboard was the default
 } catch {}
-for (const axis of ['x', 'y']) setSense(axis, savedSense[axis] ?? 100);
 // Some phones with a pen report a mouse too, so go by the main pointer.
 setControl(controls.includes(savedControl) ? savedControl : matchMedia('(pointer: coarse)').matches && hasTouch ? 'touch' : controls[0]);
 function resize() { // also runs on every change of mode
@@ -931,6 +1409,7 @@ function resize() { // also runs on every change of mode
   camera.updateProjectionMatrix();
 }
 addEventListener('resize', resize);
+upright.onchange = placeButtons;
 // Phones: hides the browser bars while flying. Only allowed from a tap; iPhones do not have it, so they keep the bars.
 function fullScreen() {
   if (control === 'touch' && !document.fullscreenElement) document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }).catch(() => {});
@@ -940,7 +1419,7 @@ $('start').onclick = $('again').onclick = () => { startAudio(); fullScreen(); pl
 // Open index.html#test to run these checks; results go to the console.
 function selfTest() {
   const check = (ok, what) => { if (!ok) throw new Error('Self-test failed: ' + what); };
-  const savedBest = best;
+  const savedRanks = ranks;
   const steer = { turn: 0, climb: 0, boost: 0 };
   play();
   update(.05, { ...steer, turn: 1 });
@@ -958,32 +1437,130 @@ function selfTest() {
   }
   check(farthest < EDGE + 200, 'plane is turned back at the edge');
   play();
-  stars.forEach((star, i) => {
-    plane.position.copy(star.position);
+  const alone = () => {
+    rings.forEach(ring => { ring.visible = false; ring.back = Infinity; });
+    foes.forEach(foe => { foe.body.visible = false; foe.back = Infinity; });
+  };
+  alone();
+  const fly = (seconds, boost) => { for (let t = 0; t < seconds; t += .05) update(.05, { ...steer, boost }); };
+  fly(BURN - 1, 1);
+  check(state.speed > 85 && state.fuel > 0, 'fuel powers the boost');
+  fly(4, 1);
+  check(state.spent && state.speed < 60, 'no boost without fuel, even while held');
+  fly(REFILL + 1, 0);
+  check(state.fuel === 1 && !state.spent, 'fuel refills');
+  play();
+  check(rings.every(({ position: p, visible }) => visible && p.y > groundAt(p.x, p.z) + RING), 'rings are back and clear of the ground');
+  Object.assign(state, { fuel: 0, spent: true });
+  plane.position.copy(rings[0].position);
+  update(.001, steer);
+  check(state.fuel === 1 && !rings[0].visible, 'a round ring fills the tank');
+  state.ammo = 0;
+  plane.position.copy(rings[1].position);
+  update(.001, steer);
+  check(state.ammo === AMMO, 'a square ring fills the ammo');
+  play();
+  check(foes.filter(foe => foe.body.visible).length === FOES, 'enemies are back');
+  alone();
+  plane.position.set(0, 200, 600);
+  placeFoe(foes[0]);
+  foes[0].body.position.set(0, 200, 480);
+  for (let i = 0; i < 40 && !state.kills; i++) update(.05, { ...steer, fire: true });
+  check(state.kills === 1 && !foes[0].body.visible && state.ammo < AMMO + 1, 'an enemy in the sight can be shot down');
+  play();
+  alone();
+  state.found = 3;
+  for (let i = 0; i < HEALTH; i++) getHit();
+  check(state.health === HEALTH && state.time === PENALTY && state.found === 3 && state.shield > 0, 'being shot down costs time but no stars');
+  alone();
+  plane.position.set(0, 200, 600);
+  state.shield = 0;
+  shoot(near.clone().set(0, 200, 560), step3.set(0, 0, 1), 150, true);
+  for (let i = 0; i < 10; i++) update(.05, steer);
+  check(state.health === HEALTH - 1, 'enemy bullets hurt');
+  play();
+  alone();
+  for (let i = 0; i < TOTAL + 2; i++) {
+    plane.position.copy(stars[i % TOTAL].position);
     update(.001, steer);
     check(state.found === i + 1, 'each star counts once');
-    check((sparks.visible || calm.matches) && $('pop').textContent.includes(`${i + 1}/${TOTAL}`), 'each star is celebrated');
-  });
-  check(state.mode === 'won' && !$('winPanel').hidden, 'last star wins');
-  update(1, steer);
+    check((sparks.visible || calm.matches) && $('pop').textContent.includes(i + 1), 'each star is celebrated');
+    check(stars.every(star => star.visible && star.position.distanceTo(plane.position) > PICKUP), 'a found star moves to a new place');
+  }
+  check(state.mode === 'play', 'the round goes on after seven stars');
+  ranks = [];
+  state.time = ROUND - .01;
+  update(.02, steer);
+  check(state.mode === 'won' && !$('winPanel').hidden && ranks.length === 1 && ranks[0].found >= TOTAL + 2, 'the round ends in time and is ranked');
+  const lastSky = skyIndex;
+  update(2, steer);
   check(!sparks.visible, 'sparks go out');
   $('gear').click();
   check(!$('settings').hidden && $('gear').offsetWidth > 0 && !paused(), 'settings open on the win screen');
   $('home').click();
   check(state.mode === 'start' && $('winPanel').hidden && $('settings').hidden && !$('startPanel').hidden, 'back to start from the win screen');
-  best = 60;
-  saveTime(75);
-  check(best === 60 && !isNewBest, 'slower time keeps the record');
-  saveTime(48.9);
-  check(best === 48 && isNewBest, 'faster time becomes the record');
-  document.querySelector('.resetBest').click();
-  $('askNo').click();
-  check(best === 48, 'cancel keeps the record');
-  document.querySelector('.resetBest').click();
+  const startSky = skyIndex;
+  play();
+  check(startSky !== lastSky && skyIndex === startSky, 'a new sky each round, and taking off keeps it');
+  $('gear').click();
+  $('quit').click();
   $('askYes').click();
-  check(best === null && $('best').parentElement.hidden, 'reset removes the record');
-  if (savedBest !== null) saveTime(savedBest);
-  isNewBest = false;
+  ranks = [];
+  addRank(0, 5);
+  check(!ranks.length, 'no stars, no rank');
+  const savedName = $('name').value;
+  const rank = (name, found, kills) => { $('name').value = name; addRank(found, kills); };
+  for (let i = 1; i <= RANKS + 2; i++) rank('p' + i, i, 0);
+  rank('me', 5, 3);
+  check(ranks.length === RANKS && ranks[0].found === RANKS + 2 && ranks.findIndex(row => row.name === 'me') === RANKS - 3, 'ranked by stars, then by planes shot down, a hundred at most');
+  rank('me', 4, 9);
+  check(ranks.filter(row => row.name === 'me').length === 1 && ranks[RANKS - 3].kills === 3, 'a worse round keeps the best of a name');
+  rank('me', 6, 1);
+  check(ranks.filter(row => row.name === 'me').length === 1 && ranks[RANKS - 4].name === 'me', 'a better round replaces the best of a name');
+  const placed = (found, kills) => { Object.assign(state, { found, kills }); showCount(); return $('place').textContent; };
+  check(placed(5, 0) === TEXT[lang].place(RANKS - 1, RANKS) && placed(5, 1) === TEXT[lang].place(RANKS - 2, RANKS) && placed(0, 0) === '', 'the place in flight counts the others only');
+  rank('new', 1, 0);
+  check(!ranks.some(row => row.name === 'new') && placed(1, 0) === TEXT[lang].place(RANKS + 1, RANKS), 'a round below the hundred best is not ranked');
+  $('name').value = savedName;
+  // Flying together, with made-up messages.
+  play();
+  const row = (t, more) => ({ name: 'friend', at: '0,150,0,0,0,0', score: 3002, shots: 0, t, ...more });
+  link = { id: 'mine', stream: { close() {} }, wait: Infinity, busy: false, shots: 0, hits: {}, downs: {} };
+  hear({ path: '/', data: { a: row(1000, { hits: { mine: 4 }, downs: { mine: 2 } }), mine: row(1000), bad: row(1000, { at: '1,2,x' }) } });
+  const friend = flyers.get('a');
+  check(flyers.size === 1 && !friend.body.visible && state.health === HEALTH && state.kills === 0, 'an old, broken or own row does nothing');
+  const tell = (t, more) => hear({ path: '/a', data: row(t, { hits: { mine: 4 }, downs: { mine: 2 }, ...more }) });
+  tell(1200);
+  check(friend.body.visible && $('others').textContent === TEXT[lang].others(1), 'a plane shows once it moves');
+  state.shield = 0;
+  tell(1400, { hits: { mine: 5 } });
+  tell(1600, { hits: { mine: 6 } });
+  check(state.health === HEALTH - 1, 'a player hits, but not twice at once');
+  Object.assign(state, { health: 1, shield: 0 });
+  tell(1800, { hits: { mine: 7 } });
+  check(state.health === HEALTH && link.downs.a === 1, 'the one shot down tells who did it');
+  tell(2000, { hits: { mine: 7 }, downs: { mine: 3 } });
+  tell(2200, { hits: { mine: 7 }, downs: { mine: 3 } });
+  check(state.kills === 1, 'a player shot down counts once');
+  foes.forEach(foe => { foe.body.visible = false; foe.back = Infinity; });
+  bullets.forEach(bullet => { bullet.visible = false; });
+  shoot(near.copy(friend.body.position).add({ x: 0, y: 0, z: 30 }), step3.set(0, 0, -1), 300, false);
+  moveBullets(.2, true);
+  check(link.hits.a === 1, 'a bullet hits another player');
+  for (let i = 0; i < SILENT + 1; i++) moveFlyers(1);
+  check(!friend.body.visible && !$('others').textContent, 'a silent plane is hidden');
+  hear({ path: '/a', data: null });
+  check(!flyers.size, 'a player leaves');
+  link = null;
+  toStart();
+  $('resetRanks').click();
+  $('askNo').click();
+  check(ranks.length === RANKS, 'cancel keeps the ranking');
+  $('resetRanks').click();
+  $('askYes').click();
+  check(!ranks.length, 'the ranking can be cleared');
+  ranks = savedRanks;
+  saveRanks();
   play();
   check(state.found === 0 && state.time === 0 && stars.every(s => s.visible), 'restart resets');
   $('gear').click();
@@ -1003,47 +1580,24 @@ function selfTest() {
   check(!$('settings').hidden && !paused(), 'settings open on the start screen');
   play();
   check($('settings').hidden && !paused(), 'taking off closes the settings');
-  const chosen = control, chosenSense = { ...sense }, chosenInvert = { ...invert };
-  setSense('x', 100);
-  setSense('y', 100);
+  const chosen = control;
   setControl('mouse');
-  setInvert(false);
   check(readInput().turn === 0 && readInput().climb === 0, 'centred mouse flies straight');
   Object.assign(aim, { x: .9, y: .9, down: true });
   check(readInput().turn === 1 && readInput().climb === 1 && readInput().boost === 1, 'mouse right and up turns right and climbs');
-  Object.assign(aim, { x: .3, y: .3 });
-  const at = (x, y) => { setSense('x', x); setSense('y', y); return readInput(); };
-  check(at(50, 100).turn < at(200, 100).turn && at(50, 100).climb === at(200, 100).climb, 'turn sensitivity only changes turning');
-  check(at(100, 50).climb < at(100, 200).climb && at(100, 50).turn === at(100, 200).turn, 'climb sensitivity only changes climbing');
-  const normal = readInput();
-  setInvert(true);
-  check(readInput().climb === -normal.climb && readInput().turn === normal.turn, 'invert only flips climbing');
-  setInvert(chosenInvert.mouse);
-  setSense('x', chosenSense.x);
-  setSense('y', chosenSense.y);
   setControl('touch');
   const touch = (type, target, pointerId, clientX, clientY) => target.dispatchEvent(new PointerEvent(type, { pointerId, clientX, clientY, bubbles: true }));
   touch('pointerdown', renderer.domElement, 7, 100, 300);
   touch('pointermove', renderer.domElement, 7, 160, 240);
   touch('pointerdown', $('boost'), 8, 0, 0);
-  check(readInput().turn > 0 && Math.sign(readInput().climb) === (invert.touch ? -1 : 1) && readInput().boost === 1, 'dragging right and up steers while another finger boosts');
+  check(readInput().turn > 0 && readInput().climb > 0 && readInput().boost === 1, 'dragging right and up steers while another finger boosts');
   touch('pointerup', $('boost'), 8, 0, 0);
   check(readInput().turn > 0 && readInput().boost === 0, 'lifting the boost finger keeps steering');
   touch('pointerup', renderer.domElement, 7, 160, 240);
   check(readInput().turn === 0 && $('stick').hidden, 'lifting the steering finger flies straight');
-  dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyD' }));
-  check(control === 'keys' && readInput().turn === 1, 'a game key takes over from touch');
+  setControl('mouse');
   renderer.domElement.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 9, pointerType: 'touch', bubbles: true }));
-  check(control === 'touch' && !$('stick').hidden, 'a finger takes over from the keyboard');
-  setControl('keys');
-  Object.assign(aim, { x: .9, down: true });
-  check(readInput().turn === 0 && readInput().boost === 0, 'keyboard mode ignores the mouse');
-  keys.add('ArrowUp');
-  setInvert(false);
-  check(readInput().climb === 1, 'up key climbs');
-  setInvert(true);
-  check(readInput().climb === -1 && invert.mouse === chosenInvert.mouse, 'inverted up key dives and leaves the mouse setting alone');
-  setInvert(chosenInvert.keys);
+  check(control === 'touch' && !$('stick').hidden, 'a finger takes over from the mouse');
   setControl(chosen);
   check(Object.keys(TEXT.ko).join() === Object.keys(TEXT.en).join(), 'both languages have every text');
   console.log('Self-test passed');
@@ -1052,10 +1606,11 @@ function selfTest() {
 resize();
 reset();
 showResult();
+syncRanks();
 showSound();
 $('start').disabled = false;
 setText('start', 'start');
-if (location.hash === '#test') { window.game = { sound: () => ({ audio, bus, volume }), state, plane, stars, camera, update, heightAt, render: () => renderer.render(scene, camera) }; selfTest(); }
+if (location.hash === '#test') { window.game = { flyers, link: () => link, rings, foes, bullets, placeFoe, shoot, getHit, setSky, SKIES, sound: () => ({ audio, bus, volume }), state, plane, stars, camera, update, heightAt, render: () => renderer.render(scene, camera) }; selfTest(); }
 
 let last = performance.now();
 renderer.setAnimationLoop(now => {
