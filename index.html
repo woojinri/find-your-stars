@@ -267,11 +267,14 @@
   .pin:active:not(:disabled) { transform: var(--at); }
   .pin:not([aria-pressed=true]) { --top: #4a548f; --low: #38417a; --edge: #20275a; }
   .pin[aria-pressed=true] { z-index: 1; box-shadow: 0 0 0 4px rgb(255 223 110 / .4); }
+  .pin.stamped::after { content: '✓'; position: absolute; right: -5px; top: -5px; width: 20px; height: 20px; border: 2px solid var(--ink); border-radius: 50%; background: #5fd68a; color: var(--ink); font: 800 12px/16px system-ui, sans-serif; }
   #pickPanel { position: fixed; z-index: 1; left: 50%; bottom: 20px; transform: translateX(-50%); width: min(430px, calc(100vw - 40px)); padding: 14px 20px 20px; border-radius: 12px; background: rgb(18 24 58 / .88); text-align: center; }
   #pickPanel h2 { margin: 0 0 8px; font-size: 16px; font-weight: 600; color: var(--star); }
-  #picker { display: grid; grid-template-columns: 48px 1fr 48px; gap: 10px; align-items: center; margin-bottom: 14px; }
+  #picker { display: grid; grid-template-columns: 48px 1fr 48px; gap: 10px; align-items: center; margin-bottom: 8px; }
   #picker button { padding: 0; }
   #placeName { margin: 0; line-height: 1.35; }
+  #stamp { margin: 0 0 12px; font-size: 15px; }
+  #stamp.done { color: #7fe3a3; }
   #placeName b { display: block; font-size: 22px; }
   #placeName span { font-size: 15px; opacity: .85; }
   @media (max-height: 500px) and (min-width: 501px) { #pickPanel { left: auto; right: 20px; transform: none; width: min(340px, 48vw); padding: 14px 16px 16px; } }
@@ -360,8 +363,9 @@
 <section id="globe" tabindex="-1" aria-labelledby="pickTitle" hidden>
   <div id="pins"></div>
   <div id="pickPanel">
-    <h2 id="pickTitle" data-t="pickTitle"></h2>
+    <h2><span id="pickTitle" data-t="pickTitle"></span> <span id="stamps"></span></h2>
     <div id="picker"><button id="lastPlace" class="quiet" data-label="lastPlace">◀</button><p id="placeName" aria-live="polite"><b></b><span></span></p><button id="nextPlace" class="quiet" data-label="nextPlace">▶</button></div>
+    <p id="stamp"></p>
     <div class="pair"><button id="back" class="quiet" data-t="quit"></button><button id="go" data-t="start"></button></div>
   </div>
 </section>
@@ -391,7 +395,7 @@
       turnMouse: '좌우로 이동', climbMouse: '위아래로 이동', boostMouse: '오른쪽 버튼',
       turnTouch: '좌우로 끌기', climbTouch: '위아래로 끌기', boostTouch: '가속 버튼',
       pauseMouse: 'Esc', pauseTouch: '톱니바퀴',
-      loading: '불러오는 중…', start: '이륙하기', pick: '지역 고르기', pickTitle: '어디에서 날까요?', nextPlace: '다음 지역', lastPlace: '이전 지역',
+      loading: '불러오는 중…', start: '이륙하기', pick: '지역 고르기', pickTitle: '어디에서 날까요?', stamps: (n, all) => n < all ? `도장 ${n}/${all}` : '🌍 세계 일주 완성!', stamped: '✓ 도장을 받은 곳', stampHow: '별을 하나 모으면 도장을 받아요', newStamp: (place, n, all) => n < all ? `✓ ${place} 도장! ${n}/${all}` : '🌍 세계 일주 완성!', nextPlace: '다음 지역', lastPlace: '이전 지역',
       share: '친구에게 자랑하기', copied: '복사했어요! 붙여넣어 보내세요', notCopied: '복사하지 못했어요',
       brag: (found, kills, place) => `나는 3분 동안 별 ${found}개${kills ? `, 격추 ${kills}대` : ''}!${place ? ` 이번 주 랭킹 ${place}위!` : ''} 이길 수 있어?`,
       winTitle: '비행 끝!', again: '다시 비행하기',
@@ -415,7 +419,7 @@
       turnMouse: 'Move left, right', climbMouse: 'Move up, down', boostMouse: 'Right button',
       turnTouch: 'Drag left, right', climbTouch: 'Drag up, down', boostTouch: 'Boost button',
       pauseMouse: 'Esc', pauseTouch: 'Gear button',
-      loading: 'Loading…', start: 'Take off', pick: 'Choose a place', pickTitle: 'Where do you want to fly?', nextPlace: 'Next place', lastPlace: 'Previous place',
+      loading: 'Loading…', start: 'Take off', pick: 'Choose a place', pickTitle: 'Where to?', stamps: (n, all) => n < all ? `Stamps ${n}/${all}` : '🌍 All around the world!', stamped: '✓ Stamp collected', stampHow: 'Collect one star here for its stamp', newStamp: (place, n, all) => n < all ? `✓ ${place} stamp! ${n}/${all}` : '🌍 All around the world!', nextPlace: 'Next place', lastPlace: 'Previous place',
       share: 'Challenge a friend', copied: 'Copied! Paste it to a friend', notCopied: 'Could not copy',
       brag: (found, kills, place) => `I got ${found} star${found === 1 ? '' : 's'}${kills ? ` and ${kills} shot down` : ''} in 3 minutes!${place ? ` Number ${place} this week!` : ''} Can you beat me?`,
       winTitle: 'Time is up', again: 'Fly again',
@@ -1239,6 +1243,18 @@ function touchStar(star) {
       collect(star, no);
     });
 }
+// A stamp for every place where a star was found, by its English name: places can be added later. Kept on this device.
+let stamps = new Set();
+try { stamps = new Set(JSON.parse(localStorage.getItem('stamps'))); } catch {}
+const stampCount = () => REGIONS.filter(({ en }) => stamps.has(en[0])).length;
+function stampPlace() {
+  const { en, [lang]: [name] } = REGIONS[region];
+  if (stamps.has(en[0])) return;
+  stamps.add(en[0]);
+  try { localStorage.setItem('stamps', JSON.stringify([...stamps])); } catch {}
+  celebrate(TEXT[lang].newStamp(name, stampCount(), REGIONS.length), { small: true, buzz: [60, 60, 200] });
+  [659, 880].forEach((note, i) => tone(note, .3 + i * .12, .5));
+}
 function collect(star, no) {
   state.found++;
   showCount();
@@ -1246,6 +1262,7 @@ function collect(star, no) {
   starSound(step);
   celebrate(`★ ${state.found}`, { buzz: step === TOTAL ? [60, 60, 60, 60, 200] : 60 });
   if (star.no === no) hideStar(star, no + 1); // straight on to a new place
+  stampPlace();
   towardsGoal('stars');
 }
 let daily = { day: 0, streak: 0 }; // the last day a challenge was done, and how many days in a row
@@ -2583,7 +2600,11 @@ const globe = (() => {
     const { [lang]: [name, about], icon } = REGIONS[chosen];
     $('placeName').firstChild.textContent = `${icon} ${name}`;
     $('placeName').lastChild.textContent = about;
-    pins.forEach((pin, i) => { pin.setAttribute('aria-pressed', i === chosen); pin.title = pin.ariaLabel = REGIONS[i][lang][0]; });
+    pins.forEach((pin, i) => { pin.setAttribute('aria-pressed', i === chosen); const got = stamps.has(REGIONS[i].en[0]); pin.classList.toggle('stamped', got); pin.title = pin.ariaLabel = REGIONS[i][lang][0] + (got ? ' ✓' : ''); });
+    const got = stamps.has(REGIONS[chosen].en[0]);
+    $('stamps').textContent = TEXT[lang].stamps(stampCount(), REGIONS.length);
+    $('stamp').textContent = TEXT[lang][got ? 'stamped' : 'stampHow'];
+    $('stamp').classList.toggle('done', got);
   }
   function pick(i) {
     chosen = (i + REGIONS.length) % REGIONS.length;
@@ -2660,7 +2681,7 @@ function selfTest() {
   }
   const check = (ok, what) => { if (!ok) throw new Error('Self-test failed: ' + what); };
   const savedRanks = ranks;
-  const savedDaily = daily, savedGoal = localStorage.getItem('daily');
+  const savedDaily = daily, savedGoal = localStorage.getItem('daily'), savedStamps = localStorage.getItem('stamps');
   daily = { day: goal.day, streak: 1 }; // done already, to stay out of the other checks
   const savedRegion = region;
   setRegion(0);
@@ -2852,6 +2873,16 @@ function selfTest() {
   setRegion(0);
   daily = savedDaily;
   if (savedGoal) localStorage.setItem('daily', savedGoal); else localStorage.removeItem('daily');
+  stamps = new Set();
+  collect(stars[0], stars[0].no);
+  collect(stars[0], stars[0].no);
+  check(stampCount() === 1 && stamps.has(REGIONS[region].en[0]) && localStorage.getItem('stamps') === JSON.stringify([REGIONS[region].en[0]]), 'a place gives its stamp once');
+  stamps = new Set(REGIONS.map(({ en }) => en[0]));
+  globe.show();
+  check($('stamps').textContent === TEXT[lang].newStamp('', REGIONS.length, REGIONS.length) && document.querySelectorAll('.pin.stamped').length === REGIONS.length, 'all stamps make a trip around the world');
+  if (savedStamps) localStorage.setItem('stamps', savedStamps); else localStorage.removeItem('stamps');
+  try { stamps = new Set(JSON.parse(savedStamps)); } catch { stamps = new Set(); }
+  globe.show();
   play();
   check(['ko', 'en'].every(l => /18.*3.*5/.test(TEXT[l].brag(18, 3, 5)) && !/0/.test(TEXT[l].brag(18, 0, 0))), 'the words for a friend tell stars, planes and place, but no zeros');
   check(langFor('Asia/Seoul', 'en-US') === 'ko' && langFor('America/New_York', 'ko-KR') === 'ko' && langFor('Asia/Tokyo', 'ja-JP') === 'en' && langFor(undefined, undefined) === 'en', 'Korean in Korea and for those who read it, English elsewhere');
