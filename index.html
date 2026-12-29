@@ -30,7 +30,6 @@
   #sound:not(.off) .mute, #sound.off .waves { display: none; }
   #clock { top: 20px; right: 78px; height: 48px; } /* left of the gear */
   #gear svg { display: block; fill: none; stroke: currentColor; stroke-width: 3; }
-  #control { margin-bottom: 10px; }
   #quit { margin-top: 10px; }
   #extras { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
   #extras button { width: 100%; }
@@ -72,9 +71,6 @@
     max-height: calc(var(--screen) - 20px - var(--gap)); overflow: auto; background: rgb(18 24 58 / .88); border-radius: 12px; padding: 24px 32px; scrollbar-width: thin; scrollbar-color: rgb(255 243 226 / .4) transparent; outline: none; }
   h1 { font-size: clamp(34px, 6vw, 46px); line-height: 1.15; margin: 0 0 14px; font-weight: 600; text-wrap: balance; }
   p { margin: 0 0 16px; text-wrap: balance; }
-  fieldset { border: 0; padding: 0; margin: 0 0 16px; display: flex; flex-wrap: wrap; gap: 4px 12px; }
-  fieldset label + label { margin-left: 8px; }
-  legend { float: left; padding: 0; } /* floated so it sits in the flex row */
   label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
   input { width: 18px; height: 18px; margin: 0; accent-color: var(--star); }
   .panel { --label: 6.4em; }
@@ -82,7 +78,7 @@
   .options { margin: 0 0 16px; }
   .options label, .options output { min-height: 28px; }
   .options label { gap: 12px; }
-  .options span, legend, [data-control]:not([data-control=touch]) dt { flex: none; width: var(--label); } /* one column edge down the whole panel */
+  .options span, [data-control]:not([data-control=touch]) dt { flex: none; width: var(--label); } /* one column edge down the whole panel */
   .options input[type=range] { flex: 1; min-width: 0; }
   .options output { width: 3em; text-align: right; font-variant-numeric: tabular-nums; }
   .options.hud { --label: 5.4em; z-index: 1; width: 300px; max-height: calc(var(--screen) - 98px); overflow: auto; pointer-events: auto; top: 78px; right: 20px; margin: 0; padding: 16px; }
@@ -94,7 +90,7 @@
   dd { margin: 0; }
   /* A soft, thick key: lit from above, with a darker lower edge. Yellow is for the main step, navy for the rest. */
   button { --top: #ffeb9c; --low: #ffd04f; --edge: #cf9226; font: inherit; font-size: 18px; font-weight: 600; color: var(--ink); background: linear-gradient(var(--top), var(--low)) border-box; border: 0 solid var(--edge); border-bottom-width: 4px; border-radius: 12px; height: 48px; padding: 0 16px; white-space: nowrap; cursor: pointer; }
-  #start, #control, #quit { width: 100%; }
+  #start, #quit { width: 100%; }
   button:hover { --top: #fff3c2; --low: #ffdb70; }
   :is(.quiet, #askNo, #home, #resetRanks, #sound, #lang, #quit) { --top: #4a548f; --low: #38417a; --edge: #20275a; color: var(--cream); }
   :is(.quiet, #askNo, #home, #resetRanks, #sound, #lang, #quit):hover { --top: #5963a3; --low: #444e8c; }
@@ -127,7 +123,7 @@
   #start { position: sticky; bottom: -24px; }
   #settings:not([hidden]) ~ #hud :is(#boost, #fire) { display: none; }
   /* Start screen: phones get the gear, others have the settings in the panel. */
-  [data-mode=start]:not([data-control=touch]) :is(#gear, #settings), [data-mode=start] #control, body:not([data-mode=play]) #quit { display: none; }
+  [data-mode=start]:not([data-control=touch]) :is(#gear, #settings), body:not([data-mode=play]) #quit { display: none; }
   body:not([data-mode=play]) #settings { background: var(--ink); box-shadow: 0 0 0 1px rgb(255 243 226 / .5); }
   @media (max-width: 500px) {
     #tally { width: 154px; padding: 10px 12px; }
@@ -199,7 +195,6 @@
   <button id="gear" data-label="settings" aria-expanded="false" aria-controls="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="9" stroke-dasharray="3.534"/></svg></button>
 </div>
 <div id="settings" class="options hud" hidden>
-  <button id="control" data-t="useMouse"></button>
   <label><span data-t="musicVolume"></span><input type="range" class="volume" data-bus="music" min="0" max="100" step="10"><output></output></label>
   <label><span data-t="effectsVolume"></span><input type="range" class="volume" data-bus="effects" min="0" max="100" step="10"><output></output></label>
   <label><span data-t="engineVolume"></span><input type="range" class="volume" data-bus="engine" min="0" max="100" step="10"><output></output></label>
@@ -242,11 +237,6 @@
   <p id="intro" data-t="intro"></p>
   <label id="nameRow"><span data-t="name"></span><input id="name" maxlength="10" autocomplete="off" spellcheck="false"></label>
   <p class="best"><span id="best"></span><button id="showRanks" class="quiet" data-t="ranking"></button></p>
-  <fieldset id="controlSet">
-    <legend data-t="controls"></legend>
-    <label><input type="radio" name="control" value="mouse"><span data-t="mouse"></span></label>
-    <label><input type="radio" name="control" value="touch"><span data-t="touch"></span></label>
-  </fieldset>
   <div class="options" id="startOptions">
     <div id="extras">
       <button id="sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 4V5L7 9Z"/><path class="waves" d="M16 9a4 4 0 0 1 0 6M18.5 6a8 8 0 0 1 0 12"/><path class="mute" d="m16 9 6 6m0-6-6 6"/></svg></button>
@@ -283,7 +273,7 @@
       turn: '좌우 회전',
       climb: '상승, 하강',
       boost: '가속, 연료 사용', ammo: '총알', health: '체력', fire: '총알 발사', fireButton: '발사', fireMouse: '왼쪽 버튼', fireTouch: '발사 버튼', reloaded: '총알 가득!', locked: name => name ? `⚠ ${name}님이 조준 중!` : '⚠ 적이 조준 중! 피하세요', noAmmo: '분홍색 고리를 지나면 총알이 찹니다', downed: '격추!', shotDown: '다시 출발! −10초', kills: n => ` 적 비행기 ${n}대를 격추했습니다.`, fuel: '연료', refuelled: '연료 가득!', empty: '청록색 고리를 지나면 연료가 찹니다', pause: '잠시 멈춤, 설정',
-      controls: '조작 방식', musicVolume: '음악 음량', effectsVolume: '효과음 음량', engineVolume: '엔진 음량', mouse: '마우스', useMouse: '마우스로 조작', quit: '처음 화면으로', quitTitle: '하던 판을 끝낼까요?', quitText: '지금까지 모은 별은 랭킹에 남지 않습니다.', cancel: '취소', touch: '터치', useTouch: '터치로 조작', boostButton: '가속', settings: '설정',
+      musicVolume: '음악 음량', effectsVolume: '효과음 음량', engineVolume: '엔진 음량', quit: '처음 화면으로', quitTitle: '하던 판을 끝낼까요?', quitText: '지금까지 모은 별은 랭킹에 남지 않습니다.', cancel: '취소', boostButton: '가속', settings: '설정',
       turnMouse: '좌우로 이동', climbMouse: '위아래로 이동', boostMouse: '오른쪽 버튼',
       turnTouch: '좌우로 끌기', climbTouch: '위아래로 끌기', boostTouch: '가속 버튼',
       pauseMouse: 'Esc', pauseTouch: '톱니바퀴',
@@ -302,7 +292,7 @@
       turn: 'Turn',
       climb: 'Climb and dive',
       boost: 'Go faster, uses fuel', ammo: 'Ammo', health: 'Health', fire: 'Shoot', fireButton: 'Fire', fireMouse: 'Left button', fireTouch: 'Fire button', reloaded: 'Reloaded!', locked: name => name ? `⚠ ${name} is aiming at you!` : '⚠ Enemy lock! Turn away', noAmmo: 'Fly through a pink ring to reload', downed: 'Got one!', shotDown: 'Try again! −10 s', kills: n => ` You shot down ${n} enemy plane${n > 1 ? 's' : ''}.`, fuel: 'Fuel', refuelled: 'Full tank!', empty: 'Fly through a teal ring to refuel', pause: 'Pause and settings',
-      controls: 'Controls', musicVolume: 'Music volume', effectsVolume: 'Effects volume', engineVolume: 'Engine volume', mouse: 'Mouse', useMouse: 'Use mouse', quit: 'Back to start', quitTitle: 'End this round?', quitText: 'The stars you collected will not be ranked.', cancel: 'Cancel', touch: 'Touch', useTouch: 'Use touch', boostButton: 'Boost', settings: 'Settings',
+      musicVolume: 'Music volume', effectsVolume: 'Effects volume', engineVolume: 'Engine volume', quit: 'Back to start', quitTitle: 'End this round?', quitText: 'The stars you collected will not be ranked.', cancel: 'Cancel', boostButton: 'Boost', settings: 'Settings',
       turnMouse: 'Move left, right', climbMouse: 'Move up, down', boostMouse: 'Right button',
       turnTouch: 'Drag left, right', climbTouch: 'Drag up, down', boostTouch: 'Boost button',
       pauseMouse: 'Esc', pauseTouch: 'Gear button',
@@ -1562,26 +1552,22 @@ $('fire').addEventListener('pointerdown', () => { aim.fire = true; });
 addEventListener('touchstart', () => {}, { passive: true }); // iPhones show :active only on pages that listen for touches
 for (const id of ['boost', 'fire']) $(id).addEventListener('contextmenu', e => e.preventDefault()); // long press
 
-// Offer only what the device has: a phone has no mouse, a desktop has no touch screen.
-const hasTouch = navigator.maxTouchPoints > 0, hasMouse = !hasTouch || matchMedia('(any-pointer: fine)').matches;
-const controls = [...(hasMouse ? ['mouse'] : []), ...(hasTouch ? ['touch'] : [])];
-const nextControl = () => controls[(controls.indexOf(control) + 1) % controls.length];
 const named = (prefix, name) => prefix + name[0].toUpperCase() + name.slice(1); // turn + mouse = turnMouse
-const radios = document.querySelectorAll('input[name=control]');
-radios.forEach(radio => radio.parentElement.hidden = !controls.includes(radio.value));
-$('controlSet').hidden = $('control').hidden = controls.length === 1;
 function setControl(next) {
   control = next;
   releaseInput();
   document.body.dataset.control = control;
   placeExtras();
-  radios.forEach(radio => radio.checked = radio.value === control);
   for (const action of ['turn', 'climb', 'fire', 'boost', 'pause']) setText(action + 'How', named(action, control));
-  setText('control', named('use', nextControl()));
   showPaused();
-  try { localStorage.setItem('steer', control); } catch {}
 }
-radios.forEach(radio => radio.onchange = () => setControl(radio.value));
+// Nothing to choose: whatever is used last steers.
+addEventListener('click', e => { // on click, not on touch: the panel changes with the control, and a button must not move away under the finger
+  if (e.pointerType === 'touch' && control !== 'touch') setControl('touch');
+});
+addEventListener('pointermove', e => {
+  if (e.pointerType === 'mouse' && control !== 'mouse' && stickId === null && (e.movementX || e.movementY)) setControl('mouse');
+});
 const paused = () => state.mode === 'play' && !$('settings').hidden;
 function showPaused() {
   if (paused()) $('hint').textContent = TEXT[lang][control === 'touch' ? 'pausedTouch' : 'paused']; // update() writes the hint again after the pause
@@ -1594,7 +1580,6 @@ $('gear').onclick = () => {
   showPaused();
   if (state.mode === 'play' && !paused()) $('gear').blur(); // a stray Space must not press this
 };
-$('control').onclick = () => setControl(nextControl());
 function toStart() {
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   if (!$('settings').hidden) $('gear').click();
@@ -1613,12 +1598,8 @@ function placeExtras() { // sound and language go where the settings are: spread
   const home = $(state.mode === 'start' && control !== 'touch' ? 'startOptions' : 'settings');
   if ($('extras').parentElement !== home) home.prepend($('extras'));
 }
-let savedControl;
-try {
-  savedControl = localStorage.getItem('steer'); // not the older 'control': it was saved without a choice, when the keyboard was the default
-} catch {}
-// Some phones with a pen report a mouse too, so go by the main pointer.
-setControl(controls.includes(savedControl) ? savedControl : matchMedia('(pointer: coarse)').matches && hasTouch ? 'touch' : controls[0]);
+// Some phones report a mouse too, so go by the main pointer.
+setControl(matchMedia('(pointer: coarse)').matches ? 'touch' : 'mouse');
 function resize() { // also runs on every change of mode
   document.body.dataset.mode = state.mode;
   placeExtras();
@@ -1885,6 +1866,14 @@ function selfTest() {
   setControl('mouse');
   renderer.domElement.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 9, pointerType: 'touch', bubbles: true }));
   check(control === 'touch' && !$('stick').hidden, 'a finger takes over from the mouse');
+  const slide = () => dispatchEvent(new PointerEvent('pointermove', { pointerType: 'mouse', movementX: 5 }));
+  slide();
+  check(control === 'touch', 'a mouse does not interrupt a finger');
+  touch('pointerup', renderer.domElement, 9, 0, 0);
+  slide();
+  check(control === 'mouse', 'a mouse takes over from the finger');
+  $('hint').dispatchEvent(new PointerEvent('click', { pointerType: 'touch', bubbles: true }));
+  check(control === 'touch', 'a tap on the screen means touch');
   setControl(chosen);
   check(Object.keys(TEXT.ko).join() === Object.keys(TEXT.en).join(), 'both languages have every text');
   console.log('Self-test passed');
