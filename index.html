@@ -24,6 +24,10 @@
   #place { font-size: 14px; font-weight: 600; color: var(--star); }
   #others { margin-top: 6px; font-size: 14px; font-weight: 600; color: #8fdcff; }
   #others:empty { display: none; }
+  #crew { list-style: none; margin: 2px -8px 0; padding: 0; font-size: 14px; line-height: 20px; }
+  #crew li { display: flex; justify-content: space-between; gap: 8px; padding: 0 8px; border-radius: 6px; white-space: nowrap; }
+  #crew li :first-child { overflow: hidden; text-overflow: ellipsis; }
+  #crew .me { background: rgb(255 217 94 / .22); color: var(--star); font-weight: 600; }
   #bar { position: fixed; z-index: 1; top: 20px; right: 20px; display: flex; gap: 10px; }
   #gear { width: 48px; padding: 0 12px; }
   #sound svg { display: block; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -141,7 +145,8 @@
     #clock { padding-inline: 12px; }
     #warn { bottom: 20px; text-align: center; text-wrap: balance; }
     #warn:not([hidden]) + #hint { display: none; } /* no room for both under the buttons */
-    #pop { top: 172px; }
+    #pop { top: 268px; }
+    #settings:not([hidden]) ~ #hud :is(#others, #crew) { display: none; }
     .options.hud { left: 20px; width: auto; }
     [data-mode=play] .options.hud { top: 172px; max-height: calc(var(--screen) - 192px); }
   }
@@ -209,6 +214,7 @@
       <span data-t="health"></span><span id="hearts"></span>
     </div>
     <div id="others"></div>
+    <ol id="crew"></ol>
   </div>
   <div id="clock" class="hud"></div>
   <div id="pop" aria-hidden="true"></div>
@@ -870,7 +876,7 @@ const writeBot = bot => bot.tag.write(`🤖 ${bot.name}  ★ ${bot.found}`);
 function resetBots() {
   const names = [...BOT_NAMES];
   bots.forEach((bot, i) => {
-    Object.assign(bot, { name: names.splice(Math.floor(Math.random() * names.length), 1)[0], found: 0, back: botsIn + i * 2 });
+    Object.assign(bot, { name: names.splice(Math.floor(Math.random() * names.length), 1)[0], found: 0, here: false, back: botsIn + i * 2 });
     bot.body.visible = bot.tag.visible = bot.aims = false;
     writeBot(bot);
   });
@@ -879,13 +885,14 @@ function placeBot(bot) { // comes in from the edge, like a player who takes off
   const a = Math.random() * Math.PI * 2;
   bot.body.position.set(Math.sin(a) * 600, 90, Math.cos(a) * 600);
   Object.assign(bot, { yaw: a, pitch: 0, roll: 0, health: FOE_HEALTH, gun: 0, star: null, prey: null, rest: 0, speed: BOT_SPEED, felt: FOE_HEALTH, notice: 1, dodge: 0, breath: 0, shield: 0, mood: 10 + Math.random() * 15 });
-  bot.body.visible = bot.tag.visible = true;
+  bot.body.visible = bot.tag.visible = bot.here = true; // here: also while shot down for a moment
   showCount();
 }
 function takeStar(bot, star) {
   const { no } = star, got = () => {
     bot.found++;
     writeBot(bot);
+    showCount();
     bot.rest = 6 + Math.random() * 8; // cruises for a while, or it would outdo every human
     randomSpot(bot.wander ??= new THREE.Vector3());
     if (star.no === no) hideStar(star, no + 1);
@@ -917,8 +924,8 @@ function watchOut(bot, dt) {
 }
 function moveBots(dt, playing) {
   if (!playing || [...flyers.values()].some(({ body }) => body.visible)) {
-    if (!bots.some(({ body }) => body.visible)) return;
-    for (const bot of bots) { bot.body.visible = bot.tag.visible = bot.aims = false; bot.back = state.time + 5; }
+    if (!bots.some(bot => bot.here)) return;
+    for (const bot of bots) { bot.body.visible = bot.tag.visible = bot.aims = bot.here = false; bot.back = state.time + 5; }
     return showCount();
   }
   for (const bot of bots) {
@@ -1283,9 +1290,25 @@ function showCount() {
   // The place this round would take among the others if it ended now; as in the ranking, a tie goes to the earlier round.
   const me = myName(), here = [...flyers.values()].filter(flyer => flyer.body.visible);
   const ahead = new Set([...(board ?? ranks), ...here].filter(row => row.name !== me && (row.found > state.found || row.found === state.found && row.kills >= state.kills)).map(row => row.name)).size;
-  const ai = bots.filter(bot => bot.body.visible).length;
-  $('others').textContent = here.length ? TEXT[lang].others(here.length) : ai ? TEXT[lang].bots(ai) : '';
+  const ai = bots.filter(bot => bot.here);
+  $('others').textContent = here.length ? TEXT[lang].others(here.length) : ai.length ? TEXT[lang].bots(ai.length) : '';
+  showCrew(me, here.length ? here : ai);
   $('place').textContent = state.found ? TEXT[lang].place(ahead + 1, RANKS) : ''; // no stars, no place
+}
+function showCrew(name, others) { // everyone in the sky, most stars first; four rows at most, and always your own
+  const mine = { name, found: state.found };
+  const rows = others.length ? [mine, ...others].sort((a, b) => b.found - a.found) : [];
+  if (rows.indexOf(mine) > 3) rows[3] = mine;
+  $('crew').replaceChildren(...rows.slice(0, 4).map(row => {
+    const item = document.createElement('li');
+    item.classList.toggle('me', row === mine);
+    item.append(...[(bots.includes(row) ? '🤖 ' : '') + row.name, '★ ' + row.found].map(text => {
+      const cell = document.createElement('span');
+      cell.textContent = text;
+      return cell;
+    }));
+    return item;
+  }));
 }
 // The best round of each name on this device: { name, found, kills }, best first.
 const RANKS = 100, REFRESH = 20; // rows kept and shown; seconds between looks at the online ranking in flight
@@ -1598,8 +1621,8 @@ function placeExtras() { // sound and language go where the settings are: spread
   const home = $(state.mode === 'start' && control !== 'touch' ? 'startOptions' : 'settings');
   if ($('extras').parentElement !== home) home.prepend($('extras'));
 }
-// Some phones report a mouse too, so go by the main pointer.
-setControl(matchMedia('(pointer: coarse)').matches ? 'touch' : 'mouse');
+// Some phones report a mouse as their main pointer, so a phone is also known by its name.
+setControl(matchMedia('(pointer: coarse)').matches || /Android|iPhone|iPad/.test(navigator.userAgent) ? 'touch' : 'mouse');
 function resize() { // also runs on every change of mode
   document.body.dataset.mode = state.mode;
   placeExtras();
@@ -1749,6 +1772,10 @@ function selfTest() {
     for (const { body: { visible, position: p } } of bots) check(!visible || p.y > groundAt(p.x, p.z) + 7 && Math.hypot(p.x, p.z) < EDGE + 100, 'AI pilots stay in the game');
   }
   check(bots.every(bot => bot.body.visible) && bots.reduce((sum, bot) => sum + bot.found, 0) > 3 && state.found === 0 && $('others').textContent === TEXT[lang].bots(3), 'AI pilots collect stars of their own');
+  const crew = () => [...$('crew').children].map(row => Number(row.lastChild.textContent.slice(2)));
+  check(crew().join() === [0, ...bots.map(bot => bot.found)].sort((a, b) => b - a).join() && $('crew').querySelectorAll('.me').length === 1, 'the stars of everyone in the sky, most first');
+  showCrew('me', [5, 9, 7, 8, 6].map(found => ({ name: 'x', found })));
+  check(crew().join() === '9,8,7,0' && $('crew').lastChild.className === 'me', 'your own row is always shown');
   const [bot] = bots;
   plane.position.set(0, 200, 600);
   bot.body.position.set(0, 200, 720);
@@ -1787,7 +1814,7 @@ function selfTest() {
   check(flyers.size === 1 && !friend.body.visible && state.health === HEALTH && state.kills === 0, 'an old, broken or own row does nothing');
   const tell = (t, more) => hear({ path: '/a', data: row(t, { hits: { mine: 4 }, downs: { mine: 2 }, ...more }) });
   tell(1200);
-  check(friend.body.visible && $('others').textContent === TEXT[lang].others(1), 'a plane shows once it moves');
+  check(friend.body.visible && $('others').textContent === TEXT[lang].others(1) && $('crew').textContent.includes('friend★ 3'), 'a plane shows once it moves');
   placeBot(bot);
   moveBots(.01, true);
   check(!bot.body.visible && $('others').textContent === TEXT[lang].others(1), 'AI pilots make way for a player');
@@ -1815,7 +1842,7 @@ function selfTest() {
   moveBullets(.2, true);
   check(link.hits.a === 1, 'a bullet hits another player');
   for (let i = 0; i < SILENT + 1; i++) moveFlyers(1);
-  check(!friend.body.visible && !$('others').textContent, 'a silent plane is hidden');
+  check(!friend.body.visible && !$('others').textContent && !$('crew').children.length, 'a silent plane is hidden');
   hear({ path: '/a', data: null });
   check(!flyers.size, 'a player leaves');
   link = null;
