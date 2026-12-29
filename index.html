@@ -628,7 +628,27 @@ try {
   fail('noWebgl');
   throw e;
 }
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+// A device that cannot keep up draws fewer pixels: the picture gets softer, the flight smooth. A new visit starts sharp again.
+const smooth = { steps: [1, .75, .55, .4].filter(k => k === 1 || k * Math.min(devicePixelRatio, 2) >= .7), step: 0, times: [], from: 0, before: 0, done: false };
+function setSharpness(step) {
+  smooth.step = step;
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2) * smooth.steps[step]);
+}
+setSharpness(0);
+function keepSmooth(ms) { // gets the time every frame of a flight took
+  const { steps, step, times } = smooth;
+  if (smooth.done || ms > 500) return void (times.length = 0); // that long: the page was away
+  if (times.push(ms) < 45 || times.reduce((sum, t) => sum + t) < 1500) return;
+  const most = times.sort((a, b) => a - b).slice(0, times.length * .9), usual = most.reduce((sum, t) => sum + t) / most.length; // without the odd hiccup
+  times.length = 0;
+  const slow = usual > 21; // under 48 frames a second
+  if (slow && !smooth.before) Object.assign(smooth, { before: usual, from: step });
+  if (step === steps.length - 1) {
+    if (smooth.before && usual > smooth.before * .85) setSharpness(smooth.from); // no use, as with a battery saver that allows only 30: then rather sharp
+    smooth.done = true;
+  } else if (slow) setSharpness(step + 1);
+  else smooth.before = 0;
+}
 document.body.prepend(renderer.domElement);
 
 const scene = new THREE.Scene();
@@ -2509,6 +2529,18 @@ $('go').onclick = () => {
 
 // Open index.html#test to run these checks; results go to the console.
 function selfTest() {
+  { // sharpness: work takes `work` ms in full, of which `fixed` do not depend on the pixels
+    const kept = { ...smooth, times: [] }, fly = (work, fixed = 0) => {
+      Object.assign(smooth, { steps: [1, .75, .55, .4], times: [], from: 0, before: 0, done: false });
+      setSharpness(0);
+      for (let i = 0; i < 900; i++) keepSmooth(i % 40 ? Math.max(16.7, fixed + (work - fixed) * smooth.steps[smooth.step] ** 2) : 120);
+      return smooth.step;
+    };
+    const steps = [fly(12), fly(30), fly(60), fly(150), fly(33, 33)];
+    Object.assign(smooth, kept);
+    setSharpness(kept.step);
+    if (String(steps) !== '0,1,2,3,0') throw new Error('Self-test failed: sharpness ' + steps);
+  }
   const check = (ok, what) => { if (!ok) throw new Error('Self-test failed: ' + what); };
   const savedRanks = ranks;
   const savedDaily = daily, savedGoal = localStorage.getItem('daily');
@@ -2890,13 +2922,15 @@ fetch(location.pathname + location.search, { cache: 'no-cache' }).then(({ ok, he
   sessionStorage.setItem('newest', newest);
   location.reload();
 }).catch(() => {}); // opened as a file, or offline
-if (location.hash === '#test') { window.game = { REGIONS, setRegion, globe, heightAt, teach: () => { guided = false; guideStep = 0; }, SKINS, boards, bots, hideStar, flyers, link: () => link, rings, foes, bullets, placeFoe, shoot, getHit, setSky, SKIES, sound: () => ({ audio, bus, volume }), state, plane, stars, camera, update, heightAt, render: () => renderer.render(scene, camera) }; selfTest(); }
+if (location.hash === '#test') { window.game = { smooth, renderer, REGIONS, setRegion, globe, heightAt, teach: () => { guided = false; guideStep = 0; }, SKINS, boards, bots, hideStar, flyers, link: () => link, rings, foes, bullets, placeFoe, shoot, getHit, setSky, SKIES, sound: () => ({ audio, bus, volume }), state, plane, stars, camera, update, heightAt, render: () => renderer.render(scene, camera) }; selfTest(); }
 
 let last = performance.now();
 renderer.setAnimationLoop(now => {
   const dt = clamp((now - last) / 1000, 0, .05);
   if (state.mode === 'globe') globe.draw(dt);
   else runAds(Date.now());
+  if (state.mode === 'play' && !paused()) keepSmooth(now - last);
+  else smooth.times.length = 0;
   if (state.mode !== 'globe' && !paused()) update(dt, readInput()); // capped so returning to the tab does not teleport the plane
   last = now;
   engineSound();
