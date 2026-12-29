@@ -42,6 +42,7 @@
   #boost { position: fixed; right: 24px; bottom: 104px; width: 92px; height: 92px; padding: 0; border-radius: 50%; opacity: .85; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
   #stick { position: fixed; width: 120px; height: 120px; margin: -60px 0 0 -60px; border: 2px solid rgb(255 243 226 / .6); border-radius: 50%; pointer-events: none; }
   #knob { position: absolute; left: 34px; top: 34px; width: 48px; height: 48px; border-radius: 50%; background: rgb(255 243 226 / .75); }
+  #pop { position: fixed; top: 24%; left: 0; right: 0; text-align: center; font-size: 52px; font-weight: 600; line-height: 1; color: var(--star); text-shadow: 0 2px 12px var(--ink), 0 0 3px var(--ink); opacity: 0; pointer-events: none; }
   #finder svg { flex: none; width: 30px; fill: var(--star); }
 
   .panel { --gap: clamp(20px, 5vh, 60px); position: fixed; --side: clamp(20px, 7vw, 110px); left: var(--side); bottom: var(--gap); width: min(430px, calc(100vw - 2 * var(--side)));
@@ -149,6 +150,7 @@
     <span id="count" aria-live="polite"></span>
   </div>
   <div id="clock" class="hud"></div>
+  <div id="pop" aria-hidden="true"></div>
   <button id="boost" data-t="boostButton"></button>
   <div id="stick" hidden><div id="knob"></div></div>
   <div id="finder" class="hud">
@@ -438,6 +440,38 @@ const stars = Array.from({ length: TOTAL }, () => {
   return star;
 });
 
+// Sparks for a found star. They travel with the plane, which would otherwise be past them at once.
+const sparks = (() => {
+  const pts = [], v = new THREE.Vector3();
+  for (let i = 0; i < 60; i++) pts.push(...v.randomDirection().multiplyScalar(lerp(.4, 1, Math.random())));
+  const geo = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+  const { map } = glowSprite('#fff', 1).material;
+  return new THREE.Points(geo, new THREE.PointsMaterial({ map, color: '#ffd95e', size: 2.6, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+})();
+sparks.frustumCulled = false;
+sparks.visible = false;
+scene.add(sparks);
+let sparkAge = 1; // 0 when a star is found, 1 when the sparks are gone
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+function celebrate() {
+  sparkAge = 0;
+  $('pop').textContent = `★ ${state.found}/${TOTAL}`;
+  $('pop').animate([
+    { opacity: 0, transform: calm.matches ? 'none' : 'scale(.4)' },
+    { opacity: 1, transform: calm.matches ? 'none' : 'scale(1.15)', offset: .15 },
+    { opacity: 1, transform: 'none', offset: .65 },
+    { opacity: 0, transform: calm.matches ? 'none' : 'translateY(-30px)' },
+  ], 1200);
+  navigator.vibrate?.(state.found === TOTAL ? [60, 60, 60, 60, 200] : 60); // iPhones have no vibration
+}
+function moveSparks(dt) {
+  sparkAge = Math.min(1, sparkAge + dt / .9);
+  sparks.visible = sparkAge < 1 && !calm.matches;
+  sparks.position.copy(plane.position);
+  sparks.scale.setScalar(2 + 14 * (1 - (1 - sparkAge) ** 3));
+  sparks.material.opacity = 1 - sparkAge;
+}
+
 function isHollow(x, z) {
   let around = 0;
   for (let i = 0; i < 8; i++) around += groundAt(x + Math.cos(i * Math.PI / 4) * 65, z + Math.sin(i * Math.PI / 4) * 65) / 8;
@@ -623,6 +657,7 @@ function reset() {
   camera.position.set(0, 82, 620);
   hideStars();
   showCount();
+  sparkAge = 1;
 }
 function showCount() {
   $('count').textContent = TEXT[lang].count(state.found, TOTAL);
@@ -731,9 +766,10 @@ function update(dt, input) {
     if (!star.visible) continue;
     star.rotation.y += dt * 1.6;
     const d = star.position.distanceTo(pos);
-    if (playing && d < PICKUP) { star.visible = false; state.found++; showCount(); starSound(state.found); }
+    if (playing && d < PICKUP) { star.visible = false; state.found++; showCount(); starSound(state.found); celebrate(); }
     else if (d < distance) { distance = d; nearest = star; }
   }
+  moveSparks(dt);
   if (!playing) return;
   state.time += dt;
   $('clock').textContent = clockText(state.time);
@@ -926,8 +962,11 @@ function selfTest() {
     plane.position.copy(star.position);
     update(.001, steer);
     check(state.found === i + 1, 'each star counts once');
+    check((sparks.visible || calm.matches) && $('pop').textContent.includes(`${i + 1}/${TOTAL}`), 'each star is celebrated');
   });
   check(state.mode === 'won' && !$('winPanel').hidden, 'last star wins');
+  update(1, steer);
+  check(!sparks.visible, 'sparks go out');
   $('gear').click();
   check(!$('settings').hidden && $('gear').offsetWidth > 0 && !paused(), 'settings open on the win screen');
   $('home').click();
