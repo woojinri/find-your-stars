@@ -25,7 +25,7 @@
   #others { margin-top: 6px; font-size: 14px; font-weight: 600; color: #8fdcff; }
   #others:empty { display: none; }
   #crew { list-style: none; margin: 2px -8px 0; padding: 0; font-size: 14px; line-height: 20px; }
-  #crew li { display: flex; justify-content: space-between; gap: 8px; padding: 0 8px; border-radius: 6px; white-space: nowrap; }
+  #crew li { display: grid; grid-template-columns: 1fr 2.6em 2.9em; gap: 6px; padding: 0 8px; border-radius: 6px; white-space: nowrap; }
   #crew li :first-child { overflow: hidden; text-overflow: ellipsis; }
   #crew .me { background: rgb(255 217 94 / .22); color: var(--star); font-weight: 600; }
   #bar { position: fixed; z-index: 1; top: 20px; right: 20px; display: flex; gap: 10px; }
@@ -47,7 +47,8 @@
   #hint:empty { display: none; }
   #warn { bottom: 84px; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 40px); font-weight: 600; background: rgb(190 32 32 / .88); }
   #hurt.warn { opacity: .3; animation: alarm .5s ease-in-out infinite alternate; }
-  #settings:not([hidden]) ~ #hud :is(#warn, #hurt) { display: none; }
+  #settings:not([hidden]) ~ #hud :is(#warn, #hurt, #threat) { display: none; }
+  #threat { position: fixed; left: -18px; top: -18px; width: 36px; height: 36px; pointer-events: none; fill: #ff4a3d; stroke: var(--cream); stroke-width: 2; stroke-linejoin: round; }
   @keyframes alarm { from { opacity: .1; } to { opacity: .5; } }
   @media (prefers-reduced-motion: reduce) { #hurt.warn { animation: none; } }
   #boost { position: fixed; right: 20px; bottom: 104px; width: 88px; height: 88px; padding: 0; border-radius: 50%; opacity: .9; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
@@ -130,7 +131,7 @@
   [data-mode=start]:not([data-control=touch]) :is(#gear, #settings), body:not([data-mode=play]) #quit { display: none; }
   body:not([data-mode=play]) #settings { background: var(--ink); box-shadow: 0 0 0 1px rgb(255 243 226 / .5); }
   @media (max-width: 500px) {
-    #tally { width: 154px; padding: 10px 12px; }
+    #tally { width: min(200px, calc(100vw - 166px)); padding: 10px 12px; } /* up to the clock */
     .panel { --side: 20px; --gap: 20px; max-height: calc(var(--screen) - 98px); padding: 20px; }
     #start { bottom: -20px; }
     dialog { padding: 20px; }
@@ -143,12 +144,16 @@
   }
   @media (max-width: 500px) and (min-height: 501px) { /* a phone held upright: tally, clock and gear in one row, the settings under them */
     #clock { padding-inline: 12px; }
-    #warn { bottom: 20px; text-align: center; text-wrap: balance; }
-    #warn:not([hidden]) + #hint { display: none; } /* no room for both under the buttons */
+    #warn { text-align: center; text-wrap: balance; }
     #pop { top: 268px; }
+    #crew { font-size: 13px; line-height: 17px; }
     #settings:not([hidden]) ~ #hud :is(#others, #crew) { display: none; }
     .options.hud { left: 20px; width: auto; }
     [data-mode=play] .options.hud { top: 172px; max-height: calc(var(--screen) - 192px); }
+  }
+  @media (max-width: 500px), (max-height: 500px) { /* a phone: no room for both */
+    #warn { bottom: 20px; }
+    #warn:not([hidden]) + #hint { display: none; }
   }
   @media (min-height: 501px) and (max-height: 760px) { /* a laptop: the settings are in the panel, and it still fits without scrolling */
     body:not([data-control=touch]) #startPanel { --gap: 20px; padding-block: 16px; }
@@ -159,6 +164,7 @@
   }
   @media (max-height: 500px) { /* a phone held sideways: one row of buttons on top, boost under the right thumb */
     #boost { bottom: 24px; }
+    #warn { bottom: 8px; padding-block: 4px; } /* leaves room for the arrow */
     #fire { bottom: 124px; }
     #pop { font-size: 48px; }
     #pop.small { font-size: 34px; }
@@ -222,6 +228,7 @@
   <button id="fire" data-t="fireButton"></button>
   <button id="boost" data-t="boostButton"></button>
   <div id="stick" hidden><div id="knob"></div></div>
+  <svg id="threat" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M12 2 22 21 12 16 2 21Z"/></svg>
   <div id="warn" class="hud" hidden></div>
   <div id="hint" class="hud"></div>
 </div>
@@ -724,7 +731,8 @@ function shoot(from, direction, speed, hostile, harmless = false) { // harmless:
   bullet.velocity.copy(direction).multiplyScalar(speed);
   bullet.lookAt(near.copy(from).addScaledVector(direction, 50));
   bullet.material.color.set(hostile ? '#ff5a4a' : '#fff2b0');
-  Object.assign(bullet, { hostile, harmless, life: 1.3, visible: true });
+  Object.assign(bullet, { hostile, harmless, life: 1.3, visible: true, by: null });
+  return bullet;
 }
 let aimedAt = null; // the plane in the player's sight
 function shootAhead(dt, fire) {
@@ -784,18 +792,22 @@ function moveFoes(dt, playing) {
     }
   }
 }
-let alarm = 0, beep = 0, locked = 0; // seconds the warning stays on, until the next beep, and since the lock began
+let alarm = 0, beep = 0, locked = 0, threat = null; // seconds the warning stays on, until the next beep, and since the lock began; who aims
 function warn(dt) {
   // Other players' games lock on in the same way as shootAhead does here, so their place and heading tell.
-  const flyer = state.shield < 2 && [...flyers.values()].find(({ body, yaw, pitch }) => body.visible && body.position.distanceTo(plane.position) < 320
-    && step3.subVectors(plane.position, body.position).angleTo(headingOf({ yaw, pitch })) < .22);
-  const bot = bots.find(bot => bot.body.visible && bot.aims);
-  if (flyer || bot || foes.some(foe => foe.body.visible && foe.aims)) {
+  const aiming = state.shield < 2 ? [...flyers.values()].filter(({ body, yaw, pitch }) => body.visible && body.position.distanceTo(plane.position) < 320
+    && step3.subVectors(plane.position, body.position).angleTo(headingOf({ yaw, pitch })) < .22) : [];
+  aiming.push(...[...bots, ...foes].filter(foe => foe.body.visible && foe.aims));
+  if (aiming.length) {
+    const far = ({ body }) => body.position.distanceTo(plane.position);
+    threat = aiming.reduce((a, b) => far(b) < far(a) ? b : a); // the nearest
     alarm = .6; // no flicker when the aim wavers
-    $('warn').textContent = TEXT[lang].locked((flyer || bot)?.name);
+    $('warn').textContent = TEXT[lang].locked(threat.name);
   } else alarm -= dt;
   const on = alarm > 0;
   $('warn').hidden = !on;
+  $('threat').toggleAttribute('hidden', !on);
+  if (on) pointAt(threat.body.position);
   locked = on ? locked + dt : 0;
   const alert = on && locked < 1.5; // flash and beep at the start only: a long chase would wear you out
   $('hurt').classList.toggle('warn', alert);
@@ -803,6 +815,11 @@ function warn(dt) {
   if (!alert || beep > 0) return;
   beep = .32;
   tone(1250, 0, .08, 1250, .14);
+}
+function pointAt({ x, z }) { // an arrow around your plane, as on a compass: up is ahead, down is behind
+  const at = near.copy(plane.position).project(camera), from = plane.position;
+  const left = Math.atan2(from.x - x, from.z - z) - state.yaw;
+  $('threat').style.transform = `translate(${(at.x + 1) / 2 * innerWidth}px, ${(1 - at.y) / 2 * innerHeight}px) rotate(${-left}rad) translateY(${-.21 * Math.min(innerWidth, innerHeight)}px)`;
 }
 function moveBullets(dt, playing) {
   for (const bullet of bullets) {
@@ -815,7 +832,10 @@ function moveBullets(dt, playing) {
     if (bullet.life <= 0 || !playing || bullet.position.y < groundAt(bullet.position.x, bullet.position.z)) bullet.visible = false;
     else if (bullet.harmless) continue;
     else if (bullet.hostile) {
-      if (state.shield <= 0 && hits(plane.position, 4)) { bullet.visible = false; getHit(); }
+      if (state.shield <= 0 && hits(plane.position, 4)) {
+        bullet.visible = false;
+        if (getHit() && bullet.by) { bullet.by.kills++; showCount(); }
+      }
     } else {
       const foe = [...foes, ...bots].find(({ body }) => body.visible && hits(body.position, 7));
       if (foe) { bullet.visible = false; hitFoe(foe); continue; }
@@ -840,7 +860,7 @@ function shotOneDown(at) {
   tone(200, 0, .6, 40, .6);
   celebrate(TEXT[lang].downed, { color: '#ffab5e', small: true, at });
 }
-function getHit(by) { // by: the id of the player who shot, if it was one
+function getHit(by) { // by: the id of the player who shot, if it was one; true when that was the last heart
   state.health--;
   state.shield = 1; // never two hits at once
   tone(240, 0, .2, 80, .5);
@@ -854,6 +874,7 @@ function getHit(by) { // by: the id of the player who shot, if it was one
   toRunway();
   tone(200, 0, .6, 40, .6);
   celebrate(TEXT[lang].shotDown, { color: '#ff9d86', size: 2.2, small: true, buzz: [100, 60, 200] });
+  return true;
 }
 function toRunway() {
   plane.position.set((Math.random() - .5) * 120, 75, 600); // apart from others who take off at the same moment
@@ -876,7 +897,7 @@ const writeBot = bot => bot.tag.write(`🤖 ${bot.name}  ★ ${bot.found}`);
 function resetBots() {
   const names = [...BOT_NAMES];
   bots.forEach((bot, i) => {
-    Object.assign(bot, { name: names.splice(Math.floor(Math.random() * names.length), 1)[0], found: 0, here: false, back: botsIn + i * 2 });
+    Object.assign(bot, { name: names.splice(Math.floor(Math.random() * names.length), 1)[0], found: 0, kills: 0, here: false, back: botsIn + i * 2 });
     bot.body.visible = bot.tag.visible = bot.aims = false;
     writeBot(bot);
   });
@@ -970,11 +991,11 @@ function moveBots(dt, playing) {
     bot.aims = bot.prey === plane && distance < 215 && angle < .35;
     if (distance > 200 || angle > .3 || bot.gun > 0) continue;
     bot.gun = BOT_GUN;
-    if (bot.prey === plane) shoot(at, step3.normalize(), 150, true); // as slow as an enemy's, so it can be dodged
+    if (bot.prey === plane) Object.assign(shoot(at, step3.normalize(), 150, true) ?? {}, { by: bot }); // as slow as an enemy's, so it can be dodged
     else {
       shoot(at, step3.normalize(), 300, false, true);
       const foe = foes.find(({ body }) => body === bot.prey);
-      if (Math.random() < .5 && --foe.health <= 0) { foe.body.visible = false; foe.back = state.time + 12; }
+      if (Math.random() < .5 && --foe.health <= 0) { foe.body.visible = false; foe.back = state.time + 12; bot.kills++; showCount(); }
     }
     if (at.distanceTo(plane.position) < 300) tone(420, 0, .1, 180, .05);
   }
@@ -1295,14 +1316,20 @@ function showCount() {
   showCrew(me, here.length ? here : ai);
   $('place').textContent = state.found ? TEXT[lang].place(ahead + 1, RANKS) : ''; // no stars, no place
 }
-function showCrew(name, others) { // everyone in the sky, most stars first; four rows at most, and always your own
-  const mine = { name, found: state.found };
-  const rows = others.length ? [mine, ...others].sort((a, b) => b.found - a.found) : [];
-  if (rows.indexOf(mine) > 3) rows[3] = mine;
-  $('crew').replaceChildren(...rows.slice(0, 4).map(row => {
+function crewRows() { // as many as fit under the gauges
+  const [space, line] = innerHeight <= 500 ? [innerHeight - 206, 20] // a phone held sideways: down to the edge
+    : innerWidth <= 500 ? [innerHeight * .365 - 162, 17] // held upright: down to the gun sight
+    : [innerHeight / 2 - 186, 20];
+  return Math.max(4, Math.floor(space / line));
+}
+function showCrew(name, others) { // everyone in the sky, in the order of the ranking, and always your own row
+  const mine = { name, found: state.found, kills: state.kills }, most = crewRows();
+  const rows = others.length ? [mine, ...others].sort((a, b) => b.found - a.found || b.kills - a.kills) : [];
+  if (rows.indexOf(mine) >= most) rows[most - 1] = mine;
+  $('crew').replaceChildren(...rows.slice(0, most).map(row => {
     const item = document.createElement('li');
     item.classList.toggle('me', row === mine);
-    item.append(...[(bots.includes(row) ? '🤖 ' : '') + row.name, '★ ' + row.found].map(text => {
+    item.append(...[row.name, '★ ' + row.found, '💥 ' + row.kills].map(text => {
       const cell = document.createElement('span');
       cell.textContent = text;
       return cell;
@@ -1633,7 +1660,7 @@ function resize() { // also runs on every change of mode
   camera.setViewOffset(innerWidth, innerHeight, -shift, 0, innerWidth, innerHeight);
   camera.updateProjectionMatrix();
 }
-addEventListener('resize', resize);
+addEventListener('resize', () => { resize(); showCount(); });
 // Phones: hides the browser bars while flying. Only allowed from a tap; iPhones do not have it, so they keep the bars.
 function fullScreen() {
   if (control === 'touch' && !document.fullscreenElement) document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }).catch(() => {});
@@ -1759,9 +1786,18 @@ function selfTest() {
   const chased = (z, yaw) => { foes[0].body.position.set(0, 200, z); Object.assign(foes[0], { yaw, pitch: 0, away: 0, gun: 9 }); update(.001, steer); return !$('warn').hidden; };
   check(!chased(800, Math.PI), 'no warning while the enemy looks away');
   check(chased(800, 0), 'a warning when an enemy aims');
+  for (const [name, x, z, turn] of [['ahead', 0, -200, 0], ['left', -200, 0, -90], ['right', 200, 0, 90], ['behind', 0, 200, 180]]) {
+    for (const yaw of [0, 1, 7]) { // the same whichever way you fly
+      state.yaw = yaw;
+      pointAt(near.set(x, 0, z).applyAxisAngle(new THREE.Vector3(0, 1, 0), yaw).add(plane.position));
+      const { a, b } = new DOMMatrix($('threat').style.transform);
+      check(Math.abs(Math.sin((Math.atan2(b, a) - turn * Math.PI / 180) / 2)) < .01, 'the arrow points ' + name);
+    }
+  }
+  check(!$('threat').hasAttribute('hidden'), 'an arrow with the warning');
   foes[0].body.visible = false;
   for (let i = 0; i < 9; i++) update(.1, steer);
-  check($('warn').hidden, 'the warning ends');
+  check($('warn').hidden && $('threat').hasAttribute('hidden'), 'the warning ends');
   botsIn = 0;
   play();
   alone();
@@ -1772,10 +1808,15 @@ function selfTest() {
     for (const { body: { visible, position: p } } of bots) check(!visible || p.y > groundAt(p.x, p.z) + 7 && Math.hypot(p.x, p.z) < EDGE + 100, 'AI pilots stay in the game');
   }
   check(bots.every(bot => bot.body.visible) && bots.reduce((sum, bot) => sum + bot.found, 0) > 3 && state.found === 0 && $('others').textContent === TEXT[lang].bots(3), 'AI pilots collect stars of their own');
-  const crew = () => [...$('crew').children].map(row => Number(row.lastChild.textContent.slice(2)));
+  const crew = () => [...$('crew').children].map(row => Number(row.children[1].textContent.slice(2)));
   check(crew().join() === [0, ...bots.map(bot => bot.found)].sort((a, b) => b - a).join() && $('crew').querySelectorAll('.me').length === 1, 'the stars of everyone in the sky, most first');
-  showCrew('me', [5, 9, 7, 8, 6].map(found => ({ name: 'x', found })));
-  check(crew().join() === '9,8,7,0' && $('crew').lastChild.className === 'me', 'your own row is always shown');
+  showCrew('me', Array.from({ length: 60 }, (_, i) => ({ name: 'x', found: 9, kills: i })));
+  check(crew().length === crewRows() && $('crew').lastChild.className === 'me' && $('crew').firstChild.textContent === 'x★ 9💥 59', 'your own row is always shown, and planes shot down decide a tie');
+  Object.assign(state, { health: 1, shield: 0 });
+  Object.assign(shoot(near.copy(plane.position).add({ x: 0, y: 0, z: 5 }), step3.set(0, 0, -1), 150, true), { by: bots[1] });
+  const downs = bots[1].kills;
+  moveBullets(.01, true);
+  check(bots[1].kills === downs + 1 && state.health === HEALTH, 'an AI pilot gets the credit for shooting you down');
   const [bot] = bots;
   plane.position.set(0, 200, 600);
   bot.body.position.set(0, 200, 720);
@@ -1814,7 +1855,7 @@ function selfTest() {
   check(flyers.size === 1 && !friend.body.visible && state.health === HEALTH && state.kills === 0, 'an old, broken or own row does nothing');
   const tell = (t, more) => hear({ path: '/a', data: row(t, { hits: { mine: 4 }, downs: { mine: 2 }, ...more }) });
   tell(1200);
-  check(friend.body.visible && $('others').textContent === TEXT[lang].others(1) && $('crew').textContent.includes('friend★ 3'), 'a plane shows once it moves');
+  check(friend.body.visible && $('others').textContent === TEXT[lang].others(1) && $('crew').textContent.includes('friend★ 3💥 2'), 'a plane shows once it moves');
   placeBot(bot);
   moveBots(.01, true);
   check(!bot.body.visible && $('others').textContent === TEXT[lang].others(1), 'AI pilots make way for a player');
