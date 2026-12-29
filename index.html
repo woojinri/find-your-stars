@@ -25,16 +25,14 @@
   #others { margin-top: 6px; font-size: 14px; font-weight: 600; color: #8fdcff; }
   #others:empty { display: none; }
   #bar { position: fixed; z-index: 1; top: 20px; right: 20px; display: flex; gap: 10px; }
-  #lang { width: 104px; padding: 0; }
-  #sound, #gear { width: 48px; padding: 12px; }
+  #gear { width: 48px; padding: 0 12px; }
   #sound svg { display: block; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   #sound:not(.off) .mute, #sound.off .waves { display: none; }
-  #clock { top: 20px; right: 250px; height: 48px; } /* left of the buttons */
+  #clock { top: 20px; right: 78px; height: 48px; } /* left of the gear */
   #gear svg { display: block; fill: none; stroke: currentColor; stroke-width: 3; }
   #control { margin-bottom: 10px; }
   #quit { margin-top: 10px; }
   #extras { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
-  #extras:empty { display: none; }
   #extras button { width: 100%; }
   #extras svg { width: 24px; margin: auto; }
   dialog { width: min(380px, calc(100vw - 40px)); padding: 24px; border: 0; border-radius: 12px; background: var(--ink); color: var(--cream); }
@@ -42,11 +40,14 @@
   dialog h2 { margin: 0 0 8px; font-size: 24px; line-height: 1.3; }
   .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; } /* always equal; stacked when two do not fit */
   .pair button { padding: 0 8px; }
-  #askNo, #home, #resetRanks { color: var(--cream); background: var(--ink); box-shadow: inset 0 0 0 1px rgb(255 243 226 / .5); }
-  :is(#askNo, #home, #resetRanks):hover { background: #353a57; }
   #hint { bottom: 20px; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 40px); text-align: center; text-wrap: balance; }
   #hint:empty { display: none; }
-  #boost { position: fixed; right: 20px; bottom: 104px; width: 88px; height: 88px; padding: 0; border-radius: 50%; opacity: .85; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  #warn { bottom: 84px; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 40px); font-weight: 600; background: rgb(190 32 32 / .88); }
+  #hurt.warn { opacity: .3; animation: alarm .5s ease-in-out infinite alternate; }
+  #settings:not([hidden]) ~ #hud :is(#warn, #hurt) { display: none; }
+  @keyframes alarm { from { opacity: .1; } to { opacity: .5; } }
+  @media (prefers-reduced-motion: reduce) { #hurt.warn { animation: none; } }
+  #boost { position: fixed; right: 20px; bottom: 104px; width: 88px; height: 88px; padding: 0; border-radius: 50%; opacity: .9; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
   #stick { position: fixed; width: 120px; height: 120px; margin: -60px 0 0 -60px; border: 2px solid rgb(255 243 226 / .6); border-radius: 50%; pointer-events: none; }
   #knob { position: absolute; left: 34px; top: 34px; width: 48px; height: 48px; border-radius: 50%; background: rgb(255 243 226 / .75); }
   #pop { position: fixed; top: 24%; left: 0; right: 0; text-align: center; font-size: 76px; font-weight: 600; line-height: 1; color: var(--star); text-shadow: 0 2px 12px var(--ink), 0 0 3px var(--ink); opacity: 0; pointer-events: none; }
@@ -59,8 +60,12 @@
   .bar.low i { background: #ff7d61; }
   #hearts { color: #ff7d61; letter-spacing: 2px; line-height: 20px; }
   #hurt { position: fixed; inset: 0; opacity: 0; pointer-events: none; box-shadow: inset 0 0 120px 30px #ff3b2f; }
-  #fire { position: fixed; right: 20px; bottom: 204px; width: 88px; height: 88px; padding: 0; border-radius: 50%; opacity: .85; background: #ff8fb3; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  #fire { position: fixed; right: 20px; bottom: 204px; width: 88px; height: 88px; padding: 0; border-radius: 50%; opacity: .9; --top: #ffb3cb; --low: #ff7fa9; --edge: #bf4674; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
   [data-control=touch] :is(#pauseHow, #pauseHow + dd) { display: none; } /* the gear is in plain sight */
+  #boost::before, #fire::before { content: ''; display: block; width: 30px; height: 30px; margin: 0 auto 1px; background: currentColor; mask: var(--icon) center / contain no-repeat; -webkit-mask: var(--icon) center / contain no-repeat; }
+  #boost { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 7-7 7 7M5 20l7-7 7 7'/%3E%3C/svg%3E"); }
+  #fire { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='6.5'/%3E%3Cpath d='M12 2v5M12 17v5M2 12h5M17 12h5'/%3E%3C/svg%3E"); }
+  #boost, #fire { font-size: 16px; line-height: 1.2; -webkit-tap-highlight-color: transparent; } /* phones paint a square over a pressed button */
   #boost.spent, #fire.spent { opacity: .4; }
 
   .panel { --gap: clamp(20px, 5vh, 60px); position: fixed; --side: clamp(20px, 7vw, 110px); left: var(--side); bottom: var(--gap); width: min(430px, calc(100vw - 2 * var(--side)));
@@ -87,12 +92,21 @@
   dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; margin: 0 0 16px; }
   dt { color: var(--star); }
   dd { margin: 0; }
-  button { font: inherit; font-size: 18px; font-weight: 600; color: var(--ink); background: var(--star); border: 0; border-radius: 8px; height: 48px; padding: 0 16px; white-space: nowrap; cursor: pointer; }
+  /* A soft, thick key: lit from above, with a darker lower edge. Yellow is for the main step, navy for the rest. */
+  button { --top: #ffeb9c; --low: #ffd04f; --edge: #cf9226; font: inherit; font-size: 18px; font-weight: 600; color: var(--ink); background: linear-gradient(var(--top), var(--low)) border-box; border: 0 solid var(--edge); border-bottom-width: 4px; border-radius: 12px; height: 48px; padding: 0 16px; white-space: nowrap; cursor: pointer; }
   #start, #control, #quit { width: 100%; }
-  button:hover { background: #ffeba3; }
+  button:hover { --top: #fff3c2; --low: #ffdb70; }
+  :is(.quiet, #askNo, #home, #resetRanks, #sound, #lang, #quit) { --top: #4a548f; --low: #38417a; --edge: #20275a; color: var(--cream); }
+  :is(.quiet, #askNo, #home, #resetRanks, #sound, #lang, #quit):hover { --top: #5963a3; --low: #444e8c; }
+  button { transition: transform .18s ease-out, filter .18s, opacity .18s, box-shadow .18s; }
+  button:active, #boost.down, #fire.down { transition: none; } /* down at once, so even a quick tap shows, and softly back */
+  button:active:not(:disabled) { transform: translateY(2px) scale(.95); filter: brightness(.9); }
+  #boost.down, #fire.down { transform: scale(.88); filter: none; opacity: 1; box-shadow: 0 0 0 6px rgb(255 243 226 / .45); } /* as long as it is held */
+  #boost.spent.down, #fire.spent.down { opacity: .4; box-shadow: none; }
+  @media (prefers-reduced-motion: reduce) { button { transition: none; } button:active:not(:disabled), #boost.down, #fire.down { transform: none; } }
   button:focus-visible { outline: 3px solid var(--cream); outline-offset: 3px; }
   .best { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 16px; }
-  #best { display: grid; place-content: center; border-radius: 8px; background: rgb(255 243 226 / .12); }
+  #best { display: grid; place-content: center; border-radius: 12px; background: rgb(255 243 226 / .12); }
   #board { margin: 0 0 4px; font-size: 16px; color: var(--star); }
   .ranks { list-style: none; margin: 0 0 16px; padding: 0; font-variant-numeric: tabular-nums; }
   .ranks li { display: grid; grid-template-columns: 2em 1fr 3em 4.4em; gap: 8px; padding: 3px 8px; border-radius: 6px; }
@@ -103,13 +117,11 @@
   .ranks .me { background: rgb(255 217 94 / .22); }
   #clock.low { color: #ff9d86; }
   /* One box with its label inside, as tall and wide as the buttons. */
-  #nameRow { gap: 14px; height: 48px; margin: 0 0 10px; padding: 0 16px; border-radius: 8px; background: rgb(255 243 226 / .12); box-shadow: inset 0 0 0 1px rgb(255 243 226 / .5); cursor: text; }
+  #nameRow { gap: 14px; height: 48px; margin: 0 0 10px; padding: 0 16px; border-radius: 12px; background: rgb(255 243 226 / .12); box-shadow: inset 0 0 0 1px rgb(255 243 226 / .5); cursor: text; }
   #nameRow:focus-within { box-shadow: inset 0 0 0 2px var(--star); }
   #nameRow span { color: var(--star); }
   #name { flex: 1; min-width: 0; width: auto; height: 100%; font: inherit; font-weight: 600; color: var(--cream); background: none; border: 0; padding: 0; outline: none; }
   #name::placeholder { color: inherit; opacity: .7; }
-  .quiet { color: var(--cream); background: none; box-shadow: inset 0 0 0 1px rgb(255 243 226 / .5); }
-  .quiet:hover { background: rgb(255 243 226 / .15); }
   /* Take off stays in reach if the panel scrolls. */
   [data-control=touch] #startPanel .options { display: none; }
   #start { position: sticky; bottom: -24px; }
@@ -119,7 +131,6 @@
   body:not([data-mode=play]) #settings { background: var(--ink); box-shadow: 0 0 0 1px rgb(255 243 226 / .5); }
   @media (max-width: 500px) {
     #tally { width: 154px; padding: 10px 12px; }
-    #lang { width: 84px; }
     .panel { --side: 20px; --gap: 20px; max-height: calc(var(--screen) - 98px); padding: 20px; }
     #start { bottom: -20px; }
     dialog { padding: 20px; }
@@ -130,17 +141,20 @@
     .pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .pair button { padding: 0; font-size: 16px; }
   }
-  @media (max-width: 500px) and (min-height: 501px) { /* a phone held upright: clock and buttons in one row, the tally under it, the settings under that */
-    #clock { left: 20px; right: auto; }
-    #tally { top: 78px; }
-    #pop { top: 202px; }
+  @media (max-width: 500px) and (min-height: 501px) { /* a phone held upright: tally, clock and gear in one row, the settings under them */
+    #clock { padding-inline: 12px; }
+    #warn { bottom: 20px; text-align: center; text-wrap: balance; }
+    #warn:not([hidden]) + #hint { display: none; } /* no room for both under the buttons */
+    #pop { top: 172px; }
     .options.hud { left: 20px; width: auto; }
-    [data-mode=play] .options.hud { top: 202px; max-height: calc(var(--screen) - 222px); }
-    /* With touch only the gear is on top: tally, clock and gear share the first row. */
-    [data-control=touch] #clock { left: auto; right: 78px; padding-inline: 12px; }
-    [data-control=touch] #tally { top: 20px; }
-    [data-control=touch] #pop { top: 172px; }
-    [data-control=touch][data-mode=play] .options.hud { top: 144px; max-height: calc(var(--screen) - 164px); }
+    [data-mode=play] .options.hud { top: 172px; max-height: calc(var(--screen) - 192px); }
+  }
+  @media (min-height: 501px) and (max-height: 760px) { /* a laptop: the settings are in the panel, and it still fits without scrolling */
+    body:not([data-control=touch]) #startPanel { --gap: 20px; padding-block: 16px; }
+    body:not([data-control=touch]) #startPanel > :is(p, .options, dl) { margin-bottom: 10px; }
+    body:not([data-control=touch]) #startPanel :is(#nameRow, button) { height: 40px; }
+    body:not([data-control=touch]) #startPanel #extras button { padding-block: 0; }
+    body:not([data-control=touch]) #start { bottom: -16px; }
   }
   @media (max-height: 500px) { /* a phone held sideways: one row of buttons on top, boost under the right thumb */
     #boost { bottom: 24px; }
@@ -182,12 +196,9 @@
 </head>
 <body data-mode="start">
 <div id="bar">
-  <button id="sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 4V5L7 9Z"/><path class="waves" d="M16 9a4 4 0 0 1 0 6M18.5 6a8 8 0 0 1 0 12"/><path class="mute" d="m16 9 6 6m0-6-6 6"/></svg></button>
-  <button id="lang"></button>
   <button id="gear" data-label="settings" aria-expanded="false" aria-controls="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="9" stroke-dasharray="3.534"/></svg></button>
 </div>
 <div id="settings" class="options hud" hidden>
-  <div id="extras"></div>
   <button id="control" data-t="useMouse"></button>
   <label><span data-t="musicVolume"></span><input type="range" class="volume" data-bus="music" min="0" max="100" step="10"><output></output></label>
   <label><span data-t="effectsVolume"></span><input type="range" class="volume" data-bus="effects" min="0" max="100" step="10"><output></output></label>
@@ -210,6 +221,7 @@
   <button id="fire" data-t="fireButton"></button>
   <button id="boost" data-t="boostButton"></button>
   <div id="stick" hidden><div id="knob"></div></div>
+  <div id="warn" class="hud" hidden></div>
   <div id="hint" class="hud"></div>
 </div>
 
@@ -235,7 +247,11 @@
     <label><input type="radio" name="control" value="mouse"><span data-t="mouse"></span></label>
     <label><input type="radio" name="control" value="touch"><span data-t="touch"></span></label>
   </fieldset>
-  <div class="options">
+  <div class="options" id="startOptions">
+    <div id="extras">
+      <button id="sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 4V5L7 9Z"/><path class="waves" d="M16 9a4 4 0 0 1 0 6M18.5 6a8 8 0 0 1 0 12"/><path class="mute" d="m16 9 6 6m0-6-6 6"/></svg></button>
+      <button id="lang"></button>
+    </div>
     <label><span data-t="musicVolume"></span><input type="range" class="volume" data-bus="music" min="0" max="100" step="10"><output></output></label>
     <label><span data-t="effectsVolume"></span><input type="range" class="volume" data-bus="effects" min="0" max="100" step="10"><output></output></label>
     <label><span data-t="engineVolume"></span><input type="range" class="volume" data-bus="engine" min="0" max="100" step="10"><output></output></label>
@@ -266,7 +282,7 @@
       intro: '3분 동안 별을 최대한 많이 모아 주세요. 적 비행기를 조심하세요.',
       turn: '좌우 회전',
       climb: '상승, 하강',
-      boost: '가속, 연료 사용', ammo: '총알', health: '체력', fire: '총알 발사', fireButton: '발사', fireMouse: '왼쪽 버튼', fireTouch: '발사 버튼', reloaded: '총알 가득!', noAmmo: '분홍색 고리를 지나면 총알이 찹니다', downed: '격추!', shotDown: '다시 출발! −10초', kills: n => ` 적 비행기 ${n}대를 격추했습니다.`, fuel: '연료', refuelled: '연료 가득!', empty: '청록색 고리를 지나면 연료가 찹니다', pause: '잠시 멈춤, 설정',
+      boost: '가속, 연료 사용', ammo: '총알', health: '체력', fire: '총알 발사', fireButton: '발사', fireMouse: '왼쪽 버튼', fireTouch: '발사 버튼', reloaded: '총알 가득!', locked: name => name ? `⚠ ${name}님이 조준 중!` : '⚠ 적이 조준 중! 피하세요', noAmmo: '분홍색 고리를 지나면 총알이 찹니다', downed: '격추!', shotDown: '다시 출발! −10초', kills: n => ` 적 비행기 ${n}대를 격추했습니다.`, fuel: '연료', refuelled: '연료 가득!', empty: '청록색 고리를 지나면 연료가 찹니다', pause: '잠시 멈춤, 설정',
       controls: '조작 방식', musicVolume: '음악 음량', effectsVolume: '효과음 음량', engineVolume: '엔진 음량', mouse: '마우스', useMouse: '마우스로 조작', quit: '처음 화면으로', quitTitle: '하던 판을 끝낼까요?', quitText: '지금까지 모은 별은 랭킹에 남지 않습니다.', cancel: '취소', touch: '터치', useTouch: '터치로 조작', boostButton: '가속', settings: '설정',
       turnMouse: '좌우로 이동', climbMouse: '위아래로 이동', boostMouse: '오른쪽 버튼',
       turnTouch: '좌우로 끌기', climbTouch: '위아래로 끌기', boostTouch: '가속 버튼',
@@ -277,7 +293,7 @@
       noWebgl: '이 브라우저에서 3D 그래픽을 시작하지 못했습니다. 하드웨어 가속을 켜거나 다른 브라우저를 사용해 주세요.',
       count: found => `별 ${found}개`,
       result: (found, place) => `별 ${found}개를 모았습니다.${place ? ` 랭킹 ${place}위입니다.` : ''}`,
-      best: found => `최고 별 ${found}개`, noBest: '기록 없음', name: '이름', player: '조종사', ranking: '랭킹 보기', online: '온라인 랭킹', onDevice: '이 기기의 랭킹', nameHint: '모두에게 보입니다', downs: n => `격추 ${n}`, others: n => `함께 나는 사람 ${n}명`, late: '한발 늦었어요!', place: (n, last) => n > last ? `${last}위 밖` : `${n}위`, close: '닫기', resetBest: '내 기록 지우기', resetTitle: '내 기록을 지울까요?', resetText: '이 기기에 저장된 기록만 지웁니다. 온라인 랭킹은 그대로입니다. 되돌릴 수 없습니다.', resetYes: '지우기', soundOn: '소리 켜기', soundOff: '소리 끄기',
+      best: found => `최고 별 ${found}개`, noBest: '기록 없음', name: '이름', player: '조종사', ranking: '랭킹 보기', online: '온라인 랭킹', onDevice: '이 기기의 랭킹', nameHint: '모두에게 보입니다', downs: n => `격추 ${n}`, others: n => `함께 나는 사람 ${n}명`, bots: n => `AI 비행사 ${n}명`, late: '한발 늦었어요!', place: (n, last) => n > last ? `${last}위 밖` : `${n}위`, close: '닫기', resetBest: '내 기록 지우기', resetTitle: '내 기록을 지울까요?', resetText: '이 기기에 저장된 기록만 지웁니다. 온라인 랭킹은 그대로입니다. 되돌릴 수 없습니다.', resetYes: '지우기', soundOn: '소리 켜기', soundOff: '소리 끄기',
       outside: '섬 쪽으로 돌아가는 중', paused: '잠시 멈춤. 톱니바퀴나 Esc를 누르면 이어집니다', pausedTouch: '잠시 멈춤. 톱니바퀴를 누르면 이어집니다',
     },
     en: {
@@ -285,7 +301,7 @@
       intro: 'Collect as many stars as you can in three minutes, and watch out for enemy planes.',
       turn: 'Turn',
       climb: 'Climb and dive',
-      boost: 'Go faster, uses fuel', ammo: 'Ammo', health: 'Health', fire: 'Shoot', fireButton: 'Fire', fireMouse: 'Left button', fireTouch: 'Fire button', reloaded: 'Reloaded!', noAmmo: 'Fly through a pink ring to reload', downed: 'Got one!', shotDown: 'Try again! −10 s', kills: n => ` You shot down ${n} enemy plane${n > 1 ? 's' : ''}.`, fuel: 'Fuel', refuelled: 'Full tank!', empty: 'Fly through a teal ring to refuel', pause: 'Pause and settings',
+      boost: 'Go faster, uses fuel', ammo: 'Ammo', health: 'Health', fire: 'Shoot', fireButton: 'Fire', fireMouse: 'Left button', fireTouch: 'Fire button', reloaded: 'Reloaded!', locked: name => name ? `⚠ ${name} is aiming at you!` : '⚠ Enemy lock! Turn away', noAmmo: 'Fly through a pink ring to reload', downed: 'Got one!', shotDown: 'Try again! −10 s', kills: n => ` You shot down ${n} enemy plane${n > 1 ? 's' : ''}.`, fuel: 'Fuel', refuelled: 'Full tank!', empty: 'Fly through a teal ring to refuel', pause: 'Pause and settings',
       controls: 'Controls', musicVolume: 'Music volume', effectsVolume: 'Effects volume', engineVolume: 'Engine volume', mouse: 'Mouse', useMouse: 'Use mouse', quit: 'Back to start', quitTitle: 'End this round?', quitText: 'The stars you collected will not be ranked.', cancel: 'Cancel', touch: 'Touch', useTouch: 'Use touch', boostButton: 'Boost', settings: 'Settings',
       turnMouse: 'Move left, right', climbMouse: 'Move up, down', boostMouse: 'Right button',
       turnTouch: 'Drag left, right', climbTouch: 'Drag up, down', boostTouch: 'Boost button',
@@ -296,7 +312,7 @@
       noWebgl: 'This browser could not start 3D graphics. Turn on hardware acceleration or try another browser.',
       count: found => `${found} star${found === 1 ? '' : 's'}`,
       result: (found, place) => `You collected ${found} star${found === 1 ? '' : 's'}.${place ? ` That is number ${place} in the ranking.` : ''}`,
-      best: found => `Best: ${found} star${found === 1 ? '' : 's'}`, noBest: 'No record yet', name: 'Name', player: 'Pilot', ranking: 'Ranking', online: 'Online ranking', onDevice: 'Ranking on this device', nameHint: 'Everyone can see it', downs: n => `${n} down`, others: n => `${n} other pilot${n > 1 ? 's' : ''} here`, late: 'Someone was faster!', place: (n, last) => n > last ? `No. ${last}+` : `No. ${n}`, close: 'Close', resetBest: 'Clear mine', resetTitle: 'Clear your rounds?', resetText: 'Clears the rounds saved on this device. The online ranking stays. This cannot be undone.', resetYes: 'Delete', soundOn: 'Turn sound on', soundOff: 'Turn sound off',
+      best: found => `Best: ${found} star${found === 1 ? '' : 's'}`, noBest: 'No record yet', name: 'Name', player: 'Pilot', ranking: 'Ranking', online: 'Online ranking', onDevice: 'Ranking on this device', nameHint: 'Everyone can see it', downs: n => `${n} down`, others: n => `${n} other pilot${n > 1 ? 's' : ''} here`, bots: n => `${n} AI pilot${n > 1 ? 's' : ''} here`, late: 'Someone was faster!', place: (n, last) => n > last ? `No. ${last}+` : `No. ${n}`, close: 'Close', resetBest: 'Clear mine', resetTitle: 'Clear your rounds?', resetText: 'Clears the rounds saved on this device. The online ranking stays. This cannot be undone.', resetYes: 'Delete', soundOn: 'Turn sound on', soundOff: 'Turn sound off',
       outside: 'Turning back to the islands', paused: 'Paused. Press the gear or Esc to continue', pausedTouch: 'Paused. Tap the gear to continue',
     },
   };
@@ -579,13 +595,14 @@ function hideStar(star, no) {
 function hideStars() {
   stars.forEach(star => hideStar(star, Math.floor(Math.random() * 1e6)));
 }
+const claim = star => fetch(`${SERVER}/planes/stars/${stars.indexOf(star)}.json?print=silent&x-http-method-override=PUT`, { method: 'POST', body: star.no + 1 })
+  .then(({ ok }) => ok, () => true); // connection lost: the star is yours
 function touchStar(star) {
   const { no } = star, mine = link;
   if (!mine?.shared) return collect(star, no);
   // The database takes only the next number, so of two who touch a star at once the first one gets it.
   star.visible = false;
-  fetch(`${SERVER}/planes/stars/${stars.indexOf(star)}.json?print=silent&x-http-method-override=PUT`, { method: 'POST', body: no + 1 })
-    .then(({ ok }) => ok, () => true) // connection lost: the star is yours
+  claim(star)
     .then(async ok => {
       if (!ok && star.no === no) await new Promise(done => setTimeout(done, 1000)); // the news of who was first may still be on its way
       if (state.mode !== 'play') return;
@@ -648,17 +665,42 @@ const bullets = (() => {
     return Object.assign(mesh, { velocity: new THREE.Vector3(), life: 0, hostile: false });
   });
 })();
-const sight = (() => { // shows where the bullets go; red when they will home in on an enemy
+function marker(draw, options) { // light lines with a dark edge, to stand out against sky and snow alike
   const c = document.createElement('canvas');
-  c.width = c.height = 64;
+  c.width = c.height = 256;
   const g = c.getContext('2d');
-  g.strokeStyle = '#fff'; g.lineWidth = 5;
-  g.beginPath(); g.arc(32, 32, 22, 0, 7); g.stroke();
-  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, opacity: .8, depthTest: false, fog: false }));
-  sprite.scale.setScalar(7);
+  g.lineCap = 'round';
+  for (const [color, width] of [['rgb(10 20 30 / .5)', 17], ['#fff', 8]]) {
+    g.strokeStyle = color; g.lineWidth = width;
+    g.beginPath(); draw(g); g.stroke();
+  }
+  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthTest: false, fog: false, ...options }));
   scene.add(sprite);
   return sprite;
-})();
+}
+// The gun sight shows where the bullets go: a ring open at four sides, a mark in each opening and a dot in the middle.
+const sight = marker(g => {
+  for (let i = 0; i < 4; i++) {
+    const a = i * Math.PI / 2, x = Math.cos(a), y = Math.sin(a);
+    g.moveTo(128 + 78 * Math.cos(a + .3), 128 + 78 * Math.sin(a + .3));
+    g.arc(128, 128, 78, a + .3, a + Math.PI / 2 - .3);
+    g.moveTo(128 + 56 * x, 128 + 56 * y);
+    g.lineTo(128 + (i === 3 ? 92 : 114) * x, 128 + (i === 3 ? 92 : 114) * y); // the top one is short, as on a real sight
+  }
+  g.moveTo(131, 128);
+  g.arc(128, 128, 3, 0, 7);
+}, { opacity: .95 });
+sight.scale.setScalar(19);
+// Corners around the enemy that the bullets will home in on, the same size at any distance.
+const lock = marker(g => {
+  for (const [x, y] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+    g.moveTo(128 + x * 58, 128 + y * 104);
+    g.lineTo(128 + x * 104, 128 + y * 104);
+    g.lineTo(128 + x * 104, 128 + y * 58);
+  }
+}, { color: '#ff5a4a', sizeAttenuation: false });
+lock.scale.setScalar(.13);
+lock.visible = false;
 const heading = new THREE.Vector3(), step3 = new THREE.Vector3(), path = new THREE.Line3(), near = new THREE.Vector3();
 const headingOf = foe => heading.set(-Math.sin(foe.yaw) * Math.cos(foe.pitch), Math.sin(foe.pitch), -Math.cos(foe.yaw) * Math.cos(foe.pitch));
 
@@ -674,8 +716,10 @@ function placeFoe(foe) {
   foe.body.visible = true;
 }
 function resetFight() {
+  alarm = 0;
   bullets.forEach(bullet => { bullet.visible = false; });
   foes.forEach(placeFoe);
+  resetBots();
 }
 function shoot(from, direction, speed, hostile, harmless = false) { // harmless: only drawn, as the shooter's own game decides what it hits
   const bullet = bullets.find(b => !b.visible);
@@ -686,14 +730,18 @@ function shoot(from, direction, speed, hostile, harmless = false) { // harmless:
   bullet.material.color.set(hostile ? '#ff5a4a' : '#fff2b0');
   Object.assign(bullet, { hostile, harmless, life: 1.3, visible: true });
 }
+let aimedAt = null; // the plane in the player's sight
 function shootAhead(dt, fire) {
   let target = null, closest = 320;
-  for (const foe of [...foes, ...flyers.values()]) {
+  for (const foe of [...foes, ...bots, ...flyers.values()]) {
     const d = foe.body.position.distanceTo(plane.position);
     if (foe.body.visible && d < closest && step3.subVectors(foe.body.position, plane.position).angleTo(forward) < .22) { closest = d; target = foe; }
   }
   sight.position.copy(plane.position).addScaledVector(forward, 110);
-  sight.material.color.set(target ? '#ff5a4a' : '#fff3e2');
+  sight.material.color.set(target ? '#ff5a4a' : '#8dffb0');
+  lock.visible = !!target;
+  aimedAt = target;
+  if (target) lock.position.copy(target.body.position);
   state.gun -= dt;
   if (!fire || state.gun > 0 || state.ammo === 0) return;
   state.gun = .14;
@@ -731,6 +779,7 @@ function moveFoes(dt, playing) {
     at.y = Math.max(at.y, groundAt(at.x, at.z) + 14);
     body.rotation.set(foe.pitch, foe.yaw, foe.roll);
     body.prop.rotation.z += dt * 30;
+    foe.aims = chase && distance < 215 && step3.angleTo(headingOf(foe)) < .35; // just before it can shoot
     if (chase && distance < 200 && foe.gun <= 0 && step3.angleTo(headingOf(foe)) < .3) {
       foe.gun = FOE_GUN;
       if (++foe.shots % 4 === 0) foe.away = 6; // a breather after every fourth shot
@@ -738,6 +787,26 @@ function moveFoes(dt, playing) {
       tone(420, 0, .1, 180, .08);
     }
   }
+}
+let alarm = 0, beep = 0, locked = 0; // seconds the warning stays on, until the next beep, and since the lock began
+function warn(dt) {
+  // Other players' games lock on in the same way as shootAhead does here, so their place and heading tell.
+  const flyer = state.shield < 2 && [...flyers.values()].find(({ body, yaw, pitch }) => body.visible && body.position.distanceTo(plane.position) < 320
+    && step3.subVectors(plane.position, body.position).angleTo(headingOf({ yaw, pitch })) < .22);
+  const bot = bots.find(bot => bot.body.visible && bot.aims);
+  if (flyer || bot || foes.some(foe => foe.body.visible && foe.aims)) {
+    alarm = .6; // no flicker when the aim wavers
+    $('warn').textContent = TEXT[lang].locked((flyer || bot)?.name);
+  } else alarm -= dt;
+  const on = alarm > 0;
+  $('warn').hidden = !on;
+  locked = on ? locked + dt : 0;
+  const alert = on && locked < 1.5; // flash and beep at the start only: a long chase would wear you out
+  $('hurt').classList.toggle('warn', alert);
+  beep = alert ? beep - dt : 0;
+  if (!alert || beep > 0) return;
+  beep = .32;
+  tone(1250, 0, .08, 1250, .14);
 }
 function moveBullets(dt, playing) {
   for (const bullet of bullets) {
@@ -752,7 +821,7 @@ function moveBullets(dt, playing) {
     else if (bullet.hostile) {
       if (state.shield <= 0 && hits(plane.position, 4)) { bullet.visible = false; getHit(); }
     } else {
-      const foe = foes.find(({ body }) => body.visible && hits(body.position, 7));
+      const foe = [...foes, ...bots].find(({ body }) => body.visible && hits(body.position, 7));
       if (foe) { bullet.visible = false; hitFoe(foe); continue; }
       const flyer = [...flyers.values()].find(({ body }) => body.visible && hits(body.position, 7));
       if (flyer) { bullet.visible = false; hitFlyer(flyer); }
@@ -760,6 +829,8 @@ function moveBullets(dt, playing) {
   }
 }
 function hitFoe(foe) {
+  if (foe.shield > 0) return;
+  if (bots.includes(foe)) foe.shield = .7; // like a player, an AI pilot gets a moment to escape after a hit
   tone(700, 0, .06, 500, .2);
   if (--foe.health > 0) return;
   foe.body.visible = false;
@@ -791,6 +862,125 @@ function getHit(by) { // by: the id of the player who shot, if it was one
 function toRunway() {
   plane.position.set((Math.random() - .5) * 120, 75, 600); // apart from others who take off at the same moment
   camera.position.set(plane.position.x, 82, 620);
+}
+
+// ---------- AI pilots ----------
+// They keep a lone player company: they collect stars, fight, and make way as soon as a real player is here.
+// Only this browser sees them, they are marked as AI, and they never enter the ranking.
+const BOT_NAMES = ['하늘이', '구름빵', '별사탕', '번개', '참새', '초코', '바람돌이', '콩이', 'Milo', 'Luna', 'Ace', 'Sky', 'Coco', 'Max', 'Nova', 'Pepper'];
+const BOT_GUN = 1.4, BOT_SPEED = 46;
+let botsIn = 3; // seconds until the first one comes; by then it is known whether real players are here
+const bots = ['#3fa66a', '#f0a030', '#9a5fd0'].map(paint => {
+  const bot = { body: makePlane(flat(paint), flat('#fff3e2')), tag: makeTag() };
+  bot.body.visible = bot.tag.visible = false;
+  scene.add(bot.body, bot.tag);
+  return bot;
+});
+const writeBot = bot => bot.tag.write(`🤖 ${bot.name}  ★ ${bot.found}`);
+function resetBots() {
+  const names = [...BOT_NAMES];
+  bots.forEach((bot, i) => {
+    Object.assign(bot, { name: names.splice(Math.floor(Math.random() * names.length), 1)[0], found: 0, back: botsIn + i * 2 });
+    bot.body.visible = bot.tag.visible = bot.aims = false;
+    writeBot(bot);
+  });
+}
+function placeBot(bot) { // comes in from the edge, like a player who takes off
+  const a = Math.random() * Math.PI * 2;
+  bot.body.position.set(Math.sin(a) * 600, 90, Math.cos(a) * 600);
+  Object.assign(bot, { yaw: a, pitch: 0, roll: 0, health: FOE_HEALTH, gun: 0, star: null, prey: null, rest: 0, speed: BOT_SPEED, felt: FOE_HEALTH, notice: 1, dodge: 0, breath: 0, shield: 0, mood: 10 + Math.random() * 15 });
+  bot.body.visible = bot.tag.visible = true;
+  showCount();
+}
+function takeStar(bot, star) {
+  const { no } = star, got = () => {
+    bot.found++;
+    writeBot(bot);
+    bot.rest = 6 + Math.random() * 8; // cruises for a while, or it would outdo every human
+    randomSpot(bot.wander ??= new THREE.Vector3());
+    if (star.no === no) hideStar(star, no + 1);
+  };
+  if (!link?.shared) return got();
+  star.visible = false;
+  claim(star).then(ok => {
+    if (state.mode !== 'play') return;
+    if (ok) got();
+    else setTimeout(() => { if (star.no === no) star.visible = true; }, 1000); // refused, and nobody else took it
+  });
+}
+// Like a person, a bot needs a moment to notice that it is aimed at, sometimes much longer, and cannot dodge without a pause.
+function watchOut(bot, dt) {
+  bot.dodge -= dt;
+  bot.shield -= dt;
+  bot.breath -= dt;
+  if (aimedAt !== bot) bot.notice = Math.random() < .2 ? 3 : .5 + Math.random() * .9;
+  else if (bot.dodge <= 0) bot.notice -= dt;
+  const hurt = bot.health < bot.felt; // a hit is noticed at once
+  bot.felt = bot.health;
+  if (bot.dodge > 0 || bot.breath > 0 || bot.notice > 0 && !hurt) return;
+  bot.dodge = 1.5 + Math.random() * 1.5;
+  bot.breath = bot.dodge + 3 + Math.random() * 3;
+  bot.side = Math.random() < .5 ? -1 : 1;
+  bot.lift = Math.random() - .4; // rather up than down
+  bot.prey = null;
+  bot.mood = Math.max(bot.mood, 8); // gets away first, no fighting back at once
+}
+function moveBots(dt, playing) {
+  if (!playing || [...flyers.values()].some(({ body }) => body.visible)) {
+    if (!bots.some(({ body }) => body.visible)) return;
+    for (const bot of bots) { bot.body.visible = bot.tag.visible = bot.aims = false; bot.back = state.time + 5; }
+    return showCount();
+  }
+  for (const bot of bots) {
+    const { body } = bot, at = body.position;
+    if (!body.visible) {
+      if (bot.tag.visible) { bot.tag.visible = false; showCount(); } // just shot down
+      if (state.time >= bot.back) placeBot(bot);
+      continue;
+    }
+    bot.gun -= dt;
+    bot.mood -= dt;
+    bot.rest -= dt;
+    const fair = prey => prey.visible && (prey !== plane || state.shield < 2);
+    if (bot.prey && (bot.mood <= 0 || !fair(bot.prey))) Object.assign(bot, { prey: null, mood: 12 + Math.random() * 15 }); // back to the stars for a while
+    else if (!bot.prey && bot.mood <= 0) {
+      const near = [plane, ...foes.map(foe => foe.body)].filter(prey => fair(prey) && prey.position.distanceTo(at) < 260 && !bots.some(other => other.prey === prey));
+      bot.prey = near.sort((a, b) => a.position.distanceTo(at) - b.position.distanceTo(at))[0] ?? null;
+      bot.mood = bot.prey ? 8 : 3;
+    }
+    if (!bot.star?.visible || bot.star.no !== bot.no) { // the closest star that no other bot is after
+      bot.star = stars.filter(star => star.visible && !bots.some(other => other !== bot && other.star === star))
+        .sort((a, b) => a.position.distanceTo(at) - b.position.distanceTo(at))[0];
+      bot.no = bot.star?.no;
+    }
+    const goal = bot.prey?.position ?? (bot.rest > 0 ? bot.wander : bot.star?.position) ?? sight.position;
+    step3.subVectors(goal, at);
+    const distance = step3.length(), off = wrapAngle(Math.atan2(-step3.x, -step3.z) - bot.yaw);
+    watchOut(bot, dt);
+    const dodging = bot.dodge > 0 && Math.hypot(at.x, at.z) < EDGE - 80;
+    const turn = dodging ? bot.side : distance < 110 && Math.abs(off) > .9 ? 0 : clamp(off * 2, -1, 1); // too close to turn in: fly on and come back, or it would circle forever
+    bot.speed = lerp(bot.speed, dodging ? 78 : BOT_SPEED, 1 - Math.exp(-2 * dt));
+    bot.yaw += turn * (dodging ? 1.15 : .9) * dt; // as sharp as the player can turn
+    bot.roll = lerp(bot.roll, turn * .8, 1 - Math.exp(-4 * dt));
+    bot.pitch = lerp(bot.pitch, dodging ? bot.lift : clamp(Math.atan2(step3.y, Math.hypot(step3.x, step3.z)), -.6, .6), 1 - Math.exp(-2.5 * dt));
+    at.addScaledVector(headingOf(bot), bot.speed * dt);
+    at.y = Math.max(at.y, groundAt(at.x, at.z) + 8);
+    body.rotation.set(bot.pitch, bot.yaw, bot.roll);
+    body.prop.rotation.z += dt * 30;
+    bot.tag.position.copy(at).y += 9;
+    if (!bot.prey && bot.rest <= 0 && bot.star && at.distanceTo(bot.star.position) < PICKUP) takeStar(bot, bot.star);
+    const angle = bot.prey ? step3.angleTo(headingOf(bot)) : 9;
+    bot.aims = bot.prey === plane && distance < 215 && angle < .35;
+    if (distance > 200 || angle > .3 || bot.gun > 0) continue;
+    bot.gun = BOT_GUN;
+    if (bot.prey === plane) shoot(at, step3.normalize(), 150, true); // as slow as an enemy's, so it can be dodged
+    else {
+      shoot(at, step3.normalize(), 300, false, true);
+      const foe = foes.find(({ body }) => body === bot.prey);
+      if (Math.random() < .5 && --foe.health <= 0) { foe.body.visible = false; foe.back = state.time + 12; }
+    }
+    if (at.distanceTo(plane.position) < 300) tone(420, 0, .1, 180, .05);
+  }
 }
 
 // ---------- Flying together ----------
@@ -1037,10 +1227,15 @@ function playMusic() {
     for (const out of [bus.music, echo]) voice(out, 'sine', semitone(SCALE[step]), start + i * BAR / 8, .02, 1.4, .1);
   }
 }
+const volumeSliders = document.querySelectorAll('.volume');
 function showSound() {
   $('sound').classList.toggle('off', !soundOn);
   $('sound').title = TEXT[lang][soundOn ? 'soundOff' : 'soundOn'];
   $('sound').setAttribute('aria-label', $('sound').title);
+  for (const slider of volumeSliders) { // muted shows as 0%; the chosen volumes are kept for when the sound is back
+    slider.value = soundOn ? volume[slider.dataset.bus] : 0;
+    slider.nextElementSibling.textContent = slider.value + '%';
+  }
 }
 function setSound(on) {
   soundOn = on;
@@ -1048,16 +1243,15 @@ function setSound(on) {
   showSound();
   startAudio();
 }
-const volumeSliders = document.querySelectorAll('.volume');
 function setVolume(name, value) {
   for (const slider of volumeSliders) {
     if (slider.dataset.bus !== name) continue;
     slider.value = value;
     volume[name] = Number(slider.value); // read back: the slider corrects anything out of range
-    slider.nextElementSibling.textContent = volume[name] + '%';
   }
   bus?.[name].gain.setTargetAtTime(volume[name] / 100 * LOUDEST, audio.currentTime, .02);
   try { localStorage.setItem('volume-' + name, volume[name]); } catch {}
+  showSound();
 }
 for (const name in volume) setVolume(name, volume[name]);
 volumeSliders.forEach(slider => {
@@ -1099,7 +1293,8 @@ function showCount() {
   // The place this round would take among the others if it ended now; as in the ranking, a tie goes to the earlier round.
   const me = myName(), here = [...flyers.values()].filter(flyer => flyer.body.visible);
   const ahead = new Set([...(board ?? ranks), ...here].filter(row => row.name !== me && (row.found > state.found || row.found === state.found && row.kills >= state.kills)).map(row => row.name)).size;
-  $('others').textContent = here.length ? TEXT[lang].others(here.length) : '';
+  const ai = bots.filter(bot => bot.body.visible).length;
+  $('others').textContent = here.length ? TEXT[lang].others(here.length) : ai ? TEXT[lang].bots(ai) : '';
   $('place').textContent = state.found ? TEXT[lang].place(ahead + 1, RANKS) : ''; // no stars, no place
 }
 // The best round of each name on this device: { name, found, kills }, best first.
@@ -1231,6 +1426,7 @@ function update(dt, input) {
   state.shield -= dt;
   plane.visible = state.shield <= 0 || Math.floor(state.shield * 8) % 2 === 0; // blinks while nothing can hit it
   sight.visible = playing;
+  if (!playing) lock.visible = false;
   const outside = Math.hypot(pos.x, pos.z) > EDGE;
   if (outside) turn = clamp(-wrapAngle(Math.atan2(pos.x, pos.z) - state.yaw) * 2, -1, 1);
 
@@ -1279,7 +1475,8 @@ function update(dt, input) {
   }
   if (playing) shootAhead(dt, input.fire);
   moveFoes(dt, playing);
-  if (playing) moveFlyers(dt);
+  moveBots(dt, playing);
+  if (playing) { moveFlyers(dt); warn(dt); }
   moveBullets(dt, playing);
   moveSparks(dt);
   if (!playing) return;
@@ -1290,9 +1487,11 @@ function update(dt, input) {
   document.querySelector('#fuel i').style.transform = `scaleX(${state.fuel})`;
   $('fuel').classList.toggle('low', state.fuel < .25);
   $('boost').classList.toggle('spent', state.spent);
+  $('boost').classList.toggle('down', aim.down);
   document.querySelector('#ammo i').style.transform = `scaleX(${state.ammo / AMMO})`;
   $('ammo').classList.toggle('low', state.ammo < AMMO / 4);
   $('fire').classList.toggle('spent', state.ammo === 0);
+  $('fire').classList.toggle('down', aim.fire);
   $('hearts').textContent = '♥'.repeat(state.health) + '♡'.repeat(HEALTH - state.health);
   if (state.time >= ROUND) return win();
   if (Math.floor(state.time / REFRESH) > Math.floor((state.time - dt) / REFRESH)) syncRanks(); // others finish rounds meanwhile
@@ -1360,6 +1559,7 @@ for (const type of ['pointerup', 'pointercancel']) {
 }
 $('boost').addEventListener('pointerdown', () => { aim.down = true; });
 $('fire').addEventListener('pointerdown', () => { aim.fire = true; });
+addEventListener('touchstart', () => {}, { passive: true }); // iPhones show :active only on pages that listen for touches
 for (const id of ['boost', 'fire']) $(id).addEventListener('contextmenu', e => e.preventDefault()); // long press
 
 // Offer only what the device has: a phone has no mouse, a desktop has no touch screen.
@@ -1374,7 +1574,7 @@ function setControl(next) {
   control = next;
   releaseInput();
   document.body.dataset.control = control;
-  placeButtons();
+  placeExtras();
   radios.forEach(radio => radio.checked = radio.value === control);
   for (const action of ['turn', 'climb', 'fire', 'boost', 'pause']) setText(action + 'How', named(action, control));
   setText('control', named('use', nextControl()));
@@ -1409,10 +1609,9 @@ function toStart() {
 }
 $('quit').onclick = () => ask('quitTitle', 'quitText', 'quit', toStart);
 $('home').onclick = toStart; // the round is over and ranked, so nothing to ask
-const upright = matchMedia('(max-width: 500px) and (min-height: 501px)'); // as in the styles
-function placeButtons() { // a phone held upright keeps only the gear on top; sound and language move into the settings
-  const home = $(upright.matches && control === 'touch' ? 'extras' : 'bar');
-  if ($('sound').parentElement !== home) home.prepend($('sound'), $('lang'));
+function placeExtras() { // sound and language go where the settings are: spread out on the start screen, but behind the gear for touch and in a round
+  const home = $(state.mode === 'start' && control !== 'touch' ? 'startOptions' : 'settings');
+  if ($('extras').parentElement !== home) home.prepend($('extras'));
 }
 let savedControl;
 try {
@@ -1422,6 +1621,7 @@ try {
 setControl(controls.includes(savedControl) ? savedControl : matchMedia('(pointer: coarse)').matches && hasTouch ? 'touch' : controls[0]);
 function resize() { // also runs on every change of mode
   document.body.dataset.mode = state.mode;
+  placeExtras();
   renderer.setSize(innerWidth, innerHeight);
   camera.aspect = innerWidth / innerHeight;
   // Slide the view right while a panel is open so the plane is not behind it.
@@ -1430,7 +1630,6 @@ function resize() { // also runs on every change of mode
   camera.updateProjectionMatrix();
 }
 addEventListener('resize', resize);
-upright.onchange = placeButtons;
 // Phones: hides the browser bars while flying. Only allowed from a tap; iPhones do not have it, so they keep the bars.
 function fullScreen() {
   if (control === 'touch' && !document.fullscreenElement) document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }).catch(() => {});
@@ -1441,6 +1640,7 @@ $('start').onclick = $('again').onclick = () => { startAudio(); fullScreen(); pl
 function selfTest() {
   const check = (ok, what) => { if (!ok) throw new Error('Self-test failed: ' + what); };
   const savedRanks = ranks;
+  botsIn = Infinity; // they would take stars and shots from the other checks
   const steer = { turn: 0, climb: 0, boost: 0 };
   play();
   update(.05, { ...steer, turn: 1 });
@@ -1486,8 +1686,12 @@ function selfTest() {
   plane.position.set(0, 200, 600);
   placeFoe(foes[0]);
   foes[0].body.position.set(0, 200, 480);
+  update(.001, steer);
+  check(lock.visible && lock.position.distanceTo(foes[0].body.position) < 2, 'the enemy in the sight is marked');
   for (let i = 0; i < 40 && !state.kills; i++) update(.05, { ...steer, fire: true });
   check(state.kills === 1 && !foes[0].body.visible && state.ammo < AMMO + 1, 'an enemy in the sight can be shot down');
+  update(.001, steer);
+  check(!lock.visible, 'no mark without an enemy in the sight');
   play();
   alone();
   state.found = 3;
@@ -1543,6 +1747,50 @@ function selfTest() {
   rank('new', 1, 0);
   check(!ranks.some(row => row.name === 'new') && placed(1, 0) === TEXT[lang].place(RANKS + 1, RANKS), 'a round below the hundred best is not ranked');
   $('name').value = savedName;
+  play();
+  alone();
+  plane.position.set(0, 200, 600);
+  state.shield = 0;
+  placeFoe(foes[0]);
+  const chased = (z, yaw) => { foes[0].body.position.set(0, 200, z); Object.assign(foes[0], { yaw, pitch: 0, away: 0, gun: 9 }); update(.001, steer); return !$('warn').hidden; };
+  check(!chased(800, Math.PI), 'no warning while the enemy looks away');
+  check(chased(800, 0), 'a warning when an enemy aims');
+  foes[0].body.visible = false;
+  for (let i = 0; i < 9; i++) update(.1, steer);
+  check($('warn').hidden, 'the warning ends');
+  botsIn = 0;
+  play();
+  alone();
+  for (let t = 0; t < 100; t += .05) {
+    state.shield = 9; // they leave a protected plane alone
+    plane.position.set(0, 240, 660);
+    update(.05, steer);
+    for (const { body: { visible, position: p } } of bots) check(!visible || p.y > groundAt(p.x, p.z) + 7 && Math.hypot(p.x, p.z) < EDGE + 100, 'AI pilots stay in the game');
+  }
+  check(bots.every(bot => bot.body.visible) && bots.reduce((sum, bot) => sum + bot.found, 0) > 3 && state.found === 0 && $('others').textContent === TEXT[lang].bots(3), 'AI pilots collect stars of their own');
+  const [bot] = bots;
+  plane.position.set(0, 200, 600);
+  bot.body.position.set(0, 200, 720);
+  Object.assign(bot, { yaw: 0, pitch: 0, prey: null, mood: 0, gun: 0 });
+  state.shield = 0;
+  bots.slice(1).forEach(other => { other.mood = 99; });
+  update(.001, steer);
+  update(.001, steer);
+  check(bot.prey === plane && $('warn').textContent === TEXT[lang].locked(bot.name) && bullets.some(bullet => bullet.visible && bullet.hostile), 'an AI pilot attacks, with a warning');
+  Object.assign(bot, { yaw: Math.PI, prey: null, mood: 99, notice: 1, dodge: 0, breath: 0 });
+  bot.body.position.set(0, 200, 480);
+  Object.assign(state, { yaw: 0, pitch: 0 });
+  update(.001, steer);
+  check(aimedAt === bot && bot.dodge <= 0, 'an AI pilot does not notice at once that it is aimed at');
+  for (let i = 0; i < 40 && bot.dodge <= 0; i++) watchOut(bot, .05);
+  check(bot.dodge > 0 && !bot.prey, 'then it dodges');
+  bot.shield = 0;
+  hitFoe(bot); hitFoe(bot);
+  check(bot.health === FOE_HEALTH - 1, 'one hit at a time for an AI pilot');
+  for (let i = 0; i < 2; i++) { bot.shield = 0; hitFoe(bot); }
+  update(.001, steer);
+  check(!bot.body.visible && !bot.tag.visible && state.kills === 1, 'an AI pilot can be shot down');
+  botsIn = Infinity;
   // Flying together, with made-up messages.
   play();
   const row = (t, more) => ({ name: 'friend', at: '0,150,0,0,0,0', score: 3002, shots: 0, t, ...more });
@@ -1559,6 +1807,17 @@ function selfTest() {
   const tell = (t, more) => hear({ path: '/a', data: row(t, { hits: { mine: 4 }, downs: { mine: 2 }, ...more }) });
   tell(1200);
   check(friend.body.visible && $('others').textContent === TEXT[lang].others(1), 'a plane shows once it moves');
+  placeBot(bot);
+  moveBots(.01, true);
+  check(!bot.body.visible && $('others').textContent === TEXT[lang].others(1), 'AI pilots make way for a player');
+  foes.forEach(foe => { foe.aims = false; });
+  state.shield = 0;
+  plane.position.set(0, 150, 200);
+  warn(9);
+  check($('warn').hidden, 'no warning from a player looking away');
+  plane.position.set(0, 150, -200);
+  warn(.1);
+  check(!$('warn').hidden && $('warn').textContent === TEXT[lang].locked('friend'), 'a warning when a player aims');
   state.shield = 0;
   tell(1400, { hits: { mine: 5 } });
   tell(1600, { hits: { mine: 6 } });
@@ -1586,6 +1845,7 @@ function selfTest() {
   $('resetRanks').click();
   $('askYes').click();
   check(!ranks.length, 'the ranking can be cleared');
+  botsIn = 3;
   ranks = savedRanks;
   saveRanks();
   play();
@@ -1637,7 +1897,7 @@ syncRanks();
 showSound();
 $('start').disabled = false;
 setText('start', 'start');
-if (location.hash === '#test') { window.game = { hideStar, flyers, link: () => link, rings, foes, bullets, placeFoe, shoot, getHit, setSky, SKIES, sound: () => ({ audio, bus, volume }), state, plane, stars, camera, update, heightAt, render: () => renderer.render(scene, camera) }; selfTest(); }
+if (location.hash === '#test') { window.game = { bots, hideStar, flyers, link: () => link, rings, foes, bullets, placeFoe, shoot, getHit, setSky, SKIES, sound: () => ({ audio, bus, volume }), state, plane, stars, camera, update, heightAt, render: () => renderer.render(scene, camera) }; selfTest(); }
 
 let last = performance.now();
 renderer.setAnimationLoop(now => {
