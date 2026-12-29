@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>나의 별을 찾아서</title>
+<meta property="og:title" content="나의 별을 찾아서"> <!-- what a chat shows under the link -->
+<meta property="og:description" content="3분 동안 별을 모으고 적 비행기를 피하세요. 설치 없이 바로 하는 비행기 게임.">
 <meta name="claude:search" content="3D flying game in the browser, in Korean and English (Find your stars). Fly a small red plane over low-poly islands, collect as many stars as you can in three minutes, dodge or shoot down enemy planes, and climb the online ranking. Mouse or touch controls, with sound and music.">
 <style>
   :root { --ink: #12183a; --cream: #fff3e2; --star: #ffdf6e; --screen: 100vh; }
@@ -24,6 +26,12 @@
   .hud { pointer-events: none; position: fixed; background: rgb(18 24 58 / .72); border-radius: 12px; padding: 10px 16px; font-variant-numeric: tabular-nums; }
   #tally { top: 20px; left: 20px; width: 200px; }
   #score { display: flex; justify-content: space-between; align-items: center; white-space: nowrap; }
+  #goal { font-size: 14px; }
+  #todayRow { padding: 6px 12px; border-radius: 8px; background: rgb(255 217 94 / .16); font-size: 16px; }
+  #todayRow b { color: var(--star); }
+  @media (max-width: 500px), (max-height: 500px) { #todayRow b { display: block; } }
+  @media (min-height: 501px) and (max-height: 700px) { body:not([data-control=touch]) #intro { display: none; } }
+  #today.done { color: #7df0b0; }
   #place { font-size: 14px; font-weight: 600; color: var(--star); }
   #others { margin-top: 6px; font-size: 14px; font-weight: 600; color: #8fdcff; }
   #others:empty { display: none; }
@@ -51,6 +59,7 @@
   dialog h2 { margin: 0 0 8px; font-size: 24px; line-height: 1.3; }
   .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; } /* always equal; stacked when two do not fit */
   .pair button { padding: 0 8px; }
+  #share { width: 100%; margin-bottom: 10px; }
   #hint { bottom: 20px; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 40px); text-align: center; text-wrap: balance; }
   #hint:empty { display: none; }
   #warn { bottom: 84px; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 40px); font-weight: 600; background: rgb(190 32 32 / .88); }
@@ -195,16 +204,17 @@
     #settings:not([hidden]) ~ #hud #hint { left: 20px; transform: none; max-width: calc(100vw - 350px); }
     h1 { font-size: 30px; margin-bottom: 8px; }
     #winPanel { --gap: 20px; left: 20px; width: calc(100vw - 40px); max-height: calc(var(--screen) - 98px); padding: 16px 24px;
-      display: grid; grid-template: auto 1fr auto / repeat(2, minmax(0, 1fr)); column-gap: 32px; }
+      display: grid; grid-template: auto 1fr auto auto / repeat(2, minmax(0, 1fr)); column-gap: 32px; }
     #winPanel > * { grid-column: 1; margin-block: 0; }
     #winPanel h1 { margin-bottom: 4px; }
     #board { margin-bottom: 4px; }
     #board { grid-area: 1 / 2; align-self: end; }
-    #topRanks { grid-area: 2 / 2 / span 2; }
+    #topRanks { grid-area: 2 / 2 / span 3; }
     #winPanel .pair { align-self: end; margin-top: 8px; }
     [data-control=touch] #settings input { height: 28px; }
     [data-control=touch] #startPanel { --gap: 20px; left: 20px; width: calc(100vw - 40px); max-height: calc(var(--screen) - 98px); padding: 16px 24px;
       display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; align-items: center; }
+    [data-control=touch] #intro { display: none; } /* the challenge says enough where there is no room for both */
     [data-control=touch] #startPanel > * { grid-column: 1; margin-block: 0 8px; }
     [data-control=touch] #startPanel dl { grid-area: 1 / 2 / span 3; align-self: start; }
     #nameRow, #showRanks, #winPanel button, [data-control=touch] #start { height: 40px; }
@@ -238,7 +248,7 @@
 </div>
 <div id="hud" hidden>
   <div id="tally" class="hud">
-    <div id="score"><span id="count" aria-live="polite"></span><span id="place"></span></div>
+    <div id="score"><span id="count" aria-live="polite"></span><span id="goal" role="img"></span><span id="place"></span></div>
     <div id="others"></div>
     <ol id="crew"></ol>
   </div>
@@ -274,6 +284,7 @@
 <main id="startPanel" class="panel" tabindex="-1">
   <h1 data-t="title"></h1>
   <p id="intro" data-t="intro"></p>
+  <p id="todayRow"><b data-t="today"></b> <span id="today"></span></p>
   <label id="nameRow"><span data-t="name"></span><input id="name" maxlength="10" autocomplete="off" spellcheck="false"></label>
   <p class="best"><span id="best"></span><button id="showRanks" class="quiet" data-t="ranking"></button></p>
   <div class="options" id="startOptions">
@@ -300,6 +311,7 @@
   <p id="result"></p>
   <p id="board"></p>
   <ol class="ranks" id="topRanks"></ol>
+  <button id="share" class="quiet" data-t="share"></button>
   <div class="pair"><button id="home" data-t="quit"></button><button id="again" data-t="again"></button></div>
 </section>
 
@@ -312,12 +324,16 @@
       turn: '좌우 회전',
       climb: '상승, 하강',
       boost: '가속, 연료 사용', ammo: '총알', health: '체력', fire: '총알 발사', fireButton: '발사', fireMouse: '왼쪽 버튼', fireTouch: '발사 버튼', reloaded: '총알 가득!', locked: name => name ? `⚠ ${name}님이 조준 중!` : '⚠ 적이 조준 중! 피하세요', noAmmo: '분홍색 고리를 지나면 총알이 찹니다', downed: brand => brand ? `${brand.hit} 격추!` : '격추!', shotDown: '다시 출발! −10초', kills: n => ` 적 비행기 ${n}대를 격추했습니다.`, fuel: '연료', refuelled: '연료 가득!', wear: (brand, n, all) => `${brand.ko} 장착! ${n}/${all}`, gold: '황금 비행기 완성!',
+      today: '오늘의 도전', todayDone: streak => `성공!${streak > 1 ? ` 연속 ${streak}일` : ''}`,
+      goals: { downs: (n, brand) => `${brand.ko} ${brand.hit} 적 ${n}대 격추`, stars: (n, brand) => `${brand.ko} 비행기로 별 ${n}개 모으기`, boards: n => `광고판 ${n}곳 지나기` },
       guide: { steer: '마우스를 움직여 비행기를 조종해 보세요', steerTouch: '화면 왼쪽을 누른 채 밀어 조종해 보세요', shoot: '왼쪽 버튼을 눌러 쏴 보세요', shootTouch: '발사 버튼을 눌러 쏴 보세요', board: '노란 화살표를 따라 광고판을 지나가 보세요', star: '화살표를 따라 빛나는 별을 찾으세요', done: '준비 끝! 별을 많이 모으세요' }, empty: '청록색 고리를 지나면 연료가 찹니다', pause: '잠시 멈춤, 설정',
       musicVolume: '음악 음량', effectsVolume: '효과음 음량', engineVolume: '엔진 음량', quit: '처음 화면으로', quitTitle: '하던 판을 끝낼까요?', quitText: '지금까지 모은 별은 랭킹에 남지 않습니다.', cancel: '취소', boostButton: '가속', settings: '설정', full: '전체화면',
       turnMouse: '좌우로 이동', climbMouse: '위아래로 이동', boostMouse: '오른쪽 버튼',
       turnTouch: '좌우로 끌기', climbTouch: '위아래로 끌기', boostTouch: '가속 버튼',
       pauseMouse: 'Esc', pauseTouch: '톱니바퀴',
       loading: '불러오는 중…', start: '이륙하기',
+      share: '친구에게 자랑하기', copied: '복사했어요! 붙여넣어 보내세요', notCopied: '복사하지 못했어요',
+      brag: (found, kills, place) => `나는 3분 동안 별 ${found}개${kills ? `, 격추 ${kills}대` : ''}!${place ? ` 온라인 랭킹 ${place}위!` : ''} 이길 수 있어?`,
       winTitle: '비행 끝!', again: '다시 비행하기',
       noLibrary: '3D 라이브러리를 내려받지 못했습니다. 인터넷 연결을 확인한 뒤 페이지를 새로고침해 주세요.',
       noWebgl: '이 브라우저에서 3D 그래픽을 시작하지 못했습니다. 하드웨어 가속을 켜거나 다른 브라우저를 사용해 주세요.',
@@ -332,12 +348,16 @@
       turn: 'Turn',
       climb: 'Climb and dive',
       boost: 'Go faster, uses fuel', ammo: 'Ammo', health: 'Health', fire: 'Shoot', fireButton: 'Fire', fireMouse: 'Left button', fireTouch: 'Fire button', reloaded: 'Reloaded!', locked: name => name ? `⚠ ${name} is aiming at you!` : '⚠ Enemy lock! Turn away', noAmmo: 'Fly through a pink ring to reload', downed: brand => brand ? `Got one with ${brand.product}!` : 'Got one!', shotDown: 'Try again! −10 s', kills: n => ` You shot down ${n} enemy plane${n > 1 ? 's' : ''}.`, fuel: 'Fuel', refuelled: 'Full tank!', wear: (brand, n, all) => `${brand.en}! ${n}/${all}`, gold: 'Golden plane!',
+      today: 'Today\'s challenge', todayDone: streak => `done!${streak > 1 ? ` ${streak} days in a row` : ''}`,
+      goals: { downs: (n, brand) => `Shoot down ${n} planes with ${brand.en}`, stars: (n, brand) => `Collect ${n} stars wearing ${brand.en}`, boards: n => `Fly past ${n} billboards` },
       guide: { steer: 'Move the mouse to steer', steerTouch: 'Hold the left side and slide to steer', shoot: 'Press the left button to shoot', shootTouch: 'Press Fire to shoot', board: 'Follow the yellow arrow past a billboard', star: 'Follow the arrow to a shining star', done: 'Ready! Collect many stars' }, empty: 'Fly through a teal ring to refuel', pause: 'Pause and settings',
       musicVolume: 'Music volume', effectsVolume: 'Effects volume', engineVolume: 'Engine volume', quit: 'Back to start', quitTitle: 'End this round?', quitText: 'The stars you collected will not be ranked.', cancel: 'Cancel', boostButton: 'Boost', settings: 'Settings', full: 'Full screen',
       turnMouse: 'Move left, right', climbMouse: 'Move up, down', boostMouse: 'Right button',
       turnTouch: 'Drag left, right', climbTouch: 'Drag up, down', boostTouch: 'Boost button',
       pauseMouse: 'Esc', pauseTouch: 'Gear button',
       loading: 'Loading…', start: 'Take off',
+      share: 'Challenge a friend', copied: 'Copied! Paste it to a friend', notCopied: 'Could not copy',
+      brag: (found, kills, place) => `I got ${found} star${found === 1 ? '' : 's'}${kills ? ` and ${kills} shot down` : ''} in 3 minutes!${place ? ` Number ${place} online!` : ''} Can you beat me?`,
       winTitle: 'Time is up', again: 'Fly again',
       noLibrary: 'The 3D library could not be downloaded. Check your internet connection, then reload the page.',
       noWebgl: 'This browser could not start 3D graphics. Turn on hardware acceleration or try another browser.',
@@ -749,7 +769,14 @@ scene.add(plane);
 
 // ---------- Billboards ----------
 const POST = '#8b8fa8', PASS = 30; // how near counts as flying past
-const PLACES = 8, AD = 45; // seconds each advertisement stays: all the brands come by within one round
+const TURNS = 8, PLACES = TURNS + 1, AD = 45; // billboards that take turns, and one for the brand of the day; seconds each advertisement stays: all the brands come by within one round
+// Today's challenge: made from the date, so that it is the same for everyone and needs no server.
+const GOALS = [['downs', 2], ['stars', 4], ['boards', 5], ['downs', 3], ['stars', 6]];
+function goalOf(now) {
+  const day = Math.floor(now / 864e5 - new Date(now).getTimezoneOffset() / 1440), [kind, n] = GOALS[day % GOALS.length];
+  return { day, kind, n, brand: BRANDS[day * 5 % BRANDS.length] }; // steps of 5 reach all 32 brands
+}
+let goal = goalOf(Date.now());
 const boards = Array.from({ length: PLACES }, (_, i) => {
   const board = new THREE.Group(), post = gloss(POST), picture = canvas(1024, 512);
   const face = new THREE.MeshStandardMaterial({ map: picture.map, emissive: '#fff', emissiveMap: picture.map, emissiveIntensity: .35, roughness: .6 }); // lit, to be read at night
@@ -771,7 +798,7 @@ const boards = Array.from({ length: PLACES }, (_, i) => {
   scene.add(board);
   return Object.assign(board, { picture, post, got: false, brand: null, product: null });
 });
-function advertise(board, brand) {
+function advertise(board, brand, daily = false) {
   const { ko, en, icon, paint, trim, missile, look } = dress(brand), { g, map, write } = board.picture;
   board.brand = brand;
   if (!board.product) {
@@ -792,14 +819,14 @@ function advertise(board, brand) {
   write(36, en, 344, 154, 310);
   g.fillRect(0, 208, 512, 48);
   g.fillStyle = paint;
-  write(26, '지나가면 변신!  Fly by to wear it', 256, 233, 490);
+  write(26, daily ? '★ 오늘의 브랜드  Brand of the day ★' : '지나가면 변신!  Fly by to wear it', 256, 233, 490);
   g.restore();
   map.needsUpdate = true;
 }
 function runAds(now) { // by the clock, so that everyone sees the same; the boards change one after the other
   boards.forEach((board, i) => {
-    const turn = Math.floor((now / 1000 + i * AD / PLACES) / AD), brand = BRANDS[(i + turn * PLACES) % BRANDS.length];
-    if (board.brand !== brand) advertise(board, brand);
+    const daily = i === TURNS, turn = Math.floor((now / 1000 + i * AD / TURNS) / AD), brand = daily ? goal.brand : BRANDS[(i + turn * TURNS) % BRANDS.length];
+    if (board.brand !== brand) advertise(board, brand, daily);
     board.product.rotation.y = now / 1400 % (Math.PI * 2);
   });
 }
@@ -943,6 +970,28 @@ function collect(star, no) {
   starSound(step);
   celebrate(`★ ${state.found}`, { buzz: step === TOTAL ? [60, 60, 60, 60, 200] : 60 });
   if (star.no === no) hideStar(star, no + 1); // straight on to a new place
+  towardsGoal('stars');
+}
+let daily = { day: 0, streak: 0 }; // the last day a challenge was done, and how many days in a row
+try { const { day, streak } = JSON.parse(localStorage.getItem('daily')); if (day > 0 && streak > 0) daily = { day, streak }; } catch {}
+const goalDone = () => daily.day === goal.day;
+const wearsGoal = () => goal.kind === 'boards' || plane.brand === goal.brand || plane.brand === GOLD; // gold stands for them all
+function towardsGoal(kind) {
+  if (goal.kind !== kind || goalDone() || !wearsGoal()) return;
+  if (++state.goal >= goal.n) {
+    daily = { day: goal.day, streak: daily.day === goal.day - 1 ? daily.streak + 1 : 1 };
+    try { localStorage.setItem('daily', JSON.stringify(daily)); } catch {}
+    celebrate(`🎯 ${TEXT[lang].today} ${TEXT[lang].todayDone(daily.streak)}`, { small: true, buzz: [60, 60, 60, 60, 200] });
+    [523, 659, 784, 1047].forEach((note, i) => tone(note, .15 + i * .1, .5));
+  }
+  showGoal();
+}
+function showGoal() {
+  const text = TEXT[lang].goals[goal.kind](goal.n, goal.brand);
+  $('goal').textContent = goalDone() ? '🎯 ✓' : `🎯 ${state.goal}/${goal.n}`;
+  $('goal').ariaLabel = $('goal').title = `${TEXT[lang].today}: ${text}`;
+  $('today').textContent = goalDone() ? TEXT[lang].todayDone(daily.streak) : text;
+  $('today').classList.toggle('done', goalDone());
 }
 function hearStar(i, no) {
   if (stars[i] && Number.isInteger(no) && no >= 0 && no !== stars[i].no) hideStar(stars[i], no);
@@ -1193,6 +1242,7 @@ function shotOneDown(at) {
   Object.assign(state, { fuel: 1, spent: false, ammo: Math.min(AMMO, state.ammo + 10) }); // the reward
   tone(200, 0, .6, 40, .6);
   celebrate(TEXT[lang].downed(plane.brand), { color: '#ffab5e', small: true, at });
+  towardsGoal('downs');
   if (plane.brand) for (let i = 0; i < 9; i++) shoot(at, new THREE.Vector3().randomDirection(), 45, false, true, plane.brand); // the products burst out of it
 }
 function getHit(by) { // by: the id of the player who shot, if it was one; true when that was the last heart
@@ -1632,12 +1682,13 @@ function releaseInput() {
   stickId = null;
   $('stick').hidden = true;
 }
-const state = { mode: 'start', yaw: 0, pitch: 0, roll: 0, speed: 45, time: 0, found: 0, fuel: 1, spent: false, ammo: AMMO, health: HEALTH, kills: 0, gun: 0, shield: 0 }; // shield: seconds left in which nothing hits
+const state = { mode: 'start', yaw: 0, pitch: 0, roll: 0, speed: 45, time: 0, found: 0, fuel: 1, spent: false, ammo: AMMO, health: HEALTH, kills: 0, gun: 0, shield: 0, goal: 0 }; // goal: steps done of today's challenge; shield: seconds left in which nothing hits
 const forward = new THREE.Vector3(), camGoal = new THREE.Vector3(), look = new THREE.Vector3();
 const clockText = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
 function reset() {
-  Object.assign(state, { yaw: 0, pitch: 0, roll: 0, speed: 45, time: 0, found: 0, fuel: 1, spent: false, ammo: AMMO, health: HEALTH, kills: 0, gun: 0, shield: 0 });
+  Object.assign(state, { yaw: 0, pitch: 0, roll: 0, speed: 45, time: 0, found: 0, fuel: 1, spent: false, ammo: AMMO, health: HEALTH, kills: 0, gun: 0, shield: 0, goal: 0 });
+  goal = goalOf(Date.now());
   plane.wear(null);
   for (const board of boards) { board.got = false; board.post.color.set(POST); }
   toRunway();
@@ -1649,6 +1700,7 @@ function reset() {
 }
 function showCount() {
   $('count').textContent = TEXT[lang].count(state.found);
+  showGoal();
   // The place this round would take among the others if it ended now; as in the ranking, a tie goes to the earlier round.
   const me = myName(), here = [...flyers.values()].filter(flyer => flyer.body.visible);
   const ahead = new Set([...(board ?? ranks), ...here].filter(row => row.name !== me && (row.found > state.found || row.found === state.found && row.kills >= state.kills)).map(row => row.name)).size;
@@ -1771,6 +1823,20 @@ function listRanks(list, rows, all, mine) {
     return item;
   }));
 }
+let brag = ''; // what the share button sends
+const HOME = 'https://woojinri.github.io/find-your-stars/'; // always the public game, also from a file on a PC
+let shareTimer;
+$('share').onclick = async () => {
+  if (control === 'touch' && navigator.share) { // a phone lists its own apps
+    try { return await navigator.share({ text: brag, url: HOME }); }
+    catch (error) { if (error.name === 'AbortError') return; } // closed without choosing; anything else: copy instead
+  }
+  let answer = 'copied';
+  try { await navigator.clipboard.writeText(`${brag}\n${HOME}`); } catch { answer = 'notCopied'; }
+  setText('share', answer);
+  clearTimeout(shareTimer);
+  shareTimer = setTimeout(() => setText('share', 'share'), 2500);
+};
 function showResult() {
   const best = ranks[0]?.found ?? 0;
   $('best').textContent = best ? TEXT[lang].best(best) : TEXT[lang].noBest;
@@ -1783,7 +1849,10 @@ function showResult() {
   listRanks($('topRanks'), mine && !top.includes(mine) ? [...top.slice(0, 4), mine] : top, all, mine); // your own best always shows
   const kills = state.kills ? TEXT[lang].kills(state.kills) : '';
   const isBest = mine?.found === state.found && mine.kills === state.kills; // the place belongs to your best round, so it is told only then
-  $('result').textContent = TEXT[lang].result(state.found, isBest ? all.indexOf(mine) + 1 : 0) + kills;
+  const place = isBest ? all.indexOf(mine) + 1 : 0;
+  $('share').hidden = !state.found;
+  brag = TEXT[lang].brag(state.found, state.kills, board && place <= RANKS ? place : 0);
+  $('result').textContent = TEXT[lang].result(state.found, place) + kills + (state.goal >= goal.n ? ` 🎯 ${TEXT[lang].today} ${TEXT[lang].todayDone(daily.streak)}` : '');
 }
 onLang = () => { showCount(); showResult(); showSound(); showPaused(); };
 // The first round explains itself, one thing at a time, and nobody attacks until that is done.
@@ -1793,10 +1862,10 @@ try { guided ||= !!localStorage.getItem('guided'); } catch {}
 function guide(dt, { turn, climb, fire }) { // what to say now
   const step = GUIDE[guideStep], nearest = list => list.reduce((a, b) => b.position.distanceTo(plane.position) < a.position.distanceTo(plane.position) ? b : a);
   if (step === 'steer' && Math.hypot(turn, climb) > .3 || step === 'shoot' && fire) tried += dt;
-  const target = guided ? null : step === 'board' ? nearest(boards) : step === 'star' ? nearest(stars) : null;
+  const goalAhead = state.mode === 'play' && !goalDone(), target = guided ? goalAhead && !wearsGoal() && state.time < 20 ? boards[TURNS] : null : step === 'board' ? nearest(boards) : step === 'star' ? nearest(stars) : null;
   $('way').toggleAttribute('hidden', !target);
-  if (guided) return '';
   if (target) pointAt(target.position, $('way'));
+  if (guided) return goalAhead && state.time < 6 ? `🎯 ${TEXT[lang].goals[goal.kind](goal.n, goal.brand)}` : '';
   if (tried > .8 || step === 'board' && boards.some(board => board.got) || step === 'star' && state.found) {
     tried = 0;
     tone(660, 0, .12, 990);
@@ -1903,6 +1972,7 @@ function update(dt, input) {
   }
   const passed = playing && plane.brand !== GOLD && boards.find(board => board.brand !== plane.brand && board.position.distanceTo(pos) < PASS);
   if (passed) {
+    const isNew = !passed.got;
     passed.got = true;
     passed.post.color.set(GOLD.paint); // a golden frame: this one counts already
     const count = boards.filter(board => board.got).length, all = count === boards.length;
@@ -1911,6 +1981,7 @@ function update(dt, input) {
     tone(780, .12, .3, 1040);
     if (all) tone(1040, .4, .6, 1560);
     celebrate(all ? TEXT[lang].gold : TEXT[lang].wear(passed.brand, count, boards.length), { color: plane.brand.trim, size: all ? 4.5 : 2.2, small: true, buzz: all ? [60, 60, 60, 60, 200] : 30 });
+    if (isNew) towardsGoal('boards');
   }
   if (playing) shootAhead(dt, input.fire);
   moveFoes(dt, playing);
@@ -2085,6 +2156,8 @@ $('start').onclick = $('again').onclick = () => { startAudio(); fullScreen(); pl
 function selfTest() {
   const check = (ok, what) => { if (!ok) throw new Error('Self-test failed: ' + what); };
   const savedRanks = ranks;
+  const savedDaily = daily, savedGoal = localStorage.getItem('daily');
+  daily = { day: goal.day, streak: 1 }; // done already, to stay out of the other checks
   botsIn = Infinity; // they would take stars and shots from the other checks
   const steer = { turn: 0, climb: 0, boost: 0 };
   play();
@@ -2208,8 +2281,8 @@ function selfTest() {
   check(plane.brand === GOLD, 'all the billboards make a golden plane');
   bullets.forEach(bullet => { bullet.visible = false; });
   play();
-  check(BRANDS.every((brand, i) => { runAds((Math.floor(i / PLACES) + .01) * AD * 1000); return boards.some(board => board.brand === brand && board.product.geometry === brand.missile && brand.missile.attributes.position.count > 100); }), 'every brand gets its turn on a billboard within a round');
-  check(BRANDS.length <= PLACES * ROUND / AD, 'there is time for all of them');
+  check(BRANDS.every((brand, i) => { runAds((Math.floor(i / TURNS) + .01) * AD * 1000); return boards.some(board => board.brand === brand && board.product.geometry === brand.missile && brand.missile.attributes.position.count > 100); }), 'every brand gets its turn on a billboard within a round');
+  check(BRANDS.length <= TURNS * ROUND / AD, 'there is time for all of them');
   guided = false;
   check(GUIDE.every(step => ['ko', 'en'].every(l => TEXT[l].guide[step])), 'the guide has words for each step');
   for (let i = 0; i < 20; i++) update(.05, { ...steer, turn: 1 });
@@ -2230,6 +2303,25 @@ function selfTest() {
   check(/^[A-Z]{2}$/.test(FLAG) && $('crew').querySelector('.me .flag')?.textContent !== '', 'your own flag is known');
   const wide = ['fuel', 'ammo', 'hearts'].map(id => $(id).getBoundingClientRect()).map(({ left, right }) => [left, right].map(Math.round).join());
   check(new Set(wide).size === 1 && $('hearts').children.length === HEALTH, 'fuel, ammo and health are equally wide');
+  const days = Array.from({ length: 160 }, (_, i) => goalOf(i * 864e5 + 432e5));
+  check(new Set(days.map(({ brand }) => brand)).size === BRANDS.length && days.every(({ day, kind, n, brand }, i) => day === days[0].day + i && ['ko', 'en'].every(l => TEXT[l].goals[kind](n, brand))), 'a new challenge every day, and a day for every brand');
+  for (const kind of ['downs', 'stars', 'boards']) {
+    play();
+    Object.assign(goal, { kind, n: 2 });
+    daily = { day: goal.day - 1, streak: 3 };
+    const act = i => kind === 'boards' ? (plane.position.copy(boards[i].position), update(.001, steer)) : kind === 'downs' ? shotOneDown(plane.position) : collect(stars[i], stars[i].no);
+    if (kind !== 'boards') { act(0); check(state.goal === 0, 'only the brand of the day counts'); plane.wear(goal.brand); }
+    act(1);
+    check(state.goal === 1 && !goalDone(), 'half of the challenge');
+    act(2);
+    check(goalDone() && daily.streak === 4 && $('today').className === 'done', 'the challenge is done, a day in a row more');
+    act(3);
+    check(state.goal === 2 && daily.streak === 4, 'and only once a day');
+  }
+  daily = savedDaily;
+  if (savedGoal) localStorage.setItem('daily', savedGoal); else localStorage.removeItem('daily');
+  play();
+  check(['ko', 'en'].every(l => /18.*3.*5/.test(TEXT[l].brag(18, 3, 5)) && !/0/.test(TEXT[l].brag(18, 0, 0))), 'the words for a friend tell stars, planes and place, but no zeros');
   const stopped = (type, button) => !$('count').dispatchEvent(new MouseEvent(type, { button, bubbles: true, cancelable: true }));
   check(['mousedown', 'mouseup', 'auxclick'].every(type => [1, 3, 4].every(button => stopped(type, button))) && !stopped('mousedown', 0) && !aim.fire && !aim.down, 'the other mouse buttons do nothing in flight');
   check(!plane.brand && boards.every(board => !board.got), 'a new round starts with your own plane');
