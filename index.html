@@ -277,7 +277,7 @@
       noWebgl: '이 브라우저에서 3D 그래픽을 시작하지 못했습니다. 하드웨어 가속을 켜거나 다른 브라우저를 사용해 주세요.',
       count: found => `별 ${found}개`,
       result: (found, place) => `별 ${found}개를 모았습니다.${place ? ` 랭킹 ${place}위입니다.` : ''}`,
-      best: found => `최고 별 ${found}개`, noBest: '기록 없음', name: '이름', player: '조종사', ranking: '랭킹 보기', online: '온라인 랭킹', onDevice: '이 기기의 랭킹', nameHint: '모두에게 보입니다', downs: n => `격추 ${n}`, others: n => `함께 나는 사람 ${n}명`, place: (n, last) => n > last ? `${last}위 밖` : `${n}위`, close: '닫기', resetBest: '내 기록 지우기', resetTitle: '내 기록을 지울까요?', resetText: '이 기기에 저장된 기록만 지웁니다. 온라인 랭킹은 그대로입니다. 되돌릴 수 없습니다.', resetYes: '지우기', soundOn: '소리 켜기', soundOff: '소리 끄기',
+      best: found => `최고 별 ${found}개`, noBest: '기록 없음', name: '이름', player: '조종사', ranking: '랭킹 보기', online: '온라인 랭킹', onDevice: '이 기기의 랭킹', nameHint: '모두에게 보입니다', downs: n => `격추 ${n}`, others: n => `함께 나는 사람 ${n}명`, late: '한발 늦었어요!', place: (n, last) => n > last ? `${last}위 밖` : `${n}위`, close: '닫기', resetBest: '내 기록 지우기', resetTitle: '내 기록을 지울까요?', resetText: '이 기기에 저장된 기록만 지웁니다. 온라인 랭킹은 그대로입니다. 되돌릴 수 없습니다.', resetYes: '지우기', soundOn: '소리 켜기', soundOff: '소리 끄기',
       outside: '섬 쪽으로 돌아가는 중', paused: '잠시 멈춤. 톱니바퀴나 Esc를 누르면 이어집니다', pausedTouch: '잠시 멈춤. 톱니바퀴를 누르면 이어집니다',
     },
     en: {
@@ -296,7 +296,7 @@
       noWebgl: 'This browser could not start 3D graphics. Turn on hardware acceleration or try another browser.',
       count: found => `${found} star${found === 1 ? '' : 's'}`,
       result: (found, place) => `You collected ${found} star${found === 1 ? '' : 's'}.${place ? ` That is number ${place} in the ranking.` : ''}`,
-      best: found => `Best: ${found} star${found === 1 ? '' : 's'}`, noBest: 'No record yet', name: 'Name', player: 'Pilot', ranking: 'Ranking', online: 'Online ranking', onDevice: 'Ranking on this device', nameHint: 'Everyone can see it', downs: n => `${n} down`, others: n => `${n} other pilot${n > 1 ? 's' : ''} here`, place: (n, last) => n > last ? `No. ${last}+` : `No. ${n}`, close: 'Close', resetBest: 'Clear mine', resetTitle: 'Clear your rounds?', resetText: 'Clears the rounds saved on this device. The online ranking stays. This cannot be undone.', resetYes: 'Delete', soundOn: 'Turn sound on', soundOff: 'Turn sound off',
+      best: found => `Best: ${found} star${found === 1 ? '' : 's'}`, noBest: 'No record yet', name: 'Name', player: 'Pilot', ranking: 'Ranking', online: 'Online ranking', onDevice: 'Ranking on this device', nameHint: 'Everyone can see it', downs: n => `${n} down`, others: n => `${n} other pilot${n > 1 ? 's' : ''} here`, late: 'Someone was faster!', place: (n, last) => n > last ? `No. ${last}+` : `No. ${n}`, close: 'Close', resetBest: 'Clear mine', resetTitle: 'Clear your rounds?', resetText: 'Clears the rounds saved on this device. The online ranking stays. This cannot be undone.', resetYes: 'Delete', soundOn: 'Turn sound on', soundOff: 'Turn sound off',
       outside: 'Turning back to the islands', paused: 'Paused. Press the gear or Esc to continue', pausedTouch: 'Paused. Tap the gear to continue',
     },
   };
@@ -563,25 +563,48 @@ function isHollow(x, z) {
   return heightAt(x, z) > 2 && around > heightAt(x, z) + 8;
 }
 // Four stars sit in valleys, two inside clouds, one low over open water.
-function hideStar(star) {
-  const i = stars.indexOf(star), others = stars.filter(other => other !== star && other.visible);
-  const cloudPicks = clouds.map(c => c.position).sort(() => Math.random() - .5);
-  const roomy = (x, z) => others.every(s => Math.hypot(s.position.x - x, s.position.z - z) > 130) && Math.hypot(plane.position.x - x, plane.position.z - z) > 150;
-  let x, y, z, tries = 0;
-  do {
-    if (i === 4 || i === 5) ({ x, y, z } = cloudPicks[tries % cloudPicks.length]);
-    else {
-      const a = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random()) * 580;
-      x = Math.cos(a) * r; z = Math.sin(a) * r; y = groundAt(x, z) + 9;
-    }
-    // Give up on the ideal spot after 300 tries, as this also runs mid-flight; any point above ground is still playable.
-  } while (++tries < 300 && !(roomy(x, z) && (i < 4 ? isHollow(x, z) : i === 6 ? heightAt(x, z) < -8 : true)));
-  star.position.set(x, y, z);
+// The spot follows from the star's number alone, so everyone who flies together sees the same stars.
+function hideStar(star, no) {
+  const i = stars.indexOf(star), roll = k => hash(no * 7 + i, k);
+  star.no = no;
   star.visible = true;
+  if (i === 4 || i === 5) return star.position.copy(clouds[no * 4 % 11 * 2 + i - 4].position); // even clouds for one, odd for the other
+  let x, z, tries = 0;
+  do {
+    const a = (roll(tries * 2) + no % 2) * Math.PI, d = Math.sqrt(roll(tries * 2 + 1)) * 580; // the next one is on the other half of the island
+    x = Math.cos(a) * d; z = Math.sin(a) * d;
+  } while (++tries < 300 && !(i === 6 ? heightAt(x, z) < -8 : isHollow(x, z))); // after that any point above ground will do
+  star.position.set(x, groundAt(x, z) + 9, z);
 }
 function hideStars() {
-  stars.forEach(star => { star.visible = false; });
-  stars.forEach(hideStar);
+  stars.forEach(star => hideStar(star, Math.floor(Math.random() * 1e6)));
+}
+function touchStar(star) {
+  const { no } = star, mine = link;
+  if (!mine?.shared) return collect(star, no);
+  // The database takes only the next number, so of two who touch a star at once the first one gets it.
+  star.visible = false;
+  fetch(`${SERVER}/planes/stars/${stars.indexOf(star)}.json?print=silent&x-http-method-override=PUT`, { method: 'POST', body: no + 1 })
+    .then(({ ok }) => ok, () => true) // connection lost: the star is yours
+    .then(async ok => {
+      if (!ok && star.no === no) await new Promise(done => setTimeout(done, 1000)); // the news of who was first may still be on its way
+      if (state.mode !== 'play') return;
+      if (ok) return collect(star, no);
+      if (star.no !== no) return celebrate(TEXT[lang].late, { color: '#c9d2ff', size: 2.2, small: true, buzz: 30, at: star.position });
+      mine.shared = false; // refused, though nobody took it: the database does not share stars, so they are your own
+      collect(star, no);
+    });
+}
+function collect(star, no) {
+  state.found++;
+  showCount();
+  const step = (state.found - 1) % TOTAL + 1; // the chime climbs, and starts over every seven stars
+  starSound(step);
+  celebrate(`★ ${state.found}`, { buzz: step === TOTAL ? [60, 60, 60, 60, 200] : 60 });
+  if (star.no === no) hideStar(star, no + 1); // straight on to a new place
+}
+function hearStar(i, no) {
+  if (stars[i] && Number.isInteger(no) && no >= 0 && no !== stars[i].no) hideStar(stars[i], no);
 }
 
 // ---------- Rings: round ones fill the fuel, square ones the ammo; a used ring is back after a while ----------
@@ -773,11 +796,11 @@ function toRunway() {
 // ---------- Flying together ----------
 // Everyone in a round keeps one row under /planes of the database and listens to all the others.
 // The shooter's game decides what is hit, the game of the one who was hit decides when it goes down; both send running totals, so a lost message does no harm.
-// Stars, rings and enemy planes are each player's own.
+// The stars are shared: /planes/stars holds the number of each, which grows by one when somebody takes it. Rings and enemy planes are each player's own.
 // shortcut: no login, so a row could be faked; and the traffic grows with the square of the players, so split them into rooms from about ten at a time
 const SEND = .2, SEND_ALONE = 2, SILENT = 6, FORGOTTEN = 20, MOST = 12; // seconds between messages, with and without company; until a silent plane is hidden, and its row removed; planes shown
 const flyers = new Map(); // id => { body, tag, name, ... }
-let link = null; // while connected: { id, stream, wait, busy, shots, hits, downs }
+let link = null; // while connected: { id, stream, shared, wait, busy, shots, hits, downs }; shared: the stars are everyone's
 const putPlane = (id, row) => fetch(`${SERVER}/planes/${id}.json?print=silent&x-http-method-override=PUT`, { method: 'POST', body: JSON.stringify(row), keepalive: true }); // a plain POST needs no extra permission request each time; null removes
 function join() {
   leave();
@@ -798,10 +821,13 @@ function leave() {
   if (busy) setTimeout(remove, 1500); // the message still under way could put the row back
 }
 function hear({ path, data }) { // one change: the whole list first, then a row at a time
-  const id = path.split('/')[1];
+  const [, id, i] = path.split('/');
+  if (id === 'stars') return i ? hearStar(i, data) : undefined;
   if (id) return path === '/' + id ? hearRow(id, data, true) : undefined;
   for (const known of [...flyers.keys()]) if (!data?.[known]) dropFlyer(known);
-  for (const id in data) hearRow(id, data[id], false);
+  for (const id in data) if (id !== 'stars') hearRow(id, data[id], false);
+  stars.forEach((_, i) => hearStar(i, data?.stars?.[i] ?? 0));
+  link.shared = true;
 }
 function hearRow(id, row, live) {
   if (id === link.id) return;
@@ -1234,12 +1260,7 @@ function update(dt, input) {
     if (!star.visible) continue;
     star.rotation.y += dt * 1.6;
     if (playing && star.position.distanceTo(pos) < PICKUP) {
-      state.found++;
-      showCount();
-      const step = (state.found - 1) % TOTAL + 1; // the chime climbs, and starts over every seven stars
-      starSound(step);
-      celebrate(`★ ${state.found}`, { buzz: step === TOTAL ? [60, 60, 60, 60, 200] : 60 });
-      hideStar(star); // straight on to a new place
+      touchStar(star);
     }
   }
   for (const ring of rings) {
@@ -1528,6 +1549,12 @@ function selfTest() {
   link = { id: 'mine', stream: { close() {} }, wait: Infinity, busy: false, shots: 0, hits: {}, downs: {} };
   hear({ path: '/', data: { a: row(1000, { hits: { mine: 4 }, downs: { mine: 2 } }), mine: row(1000), bad: row(1000, { at: '1,2,x' }) } });
   const friend = flyers.get('a');
+  check(link.shared && stars.every(star => star.no === 0), 'everyone starts from the same stars');
+  const spot = stars[2].position.clone();
+  hear({ path: '/stars/2', data: 1 });
+  check(stars[2].no === 1 && stars[2].visible && !stars[2].position.equals(spot), 'a star taken by another moves on');
+  hideStar(stars[2], 0);
+  check(stars[2].position.equals(spot), 'a number always gives the same spot');
   check(flyers.size === 1 && !friend.body.visible && state.health === HEALTH && state.kills === 0, 'an old, broken or own row does nothing');
   const tell = (t, more) => hear({ path: '/a', data: row(t, { hits: { mine: 4 }, downs: { mine: 2 }, ...more }) });
   tell(1200);
@@ -1610,7 +1637,7 @@ syncRanks();
 showSound();
 $('start').disabled = false;
 setText('start', 'start');
-if (location.hash === '#test') { window.game = { flyers, link: () => link, rings, foes, bullets, placeFoe, shoot, getHit, setSky, SKIES, sound: () => ({ audio, bus, volume }), state, plane, stars, camera, update, heightAt, render: () => renderer.render(scene, camera) }; selfTest(); }
+if (location.hash === '#test') { window.game = { hideStar, flyers, link: () => link, rings, foes, bullets, placeFoe, shoot, getHit, setSky, SKIES, sound: () => ({ audio, bus, volume }), state, plane, stars, camera, update, heightAt, render: () => renderer.render(scene, camera) }; selfTest(); }
 
 let last = performance.now();
 renderer.setAnimationLoop(now => {
