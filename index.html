@@ -285,7 +285,7 @@
       intro: '3분 동안 별을 최대한 많이 모아 주세요. 적 비행기를 조심하세요.',
       turn: '좌우 회전',
       climb: '상승, 하강',
-      boost: '가속, 연료 사용', ammo: '총알', health: '체력', fire: '총알 발사', fireButton: '발사', fireMouse: '왼쪽 버튼', fireTouch: '발사 버튼', reloaded: '총알 가득!', locked: name => name ? `⚠ ${name}님이 조준 중!` : '⚠ 적이 조준 중! 피하세요', noAmmo: '분홍색 고리를 지나면 총알이 찹니다', downed: '격추!', shotDown: '다시 출발! −10초', kills: n => ` 적 비행기 ${n}대를 격추했습니다.`, fuel: '연료', refuelled: '연료 가득!', empty: '청록색 고리를 지나면 연료가 찹니다', pause: '잠시 멈춤, 설정',
+      boost: '가속, 연료 사용', ammo: '총알', health: '체력', fire: '총알 발사', fireButton: '발사', fireMouse: '왼쪽 버튼', fireTouch: '발사 버튼', reloaded: '총알 가득!', locked: name => name ? `⚠ ${name}님이 조준 중!` : '⚠ 적이 조준 중! 피하세요', noAmmo: '분홍색 고리를 지나면 총알이 찹니다', downed: '격추!', shotDown: '다시 출발! −10초', kills: n => ` 적 비행기 ${n}대를 격추했습니다.`, fuel: '연료', refuelled: '연료 가득!', wear: brand => `${brand.ko} 비행기!`, empty: '청록색 고리를 지나면 연료가 찹니다', pause: '잠시 멈춤, 설정',
       musicVolume: '음악 음량', effectsVolume: '효과음 음량', engineVolume: '엔진 음량', quit: '처음 화면으로', quitTitle: '하던 판을 끝낼까요?', quitText: '지금까지 모은 별은 랭킹에 남지 않습니다.', cancel: '취소', boostButton: '가속', settings: '설정',
       turnMouse: '좌우로 이동', climbMouse: '위아래로 이동', boostMouse: '오른쪽 버튼',
       turnTouch: '좌우로 끌기', climbTouch: '위아래로 끌기', boostTouch: '가속 버튼',
@@ -304,7 +304,7 @@
       intro: 'Collect as many stars as you can in three minutes, and watch out for enemy planes.',
       turn: 'Turn',
       climb: 'Climb and dive',
-      boost: 'Go faster, uses fuel', ammo: 'Ammo', health: 'Health', fire: 'Shoot', fireButton: 'Fire', fireMouse: 'Left button', fireTouch: 'Fire button', reloaded: 'Reloaded!', locked: name => name ? `⚠ ${name} is aiming at you!` : '⚠ Enemy lock! Turn away', noAmmo: 'Fly through a pink ring to reload', downed: 'Got one!', shotDown: 'Try again! −10 s', kills: n => ` You shot down ${n} enemy plane${n > 1 ? 's' : ''}.`, fuel: 'Fuel', refuelled: 'Full tank!', empty: 'Fly through a teal ring to refuel', pause: 'Pause and settings',
+      boost: 'Go faster, uses fuel', ammo: 'Ammo', health: 'Health', fire: 'Shoot', fireButton: 'Fire', fireMouse: 'Left button', fireTouch: 'Fire button', reloaded: 'Reloaded!', locked: name => name ? `⚠ ${name} is aiming at you!` : '⚠ Enemy lock! Turn away', noAmmo: 'Fly through a pink ring to reload', downed: 'Got one!', shotDown: 'Try again! −10 s', kills: n => ` You shot down ${n} enemy plane${n > 1 ? 's' : ''}.`, fuel: 'Fuel', refuelled: 'Full tank!', wear: brand => `${brand.en} plane!`, empty: 'Fly through a teal ring to refuel', pause: 'Pause and settings',
       musicVolume: 'Music volume', effectsVolume: 'Effects volume', engineVolume: 'Engine volume', quit: 'Back to start', quitTitle: 'End this round?', quitText: 'The stars you collected will not be ranked.', cancel: 'Cancel', boostButton: 'Boost', settings: 'Settings',
       turnMouse: 'Move left, right', climbMouse: 'Move up, down', boostMouse: 'Right button',
       turnTouch: 'Drag left, right', climbTouch: 'Drag up, down', boostTouch: 'Boost button',
@@ -514,10 +514,86 @@ function makePlane(paint, wings) {
   part(new THREE.BoxGeometry(.12, 1.5, 1), wings, 0, .85, 3);
   part(new THREE.SphereGeometry(.62, 8, 6), dark, 0, .7, -.3);
   group.prop = part(new THREE.BoxGeometry(3, .22, .08), dark, 0, 0, -2.9);
+  const own = [paint.color.getHex(), wings.color.getHex()];
+  let decal;
+  group.wear = brand => { // null: its own colours again
+    group.brand = brand;
+    paint.color.set(brand?.trim ?? own[0]);
+    wings.color.set(brand?.paint ?? own[1]); // the wings are what you see most
+    if (brand) (decal ??= part(new THREE.PlaneGeometry(9, 1.6).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ roughness: .85 }), 0, .2, -.6)).material.map = brand.wing;
+    if (decal) { decal.visible = !!brand; decal.material.needsUpdate = true; }
+  };
   return group;
 }
 const plane = makePlane(flat('#e4513f'), flat('#fff0da'));
 scene.add(plane);
+
+// ---------- Billboards ----------
+// Made-up brands: real ones are trademarks. To change one, change its row. The order is what is sent to other players.
+const BRANDS = [
+  { ko: '별콜라', en: 'STAR COLA', icon: '🥤', paint: '#d3203a', trim: '#fff6ea' },
+  { ko: '파랑팝', en: 'BLUE POP', icon: '🐳', paint: '#1f5fd6', trim: '#dff1ff' },
+  { ko: '달빛커피', en: 'MOON COFFEE', icon: '☕', paint: '#6b4229', trim: '#f4dfbd' },
+  { ko: '구름버거', en: 'CLOUD BURGER', icon: '🍔', paint: '#f08a1c', trim: '#fff0b8' },
+  { ko: '번개운동화', en: 'BOLT SHOES', icon: '👟', paint: '#1b1b22', trim: '#ffe14a' },
+  { ko: '토끼전자', en: 'BUNNY TECH', icon: '🐰', paint: '#7b4fd0', trim: '#efe6ff' },
+  { ko: '화산피자', en: 'VOLCANO PIZZA', icon: '🍕', paint: '#2f8f4e', trim: '#ffe9d6' },
+  { ko: '솜사탕나라', en: 'CANDY LAND', icon: '🍭', paint: '#f0609e', trim: '#d8fbf4' },
+];
+const drawn = (width, height, draw) => {
+  const c = document.createElement('canvas');
+  c.width = width; c.height = height;
+  const g = c.getContext('2d'), map = new THREE.CanvasTexture(c);
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  draw(g, (size, text, x, y, room) => { g.font = `800 ${size}px "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif`; g.fillText(text, x, y, room); });
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.anisotropy = 8; // seen at a flat angle
+  return map;
+};
+for (const brand of BRANDS) {
+  const { ko, en, icon, paint, trim } = brand;
+  brand.board = drawn(512, 256, (g, write) => {
+    g.fillStyle = paint; g.fillRect(0, 0, 512, 256);
+    g.globalAlpha = .13; g.fillStyle = trim; // rays from the picture
+    for (let i = 0; i < 12; i++) { g.beginPath(); g.moveTo(98, 108); g.arc(98, 108, 600, i * Math.PI / 6, (i + .5) * Math.PI / 6); g.fill(); }
+    g.globalAlpha = 1;
+    g.beginPath(); g.arc(98, 108, 76, 0, 7); g.fill();
+    write(92, icon, 98, 116);
+    g.fillStyle = trim;
+    write(80, ko, 344, 86, 310);
+    write(36, en, 344, 154, 310);
+    g.fillRect(0, 208, 512, 48);
+    g.fillStyle = paint;
+    write(26, '지나가면 변신!  Fly by to wear it', 256, 233, 490);
+  });
+  brand.wing = drawn(1024, 182, (g, write) => {
+    g.fillStyle = paint; g.fillRect(0, 0, 1024, 182);
+    g.fillStyle = trim;
+    for (const x of [0, 114, 886, 944]) g.fillRect(x, 0, x % 944 ? 24 : 80, 182); // the wing tips and a stripe
+    g.scale(1, 1.5); // tall letters, as they are seen at a flat angle
+    for (const x of [284, 740]) write(96, ko, x, 63, 270);
+  });
+}
+const PASS = 30; // how near counts as flying past
+const boards = BRANDS.map((brand, i) => {
+  const board = new THREE.Group(), post = flat('#8b8fa8'), face = new THREE.MeshStandardMaterial({ map: brand.board, emissive: '#fff', emissiveMap: brand.board, emissiveIntensity: .35, roughness: .9 }); // lit, to be read at night
+  const part = (geo, mat, x, y, z) => { const mesh = new THREE.Mesh(geo, mat); mesh.position.set(x, y, z); board.add(mesh); return mesh; };
+  part(new THREE.BoxGeometry(42, 22, 1), post, 0, 0, 0);
+  part(new THREE.PlaneGeometry(40, 20), face, 0, 0, .6);
+  part(new THREE.PlaneGeometry(40, 20), face, 0, 0, -.6).rotation.y = Math.PI;
+  for (const x of [-13, 13]) part(new THREE.BoxGeometry(1.6, 50, 1.6), post, x, -36, 0);
+  // By turns in the sea and on a hill, all around the island, and the same for everyone.
+  let x, z, h, tries = 0;
+  do {
+    const a = (i + (hash(i, tries) - .5) * .8) / BRANDS.length * Math.PI * 2, d = 160 + hash(tries, i + 90) * 390;
+    x = Math.sin(a) * d; z = Math.cos(a) * d; h = heightAt(x, z);
+  } while (++tries < 500 && !(i % 2 ? h > 16 && h < 75 : h < -8));
+  board.position.set(x, groundAt(x, z) + 27, z);
+  board.rotation.y = Math.atan2(x, z);
+  board.sea = h < 0;
+  scene.add(board);
+  return Object.assign(board, { brand });
+});
 const shadow = new THREE.Mesh(new THREE.CircleGeometry(3, 16).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#0b1030', transparent: true, opacity: .35, depthWrite: false }));
 scene.add(shadow);
 
@@ -887,7 +963,7 @@ function toRunway() {
 const BOT_NAMES = ['하늘이', '구름빵', '별사탕', '번개', '참새', '초코', '바람돌이', '콩이', 'Milo', 'Luna', 'Ace', 'Sky', 'Coco', 'Max', 'Nova', 'Pepper'];
 const BOT_GUN = 1.4, BOT_SPEED = 46;
 let botsIn = 3; // seconds until the first one comes; by then it is known whether real players are here
-const bots = ['#3fa66a', '#f0a030', '#9a5fd0'].map(paint => {
+const bots = ['#3fa66a', '#f0a030', '#9a5fd0', '#e86fa8', '#2fb5b0', '#8a6248'].map(paint => {
   const bot = { body: makePlane(flat(paint), flat('#fff3e2')), tag: makeTag() };
   bot.body.visible = bot.tag.visible = false;
   scene.add(bot.body, bot.tag);
@@ -1041,7 +1117,7 @@ function hearRow(id, row, live) {
   if (id === link.id) return;
   if (!row) return dropFlyer(id);
   const at = String(row.at).split(',').map(Number), { name, score, shots, t } = row; // anyone could have written this
-  if (at.length !== 6 || !at.every(n => Math.abs(n) < 1000) || typeof name !== 'string' || !(score >= 0 && score < 1e5) || !(shots >= 0) || !(t > 0)) return;
+  if (at.length !== 6 && at.length !== 7 || !at.every(n => Math.abs(n) < 1000) || typeof name !== 'string' || !(score >= 0 && score < 1e5) || !(shots >= 0) || !(t > 0)) return;
   let flyer = flyers.get(id);
   const isNew = !flyer;
   if (isNew) {
@@ -1050,6 +1126,8 @@ function hearRow(id, row, live) {
     flyer.body.visible = flyer.tag.visible = false;
     scene.add(flyer.body, flyer.tag);
   }
+  const wears = BRANDS[at[6]] ?? null; // the billboard passed last
+  if ((flyer.body.brand ?? null) !== wears) flyer.body.wear(wears);
   const hits = Number(row.hits?.[link.id]) || 0, downs = Number(row.downs?.[link.id]) || 0;
   if (!isNew && hits > flyer.hits && state.shield <= 0) getHit(id);
   if (!isNew && downs > flyer.downs) shotOneDown(flyer.body.position);
@@ -1135,7 +1213,7 @@ function moveFlyers(dt) {
   mine.busy = true;
   putPlane(mine.id, {
     name: myName(), t: { '.sv': 'timestamp' }, score: state.found * 1000 + state.kills, shots: mine.shots, hits: mine.hits, downs: mine.downs,
-    at: [p.x, p.y, p.z].map(n => n.toFixed(1)).concat([wrapAngle(state.yaw), state.pitch, state.roll].map(n => n.toFixed(2))).join(),
+    at: [p.x, p.y, p.z].map(n => n.toFixed(1)).concat([wrapAngle(state.yaw), state.pitch, state.roll].map(n => n.toFixed(2)), plane.brand ? BRANDS.indexOf(plane.brand) : []).join(),
   }).then(answer => { if (!answer.ok && link === mine) leave(); }, () => { mine.wait = SEND_ALONE; }) // refused: this round is flown alone
     .finally(() => { mine.busy = false; });
 }
@@ -1299,6 +1377,7 @@ const clockText = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padSt
 
 function reset() {
   Object.assign(state, { yaw: 0, pitch: 0, roll: 0, speed: 45, time: 0, found: 0, fuel: 1, spent: false, ammo: AMMO, health: HEALTH, kills: 0, gun: 0, shield: 0 });
+  plane.wear(null);
   toRunway();
   resetFight();
   hideStars();
@@ -1512,6 +1591,13 @@ function update(dt, input) {
     else state.ammo = AMMO;
     tone(330, 0, .35, 880);
     celebrate(TEXT[lang][ring.kind === 'fuel' ? 'refuelled' : 'reloaded'], { color: ring.color, size: 2.2, small: true, buzz: 30 }); // small sparks keep the way ahead visible
+  }
+  const passed = playing && boards.find(board => board.brand !== plane.brand && board.position.distanceTo(pos) < PASS);
+  if (passed) {
+    plane.wear(passed.brand);
+    tone(520, 0, .12, 780);
+    tone(780, .12, .3, 1040);
+    celebrate(TEXT[lang].wear(passed.brand), { color: passed.brand.trim, size: 2.2, small: true, buzz: 30 });
   }
   if (playing) shootAhead(dt, input.fire);
   moveFoes(dt, playing);
@@ -1780,6 +1866,15 @@ function selfTest() {
   $('name').value = savedName;
   play();
   alone();
+  check(boards.some(board => board.sea) && boards.some(board => !board.sea) && boards.every((board, i) => boards.every((other, j) => i === j || board.position.distanceTo(other.position) > 100)), 'billboards at sea and on land, well apart');
+  for (const { position, brand } of boards) {
+    plane.position.copy(position);
+    update(.001, steer);
+    check(plane.brand === brand && $('pop').textContent === TEXT[lang].wear(brand), 'flying past a billboard changes the plane');
+  }
+  play();
+  check(!plane.brand, 'a new round starts with your own plane');
+  alone();
   plane.position.set(0, 200, 600);
   state.shield = 0;
   placeFoe(foes[0]);
@@ -1807,9 +1902,10 @@ function selfTest() {
     update(.05, steer);
     for (const { body: { visible, position: p } } of bots) check(!visible || p.y > groundAt(p.x, p.z) + 7 && Math.hypot(p.x, p.z) < EDGE + 100, 'AI pilots stay in the game');
   }
-  check(bots.every(bot => bot.body.visible) && bots.reduce((sum, bot) => sum + bot.found, 0) > 3 && state.found === 0 && $('others').textContent === TEXT[lang].bots(3), 'AI pilots collect stars of their own');
+  check(bots.every(bot => bot.body.visible) && bots.reduce((sum, bot) => sum + bot.found, 0) > 3 && state.found === 0 && $('others').textContent === TEXT[lang].bots(bots.length), 'AI pilots collect stars of their own');
   const crew = () => [...$('crew').children].map(row => Number(row.children[1].textContent.slice(2)));
-  check(crew().join() === [0, ...bots.map(bot => bot.found)].sort((a, b) => b - a).join() && $('crew').querySelectorAll('.me').length === 1, 'the stars of everyone in the sky, most first');
+  const found = bots.map(bot => bot.found).sort((a, b) => b - a).slice(0, crewRows() - 1);
+  check(crew().join() === [...found, 0].join() && $('crew').querySelectorAll('.me').length === 1, 'the stars of everyone in the sky, most first');
   showCrew('me', Array.from({ length: 60 }, (_, i) => ({ name: 'x', found: 9, kills: i })));
   check(crew().length === crewRows() && $('crew').lastChild.className === 'me' && $('crew').firstChild.textContent === 'x★ 9💥 59', 'your own row is always shown, and planes shot down decide a tie');
   Object.assign(state, { health: 1, shield: 0 });
@@ -1854,7 +1950,10 @@ function selfTest() {
   check(stars[2].position.equals(spot), 'a number always gives the same spot');
   check(flyers.size === 1 && !friend.body.visible && state.health === HEALTH && state.kills === 0, 'an old, broken or own row does nothing');
   const tell = (t, more) => hear({ path: '/a', data: row(t, { hits: { mine: 4 }, downs: { mine: 2 }, ...more }) });
-  tell(1200);
+  tell(1200, { at: '0,150,0,0,0,0,2' });
+  check(friend.body.brand === BRANDS[2], 'others wear their billboard');
+  tell(1201);
+  check(!friend.body.brand, 'and take it off');
   check(friend.body.visible && $('others').textContent === TEXT[lang].others(1) && $('crew').textContent.includes('friend★ 3💥 2'), 'a plane shows once it moves');
   placeBot(bot);
   moveBots(.01, true);
@@ -1954,7 +2053,7 @@ syncRanks();
 showSound();
 $('start').disabled = false;
 setText('start', 'start');
-if (location.hash === '#test') { window.game = { bots, hideStar, flyers, link: () => link, rings, foes, bullets, placeFoe, shoot, getHit, setSky, SKIES, sound: () => ({ audio, bus, volume }), state, plane, stars, camera, update, heightAt, render: () => renderer.render(scene, camera) }; selfTest(); }
+if (location.hash === '#test') { window.game = { boards, bots, hideStar, flyers, link: () => link, rings, foes, bullets, placeFoe, shoot, getHit, setSky, SKIES, sound: () => ({ audio, bus, volume }), state, plane, stars, camera, update, heightAt, render: () => renderer.render(scene, camera) }; selfTest(); }
 
 let last = performance.now();
 renderer.setAnimationLoop(now => {
