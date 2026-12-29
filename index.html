@@ -164,7 +164,7 @@
     .pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .pair button { padding: 0; font-size: 16px; }
   }
-  @media (max-width: 500px) and (min-height: 501px) { /* a phone held upright: tally, clock and gear in one row, the settings under them */
+  @media (max-width: 500px) { /* a phone held upright: tally, clock and gear in one row, the settings under them */
     #clock { padding-inline: 12px; }
     #warn { text-align: center; text-wrap: balance; }
     #pop { top: 268px; }
@@ -195,7 +195,7 @@
     body:not([data-control=touch]) #startPanel #extras button { padding-block: 0; }
     body:not([data-control=touch]) #start { bottom: -16px; }
   }
-  @media (max-height: 500px) { /* a phone held sideways: one row of buttons on top, boost under the right thumb */
+  @media (max-height: 500px) and (min-width: 501px) { /* a phone held sideways, not an upright one whose keyboard is open: one row of buttons on top, boost under the right thumb */
     #boost { bottom: 24px; }
     #warn { bottom: 8px; padding-block: 4px; } /* leaves room for the arrow */
     #fire { bottom: 124px; }
@@ -222,7 +222,7 @@
     [data-control=touch] #startPanel > :is(.best, #start) { margin-bottom: 0; }
     [data-control=touch] #start { grid-area: 4 / 2; bottom: -16px; }
   }
-  @media (max-height: 500px) and (max-width: 700px) {
+  @media (max-height: 500px) and (min-width: 501px) and (max-width: 700px) {
     #startPanel, #winPanel { font-size: 16px; }
     #winPanel .pair { grid-template-columns: 1fr 1fr; }
     #winPanel .pair button { padding: 0; font-size: 16px; }
@@ -232,6 +232,22 @@
     [data-control=touch] #start { bottom: -12px; }
     dl { column-gap: 12px; }
   }
+  /* The globe: pins over the picture, and a card with the chosen place under it, or beside it on a phone held sideways. */
+  #globe { outline: none; }
+  [data-mode=globe] canvas { cursor: grab; }
+  [data-mode=globe] canvas:active { cursor: grabbing; }
+  .pin { position: fixed; left: 0; top: 0; width: 44px; height: 44px; padding: 0; border-radius: 50%; font-size: 22px; line-height: 1; transition: none; }
+  .pin:active:not(:disabled) { transform: var(--at); }
+  .pin:not([aria-pressed=true]) { --top: #4a548f; --low: #38417a; --edge: #20275a; }
+  .pin[aria-pressed=true] { z-index: 1; box-shadow: 0 0 0 4px rgb(255 223 110 / .4); }
+  #pickPanel { position: fixed; z-index: 1; left: 50%; bottom: 20px; transform: translateX(-50%); width: min(430px, calc(100vw - 40px)); padding: 14px 20px 20px; border-radius: 12px; background: rgb(18 24 58 / .88); text-align: center; }
+  #pickPanel h2 { margin: 0 0 8px; font-size: 16px; font-weight: 600; color: var(--star); }
+  #picker { display: grid; grid-template-columns: 48px 1fr 48px; gap: 10px; align-items: center; margin-bottom: 14px; }
+  #picker button { padding: 0; }
+  #placeName { margin: 0; line-height: 1.35; }
+  #placeName b { display: block; font-size: 22px; }
+  #placeName span { font-size: 15px; opacity: .85; }
+  @media (max-height: 500px) and (min-width: 501px) { #pickPanel { left: auto; right: 20px; transform: none; width: min(340px, 48vw); padding: 14px 16px 16px; } }
   button:disabled { opacity: .6; cursor: default; }
 </style>
 </head>
@@ -306,6 +322,15 @@
   <button id="start" data-t="loading" disabled></button>
 </main>
 
+<section id="globe" tabindex="-1" aria-labelledby="pickTitle" hidden>
+  <div id="pins"></div>
+  <div id="pickPanel">
+    <h2 id="pickTitle" data-t="pickTitle"></h2>
+    <div id="picker"><button id="lastPlace" class="quiet" data-label="lastPlace">◀</button><p id="placeName" aria-live="polite"><b></b><span></span></p><button id="nextPlace" class="quiet" data-label="nextPlace">▶</button></div>
+    <div class="pair"><button id="back" class="quiet" data-t="quit"></button><button id="go" data-t="start"></button></div>
+  </div>
+</section>
+
 <section id="winPanel" class="panel" tabindex="-1" aria-labelledby="winTitle" hidden>
   <h1 id="winTitle" data-t="winTitle"></h1>
   <p id="result"></p>
@@ -331,7 +356,7 @@
       turnMouse: '좌우로 이동', climbMouse: '위아래로 이동', boostMouse: '오른쪽 버튼',
       turnTouch: '좌우로 끌기', climbTouch: '위아래로 끌기', boostTouch: '가속 버튼',
       pauseMouse: 'Esc', pauseTouch: '톱니바퀴',
-      loading: '불러오는 중…', start: '이륙하기',
+      loading: '불러오는 중…', start: '이륙하기', pick: '지역 고르기', pickTitle: '어디에서 날까요?', nextPlace: '다음 지역', lastPlace: '이전 지역',
       share: '친구에게 자랑하기', copied: '복사했어요! 붙여넣어 보내세요', notCopied: '복사하지 못했어요',
       brag: (found, kills, place) => `나는 3분 동안 별 ${found}개${kills ? `, 격추 ${kills}대` : ''}!${place ? ` 온라인 랭킹 ${place}위!` : ''} 이길 수 있어?`,
       winTitle: '비행 끝!', again: '다시 비행하기',
@@ -355,7 +380,7 @@
       turnMouse: 'Move left, right', climbMouse: 'Move up, down', boostMouse: 'Right button',
       turnTouch: 'Drag left, right', climbTouch: 'Drag up, down', boostTouch: 'Boost button',
       pauseMouse: 'Esc', pauseTouch: 'Gear button',
-      loading: 'Loading…', start: 'Take off',
+      loading: 'Loading…', start: 'Take off', pick: 'Choose a place', pickTitle: 'Where do you want to fly?', nextPlace: 'Next place', lastPlace: 'Previous place',
       share: 'Challenge a friend', copied: 'Copied! Paste it to a friend', notCopied: 'Could not copy',
       brag: (found, kills, place) => `I got ${found} star${found === 1 ? '' : 's'}${kills ? ` and ${kills} shot down` : ''} in 3 minutes!${place ? ` Number ${place} online!` : ''} Can you beat me?`,
       winTitle: 'Time is up', again: 'Fly again',
@@ -368,8 +393,10 @@
     },
   };
   const langButton = document.getElementById('lang');
-  let lang = 'ko', onLang = () => {};
-  try { if (localStorage.getItem('lang') === 'en') lang = 'en'; } catch {} // storage can be blocked; the choice then lasts until reload
+  // Until you choose: Korean in Korea, by the time zone of the device, and for those who read Korean elsewhere; English for the rest of the world.
+  const langFor = (timeZone, spoken) => /^Asia\/(Seoul|Pyongyang)$/.test(timeZone) || /^ko\b/i.test(spoken) ? 'ko' : 'en';
+  let lang = langFor(Intl.DateTimeFormat().resolvedOptions().timeZone, navigator.language), onLang = () => {};
+  try { const chosen = localStorage.getItem('lang'); if (chosen === 'ko' || chosen === 'en') lang = chosen; } catch {} // storage can be blocked; the choice then lasts until reload
 
   function setText(id, key) {
     const el = document.getElementById(id);
@@ -420,10 +447,51 @@ function noise(x, z) {
   const ix = Math.floor(x), iz = Math.floor(z), u = smoothstep(x - ix, 0, 1), v = smoothstep(z - iz, 0, 1);
   return lerp(lerp(hash(ix, iz), hash(ix + 1, iz), u), lerp(hash(ix, iz + 1), hash(ix + 1, iz + 1), u), v);
 }
-function heightAt(x, z) {
-  const n = noise(x / 170, z / 170) * .68 + noise(x / 70 + 9, z / 70) * .24 + noise(x / 28, z / 28 + 5) * .08;
-  return (n * (1 - smoothstep(Math.hypot(x, z), 380, 630)) - .4) * 300;
-}
+// One place on each continent. at: latitude and longitude; height: from the noise n (0 to 1) and the fade f towards the sea at the edges;
+// bands: up to which height which colour; trees: shape, colour, how many of the tries grow (0 to 1), and between which heights.
+const rolling = (x, z) => noise(x / 170, z / 170) * .68 + noise(x / 70 + 9, z / 70) * .24 + noise(x / 28, z / 28 + 5) * .08;
+const river = (distance, bank, valley) => 1 - smoothstep(Math.abs(distance), bank, valley); // 1 in the water, 0 beyond the valley
+const PYRAMIDS = [[-230, -150, 92], [-330, -40, 66], [-215, 5, 44]]; // x, z, size
+const REGIONS = [
+  { ko: ['한국', '푸른 섬과 언덕'], en: ['Korea', 'Green islands and hills'], icon: '🌲', at: [36, 128], sea: '#3d5f9c',
+    height: (x, z, n, f) => (n * f - .4) * 300,
+    bands: [[4, '#dcb48c'], [38, '#5f9a6d'], [68, '#3a735f'], [96, '#7c6c8c'], [Infinity, '#f6e9ea']], trees: ['pine', '#2c5d50', .5, 8, 62] },
+  { ko: ['이집트', '사막과 피라미드'], en: ['Egypt', 'Desert and pyramids'], icon: '🐪', at: [27, 30], sea: '#2f7f9c',
+    height: (x, z, n, f) => {
+      const dunes = 13 * (1 - Math.abs(Math.sin(x / 44 + noise(x / 90, z / 90) * 5))), sand = ((n * .42 + .3) * f - .3) * 260 + dunes * f;
+      const land = lerp(sand, -16, river(x - 110 - 70 * Math.sin(z / 130), 16, 85)); // the Nile
+      return PYRAMIDS.reduce((h, [px, pz, size]) => Math.max(h, 30 + size - Math.max(Math.abs(x - px), Math.abs(z - pz)) * 1.15), land);
+    },
+    bands: [[3, '#8fae6a'], [13, '#7fa35c'], [44, '#e6bf83'], [62, '#dba868'], [Infinity, '#cf9a5c']], trees: ['palm', '#3f8a4c', .25, 2, 14] },
+  { ko: ['알프스', '눈 덮인 높은 산'], en: ['The Alps', 'High, snowy mountains'], icon: '🏔️', at: [46, 9], sea: '#3f7fae',
+    height: (x, z, n, f) => {
+      const ridge = 1 - Math.abs(2 * noise(x / 120 + 31, z / 120) - 1);
+      return ((ridge ** 2 * .8 + n * .42) * f - .37) * 235;
+    },
+    bands: [[3, '#b9b08f'], [26, '#79ad62'], [48, '#4d8a58'], [72, '#7d8290'], [Infinity, '#f7fbff']], trees: ['pine', '#24543f', .38, 5, 50] },
+  { ko: ['그랜드캐니언', '붉은 절벽과 깊은 골짜기'], en: ['Grand Canyon', 'Red cliffs and deep gorges'], icon: '🏜️', at: [37, -112], sea: '#3f7f86',
+    height: (x, z, n, f) => {
+      const high = ((n * .75 + .32) * f - .3) * 235, bed = x - 130 * Math.sin(z / 125) - 50 * Math.sin(z / 47), side = z + 140 - 90 * Math.sin(x / 95);
+      const h = lerp(high, -14, Math.max(river(bed, 14, 100), river(side, 8, 75))), step = h / 24;
+      return h < 0 ? h : (Math.floor(step) + smoothstep(step % 1, .5, .95)) * 24; // terraces
+    },
+    bands: [[4, '#c98d5e'], [22, '#b5613f'], [46, '#d08350'], [70, '#a94f38'], [94, '#dd9a62'], [Infinity, '#c46a45']], trees: ['cactus', '#5d8a4c', .55, 6, 110] },
+  { ko: ['아마존', '울창한 숲과 굽은 강'], en: ['The Amazon', 'Dense jungle and winding rivers'], icon: '🦜', at: [-4, -62], sea: '#4f7f78',
+    height: (x, z, n, f) => {
+      const high = ((n * .8 + .12) * f - .25) * 190, main = z - 110 * Math.sin(x / 120) - 35 * Math.sin(x / 41), side = x + 60 - 90 * Math.sin(z / 90);
+      return lerp(high, -14, Math.max(river(main, 20, 75), river(side, 8, 55)));
+    },
+    bands: [[3, '#a98a5c'], [22, '#4f9a4a'], [52, '#37803f'], [Infinity, '#2c6a40']], trees: ['round', '#1f6b35', .2, 5, 90] },
+  { ko: ['산호섬', '맑은 바다의 작은 섬들'], en: ['Coral islands', 'Small islands in a clear sea'], icon: '🏝️', at: [-18, 147], sea: '#22a9b8',
+    height: (x, z, n, f) => ((noise(x / 88 + 3, z / 88 + 60) * .8 + n * .3) * f - .55) * 230,
+    bands: [[9, '#f7e3b0'], [34, '#7cc268'], [60, '#4a9a5a'], [Infinity, '#8f8a86']], trees: ['palm', '#3c9a52', .3, 5, 45] },
+  { ko: ['남극', '얼음 산과 빙산'], en: ['Antarctica', 'Ice mountains and icebergs'], icon: '🐧', at: [-78, 60], sea: '#3c6f9e',
+    height: (x, z, n, f) => ((n * .85 + noise(x / 45 + 70, z / 45) * .18 + .04) * f - .37) * 270,
+    bands: [[5, '#bfe0f2'], [30, '#e6f4fb'], [60, '#d3e8f5'], [Infinity, '#ffffff']], trees: ['ice', '#d8f1ff', .5, -60, -6] },
+];
+let region = 0;
+try { region = Math.max(0, REGIONS.findIndex(({ en }) => en[0] === localStorage.getItem('region'))); } catch {}
+const heightAt = (x, z) => REGIONS[region].height(x, z, rolling(x, z), 1 - smoothstep(Math.hypot(x, z), 380, 630));
 const groundAt = (x, z) => Math.max(heightAt(x, z), 0);
 
 // ---------- Scene ----------
@@ -503,30 +571,43 @@ let skyIndex, setSky;
   setSky(Math.floor(Math.random() * SKIES.length));
 }
 
-{ // Land
-  const geo = new THREE.PlaneGeometry(1400, 1400, 200, 200).rotateX(-Math.PI / 2), p = geo.attributes.position, colors = [];
-  const bands = [[4, '#dcb48c'], [38, '#5f9a6d'], [68, '#3a735f'], [96, '#7c6c8c'], [Infinity, '#f6e9ea']].map(([h, c]) => [h, new THREE.Color(c)]);
-  for (let i = 0; i < p.count; i++) {
-    const x = p.getX(i), z = p.getZ(i), h = heightAt(x, z);
-    p.setY(i, h);
-    const c = bands.find(([limit]) => h + hash(x, z) * 8 - 4 < limit)[1];
-    colors.push(c.r, c.g, c.b);
-  }
-  geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-  geo.computeVertexNormals();
-  scene.add(new THREE.Mesh(geo, flat('#fff', { vertexColors: true })));
-  const sea = new THREE.Mesh(new THREE.CircleGeometry(2400, 48).rotateX(-Math.PI / 2), flat('#3d5f9c', { roughness: .62 }));
-  scene.add(sea);
-
-  const trees = new THREE.InstancedMesh(new THREE.ConeGeometry(2.4, 8, 5).translate(0, 3.5, 0), flat('#2c5d50'), 1400), m = new THREE.Matrix4();
-  let n = 0;
-  for (let i = 0; i < 20000 && n < 1400; i++) {
-    const x = (hash(i, 1) - .5) * 1200, z = (hash(i, 2) - .5) * 1200, h = heightAt(x, z), s = .6 + hash(i, 3) * .8;
-    if (h > 8 && h < 62 && noise(x / 60, z / 60 + 40) > .5) trees.setMatrixAt(n++, m.makeScale(s, s, s).setPosition(x, h, z));
-  }
-  trees.count = n;
-  scene.add(trees);
-}
+const shapeLand = (() => {
+  const geo = new THREE.PlaneGeometry(1400, 1400, 200, 200).rotateX(-Math.PI / 2), p = geo.attributes.position;
+  geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(p.count * 3), 3));
+  const land = new THREE.Mesh(geo, flat('#fff', { vertexColors: true })), sea = new THREE.Mesh(new THREE.CircleGeometry(2400, 48).rotateX(-Math.PI / 2), flat('#fff', { roughness: .62 }));
+  const turned = (...points) => new THREE.LatheGeometry(points.map(([x, y]) => new THREE.Vector2(x, y)), 6);
+  const shapes = {
+    pine: new THREE.ConeGeometry(2.4, 8, 5).translate(0, 3.5, 0),
+    palm: turned([.5, -1], [.4, 8], [4.2, 7], [2.6, 9.4], [0, 10]),
+    round: turned([.6, -1], [.6, 5], [4.4, 7], [4.8, 10], [2.8, 12.8], [0, 13.6]),
+    cactus: turned([.9, -1], [1, 5.5], [.6, 6.6], [0, 7]),
+    ice: new THREE.OctahedronGeometry(13).scale(1, .8, .75).translate(0, 1, 0),
+  };
+  const trees = new THREE.InstancedMesh(shapes.pine, flat('#fff'), 1400), m = new THREE.Matrix4();
+  scene.add(land, sea, trees);
+  return () => {
+    const { bands, sea: water, trees: [shape, leaves, sparse, low, high] } = REGIONS[region], colors = bands.map(([limit, color]) => [limit, new THREE.Color(color)]);
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), z = p.getZ(i), h = heightAt(x, z), c = colors.find(([limit]) => h + hash(x, z) * 8 - 4 < limit)[1];
+      p.setY(i, h);
+      geo.attributes.color.setXYZ(i, c.r, c.g, c.b);
+    }
+    p.needsUpdate = geo.attributes.color.needsUpdate = true;
+    geo.computeVertexNormals();
+    geo.computeBoundingSphere();
+    sea.material.color.set(water);
+    let n = 0;
+    for (let i = 0; i < 20000 && n < (shape === 'ice' ? 90 : 1400); i++) {
+      const x = (hash(i, 1) - .5) * 1200, z = (hash(i, 2) - .5) * 1200, h = heightAt(x, z), s = .6 + hash(i, 3) * .8;
+      if (h > low && h < high && noise(x / 60, z / 60 + 40) > sparse) trees.setMatrixAt(n++, m.makeScale(s, s, s).setPosition(x, Math.max(h, 0), z));
+    }
+    trees.count = n;
+    trees.geometry = shapes[shape];
+    trees.material.color.set(leaves);
+    trees.instanceMatrix.needsUpdate = true;
+    trees.computeBoundingSphere();
+  };
+})();
 
 const clouds = [];
 for (let i = 0; i < 22; i++) {
@@ -540,6 +621,7 @@ for (let i = 0; i < 22; i++) {
   cloud.position.set(Math.cos(a) * r, 145 + hash(i, 78) * 55, Math.sin(a) * r);
   cloud.rotation.y = hash(i, 79) * Math.PI;
   scene.add(cloud);
+  cloud.low = cloud.position.y;
   clouds.push(cloud);
 }
 
@@ -786,7 +868,10 @@ const boards = Array.from({ length: PLACES }, (_, i) => {
   part(new THREE.PlaneGeometry(40, 20), face, 0, 0, -.72).rotation.y = Math.PI;
   for (const x of [-13, 13]) part(new THREE.CylinderGeometry(.9, 1.2, 50, 12), post, x, -36, 0);
   part(new THREE.CylinderGeometry(6, 7, 1.2, 28), post, 0, 11.4, 0);
-  // By turns in the sea and on a hill, all around the island, and the same for everyone.
+  scene.add(board);
+  return Object.assign(board, { picture, post, got: false, brand: null, product: null });
+});
+function placeBoard(board, i) { // by turns in the sea and on a hill, all around the island, and the same for everyone
   let x, z, h, tries = 0;
   do {
     const a = (i + (hash(i, tries) - .5) * .8) / PLACES * Math.PI * 2, d = 160 + hash(tries, i + 90) * 390;
@@ -795,9 +880,14 @@ const boards = Array.from({ length: PLACES }, (_, i) => {
   board.position.set(x, groundAt(x, z) + 27, z);
   board.rotation.y = Math.atan2(x, z);
   board.sea = h < 0;
-  scene.add(board);
-  return Object.assign(board, { picture, post, got: false, brand: null, product: null });
-});
+}
+function setRegion(next) {
+  region = next;
+  shapeLand();
+  for (const cloud of clouds) cloud.position.y = Math.max(cloud.low, groundAt(cloud.position.x, cloud.position.z) + 30); // two of the stars are in them
+  boards.forEach(placeBoard);
+}
+setRegion(region);
 function advertise(board, brand, daily = false) {
   const { ko, en, icon, paint, trim, missile, look } = dress(brand), { g, map, write } = board.picture;
   board.brand = brand;
@@ -946,7 +1036,7 @@ function hideStar(star, no) {
 function hideStars() {
   stars.forEach(star => hideStar(star, Math.floor(Math.random() * 1e6)));
 }
-const claim = star => fetch(`${SERVER}/planes/stars/${stars.indexOf(star)}.json?print=silent&x-http-method-override=PUT`, { method: 'POST', body: star.no + 1 })
+const claim = star => fetch(`${SERVER}/planes/stars/${region * TOTAL + stars.indexOf(star)}.json?print=silent&x-http-method-override=PUT`, { method: 'POST', body: star.no + 1 })
   .then(({ ok }) => ok, () => true); // connection lost: the star is yours
 function touchStar(star) {
   const { no } = star, mine = link;
@@ -1000,10 +1090,37 @@ function hearStar(i, no) {
 // ---------- Rings: round ones fill the fuel, square ones the ammo; a used ring is back after a while ----------
 const RING = 11, RING_BACK = 30; // radius; seconds
 const RINGS = { fuel: ['#4fe6d2', '#1fb8a6', 28], ammo: ['#ff8fb3', '#e0406f', 4] }; // colour, glow, corners
+// What a ring gives, as a picture in its middle: a fuel pump or three bullets, 24 units wide, with the word under it.
+const RING_ICONS = {
+  fuel: 'M4 22V4a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v9h1a2 2 0 0 1 2 2v3a1 1 0 0 0 2 0V9l-3-3 1.4-1.4L22 8v10a3 3 0 0 1-6 0v-3h-1v7ZM6.5 4.5v5h6v-5Z',
+  ammo: 'M2 22V10q0-5 2.5-8Q7 5 7 10v12ZM9.5 22V10q0-5 2.5-8 2.5 3 2.5 8v12ZM17 22V10q0-5 2.5-8Q22 5 22 10v12Z',
+};
+const ringSigns = Object.fromEntries(Object.entries(RINGS).map(([kind, [color]]) => {
+  const c = document.createElement('canvas');
+  c.width = c.height = 256;
+  const g = c.getContext('2d'), map = new THREE.CanvasTexture(c), icon = new Path2D(RING_ICONS[kind]);
+  map.colorSpace = THREE.SRGBColorSpace;
+  return [kind, { map, write() {
+    g.clearRect(0, 0, 256, 256);
+    g.lineJoin = 'round'; g.strokeStyle = 'rgb(18 24 58 / .85)';
+    g.save(); g.translate(56, 8); g.scale(6, 6);
+    g.lineWidth = 2.5; g.stroke(icon); g.fillStyle = color; g.fill(icon, 'evenodd');
+    g.restore();
+    g.font = '800 72px "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif';
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.lineWidth = 15; g.strokeText(TEXT[lang][kind], 128, 206, 236);
+    g.fillStyle = '#fff'; g.fillText(TEXT[lang][kind], 128, 206, 236);
+    map.needsUpdate = true;
+  } }];
+}));
+const signRings = () => Object.values(ringSigns).forEach(sign => sign.write());
+signRings();
 const rings = Array.from({ length: 10 }, (_, i) => {
   const kind = i % 2 ? 'ammo' : 'fuel', [color, emissive, corners] = RINGS[kind];
   const ring = new THREE.Mesh(new THREE.TorusGeometry(RING, .8, 8, corners).rotateZ(Math.PI / 4), flat(color, { emissive, emissiveIntensity: .9 }));
-  return Object.assign(ring, { kind, color });
+  const sign = new THREE.Sprite(new THREE.SpriteMaterial({ map: ringSigns[kind].map, transparent: true, depthWrite: false, fog: false }));
+  ring.add(sign);
+  return Object.assign(ring, { kind, color, sign });
 });
 scene.add(...rings);
 function placeRings() { // after hideStars, to keep clear of the stars
@@ -1417,18 +1534,19 @@ function leave() {
 }
 function hear({ path, data }) { // one change: the whole list first, then a row at a time
   const [, id, i] = path.split('/');
-  if (id === 'stars') return i ? hearStar(i, data) : undefined;
+  if (id === 'stars') return i && Math.floor(i / TOTAL) === region ? hearStar(i % TOTAL, data) : undefined; // seven for each region
   if (id) return path === '/' + id ? hearRow(id, data, true) : undefined;
   for (const known of [...flyers.keys()]) if (!data?.[known]) dropFlyer(known);
   for (const id in data) if (id !== 'stars') hearRow(id, data[id], false);
-  stars.forEach((_, i) => hearStar(i, data?.stars?.[i] ?? 0));
+  stars.forEach((_, i) => hearStar(i, data?.stars?.[region * TOTAL + i] ?? 0));
   link.shared = true;
 }
 function hearRow(id, row, live) {
   if (id === link.id) return;
   if (!row) return dropFlyer(id);
   const at = String(row.at).split(',').map(Number), { name, score, shots, t, flag } = row; // anyone could have written this
-  if (at.length !== 6 && at.length !== 7 || !at.every(n => Math.abs(n) < 1000) || typeof name !== 'string' || !(score >= 0 && score < 1e5) || !(shots >= 0) || !(t > 0)) return;
+  if ((at[7] ?? 0) !== region) return dropFlyer(id); // somewhere else on earth
+  if (at.length < 6 || at.length > 8 || !at.every(n => Math.abs(n) < 1000) || typeof name !== 'string' || !(score >= 0 && score < 1e5) || !(shots >= 0) || !(t > 0)) return;
   let flyer = flyers.get(id);
   const isNew = !flyer;
   if (isNew) {
@@ -1524,7 +1642,7 @@ function moveFlyers(dt) {
   mine.busy = true;
   putPlane(mine.id, {
     name: myName(), ...(flagged && { flag: FLAG }), t: { '.sv': 'timestamp' }, score: state.found * 1000 + state.kills, shots: mine.shots, hits: mine.hits, downs: mine.downs,
-    at: [p.x, p.y, p.z].map(n => n.toFixed(1)).concat([wrapAngle(state.yaw), state.pitch, state.roll].map(n => n.toFixed(2)), plane.brand ? SKINS.indexOf(plane.brand) : []).join(),
+    at: [p.x, p.y, p.z].map(n => n.toFixed(1)).concat([wrapAngle(state.yaw), state.pitch, state.roll].map(n => n.toFixed(2)), region ? [SKINS.indexOf(plane.brand), region] : plane.brand ? SKINS.indexOf(plane.brand) : []).join(),
   }).then(answer => { if (answer.ok || link !== mine) return; if (flagged) flagged = false; else leave(); }, () => { mine.wait = SEND_ALONE; }) // refused: this round is flown alone
     .finally(() => { mine.busy = false; });
 }
@@ -1854,7 +1972,7 @@ function showResult() {
   brag = TEXT[lang].brag(state.found, state.kills, board && place <= RANKS ? place : 0);
   $('result').textContent = TEXT[lang].result(state.found, place) + kills + (state.goal >= goal.n ? ` 🎯 ${TEXT[lang].today} ${TEXT[lang].todayDone(daily.streak)}` : '');
 }
-onLang = () => { showCount(); showResult(); showSound(); showPaused(); };
+onLang = () => { globe.show(); signRings(); showCount(); showResult(); showSound(); showPaused(); };
 // The first round explains itself, one thing at a time, and nobody attacks until that is done.
 const GUIDE = ['steer', 'shoot', 'board', 'star'];
 let guided = location.hash === '#test', guideStep = 0, tried = 0; // tried: seconds of steering or shooting
@@ -1882,13 +2000,13 @@ function guide(dt, { turn, climb, fire }) { // what to say now
 }
 function play() {
   if (!$('settings').hidden) $('gear').click(); // left open on the start or win screen
-  if (state.mode !== 'start') setSky(skyIndex + 1); // the start screen already shows the sky of the coming round
+  if (state.mode !== 'start' && state.mode !== 'globe') setSky(skyIndex + 1); // the start screen already shows the sky of the coming round
   reset();
   releaseInput();
   state.mode = 'play';
   resize();
   join();
-  $('startPanel').hidden = $('winPanel').hidden = true;
+  $('startPanel').hidden = $('winPanel').hidden = $('globe').hidden = true;
   $('hud').hidden = false;
 }
 function win() {
@@ -1962,7 +2080,10 @@ function update(dt, input) {
       continue;
     }
     ring.rotation.y = Math.atan2(pos.x - ring.position.x, pos.z - ring.position.z); // always open towards the plane
-    if (!playing || ring.position.distanceTo(pos) > RING) continue;
+    const away = ring.position.distanceTo(pos);
+    ring.sign.scale.setScalar(clamp(away / 9, 13, 32)); // still readable from afar
+    ring.sign.material.opacity = clamp((away - 12) / 30, 0, 1); // out of the way when you fly through
+    if (!playing || away > RING) continue;
     ring.visible = false;
     ring.back = state.time + RING_BACK;
     if (ring.kind === 'fuel') Object.assign(state, { fuel: 1, spent: false });
@@ -2018,6 +2139,7 @@ function update(dt, input) {
 addEventListener('keydown', e => {
   if ($('ask').open) return; // Esc only closes the question
   if (e.code === 'Escape' && state.mode === 'play' && !e.repeat) $('gear').click();
+  if (e.code === 'Escape' && state.mode === 'globe') toStart();
 });
 addEventListener('blur', releaseInput);
 addEventListener('mousemove', e => {
@@ -2118,7 +2240,7 @@ function toStart() {
   setSky(skyIndex + 1);
   state.mode = 'start';
   resize();
-  $('hud').hidden = $('winPanel').hidden = true;
+  $('hud').hidden = $('winPanel').hidden = $('globe').hidden = true;
   $('startPanel').hidden = false;
   $('startPanel').focus(); // not the button: a held Enter would take off again
 }
@@ -2133,6 +2255,7 @@ setControl(matchMedia('(pointer: coarse)').matches || /Android|iPhone|iPad/.test
 function resize() { // also runs on every change of mode
   document.body.dataset.mode = state.mode;
   placeExtras();
+  if (document.activeElement === $('name')) $('name').scrollIntoView({ block: 'center' }); // the keyboard of a phone has just taken half of the screen
   renderer.setSize(innerWidth, innerHeight);
   camera.aspect = innerWidth / innerHeight;
   // Slide the view right while a panel is open so the plane is not behind it.
@@ -2150,7 +2273,108 @@ $('full').onclick = () => {
   (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {});
 };
 document.addEventListener('fullscreenchange', () => $('full').setAttribute('aria-pressed', !!document.fullscreenElement)); // Esc and F11 also end it
-$('start').onclick = $('again').onclick = () => { startAudio(); fullScreen(); play(); };
+$('start').onclick = () => { startAudio(); fullScreen(); openGlobe(); };
+$('again').onclick = () => { startAudio(); fullScreen(); play(); };
+
+// ---------- The globe: turn it, choose where to fly ----------
+const globe = (() => {
+  // Land or sea for every two degrees, from the north-west; made from Natural Earth, which is in the public domain.
+  const map = Uint8Array.from(atob('AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOAfAP8DAAAAAAAAAAAAAAAAAAAAAADo//z//wcAAAAAAAACAAAAAAAAAAAAhvvw//8PAPABAAAAwAMAAAAAAAAAwADkw////wEABAAAAABgAAAAAAAAAADAUT8A/v8PAAAAAAwA/j8AuAEAAAAAcBHtDcD/fwAAAAAwAPz/fwMAABCAAQD5w/wD8P8FAAAMAIL7DwCAAOx/AH8ggLFFDv8A4P//B/D/SAAAAAAAQIAPAAAAAODBB+D//x8AKAAEAAAAAAAAcwAAAABAB/7Af/j/YCgAAAAAAAAAAADw/////wEs4AEAAHz+////////////gL////8HeAAcAADg5///////////9ADgAf7/f4AnAAAAAH78////////H0QAAAiA//8f8AcAAIBB4////////38ADwAQAOD//5//AQAAHAT/////////A3AAAAAA/v//+T8AAGDz//////////8DAQAAAMD/////AwAAsP//////////LwAAAAAA6P///2IAAAD+//////////8CAAAAAAD///8/CAAA4P//////////JwAAAAAA8P///wYAAAD+/unz/////z8AAAAAAAD///8HAAAA/pgPPP//////MQAAAAAA8P//PwAAAMBD9v7n/////wcBAAAAAAD///8AAAAAPkD7f/7///8hEAAAAAAA4P//DwAAAIDhAv/n////f8YAAAAAAAD8//8AAAAA+AdE//////8jDwAAAAAAgP//AwAAAMD/APD/////PxgAAAAAAADw/x8AAAAA/n/v//////8HAAAAAAAAAPwDAgAAAOD////7////fwAAAAAAAACgHyAAAACA//9/f/7///8DAAAAAAAAAPQBAAAAAPj//+cv+P//PwAAAAAAAAAAHjAAAADA/////g/+//8EAAAAAAAAAOBhCAAAAP7//99/4D//AAAAAAAAAAAAPAMEAADA////+Qf84BcAAAAAAAAAAAA/AAAAAPz//58fgAf+QAAAAAAAAAAAAA8AAADg////ewA4gA8EAAAAAAAAAADAAAAAAPz//38BgAP4QQAAAAAAAAAAAAgPAADA////zwAwgAwQAAAAAAAAAAAA9Q8AAPj///8HAAVIAAAAAAAAAAAAAID/AQAA////fwBAAAAQAAAAAAAAAAAA+P8AAGDh//8DAAA0GAAAAAAAAAAAAID/HwAAAPj/HwAAgMIBAAAAAAAAAAAA/P8BAACA//8AAAAYXgAAAAAAAAAAAMD/fwAAAPz/BwAAAOOBAQAAAAAAAAAA/P8/AACA/z8AAABgbtQBAAAAAAAAAOD//w8AAPD/AwAAAAQIeAAAAAAAAAAA/P//AQAA/z8AAACAA4APAQAAAAAAAID//w8AAPD/AwAAAAARsEAAAAAAAAAA+P9/AAAA/j8AAAAAAAAAAAAAAAAAAAD//wcAAPD/QwAAAACAIwAAAAAAAAAA8P9/AAAA/z8EAAAAAD8GIAAAAAAAAAD8/wMAAPD/cQAAAAD4ZwAAAAAAAAAAgP8/AAAA/w8HAAAAgP8HAAAAAAAAAAD4/wMAAOD/MAAAAAD//wEBAAAAAAAAgP8PAAAA/g8DAAAA+P8fAAAAAAAAAAD4PwAAAOB/EAAAAID//wMAAAAAAAAAgP8DAAAA/AMAAAAA+P9/AAAAAAAAAAD8HwAAAMA/AAAAAID//wcAAAAAAAAAwP8BAAAA+AEAAAAA8P9/AAAAAAAAAAD8DwAAAIAPAAAAAAAP/gMAAAAAAAAAwB8AAAAAAAAAAAAAEIAfAAEAAAAAAAD+AwAAAAAAAAAAAAAA8AEgAAAAAAAA4AcAAAAAAAAAAAAAAAAAAAYAAAAAAABeAAAAAAAAAAAAAAAAwAAwAAAAAAAAwAMAAAAAAAAAAAAAAAAIgAEAAAAAAAAeAAAAAAAAAAAAAAAAAAAMAAAAAAAA4AEAAAAAAAAAAAAAAAAAAAAAAAAAAAAPAAAAAAAAAAABAAAAAAAAAAAAAAAAcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAAAAAAB4AEDwn/8HAAAAAAAAAAAwAAAAAACA/P/h/////w8AAAAAAAAAwAcAAAD4////z///////PwAAAAAAHALwAACA//////////////8HAADw/y///wMAAP7/////////////HwAA+P///38AAID///////////////8AAPL/////BwAO////////////////DwAA8P////8HEPD//////////////z8A////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////'), c => c.charCodeAt());
+  const isLand = (lat, lon) => { const n = Math.min(89, Math.floor((90 - lat) / 2)) * 180 + Math.floor((lon + 180) / 2) % 180; return map[n >> 3] >> (n & 7) & 1; };
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(40, 1, 1, 400), ball = new THREE.Group();
+  const geo = new THREE.IcosahedronGeometry(10, 36), p = geo.attributes.position, v = new THREE.Vector3(), colors = [];
+  const place = v => [Math.asin(v.y / v.length()) * 180 / Math.PI, Math.atan2(v.x, v.z) * 180 / Math.PI];
+  const [sea, ice, sand, green, wood] = ['#2f62b4', '#f2f8ff', '#e3bd7c', '#67ab63', '#3f8757'].map(c => new THREE.Color(c));
+  for (let i = 0; i < p.count; i += 3) {
+    const [lat, lon] = place(v.fromBufferAttribute(p, i).add(near.fromBufferAttribute(p, i + 1)).add(near.fromBufferAttribute(p, i + 2)));
+    const shift = hash(i, 9) * 8 - 4, a = lat + shift, b = lon + shift; // no straight edges
+    const dry = a > 15 && a < 33 && b > -18 && b < 58 || a < -19 && a > -31 && b > 116 && b < 145 || a > 26 && a < 40 && b > -118 && b < -103 || a > 37 && a < 46 && b > 58 && b < 110;
+    const c = lat < -64 || lat > 74 ? ice : !isLand(lat, lon) ? sea : lat > 60 && lon > -58 && lon < -20 ? ice : dry ? sand : hash(i, 5) > .5 && Math.abs(lat) < 62 ? wood : green;
+    for (let k = 0; k < 3; k++) (c === ice && !isLand(lat, lon) ? sea : c).toArray(colors, (i + k) * 3);
+  }
+  for (let i = 0; i < p.count; i++) if (isLand(...place(v.fromBufferAttribute(p, i)))) p.setXYZ(i, ...v.multiplyScalar(1.018)); // land stands out a little
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+  ball.add(new THREE.Mesh(geo, flat('#fff', { vertexColors: true })));
+  const light = new THREE.DirectionalLight('#fff4dd', 2.6), dots = [];
+  light.position.set(-6, 7, 10);
+  for (let i = 0; i < 400; i++) dots.push(...v.randomDirection().multiplyScalar(200));
+  scene.background = new THREE.Color('#0c1236');
+  scene.add(ball, light, new THREE.AmbientLight('#a9b8ff', 1.5), glowSprite('#6fa4ff', 34),
+    new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(dots, 3)), new THREE.PointsMaterial({ color: '#dfe3ff', size: 2, sizeAttenuation: false })));
+  scene.children[3].position.z = -11; // the glow, behind the ball
+  const pins = REGIONS.map(({ icon, at: [lat, lon] }, i) => {
+    const pin = document.createElement('button'), a = lat * Math.PI / 180, b = lon * Math.PI / 180;
+    pin.className = 'pin';
+    pin.textContent = icon;
+    pin.onclick = () => pick(i);
+    $('pins').append(pin);
+    return Object.assign(pin, { spot: new THREE.Vector3(Math.cos(a) * Math.sin(b), Math.sin(a), Math.cos(a) * Math.cos(b)).multiplyScalar(10.3) });
+  });
+  let chosen = region, lat = 0, lon = 0, aim = null; // aim: where the globe turns by itself
+  function show() {
+    const { [lang]: [name, about], icon } = REGIONS[chosen];
+    $('placeName').firstChild.textContent = `${icon} ${name}`;
+    $('placeName').lastChild.textContent = about;
+    pins.forEach((pin, i) => { pin.setAttribute('aria-pressed', i === chosen); pin.title = pin.ariaLabel = REGIONS[i][lang][0]; });
+  }
+  function pick(i) {
+    chosen = (i + REGIONS.length) % REGIONS.length;
+    const [a, b] = REGIONS[chosen].at;
+    aim = [clamp(a, -55, 40) * Math.PI / 180, b * Math.PI / 180];
+    show();
+  }
+  let held = null;
+  renderer.domElement.addEventListener('pointerdown', e => { if (state.mode === 'globe' && !held) { held = { id: e.pointerId, x: e.clientX, y: e.clientY }; aim = null; } });
+  addEventListener('pointermove', e => {
+    if (e.pointerId !== held?.id) return;
+    const turn = 2.6 / Math.min(innerWidth, innerHeight);
+    lon -= (e.clientX - held.x) * turn;
+    lat = clamp(lat + (e.clientY - held.y) * turn, -1.2, 1.2);
+    held.x = e.clientX; held.y = e.clientY;
+  });
+  for (const type of ['pointerup', 'pointercancel']) addEventListener(type, e => { if (e.pointerId === held?.id) held = null; });
+  $('nextPlace').onclick = () => pick(chosen + 1);
+  $('lastPlace').onclick = () => pick(chosen - 1);
+  function draw(dt) {
+    if (aim) {
+      const ease = calm.matches ? 1 : 1 - Math.exp(-5 * dt);
+      lat = lerp(lat, aim[0], ease);
+      lon += wrapAngle(aim[1] - lon) * ease;
+    }
+    ball.rotation.set(lat, -lon, 0);
+    // As large as fits in the room that the card leaves.
+    const w = innerWidth, h = innerHeight, card = $('pickPanel').getBoundingClientRect(), beside = card.left > w * .4;
+    const wide = beside ? card.left : w, high = beside ? h : card.top, half = Math.tan(20 * Math.PI / 180);
+    camera.position.z = 10.3 / Math.sin(Math.atan(Math.min(wide, high) * .43 * 2 / h * half));
+    camera.aspect = w / h;
+    camera.setViewOffset(w, h, w / 2 - wide / 2, h / 2 - high / 2, w, h);
+    camera.updateMatrixWorld();
+    ball.updateMatrixWorld();
+    for (const pin of pins) {
+      v.copy(pin.spot).applyMatrix4(ball.matrixWorld);
+      pin.hidden = v.dot(near.copy(camera.position).sub(v)) < 0; // on the far side
+      v.project(camera);
+      pin.style.setProperty('--at', pin.style.transform = `translate(${(v.x + 1) / 2 * w - 22}px, ${(1 - v.y) / 2 * h - 22}px)`);
+    }
+    renderer.render(scene, camera);
+  }
+  return { draw, show, open() { pick(region); if (!lon) [lat, lon] = aim; }, get chosen() { return chosen; } };
+})();
+function openGlobe() {
+  if (!$('settings').hidden) $('gear').click();
+  state.mode = 'globe';
+  resize();
+  $('startPanel').hidden = true;
+  $('globe').hidden = false;
+  $('globe').focus();
+  globe.open();
+}
+$('back').onclick = toStart;
+$('go').onclick = () => {
+  if (globe.chosen !== region) setRegion(globe.chosen);
+  try { localStorage.setItem('region', REGIONS[region].en[0]); } catch {}
+  play();
+};
 
 // Open index.html#test to run these checks; results go to the console.
 function selfTest() {
@@ -2158,6 +2382,8 @@ function selfTest() {
   const savedRanks = ranks;
   const savedDaily = daily, savedGoal = localStorage.getItem('daily');
   daily = { day: goal.day, streak: 1 }; // done already, to stay out of the other checks
+  const savedRegion = region;
+  setRegion(0);
   botsIn = Infinity; // they would take stars and shots from the other checks
   const steer = { turn: 0, climb: 0, boost: 0 };
   play();
@@ -2318,10 +2544,29 @@ function selfTest() {
     act(3);
     check(state.goal === 2 && daily.streak === 4, 'and only once a day');
   }
+  REGIONS.forEach(({ ko, en }, i) => {
+    setRegion(i);
+    play();
+    check(ko.length === 2 && en.length === 2 && boards.some(board => board.sea) && boards.some(board => !board.sea) && boards.every((board, i) => boards.every((other, j) => i === j || board.position.distanceTo(other.position) > 60)), en[0] + ': billboards in the sea and on land');
+    for (let round = 0; round < 10; round++) {
+      hideStars();
+      for (const { position: p } of stars) check(p.y > groundAt(p.x, p.z) + 5 && p.y < CEILING && Math.hypot(p.x, p.z) < EDGE, en[0] + ': stars are reachable');
+      check(heightAt(stars[6].position.x, stars[6].position.z) < 0, en[0] + ': one star over water');
+    }
+    placeRings();
+    check(rings.every(({ position: p }) => p.y > groundAt(p.x, p.z) + RING && p.y < CEILING), en[0] + ': rings are clear of the ground');
+    for (let x = -100; x <= 100; x += 50) check(groundAt(x, 600) < 40, en[0] + ': room to take off');
+  });
+  openGlobe();
+  check(state.mode === 'globe' && !$('globe').hidden && $('startPanel').hidden && globe.chosen === region, 'the globe opens at the last place');
+  toStart();
+  check($('globe').hidden && !$('startPanel').hidden, 'and leads back');
+  setRegion(0);
   daily = savedDaily;
   if (savedGoal) localStorage.setItem('daily', savedGoal); else localStorage.removeItem('daily');
   play();
   check(['ko', 'en'].every(l => /18.*3.*5/.test(TEXT[l].brag(18, 3, 5)) && !/0/.test(TEXT[l].brag(18, 0, 0))), 'the words for a friend tell stars, planes and place, but no zeros');
+  check(langFor('Asia/Seoul', 'en-US') === 'ko' && langFor('America/New_York', 'ko-KR') === 'ko' && langFor('Asia/Tokyo', 'ja-JP') === 'en' && langFor(undefined, undefined) === 'en', 'Korean in Korea and for those who read it, English elsewhere');
   const stopped = (type, button) => !$('count').dispatchEvent(new MouseEvent(type, { button, bubbles: true, cancelable: true }));
   check(['mousedown', 'mouseup', 'auxclick'].every(type => [1, 3, 4].every(button => stopped(type, button))) && !stopped('mousedown', 0) && !aim.fire && !aim.down, 'the other mouse buttons do nothing in flight');
   check(!plane.brand && boards.every(board => !board.got), 'a new round starts with your own plane');
@@ -2395,6 +2640,8 @@ function selfTest() {
   const friend = flyers.get('a');
   check(link.shared && stars.every(star => star.no === 0), 'everyone starts from the same stars');
   const spot = stars[2].position.clone();
+  hear({ path: `/stars/${TOTAL + 2}`, data: 1 });
+  check(stars[2].no === 0, 'the stars of another region are not yours');
   hear({ path: '/stars/2', data: 1 });
   check(stars[2].no === 1 && stars[2].visible && !stars[2].position.equals(spot), 'a star taken by another moves on');
   hideStar(stars[2], 0);
@@ -2494,6 +2741,7 @@ function selfTest() {
   check(control === 'touch', 'a tap on the screen means touch');
   setControl(chosen);
   check(Object.keys(TEXT.ko).join() === Object.keys(TEXT.en).join(), 'both languages have every text');
+  setRegion(savedRegion);
   console.log('Self-test passed');
 }
 
@@ -2503,7 +2751,7 @@ showResult();
 syncRanks();
 showSound();
 $('start').disabled = false;
-setText('start', 'start');
+setText('start', 'pick');
 // Browsers keep an old copy of the page for a while: if there is a newer one, load it, once for each version.
 fetch(location.pathname + location.search, { cache: 'no-cache' }).then(({ ok, headers }) => {
   const newest = headers.get('last-modified');
@@ -2511,16 +2759,18 @@ fetch(location.pathname + location.search, { cache: 'no-cache' }).then(({ ok, he
   sessionStorage.setItem('newest', newest);
   location.reload();
 }).catch(() => {}); // opened as a file, or offline
-if (location.hash === '#test') { window.game = { teach: () => { guided = false; guideStep = 0; }, SKINS, boards, bots, hideStar, flyers, link: () => link, rings, foes, bullets, placeFoe, shoot, getHit, setSky, SKIES, sound: () => ({ audio, bus, volume }), state, plane, stars, camera, update, heightAt, render: () => renderer.render(scene, camera) }; selfTest(); }
+if (location.hash === '#test') { window.game = { REGIONS, setRegion, globe, heightAt, teach: () => { guided = false; guideStep = 0; }, SKINS, boards, bots, hideStar, flyers, link: () => link, rings, foes, bullets, placeFoe, shoot, getHit, setSky, SKIES, sound: () => ({ audio, bus, volume }), state, plane, stars, camera, update, heightAt, render: () => renderer.render(scene, camera) }; selfTest(); }
 
 let last = performance.now();
 renderer.setAnimationLoop(now => {
-  runAds(Date.now());
-  if (!paused()) update(clamp((now - last) / 1000, 0, .05), readInput()); // capped so returning to the tab does not teleport the plane
+  const dt = clamp((now - last) / 1000, 0, .05);
+  if (state.mode === 'globe') globe.draw(dt);
+  else runAds(Date.now());
+  if (state.mode !== 'globe' && !paused()) update(dt, readInput()); // capped so returning to the tab does not teleport the plane
   last = now;
   engineSound();
   playMusic();
-  renderer.render(scene, camera);
+  if (state.mode !== 'globe') renderer.render(scene, camera);
 });
 </script>
 </body>
