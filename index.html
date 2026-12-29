@@ -150,6 +150,11 @@
   #ads :is(th, td):first-child { padding-left: 0; text-align: left; }
   #ads .plays td { border-bottom: 1px solid rgb(255 255 255 / .35); color: var(--star); font-weight: 700; }
   #adsClose { flex: none; }
+  #ranksTop { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; margin: 0 0 12px; }
+  #ranksTop h2 { margin: 0; }
+  #spans { flex: 1 1 150px; display: flex; gap: 10px; }
+  #spans button { flex: 1 1 0; height: 38px; padding: 0 12px; font-size: 16px; }
+  #spans [aria-pressed=false] { --top: #4a548f; --low: #38417a; --edge: #20275a; color: var(--cream); }
   .ranks { list-style: none; margin: 0 0 16px; padding: 0; font-variant-numeric: tabular-nums; }
   .ranks li { display: grid; grid-template-columns: 2em 1fr 3em 4.4em; gap: 8px; padding: 3px 8px; border-radius: 6px; }
   .ranks li > :nth-child(2) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -305,7 +310,8 @@
 </div>
 
 <dialog id="ranks" aria-labelledby="ranksTitle">
-  <h2 id="ranksTitle"></h2>
+  <div id="ranksTop"><h2 id="ranksTitle"></h2><div id="spans"><button id="week" data-t="thisWeek" aria-pressed="true"></button><button id="always" data-t="allTime" aria-pressed="false"></button></div></div>
+  <p id="noRanks" hidden></p>
   <ol class="ranks" id="allRanks"></ol>
   <div class="pair"><button id="resetRanks" data-t="resetBest"></button><button id="ranksClose" data-t="close" autofocus></button></div>
 </dialog>
@@ -384,13 +390,13 @@
       pauseMouse: 'Esc', pauseTouch: '톱니바퀴',
       loading: '불러오는 중…', start: '이륙하기', pick: '지역 고르기', pickTitle: '어디에서 날까요?', nextPlace: '다음 지역', lastPlace: '이전 지역',
       share: '친구에게 자랑하기', copied: '복사했어요! 붙여넣어 보내세요', notCopied: '복사하지 못했어요',
-      brag: (found, kills, place) => `나는 3분 동안 별 ${found}개${kills ? `, 격추 ${kills}대` : ''}!${place ? ` 온라인 랭킹 ${place}위!` : ''} 이길 수 있어?`,
+      brag: (found, kills, place) => `나는 3분 동안 별 ${found}개${kills ? `, 격추 ${kills}대` : ''}!${place ? ` 이번 주 랭킹 ${place}위!` : ''} 이길 수 있어?`,
       winTitle: '비행 끝!', again: '다시 비행하기',
       noLibrary: '3D 라이브러리를 내려받지 못했습니다. 인터넷 연결을 확인한 뒤 페이지를 새로고침해 주세요.',
       noWebgl: '이 브라우저에서 3D 그래픽을 시작하지 못했습니다. 하드웨어 가속을 켜거나 다른 브라우저를 사용해 주세요.',
       count: found => `별 ${found}개`,
       result: (found, place) => `별 ${found}개를 모았습니다.${place ? ` 랭킹 ${place}위입니다.` : ''}`,
-      best: found => `최고 별 ${found}개`, noBest: '기록 없음', name: '이름', player: '조종사', ranking: '랭킹 보기', adsTitle: '플레이와 광고 숫자', adsPlays: '플레이한 판', adsBrand: '브랜드', adsToday: '오늘', adsWeek: '7일', adsAll: '전체', adsNote: (today, all) => `광고판을 지난 횟수: 오늘 ${today}번, 지금까지 ${all}번 (한국 날짜)`, adsLoading: '불러오는 중…', adsFailed: '숫자를 불러오지 못했습니다. 인터넷을 확인하고 다시 열어 주세요.', online: '온라인 랭킹', onDevice: '이 기기의 랭킹', nameHint: '모두에게 보입니다', downs: n => `격추 ${n}`, others: n => `함께 나는 사람 ${n}명`, bots: n => `AI 비행사 ${n}명`, late: '한발 늦었어요!', place: (n, last) => n > last ? `${last}위 밖` : `${n}위`, close: '닫기', resetBest: '내 기록 지우기', resetTitle: '내 기록을 지울까요?', resetText: '이 기기에 저장된 기록만 지웁니다. 온라인 랭킹은 그대로입니다. 되돌릴 수 없습니다.', resetYes: '지우기', soundOn: '소리 켜기', soundOff: '소리 끄기',
+      best: found => `최고 별 ${found}개`, noBest: '기록 없음', name: '이름', player: '조종사', ranking: '랭킹 보기', adsTitle: '플레이와 광고 숫자', adsPlays: '플레이한 판', adsBrand: '브랜드', adsToday: '오늘', adsWeek: '7일', adsAll: '전체', adsNote: (today, all) => `광고판을 지난 횟수: 오늘 ${today}번, 지금까지 ${all}번 (한국 날짜)`, adsLoading: '불러오는 중…', adsFailed: '숫자를 불러오지 못했습니다. 인터넷을 확인하고 다시 열어 주세요.', online: '전체 랭킹', weekly: '이번 주 랭킹', thisWeek: '이번 주', allTime: '전체', noRanks: '이번 주 첫 기록의 주인공이 되어 보세요! 월요일마다 새로 시작합니다.', onDevice: '이 기기의 랭킹', nameHint: '모두에게 보입니다', downs: n => `격추 ${n}`, others: n => `함께 나는 사람 ${n}명`, bots: n => `AI 비행사 ${n}명`, late: '한발 늦었어요!', place: (n, last) => n > last ? `${last}위 밖` : `${n}위`, close: '닫기', resetBest: '내 기록 지우기', resetTitle: '내 기록을 지울까요?', resetText: '이 기기에 저장된 기록만 지웁니다. 온라인 랭킹은 그대로입니다. 되돌릴 수 없습니다.', resetYes: '지우기', soundOn: '소리 켜기', soundOff: '소리 끄기',
       outside: '섬 쪽으로 돌아가는 중', paused: '잠시 멈춤. 톱니바퀴나 Esc를 누르면 이어집니다', pausedTouch: '잠시 멈춤. 톱니바퀴를 누르면 이어집니다',
     },
     en: {
@@ -408,13 +414,13 @@
       pauseMouse: 'Esc', pauseTouch: 'Gear button',
       loading: 'Loading…', start: 'Take off', pick: 'Choose a place', pickTitle: 'Where do you want to fly?', nextPlace: 'Next place', lastPlace: 'Previous place',
       share: 'Challenge a friend', copied: 'Copied! Paste it to a friend', notCopied: 'Could not copy',
-      brag: (found, kills, place) => `I got ${found} star${found === 1 ? '' : 's'}${kills ? ` and ${kills} shot down` : ''} in 3 minutes!${place ? ` Number ${place} online!` : ''} Can you beat me?`,
+      brag: (found, kills, place) => `I got ${found} star${found === 1 ? '' : 's'}${kills ? ` and ${kills} shot down` : ''} in 3 minutes!${place ? ` Number ${place} this week!` : ''} Can you beat me?`,
       winTitle: 'Time is up', again: 'Fly again',
       noLibrary: 'The 3D library could not be downloaded. Check your internet connection, then reload the page.',
       noWebgl: 'This browser could not start 3D graphics. Turn on hardware acceleration or try another browser.',
       count: found => `${found} star${found === 1 ? '' : 's'}`,
       result: (found, place) => `You collected ${found} star${found === 1 ? '' : 's'}.${place ? ` That is number ${place} in the ranking.` : ''}`,
-      best: found => `Best: ${found} star${found === 1 ? '' : 's'}`, noBest: 'No record yet', name: 'Name', player: 'Pilot', ranking: 'Ranking', adsTitle: 'Plays and billboard passes', adsPlays: 'Rounds played', adsBrand: 'Brand', adsToday: 'Today', adsWeek: '7 days', adsAll: 'All', adsNote: (today, all) => `Billboard passes: ${today} today, ${all} so far (Korean dates)`, adsLoading: 'Loading…', adsFailed: 'Could not load the numbers. Check the connection and open this again.', online: 'Online ranking', onDevice: 'Ranking on this device', nameHint: 'Everyone can see it', downs: n => `${n} down`, others: n => `${n} other pilot${n > 1 ? 's' : ''} here`, bots: n => `${n} AI pilot${n > 1 ? 's' : ''} here`, late: 'Someone was faster!', place: (n, last) => n > last ? `No. ${last}+` : `No. ${n}`, close: 'Close', resetBest: 'Clear mine', resetTitle: 'Clear your rounds?', resetText: 'Clears the rounds saved on this device. The online ranking stays. This cannot be undone.', resetYes: 'Delete', soundOn: 'Turn sound on', soundOff: 'Turn sound off',
+      best: found => `Best: ${found} star${found === 1 ? '' : 's'}`, noBest: 'No record yet', name: 'Name', player: 'Pilot', ranking: 'Ranking', adsTitle: 'Plays and billboard passes', adsPlays: 'Rounds played', adsBrand: 'Brand', adsToday: 'Today', adsWeek: '7 days', adsAll: 'All', adsNote: (today, all) => `Billboard passes: ${today} today, ${all} so far (Korean dates)`, adsLoading: 'Loading…', adsFailed: 'Could not load the numbers. Check the connection and open this again.', online: 'All-time ranking', weekly: 'Ranking this week', thisWeek: 'Week', allTime: 'All', noRanks: 'Be the first this week! It starts anew every Monday.', onDevice: 'Ranking on this device', nameHint: 'Everyone can see it', downs: n => `${n} down`, others: n => `${n} other pilot${n > 1 ? 's' : ''} here`, bots: n => `${n} AI pilot${n > 1 ? 's' : ''} here`, late: 'Someone was faster!', place: (n, last) => n > last ? `No. ${last}+` : `No. ${n}`, close: 'Close', resetBest: 'Clear mine', resetTitle: 'Clear your rounds?', resetText: 'Clears the rounds saved on this device. The online ranking stays. This cannot be undone.', resetYes: 'Delete', soundOn: 'Turn sound on', soundOff: 'Turn sound off',
       outside: 'Turning back to the islands', paused: 'Paused. Press the gear or Esc to continue', pausedTouch: 'Paused. Tap the gear to continue',
     },
   };
@@ -2049,9 +2055,10 @@ const RANKS = 100, REFRESH = 20; // rows kept and shown; seconds between looks a
 // The shared ranking: address of a Firebase Realtime Database, its rules are in firebase-rules.json. Empty: device only.
 // shortcut: anyone can send a made-up score within the limits of the rules; checking rounds needs a server of our own, when cheating shows up.
 const SERVER = location.hash === '#test' ? '' : 'https://find-your-stars-default-rtdb.asia-southeast1.firebasedatabase.app';
-// shortcut: the online ranking is made from the best 500 rounds, and a name is a person; keep one row per player in the database once a few people fill those 500
-const ROUNDS = 500;
-let board = null, syncs = 0; // board: the best of everyone, null while out of reach
+// shortcut: the online ranking is made from the best 500 rounds, the one of the week from its latest 2000, and a name is a person; keep one row per player in the database once a few people fill those
+const ROUNDS = 500, WEEK_ROUNDS = 2000;
+let board = null, boardAll = null, syncs = 0; // the best of everyone this week and ever, null while out of reach
+let weekly = true; // which of the two the ranking window shows
 let ranks = [];
 const myName = () => $('name').value.trim() || TEXT[lang].player;
 function bestEach(rows) { // rows come best first, so the first of a name is its best
@@ -2066,18 +2073,32 @@ function saveRanks() {
   try { localStorage.setItem('ranks', JSON.stringify(ranks)); } catch {}
   showResult();
 }
+// Firebase names its rows by the time they arrive: eight letters of milliseconds, in the order of the alphabet. So the rows of this week need no date of their own.
+function weekStart(now) { // Monday, 0:00 in Korea, as the start of such a name
+  const day = Math.floor((now + 324e5) / 864e5), LETTERS = '-0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz';
+  let time = (day - (day + 3) % 7) * 864e5 - 324e5, name = ''; // day 0, 1 January 1970, was a Thursday
+  for (let i = 0; i < 8; i++, time = Math.floor(time / 64)) name = LETTERS[time % 64] + name;
+  return name;
+}
 async function syncRanks(round) { // sends the round, if any, then fetches the ranking of everyone
   if (!SERVER) return;
   const turn = ++syncs, url = `${SERVER}/ranks.json`;
-  let next = null;
+  const get = async query => {
+    const got = await fetch(`${url}?${query}`);
+    return got.ok ? bestEach(Object.entries(await got.json() ?? {}).map(([key, { name, score, flag }]) => ({ key, name, score, flag, found: Math.floor(score / 1000), kills: score % 1000 })).sort((a, b) => b.score - a.score || (a.key < b.key ? -1 : 1))) : null;
+  };
+  let next = null, nextAll = null;
   try {
     const send = more => fetch(url, { method: 'POST', body: JSON.stringify({ name: round.name, score: round.found * 1000 + round.kills, ...more }) }); // one number, as the database sorts by one only
     if (round && !(await send({ flag: FLAG })).ok && FLAG) await send(); // a database whose rules do not know flags yet
-    const got = await fetch(`${url}?orderBy=%22score%22&limitToLast=${ROUNDS}`);
-    if (got.ok) next = bestEach(Object.entries(await got.json() ?? {}).map(([key, { name, score, flag }]) => ({ key, name, score, flag, found: Math.floor(score / 1000), kills: score % 1000 })).sort((a, b) => b.score - a.score || (a.key < b.key ? -1 : 1)));
+    [next, nextAll] = await Promise.all([
+      get(`orderBy=%22$key%22&startAt=%22${weekStart(Date.now())}%22&limitToLast=${WEEK_ROUNDS}`),
+      $('ranks').open ? get(`orderBy=%22score%22&limitToLast=${ROUNDS}`) : boardAll, // only the window shows it
+    ]);
   } catch {} // offline, or blocked where the game is hosted: the ranking of this device shows instead
   if (turn !== syncs) return; // a newer round by now
   board = next;
+  boardAll = nextAll;
   showCount();
   showResult();
 }
@@ -2131,7 +2152,7 @@ addEventListener('hashchange', openAds);
 function addRank(found, kills) {
   const round = found ? { name: myName(), flag: FLAG, found, kills } : null;
   if (round) ranks = bestEach([...ranks, round].sort((a, b) => b.found - a.found || b.kills - a.kills)).slice(0, RANKS); // a tie goes to the earlier round
-  board = null;
+  board = boardAll = null;
   saveRanks();
   syncRanks(round);
 }
@@ -2147,6 +2168,15 @@ function ask(title, text, yes, action) {
 }
 $('askNo').onclick = () => $('ask').close();
 $('showRanks').onclick = () => { $('ranks').showModal(); $('allRanks').scrollTop = 0; syncRanks(); };
+function showSpan(week) {
+  weekly = week;
+  $('week').setAttribute('aria-pressed', week);
+  $('always').setAttribute('aria-pressed', !week);
+  showResult();
+  $('allRanks').scrollTop = 0;
+}
+$('week').onclick = () => showSpan(true);
+$('always').onclick = () => showSpan(false);
 $('ranksClose').onclick = () => $('ranks').close();
 $('resetRanks').onclick = () => ask('resetTitle', 'resetText', 'resetYes', () => {
   ranks = [];
@@ -2183,10 +2213,15 @@ function showResult() {
   const best = ranks[0]?.found ?? 0;
   $('best').textContent = best ? TEXT[lang].best(best) : TEXT[lang].noBest;
   const all = board ?? ranks, me = myName(), mine = all.find(row => row.name === me);
-  $('ranksTitle').textContent = $('board').textContent = TEXT[lang][board ? 'online' : 'onDevice'];
+  $('board').textContent = TEXT[lang][board ? 'weekly' : 'onDevice'];
+  const shown = weekly ? board : boardAll, listed = shown ?? ranks;
+  $('ranksTitle').textContent = TEXT[lang][!shown ? 'onDevice' : weekly ? 'weekly' : 'online'];
+  $('spans').hidden = !board && !boardAll; // out of reach: this device keeps one ranking
+  $('noRanks').hidden = !shown || shown.length > 0;
+  $('noRanks').textContent = TEXT[lang].noRanks;
   $('name').placeholder = SERVER && TEXT[lang].nameHint;
   $('resetRanks').disabled = !ranks.length;
-  listRanks($('allRanks'), all.slice(0, RANKS), all, mine);
+  listRanks($('allRanks'), listed.slice(0, RANKS), listed, listed.find(row => row.name === me));
   const top = all.slice(0, 5);
   listRanks($('topRanks'), mine && !top.includes(mine) ? [...top.slice(0, 4), mine] : top, all, mine); // your own best always shows
   const kills = state.kills ? TEXT[lang].kills(state.kills) : '';
@@ -2732,6 +2767,8 @@ function selfTest() {
   const placed = (found, kills) => { Object.assign(state, { found, kills }); showCount(); return $('place').textContent; };
   check(placed(5, 0) === TEXT[lang].place(RANKS - 1, RANKS) && placed(5, 1) === TEXT[lang].place(RANKS - 2, RANKS) && placed(0, 0) === '', 'the place in flight counts the others only');
   rank('new', 1, 0);
+  const monday = Date.UTC(2026, 11, 27, 15);
+  check(weekStart(monday) === weekStart(monday + 7 * 864e5 - 1) && weekStart(monday - 1) < weekStart(monday) && weekStart(monday) < '-PA-B_Rv' && weekStart(monday + 7 * 864e5) > '-PA1AtgvE', 'a week of the ranking runs from Monday to Sunday in Korea');
   check(!ranks.some(row => row.name === 'new') && placed(1, 0) === TEXT[lang].place(RANKS + 1, RANKS), 'a round below the hundred best is not ranked');
   $('name').value = savedName;
   play();
