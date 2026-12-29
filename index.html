@@ -144,10 +144,11 @@
   #board { margin: 0 0 4px; font-size: 16px; color: var(--star); }
   #adsScroll { margin-bottom: 16px; padding-right: 6px; }
   #adsNote { margin: 0 0 12px; }
-  #ads table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  #ads table { width: 100%; font-size: 16px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
   #ads th { position: sticky; top: 0; background: var(--ink); }
-  #ads :is(th, td) { padding: 4px 6px; text-align: right; white-space: nowrap; }
-  #ads :is(th, td):first-child { text-align: left; }
+  #ads :is(th, td) { padding: 4px; text-align: right; white-space: nowrap; }
+  #ads :is(th, td):first-child { padding-left: 0; text-align: left; }
+  #ads .plays td { border-bottom: 1px solid rgb(255 255 255 / .35); color: var(--star); font-weight: 700; }
   #adsClose { flex: none; }
   .ranks { list-style: none; margin: 0 0 16px; padding: 0; font-variant-numeric: tabular-nums; }
   .ranks li { display: grid; grid-template-columns: 2em 1fr 3em 4.4em; gap: 8px; padding: 3px 8px; border-radius: 6px; }
@@ -389,7 +390,7 @@
       noWebgl: '이 브라우저에서 3D 그래픽을 시작하지 못했습니다. 하드웨어 가속을 켜거나 다른 브라우저를 사용해 주세요.',
       count: found => `별 ${found}개`,
       result: (found, place) => `별 ${found}개를 모았습니다.${place ? ` 랭킹 ${place}위입니다.` : ''}`,
-      best: found => `최고 별 ${found}개`, noBest: '기록 없음', name: '이름', player: '조종사', ranking: '랭킹 보기', adsTitle: '광고판을 지난 횟수', adsBrand: '브랜드', adsToday: '오늘', adsWeek: '7일', adsAll: '전체', adsNote: (today, all) => `오늘 ${today}번, 지금까지 ${all}번 (한국 날짜)`, adsLoading: '불러오는 중…', adsFailed: '숫자를 불러오지 못했습니다. 인터넷을 확인하고 다시 열어 주세요.', online: '온라인 랭킹', onDevice: '이 기기의 랭킹', nameHint: '모두에게 보입니다', downs: n => `격추 ${n}`, others: n => `함께 나는 사람 ${n}명`, bots: n => `AI 비행사 ${n}명`, late: '한발 늦었어요!', place: (n, last) => n > last ? `${last}위 밖` : `${n}위`, close: '닫기', resetBest: '내 기록 지우기', resetTitle: '내 기록을 지울까요?', resetText: '이 기기에 저장된 기록만 지웁니다. 온라인 랭킹은 그대로입니다. 되돌릴 수 없습니다.', resetYes: '지우기', soundOn: '소리 켜기', soundOff: '소리 끄기',
+      best: found => `최고 별 ${found}개`, noBest: '기록 없음', name: '이름', player: '조종사', ranking: '랭킹 보기', adsTitle: '플레이와 광고 숫자', adsPlays: '플레이한 판', adsBrand: '브랜드', adsToday: '오늘', adsWeek: '7일', adsAll: '전체', adsNote: (today, all) => `광고판을 지난 횟수: 오늘 ${today}번, 지금까지 ${all}번 (한국 날짜)`, adsLoading: '불러오는 중…', adsFailed: '숫자를 불러오지 못했습니다. 인터넷을 확인하고 다시 열어 주세요.', online: '온라인 랭킹', onDevice: '이 기기의 랭킹', nameHint: '모두에게 보입니다', downs: n => `격추 ${n}`, others: n => `함께 나는 사람 ${n}명`, bots: n => `AI 비행사 ${n}명`, late: '한발 늦었어요!', place: (n, last) => n > last ? `${last}위 밖` : `${n}위`, close: '닫기', resetBest: '내 기록 지우기', resetTitle: '내 기록을 지울까요?', resetText: '이 기기에 저장된 기록만 지웁니다. 온라인 랭킹은 그대로입니다. 되돌릴 수 없습니다.', resetYes: '지우기', soundOn: '소리 켜기', soundOff: '소리 끄기',
       outside: '섬 쪽으로 돌아가는 중', paused: '잠시 멈춤. 톱니바퀴나 Esc를 누르면 이어집니다', pausedTouch: '잠시 멈춤. 톱니바퀴를 누르면 이어집니다',
     },
     en: {
@@ -413,7 +414,7 @@
       noWebgl: 'This browser could not start 3D graphics. Turn on hardware acceleration or try another browser.',
       count: found => `${found} star${found === 1 ? '' : 's'}`,
       result: (found, place) => `You collected ${found} star${found === 1 ? '' : 's'}.${place ? ` That is number ${place} in the ranking.` : ''}`,
-      best: found => `Best: ${found} star${found === 1 ? '' : 's'}`, noBest: 'No record yet', name: 'Name', player: 'Pilot', ranking: 'Ranking', adsTitle: 'Billboard passes', adsBrand: 'Brand', adsToday: 'Today', adsWeek: '7 days', adsAll: 'All', adsNote: (today, all) => `${today} today, ${all} so far (Korean dates)`, adsLoading: 'Loading…', adsFailed: 'Could not load the numbers. Check the connection and open this again.', online: 'Online ranking', onDevice: 'Ranking on this device', nameHint: 'Everyone can see it', downs: n => `${n} down`, others: n => `${n} other pilot${n > 1 ? 's' : ''} here`, bots: n => `${n} AI pilot${n > 1 ? 's' : ''} here`, late: 'Someone was faster!', place: (n, last) => n > last ? `No. ${last}+` : `No. ${n}`, close: 'Close', resetBest: 'Clear mine', resetTitle: 'Clear your rounds?', resetText: 'Clears the rounds saved on this device. The online ranking stays. This cannot be undone.', resetYes: 'Delete', soundOn: 'Turn sound on', soundOff: 'Turn sound off',
+      best: found => `Best: ${found} star${found === 1 ? '' : 's'}`, noBest: 'No record yet', name: 'Name', player: 'Pilot', ranking: 'Ranking', adsTitle: 'Plays and billboard passes', adsPlays: 'Rounds played', adsBrand: 'Brand', adsToday: 'Today', adsWeek: '7 days', adsAll: 'All', adsNote: (today, all) => `Billboard passes: ${today} today, ${all} so far (Korean dates)`, adsLoading: 'Loading…', adsFailed: 'Could not load the numbers. Check the connection and open this again.', online: 'Online ranking', onDevice: 'Ranking on this device', nameHint: 'Everyone can see it', downs: n => `${n} down`, others: n => `${n} other pilot${n > 1 ? 's' : ''} here`, bots: n => `${n} AI pilot${n > 1 ? 's' : ''} here`, late: 'Someone was faster!', place: (n, last) => n > last ? `No. ${last}+` : `No. ${n}`, close: 'Close', resetBest: 'Clear mine', resetTitle: 'Clear your rounds?', resetText: 'Clears the rounds saved on this device. The online ranking stays. This cannot be undone.', resetYes: 'Delete', soundOn: 'Turn sound on', soundOff: 'Turn sound off',
       outside: 'Turning back to the islands', paused: 'Paused. Press the gear or Esc to continue', pausedTouch: 'Paused. Tap the gear to continue',
     },
   };
@@ -2080,43 +2081,49 @@ async function syncRanks(round) { // sends the round, if any, then fetches the r
   showCount();
   showResult();
 }
-// ---------- What the advertising does: how often people fly past each brand, by day. The table opens at the address with #ads ----------
-// shortcut: anyone can add made-up passes one at a time; counting on a server of our own is needed before companies pay by these numbers.
+// ---------- What the advertising does: rounds played and how often people fly past each brand, by day. The table opens at the address with #ads ----------
+// shortcut: anyone can add made-up numbers one at a time; counting on a server of our own is needed before companies pay by these numbers.
 const adDay = now => new Date(now + 324e5).toISOString().slice(0, 10); // the date in Korea, for everyone
+const PLAYS = 'plays'; // kept next to the brands, under a name none of them has
 const adKey = brand => brand.en.toLowerCase().replaceAll(' ', '-');
-function countAd(brand) {
-  if (SERVER) fetch(`${SERVER}/ads/${adDay(Date.now())}/${adKey(brand)}.json?print=silent&x-http-method-override=PUT`, { method: 'POST', body: '{".sv":{"increment":1}}', keepalive: true }).catch(() => {}); // the server adds, so that passes at the same moment all count
+function countOne(key) {
+  if (SERVER) fetch(`${SERVER}/ads/${adDay(Date.now())}/${key}.json?print=silent&x-http-method-override=PUT`, { method: 'POST', body: '{".sv":{"increment":1}}', keepalive: true }).catch(() => {}); // the server adds, so that two at the same moment all count
 }
-function adTable(days, now) { // the brands with their passes, the most seen first
-  const today = adDay(now), week = adDay(now - 6 * 864e5);
-  return BRANDS.map(brand => {
-    const row = { brand, today: 0, week: 0, all: 0 };
-    for (const [day, passes] of Object.entries(days ?? {})) {
-      const n = Number(passes?.[adKey(brand)]) || 0;
-      row.all += n;
-      if (day >= week && day <= today) row.week += n;
-      if (day === today) row.today += n;
-    }
-    return row;
-  }).sort((a, b) => b.all - a.all);
+function adCount(days, now, key) {
+  const today = adDay(now), week = adDay(now - 6 * 864e5), row = { today: 0, week: 0, all: 0 };
+  for (const [day, counts] of Object.entries(days ?? {})) {
+    const n = Number(counts?.[key]) || 0;
+    row.all += n;
+    if (day >= week && day <= today) row.week += n;
+    if (day === today) row.today += n;
+  }
+  return row;
 }
+const adTable = (days, now) => BRANDS.map(brand => ({ brand, ...adCount(days, now, adKey(brand)) })).sort((a, b) => b.all - a.all); // the most seen first
 async function openAds() {
   if (location.hash !== '#ads') return;
   if (!$('ads').open) $('ads').showModal();
   $('adsRows').replaceChildren();
   $('adsNote').textContent = TEXT[lang].adsLoading;
-  let rows;
+  let rows, plays;
   try {
     const got = await fetch(`${SERVER}/ads.json`); // shortcut: every day at once; ask for a range of days when a year of them is slow to load
-    if (got.ok) rows = adTable(await got.json(), Date.now());
+    if (got.ok) {
+      const days = await got.json(), now = Date.now();
+      rows = adTable(days, now);
+      plays = adCount(days, now, PLAYS);
+    }
   } catch {}
   if (!rows) return void ($('adsNote').textContent = TEXT[lang].adsFailed);
   const sum = key => rows.reduce((n, row) => n + row[key], 0).toLocaleString();
   $('adsNote').textContent = TEXT[lang].adsNote(sum('today'), sum('all'));
-  for (const { brand, today, week, all } of rows) {
+  const addRow = (name, { today, week, all }) => {
     const line = $('adsRows').insertRow();
-    for (const text of [`${brand.icon} ${brand[lang]}`, today, week, all]) line.insertCell().textContent = text.toLocaleString();
-  }
+    for (const text of [name, today, week, all]) line.insertCell().textContent = text.toLocaleString();
+    return line;
+  };
+  addRow(`🎮 ${TEXT[lang].adsPlays}`, plays).className = 'plays';
+  for (const row of rows) addRow(`${row.brand.icon} ${row.brand[lang]}`, row);
 }
 $('adsClose').onclick = () => $('ads').close();
 $('ads').onclose = () => history.replaceState(null, '', location.pathname + location.search); // so that the address opens it again
@@ -2221,6 +2228,7 @@ function play() {
   reset();
   releaseInput();
   state.mode = 'play';
+  countOne(PLAYS);
   resize();
   join();
   $('startPanel').hidden = $('winPanel').hidden = $('globe').hidden = true;
@@ -2310,7 +2318,7 @@ function update(dt, input) {
   }
   if (playing) for (const board of boards) {
     const away = board.position.distanceTo(pos);
-    if (!board.near && away < PASS) countAd(board.brand);
+    if (!board.near && away < PASS) countOne(adKey(board.brand));
     if (away < PASS || away > PASS * 2) board.near = away < PASS; // circling at the edge counts once
   }
   const passed = playing && plane.brand !== GOLD && boards.find(board => board.brand !== plane.brand && board.position.distanceTo(pos) < PASS);
@@ -2766,6 +2774,8 @@ function selfTest() {
   const noon = Date.UTC(2026, 11, 29, 3), table = adTable({ '2026-12-29': { 'blue-pop': 2 }, '2026-12-23': { 'blue-pop': 1, 'star-cola': 9 }, '2026-12-22': { 'blue-pop': 40 }, junk: 5 }, noon);
   check(adDay(Date.UTC(2026, 11, 28, 15)) === '2026-12-29', 'the day of the ads is Korean');
   check([table[0].brand.en, table[0].today, table[0].week, table[0].all, table[1].brand.en, table[1].week].join() === 'BLUE POP,2,3,43,STAR COLA,9', 'passes add up');
+  const played = adCount({ '2026-12-29': { plays: 2, 'blue-pop': 9 }, '2026-12-22': { plays: 40 } }, noon, PLAYS);
+  check(played.today === 2 && played.week === 2 && played.all === 42 && !BRANDS.some(brand => adKey(brand) === PLAYS), 'rounds are counted apart from the brands');
   check(new Set(BRANDS.map(adKey)).size === BRANDS.length && BRANDS.every(brand => /^[a-z0-9-]{1,30}$/.test(adKey(brand))), 'every brand has its own key');
   const days = Array.from({ length: 160 }, (_, i) => goalOf(i * 864e5 + 432e5));
   check(new Set(days.map(({ brand }) => brand)).size === BRANDS.length && days.every(({ day, kind, n, brand }, i) => day === days[0].day + i && ['ko', 'en'].every(l => TEXT[l].goals[kind](n, brand))), 'a new challenge every day, and a day for every brand');
