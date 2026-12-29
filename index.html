@@ -452,6 +452,30 @@ function noise(x, z) {
 const rolling = (x, z) => noise(x / 170, z / 170) * .68 + noise(x / 70 + 9, z / 70) * .24 + noise(x / 28, z / 28 + 5) * .08;
 const river = (distance, bank, valley) => 1 - smoothstep(Math.abs(distance), bank, valley); // 1 in the water, 0 beyond the valley
 const PYRAMIDS = [[-230, -150, 92], [-330, -40, 66], [-215, 5, 44]]; // x, z, size
+const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+const scenery = () => flat('#fff', { vertexColors: true });
+function landmark(group, parts, x, z, size = 1, turn = 0) { // stands on the ground; scenery only, planes pass through it
+  const mesh = new THREE.Mesh(parts.isBufferGeometry ? parts : solid(parts), scenery());
+  mesh.position.set(x, groundAt(x, z) - 1, z);
+  mesh.scale.setScalar(size);
+  mesh.rotation.y = turn;
+  group.add(mesh);
+}
+// New York: a grid of towers. They are solid, unlike the landmarks, so the ground there is their roof.
+const BLOCK = 48, TOWER = 13; // from one to the next, and half as wide as they are
+const manhattan = (x, z, n = rolling(x, z), f = 1 - smoothstep(Math.hypot(x, z), 380, 630)) => {
+  const land = lerp(Math.min(8, ((n * .3 + .5) * f - .22) * 200), -16, Math.max(river(x - 215 - 30 * Math.sin(z / 160), 28, 50), river(x + 220, 32, 56)));
+  return Math.max(land, Math.min(6, 26 - Math.hypot(x + 290, z - 330) * .8)); // the island of the statue
+};
+const inPark = (x, z) => Math.abs(x) < 70 && z > -240 && z < -30;
+function tower(i, k) { // the height of the roof, 0 where there is none
+  const x = i * BLOCK, z = k * BLOCK, far = Math.hypot(x, z);
+  if (i === 0 && k === 1) return 132;
+  if (far > 430 || inPark(x, z) || hash(i + 300, k) < .1 || Math.hypot(x + 290, z - 330) < 70) return 0;
+  if (![-20, 20].every(a => manhattan(x + a, z - a) > 7 && manhattan(x + a, z + a) > 7)) return 0;
+  return 26 + hash(i, k + 300) ** 3 * 75 + 26 * Math.exp(-((x / 170) ** 2) - ((z - 60) / 170) ** 2);
+}
+const STONES = [[-150, -90, 100, 30, 40], [150, 40, 78, 22, 34]]; // the craters of Easter Island: x, z, top, radius and floor of the crater
 const REGIONS = [
   { ko: ['한국', '푸른 섬과 언덕'], en: ['Korea', 'Green islands and hills'], icon: '🌲', at: [36, 128], sea: '#3d5f9c',
     height: (x, z, n, f) => (n * f - .4) * 300,
@@ -488,11 +512,113 @@ const REGIONS = [
   { ko: ['남극', '얼음 산과 빙산'], en: ['Antarctica', 'Ice mountains and icebergs'], icon: '🐧', at: [-78, 60], sea: '#3c6f9e',
     height: (x, z, n, f) => ((n * .85 + noise(x / 45 + 70, z / 45) * .18 + .04) * f - .37) * 270,
     bands: [[5, '#bfe0f2'], [30, '#e6f4fb'], [60, '#d3e8f5'], [Infinity, '#ffffff']], trees: ['ice', '#d8f1ff', .5, -60, -6] },
+  // New ones go at the end: the others who fly know a place by its number.
+  { ko: ['뉴욕', '빌딩 숲과 자유의 여신상'], en: ['New York', 'Skyscrapers and the Statue of Liberty'], icon: '🗽', at: [41, -74], sea: '#3c6a94',
+    height: manhattan,
+    solid: (x, z) => {
+      const i = Math.round(x / BLOCK), k = Math.round(z / BLOCK), out = Math.max(Math.abs(x - i * BLOCK), Math.abs(z - k * BLOCK)) - TOWER;
+      return out > 10 ? 0 : tower(i, k) * Math.min(1, 1 - out / 10); // a short slope outside the wall lifts the plane over
+    },
+    grows: inPark,
+    bands: [[5, '#a9a294'], [Infinity, '#7f8894']], tint: (x, z) => inPark(x, z) && '#5fa257', trees: ['round', '#3f8a49', 0, 4, 20],
+    build(group) {
+      const c = document.createElement('canvas'), g = c.getContext('2d'), all = [];
+      c.width = 64; c.height = 256;
+      g.fillStyle = '#9aa3b4'; g.fillRect(0, 0, 64, 256);
+      for (let y = 0; y < 16; y++) for (let x = 0; x < 4; x++) { g.fillStyle = hash(x, y + 40) > .55 ? '#ffe2a0' : '#46536e'; g.fillRect(x * 16 + 3, y * 16 + 4, 10, 9); }
+      const map = new THREE.CanvasTexture(c), wall = new THREE.MeshStandardMaterial({ map, emissive: '#fff', emissiveMap: map, emissiveIntensity: .28, roughness: .7 }), roof = flat('#8d94a3');
+      map.colorSpace = THREE.SRGBColorSpace;
+      for (let i = -9; i <= 9; i++) for (let k = -9; k <= 9; k++) if (tower(i, k)) all.push([i, k, tower(i, k)]);
+      const towers = new THREE.InstancedMesh(box(1, 1, 1).translate(0, .5, 0), [wall, wall, roof, roof, wall, wall], all.length), m = new THREE.Matrix4(), color = new THREE.Color();
+      all.forEach(([i, k, top], n) => {
+        towers.setMatrixAt(n, m.makeScale(TOWER * 2, top, TOWER * 2).setPosition(i * BLOCK, 0, k * BLOCK));
+        towers.setColorAt(n, color.set(['#ffffff', '#e8c9ae', '#bcd0ea', '#d9b8a8', '#cfd6c4'][Math.floor(hash(k, i + 70) * 5)]));
+      });
+      group.add(towers);
+      landmark(group, [[box(18, 14, 18), '#b8c0cf', 0, 7, 0], [box(11, 10, 11), '#cfd6e2', 0, 19, 0], [cyl(.4, 1.6, 26, 8), '#e6ebf5', 0, 37, 0]], 0, BLOCK);
+      const green = '#74bda6';
+      landmark(group, [[box(20, 8, 20), '#b9a88c', 0, 4, 0], [box(13, 16, 13), '#cdbd9f', 0, 15, 0], [lathe([6.5, 23], [5.2, 38], [6, 46], [3.4, 50], [1.8, 52], [0, 52]), green, 0, 0, 0], [ball(2.7), green, 0, 54, 0],
+        ...Array.from({ length: 7 }, (_, i) => [new THREE.ConeGeometry(.5, 5, 5).translate(0, 4.5, 0).rotateZ((i - 3) * .42), green, 0, 54, 0]),
+        [cyl(1.1, 1.7, 17, 10).rotateZ(-.22), green, 6.4, 55, 0], [cyl(1.8, .8, 2.4, 10), '#d8a83a', 8.4, 64, 0], [ball(1.9, .8, 1.4, .8), '#ffd35c', 8.4, 67, 0], [box(4.5, 7, 1.4).rotateZ(.25), green, -5.6, 42, 3]], -290, 330, 1.35, -.6);
+    } },
+  { ko: ['하와이', '용암이 끓는 화산섬'], en: ['Hawaii', 'A volcano with boiling lava'], icon: '🌋', at: [20, -156], sea: '#1d8fbd',
+    height: (x, z, n, f) => {
+      const d = Math.hypot(x + 70, z + 130);
+      return Math.max(((n * .5 + .27) * f - .33) * 230, d < 40 ? lerp(112, 136, smoothstep(d, 24, 40)) : 165 - d * .72 + (n - .5) * 24 * smoothstep(d, 40, 90));
+    },
+    bands: [[6, '#e9d3a0'], [40, '#5cae5a'], [78, '#3c8350'], [Infinity, '#54464a']], trees: ['palm', '#2f8a4a', .35, 5, 60],
+    tint: (x, z) => { // three streams of lava down the mountain
+      const d = Math.hypot(x + 70, z + 130), a = Math.atan2(x + 70, z + 130);
+      return d > 34 && d < 175 && [-.5, 1.3, 3].some(at => Math.abs(wrapAngle(a - at - .22 * Math.sin(d / 24))) * d < 6) && '#ff6420';
+    },
+    build(group) {
+      const lava = new THREE.Mesh(new THREE.CircleGeometry(34, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ff7a26' })), glow = glowSprite('#ff6a2a', 190);
+      lava.position.set(-70, 119, -130);
+      glow.position.set(-70, 140, -130);
+      group.add(lava, glow);
+    } },
+  { ko: ['노르웨이', '깊은 협만과 빨간 집'], en: ['Norway', 'Deep fjords and red cabins'], icon: '⛵', at: [63, 12], sea: '#2c5a80',
+    height: (x, z, n, f) => lerp(((n * .55 + .6) * f - .3) * 190, -22, Math.max(river(x - 110 * Math.sin(z / 170) - 30 * Math.sin(z / 60), 28, 88), river(z - 130 - 60 * Math.sin(x / 90), 14, 66), river(z + 190 - 50 * Math.sin(x / 110), 14, 66))),
+    bands: [[3, '#8a8f86'], [34, '#6ea35f'], [66, '#4d7f56'], [98, '#737b86'], [Infinity, '#f4f9ff']], trees: ['pine', '#27523f', .4, 12, 74],
+    build(group) {
+      const parts = [];
+      for (let i = 0; i < 6000 && parts.length < 180; i++) {
+        const x = (hash(i, 11) - .5) * 900, z = (hash(i, 12) - .5) * 900, h = heightAt(x, z);
+        if (h > 3 && h < 10) parts.push([box(7, 7, 9), '#c23a2e', x, h + 2.5, z], [box(1.6, 3, .4), '#fff3e2', x, h + 2.5, z + 4.6], [new THREE.ConeGeometry(7.4, 4.5, 4).rotateY(Math.PI / 4), '#4a4350', x, h + 8.2, z]);
+      }
+      group.add(new THREE.Mesh(solid(parts), scenery()));
+    } },
+  { ko: ['히말라야', '세상에서 가장 높은 산'], en: ['The Himalayas', 'The highest mountains on earth'], icon: '⛰️', at: [28, 86], sea: '#3f7a9c',
+    height: (x, z, n, f) => {
+      const ridge = 1 - Math.abs(2 * noise(x / 140 + 80, z / 140 + 12) - 1);
+      return Math.max(((ridge ** 1.6 * .9 + n * .5) * f - .42) * 185, 200 - Math.hypot(x + 40, z + 160) * 1.15 + (n - .5) * 40);
+    },
+    bands: [[3, '#9a8f7c'], [26, '#8c9a62'], [56, '#8a7663'], [88, '#6f7486'], [Infinity, '#fbfdff']], trees: ['pine', '#3c5a40', .55, 5, 34] },
+  { ko: ['킬리만자로', '초원 위의 눈 덮인 산'], en: ['Kilimanjaro', 'A snowy top above the savanna'], icon: '🦁', at: [-3, 37], sea: '#3f86a8',
+    height: (x, z, n, f) => lerp(((n * .3 + .38) * f - .3) * 170 + Math.min(150, 195 * Math.exp(-((x + 90) ** 2 + (z + 170) ** 2) / 135 ** 2)) * f, -14, river(z - 120 - 60 * Math.sin(x / 100), 12, 60)),
+    bands: [[3, '#b99a62'], [46, '#dcb95f'], [84, '#8f9c54'], [126, '#8b7a6a'], [Infinity, '#fbfdff']], trees: ['acacia', '#6f8f3c', .55, 4, 60] },
+  { ko: ['구이린', '솟아오른 바위 봉우리들'], en: ['Guilin', 'Towers of rock above the river'], icon: '🐼', at: [25, 109], sea: '#4f9088',
+    height: (x, z, n, f) => {
+      const wide = 78, ci = Math.floor(x / wide), ck = Math.floor(z / wide);
+      let h = lerp(((n * .16 + .4) * f - .25) * 95, -14, river(x - 90 * Math.sin(z / 110) - 30 * Math.sin(z / 45), 20, 48));
+      for (let i = ci - 1; i <= ci + 1; i++) for (let k = ck - 1; k <= ck + 1; k++) {
+        const size = hash(i + 500, k), px = (i + .2 + .6 * hash(i, k + 500)) * wide, pz = (k + .2 + .6 * hash(i + 700, k)) * wide, radius = 24 + 16 * size;
+        const rock = size > .25 && Math.hypot(px, pz) < 440 ? 1 - smoothstep(Math.hypot(x - px, z - pz), radius * .4, radius * 1.15) : 0;
+        if (rock) h = Math.max(h, (40 + 95 * size + (n - .5) * 24) * rock);
+      }
+      return h;
+    },
+    bands: [[3, '#a9a06f'], [22, '#93c464'], [58, '#4f8f55'], [92, '#74887c'], [Infinity, '#62a068']], trees: ['round', '#2f7a45', .45, 6, 135] },
+  { ko: ['이스터섬', '모아이 석상의 섬'], en: ['Easter Island', 'The island of the moai'], icon: '🗿', at: [-27, -109], sea: '#1f6fa8',
+    height: (x, z, n) => STONES.reduce((h, [cx, cz, top, wide, floor]) => {
+      const d = Math.hypot(x - cx, z - cz), rim = top - wide * .6;
+      return Math.max(h, d < wide ? lerp(floor, rim, smoothstep(d, wide * .4, wide)) : top - d * .6);
+    }, ((n * .35 + .44) * (1 - smoothstep(Math.hypot(x, z), 230, 500)) - .3) * 190),
+    bands: [[5, '#5f5a55'], [62, '#93b45c'], [Infinity, '#75924e']], trees: ['palm', '#4a8f4e', .7, 6, 50],
+    build(group) {
+      const stone = '#6d6862', moai = hat => solid([[box(9, 15, 6), stone, 0, 6, 0], [box(7.4, 13, 6.6), stone, 0, 19.5, .4], [box(8.2, 2, 2), '#5a5550', 0, 22.5, 3.6], [box(2, 6, 2.4), stone, 0, 19.4, 4.6], [box(4, 1, 1), '#4f4a46', 0, 15.2, 3.8],
+        ...[-1, 1].flatMap(side => [[box(1, 6, 2.4), stone, side * 4.1, 19, 0], [box(1.8, 11, 3), '#625d57', side * 5, 7, .6], [box(1.8, 1.2, .5), '#f2ead8', side * 2.2, 21, 3.7]]), ...(hat ? [[cyl(3.8, 4.2, 4, 12), '#a3503a', 0, 28, .4]] : [])]);
+      const plain = moai(false), topped = moai(true);
+      for (let i = 0; i < 7; i++) landmark(group, i % 3 ? plain : topped, -66 + i * 22, 170, 1.15, 0); // a row that greets those who take off
+      for (let i = 0, n = 0; i < 400 && n < 14; i++) {
+        const x = (hash(i, 21) - .5) * 700, z = (hash(i, 22) - .5) * 700, h = heightAt(x, z);
+        if (h > 8 && h < 55 && Math.hypot(x, z - 170) > 110) landmark(group, i % 4 ? plain : topped, x, z, .9 + hash(i, 23) * .7, hash(i, 24) * 6.3), n++;
+      }
+    } },
+  { ko: ['울루루', '붉은 사막의 거대한 바위'], en: ['Uluru', 'The great rock in the red desert'], icon: '🦘', at: [-25, 131], sea: '#2f8f9c',
+    height: (x, z, n, f) => {
+      const plain = ((n * .26 + .42) * f - .3) * 150, hills = [[-40, -90, 190, 95, 96], [210, 150, 42, 42, 66], [265, 95, 36, 36, 52], [160, 205, 34, 34, 48], [240, 215, 30, 30, 40]];
+      return hills.reduce((h, [cx, cz, a, b, top]) => {
+        const rock = 1 - smoothstep(Math.hypot((x - cx) / a, (z - cz) / b), .68, 1.05);
+        return rock ? Math.max(h, (top + 5 * Math.sin(x / 11)) * rock) : h;
+      }, plain);
+    },
+    bands: [[3, '#d9a066'], [36, '#d0693a'], [58, '#b94d2c'], [Infinity, '#c65a33']], trees: ['bush', '#8c9a55', .4, 4, 34] },
 ];
 let region = 0;
 try { region = Math.max(0, REGIONS.findIndex(({ en }) => en[0] === localStorage.getItem('region'))); } catch {}
 const heightAt = (x, z) => REGIONS[region].height(x, z, rolling(x, z), 1 - smoothstep(Math.hypot(x, z), 380, 630));
-const groundAt = (x, z) => Math.max(heightAt(x, z), 0);
+const groundAt = (x, z) => Math.max(heightAt(x, z), REGIONS[region].solid?.(x, z) ?? 0, 0);
 
 // ---------- Scene ----------
 let renderer;
@@ -581,14 +707,17 @@ const shapeLand = (() => {
     palm: turned([.5, -1], [.4, 8], [4.2, 7], [2.6, 9.4], [0, 10]),
     round: turned([.6, -1], [.6, 5], [4.4, 7], [4.8, 10], [2.8, 12.8], [0, 13.6]),
     cactus: turned([.9, -1], [1, 5.5], [.6, 6.6], [0, 7]),
+    acacia: turned([.6, -1], [.5, 7], [6.4, 8.8], [5, 10.4], [0, 11]),
+    bush: turned([2.2, -1], [2.8, 1], [1.7, 2.8], [0, 3.2]),
     ice: new THREE.OctahedronGeometry(13).scale(1, .8, .75).translate(0, 1, 0),
   };
   const trees = new THREE.InstancedMesh(shapes.pine, flat('#fff'), 1400), m = new THREE.Matrix4();
   scene.add(land, sea, trees);
+  const tinted = new THREE.Color(), built = new Map(); // region => its landmarks, made at the first visit
   return () => {
-    const { bands, sea: water, trees: [shape, leaves, sparse, low, high] } = REGIONS[region], colors = bands.map(([limit, color]) => [limit, new THREE.Color(color)]);
+    const { bands, tint, grows, build, sea: water, trees: [shape, leaves, sparse, low, high] } = REGIONS[region], colors = bands.map(([limit, color]) => [limit, new THREE.Color(color)]);
     for (let i = 0; i < p.count; i++) {
-      const x = p.getX(i), z = p.getZ(i), h = heightAt(x, z), c = colors.find(([limit]) => h + hash(x, z) * 8 - 4 < limit)[1];
+      const x = p.getX(i), z = p.getZ(i), h = heightAt(x, z), special = tint?.(x, z), c = special ? tinted.set(special) : colors.find(([limit]) => h + hash(x, z) * 8 - 4 < limit)[1];
       p.setY(i, h);
       geo.attributes.color.setXYZ(i, c.r, c.g, c.b);
     }
@@ -599,13 +728,15 @@ const shapeLand = (() => {
     let n = 0;
     for (let i = 0; i < 20000 && n < (shape === 'ice' ? 90 : 1400); i++) {
       const x = (hash(i, 1) - .5) * 1200, z = (hash(i, 2) - .5) * 1200, h = heightAt(x, z), s = .6 + hash(i, 3) * .8;
-      if (h > low && h < high && noise(x / 60, z / 60 + 40) > sparse) trees.setMatrixAt(n++, m.makeScale(s, s, s).setPosition(x, Math.max(h, 0), z));
+      if (h > low && h < high && noise(x / 60, z / 60 + 40) > sparse && (grows?.(x, z) ?? true)) trees.setMatrixAt(n++, m.makeScale(s, s, s).setPosition(x, Math.max(h, 0), z));
     }
     trees.count = n;
     trees.geometry = shapes[shape];
     trees.material.color.set(leaves);
     trees.instanceMatrix.needsUpdate = true;
     trees.computeBoundingSphere();
+    if (build && !built.has(region)) { const group = new THREE.Group(); built.set(region, group); scene.add(group); build(group); }
+    built.forEach((group, of) => { group.visible = of === region; });
   };
 })();
 
@@ -875,8 +1006,8 @@ function placeBoard(board, i) { // by turns in the sea and on a hill, all around
   let x, z, h, tries = 0;
   do {
     const a = (i + (hash(i, tries) - .5) * .8) / PLACES * Math.PI * 2, d = 160 + hash(tries, i + 90) * 390;
-    x = Math.sin(a) * d; z = Math.cos(a) * d; h = heightAt(x, z);
-  } while (++tries < 500 && !(i % 2 ? h > 16 && h < 75 : h < -8));
+    x = Math.sin(a) * d; z = Math.cos(a) * d; h = i % 2 ? groundAt(x, z) : heightAt(x, z);
+  } while (++tries < 500 && !((i % 2 ? h > 16 && h < 75 : h < -8) && boards.slice(0, i).every(({ position: p }) => Math.hypot(p.x - x, p.z - z) > 100)));
   board.position.set(x, groundAt(x, z) + 27, z);
   board.rotation.y = Math.atan2(x, z);
   board.sea = h < 0;
