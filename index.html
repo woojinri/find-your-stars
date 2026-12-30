@@ -185,21 +185,26 @@
   #adsClose { flex: none; }
   #ranksTop { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; margin: 0 0 16px; }
   #ranksTop h2 { margin: 0; }
-  #spans { flex: 0 0 170px; display: flex; gap: 8px; }
+  #spans { flex: 0 0 170px; display: flex; gap: 10px; }
   @media (max-width: 480px) { #spans { flex-basis: 100%; } } /* always under the title, so that they stay in place when it changes */
   #spans button { flex: 1 1 0; height: 38px; padding: 0 8px; font-size: 16px; }
   #spans [aria-pressed=false] { --top: #4a548f; --low: #38417a; --edge: #20275a; color: var(--cream); }
   .ranks { list-style: none; margin: 0 0 16px; border-radius: 12px; background: rgb(255 243 226 / .07); overflow: hidden; /* one box, as wide as the buttons */ padding: 0; font-variant-numeric: tabular-nums; }
   .ranks li { display: grid; grid-template-columns: 1.8em 1fr 3em 2.9em; gap: 6px; align-items: center; padding: 3px 8px; }
-  .ranks li > :nth-child(2) { display: flex; align-items: center; min-width: 0; overflow-wrap: anywhere; } /* a long name takes a second line rather than being cut off */
+  .ranks li > :nth-child(2) { display: flex; align-items: center; min-width: 0; }
+  .ranks .name { flex: 1; min-width: 0; margin-right: 2px; line-height: 27px; white-space: nowrap; } /* always one line: fitNames() makes a long one smaller */
   .ranks .flag { flex: none; }
   #allRanks img { flex: none; width: 36px; height: 24px; margin-right: 6px; border-radius: 4px; object-fit: cover; }
   #ranks { width: min(470px, calc(100vw - 40px)); }
-  @media (max-width: 480px) { #ranks { padding: 16px; } #allRanks li { grid-template-columns: 1.8em 1fr 3.1em 2.7em; column-gap: 4px; } #allRanks img { width: 30px; height: 20px; margin-right: 4px; } } /* room for the names */
+  @media (max-width: 480px) { #ranks { padding: 16px; } #allRanks img { width: 27px; height: 18px; margin-right: 4px; } }
+  @media (max-width: 480px), (max-height: 500px) { .ranks li { grid-template-columns: 24px 1fr 38px 40px; column-gap: 4px; font-size: 14px; } .ranks .name { font-size: 16px; line-height: 24px; } } /* room for the names */
+  @media (max-width: 359px) { #allRanks img { display: none; } }
   .ranks li > :nth-child(n+3) { white-space: nowrap; }
   .ranks li > :nth-child(4) { opacity: .8; }
   :is(#ranks, #ads, #hangar)[open] { display: flex; flex-direction: column; box-sizing: border-box; max-height: calc(var(--screen) - 40px); } /* the title and buttons stay, the list scrolls */
   #allRanks, #adsScroll, #models { min-height: 0; overflow-y: auto; }
+  #allRanks { scroll-snap-type: y mandatory; }
+  #allRanks li { scroll-snap-align: start; } /* with wholeRows(): no row is ever cut in half */
   #allRanks, #adsScroll { scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / .35) transparent; }
   .ranks .me { background: rgb(255 217 94 / .22); }
   #clock.low { color: #ff9d86; }
@@ -2270,7 +2275,10 @@ function nameCell({ name, flag, tag }) { // the flag, or a robot for an AI pilot
     picture.role = 'img';
     try { picture.ariaLabel = picture.title = new Intl.DisplayNames(lang, { type: 'region' }).of(flag); } catch {}
   }
-  cell.append(picture, name);
+  const text = document.createElement('span');
+  text.className = 'name';
+  text.textContent = name;
+  cell.append(picture, text);
   return cell;
 }
 function showCrew(name, others) { // everyone in the sky, in the order of the ranking, and always your own row
@@ -2420,6 +2428,34 @@ $('resetRanks').onclick = () => ask('resetTitle', 'resetText', 'resetYes', () =>
   ranks = [];
   saveRanks();
 });
+function fitNames(list) { // a name too long for its place gets smaller letters, so that every row is one line and nothing is cut off
+  const names = [...list.querySelectorAll('.name')];
+  for (const name of names) name.style.fontSize = '';
+  const sizes = names.map(name => name.scrollWidth > name.clientWidth && Math.floor(parseFloat(getComputedStyle(name).fontSize) * name.clientWidth / name.scrollWidth * 10) / 10);
+  names.forEach((name, i) => { if (sizes[i]) name.style.fontSize = sizes[i] + 'px'; });
+}
+function wholeRows() { // the ranking window ends after a row, not in the middle of one
+  const list = $('allRanks'), row = list.firstChild?.offsetHeight;
+  list.style.maxHeight = '';
+  if (row && list.scrollHeight > list.clientHeight) list.style.maxHeight = Math.floor(list.clientHeight / row) * row + 'px';
+}
+function fitRanks() {
+  wholeRows();
+  fitNames($('allRanks')); fitNames($('topRanks'));
+  onPixels();
+}
+function onPixels() { // the middle of the screen can be half a pixel off, which blurs edges: windows move to a whole one
+  for (const at of document.querySelectorAll('dialog[open]')) {
+    at.style.translate = '';
+    const { left, top } = at.getBoundingClientRect();
+    at.style.translate = `${Math.floor(left) - left}px ${Math.floor(top) - top}px`;
+  }
+}
+const refit = new ResizeObserver(fitRanks); // shown, or the phone was turned
+for (const id of ['allRanks', 'topRanks']) refit.observe($(id));
+for (const at of document.querySelectorAll('dialog')) refit.observe(at);
+addEventListener('resize', fitRanks);
+document.fonts.addEventListener('loadingdone', fitRanks); // the letters change their width
 function listRanks(list, rows, all, mine) {
   list.replaceChildren(...rows.map(row => {
     const item = document.createElement('li'), place = all.indexOf(row);
@@ -2440,6 +2476,8 @@ function listRanks(list, rows, all, mine) {
     }
     return item;
   }));
+  if (list.id === 'allRanks') wholeRows();
+  fitNames(list);
 }
 let brag = ''; // what the share button sends
 const HOME = 'https://woojinri.github.io/find-your-stars/'; // always the public game, also from a file on a PC
@@ -3220,6 +3258,14 @@ function selfTest() {
     check(goalDone() && daily.streak === 4 && $('today').className === 'done', 'the challenge is done, a day in a row more');
     act(3);
     check(state.goal === 2 && daily.streak === 4, 'and only once a day');
+  }
+  {
+    const list = $('topRanks'), hidden = $('winPanel').hidden, row = name => ({ name, found: 1, kills: 0 }), rows = [row('가'), row('WWWWWWWWWW'), row('열글자이름비행기왕자')];
+    $('winPanel').hidden = false;
+    listRanks(list, rows, rows);
+    check([...list.querySelectorAll('.name')].every(name => name.scrollWidth <= name.clientWidth) && new Set([...list.children].map(item => item.offsetHeight).filter(Boolean)).size === 1, 'long names take one line, as high as the others');
+    $('winPanel').hidden = hidden;
+    showResult();
   }
   check(BRANDS.every(brand => !brand.logo === !(brand.banner || brand.emblem)), 'every logo can be drawn');
   check(LOCAL.length === REGIONS.length && LOCAL.every(({ ko, en, icon, gives }) => ko && en && icon && TEXT.ko.gives[gives] && TEXT.en.gives[gives]), 'every place has a gift');
