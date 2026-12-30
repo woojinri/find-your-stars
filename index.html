@@ -542,7 +542,8 @@
         ['묻지 않는 것', '회원 가입이 없습니다. 전화번호, 이메일, 위치, 사진을 묻지 않습니다. 쿠키와 광고 추적 도구도 쓰지 않습니다.'],
         ['랭킹에 올라가는 것', '별을 모은 판이 끝나면 이름, 국기, 별과 격추 수, 비행기, 시각이 저장됩니다. 누구나 볼 수 있으니 진짜 이름 대신 별명을 써 주세요. 국기는 기기의 시간대와 언어로 정합니다.'],
         ['함께 날 때 보내는 것', '이름, 국기, 점수, 계급, 비행기 위치와 인사를 보내고, 비행이 끝나면 지웁니다. 친구끼리만 나는 하늘도 완전한 비밀은 아닙니다.'],
-        ['숫자만 세는 것', '플레이한 판과 광고판을 지난 횟수를 셉니다. 누가 했는지는 저장하지 않습니다.'],
+        ['숫자만 세는 것', '플레이한 판과 광고를 지난 횟수를 셉니다. 이 숫자에는 누가 했는지가 없습니다.'],
+        ['가짜 기록 막기', '게임을 시작하면 이 기기에 이름 없는 번호를 붙입니다. 그 번호로 마지막 판을 시작한 시각, 랭킹에 올린 기록, 지난 광고를 저장하고, 다음 판을 시작하면 새로 바꿉니다. 가짜를 막는 데만 쓰고 다른 사람은 볼 수 없습니다.'],
         ['이 기기에만 남는 것', '이름, 설정, 최고 기록, 모은 별, 도장, 비행기입니다. 브라우저에서 이 사이트의 데이터를 지우면 사라집니다.'],
         ['기록 지우기', '랭킹의 내 기록 지우기는 이 기기의 기록만 지웁니다. 온라인 랭킹에 올라간 기록은 남습니다.'],
         ['게임이 쓰는 서비스', '게임은 GitHub와 jsDelivr에서 불러오고, 랭킹과 함께 날기는 Google Firebase(싱가포르)를 씁니다. 접속하면 인터넷 주소(IP)가 이 회사들에 전해집니다.'],
@@ -582,7 +583,8 @@
         ['What we never ask', 'There is no account. The game does not ask for your phone number, email, location or photos. It uses no cookies and no advertising trackers.'],
         ['What goes in the ranking', 'After a round with a star, your name, flag, stars, planes shot down, your plane and the time are saved. Anyone can see them, so use a nickname, not your real name. The flag comes from the time zone and language of your device.'],
         ['What is sent in flight', 'Your name, flag, score, rank, position and greetings are sent, and removed when the flight ends. A sky for friends only is not fully secret either.'],
-        ['What is only counted', 'Rounds played and billboards passed. Who did it is not saved.'],
+        ['What is only counted', 'Rounds played and advertisements passed. These numbers do not say who did it.'],
+        ['Against fake records', 'When you start, this device gets a number without a name. With it the game keeps when your last round began, its row in the ranking and the advertisements you passed, until the next round replaces them. It is only used against fakes, and other players cannot see it.'],
         ['What stays on this device', 'Your name, settings, best rounds, stars, stamps and planes. They are gone when you clear the data of this site in your browser.'],
         ['Clearing records', 'Clear mine in the ranking clears the records on this device only. Rounds in the online ranking stay there.'],
         ['Services the game uses', 'The game loads from GitHub and jsDelivr. The ranking and flying together use Google Firebase (Singapore). These companies receive your internet address (IP) when you connect.'],
@@ -2622,11 +2624,59 @@ function saveRanks() {
 // Firebase names its rows by the time they arrive: eight letters of milliseconds, in the order of the alphabet. So the rows of this week need no date of their own.
 let champion = null, crownWeek = ''; // the best of last week, and the week for which that was looked up
 const crowned = name => name === champion?.name && !name.includes('*') && !['ko', 'en'].some(l => name === TEXT[l].player); // many share a hidden name, or none
-function weekStart(now) { // Monday, 0:00 in Korea, as the start of such a name
-  const day = Math.floor((now + 324e5) / 864e5), LETTERS = '-0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz';
-  let time = (day - (day + 3) % 7) * 864e5 - 324e5, name = ''; // day 0, 1 January 1970, was a Thursday
+const LETTERS = '-0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz';
+function rowStart(time) {
+  let name = '';
   for (let i = 0; i < 8; i++, time = Math.floor(time / 64)) name = LETTERS[time % 64] + name;
   return name;
+}
+function weekStart(now) { // Monday, 0:00 in Korea, as the start of such a name
+  const day = Math.floor((now + 324e5) / 864e5);
+  return rowStart((day - (day + 3) % 7) * 864e5 - 324e5); // day 0, 1 January 1970, was a Thursday
+}
+// Against made-up rounds and numbers: each device gets a number from Firebase, without an account, and each round a ticket with the time of the server.
+// The rules take one row and one count for each brand for a ticket, not before a round can be over, and no new ticket before that either.
+// shortcut: the game runs at the player's, so a patient cheat can still wait and send a made-up round; only a server of our own that follows the round could tell.
+const KEY = 'AIzaSyBaCEZDEIO8cG779yfQDJDBi47qCFR2gM0'; // the web key of the Firebase project, no secret; without it everything is sent as before the tickets
+const SIGN_UP = 'https://identitytoolkit.googleapis.com/v1/accounts:signUp', RENEW = 'https://securetoken.googleapis.com/v1/token';
+let device = null, signing = null, ticket = Promise.resolve(null); // device: { id, token, until }; ticket: { seen: brands counted in this round, skew: how far the clock of the server is ahead }
+async function signIn() {
+  if (!SERVER || !KEY) return null;
+  if (device?.until > Date.now()) return device;
+  return signing ??= (async () => {
+    const ask = async (url, options) => {
+      const got = await fetch(`${url}?key=${KEY}`, { method: 'POST', ...options });
+      if (got.status >= 500) throw new Error('no answer'); // keep the number for the next time
+      return got.ok ? got.json() : null;
+    };
+    let known = null;
+    try { known = localStorage.getItem('device'); } catch {}
+    const old = known && await ask(RENEW, { body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: known }) });
+    const made = old ? { localId: old.user_id, idToken: old.id_token, refreshToken: old.refresh_token, expiresIn: old.expires_in }
+      : await ask(SIGN_UP, { headers: { 'content-type': 'application/json' }, body: '{"returnSecureToken":true}' });
+    if (!made) return null;
+    try { localStorage.setItem('device', made.refreshToken); } catch {}
+    return device = { id: made.localId, token: made.idToken, until: Date.now() + (made.expiresIn - 300) * 1000 };
+  })().catch(() => null).finally(() => { signing = null; });
+}
+async function takeTicket(before) {
+  const me = await signIn();
+  if (!me) return null;
+  const got = await fetch(`${SERVER}/rounds/${me.id}.json?auth=${me.token}&x-http-method-override=PUT`, { method: 'POST', body: '{"t":{".sv":"timestamp"}}' });
+  if (!got.ok) return await before ?? { seen: new Set(), skew: 0 }; // started again at once: the last ticket still counts
+  return { seen: new Set(), skew: (await got.json()).t - Date.now() || 0 };
+}
+async function useTicket(changes) { // changes: what to write, all or nothing, given the id of this device
+  const me = await signIn();
+  return !!me && (await fetch(`${SERVER}/.json?print=silent&auth=${me.token}&x-http-method-override=PATCH`, { method: 'POST', body: JSON.stringify(changes(me.id)), keepalive: true })).ok;
+}
+async function sendRound({ name, found, kills, plane }) {
+  const row = { name, score: found * 1000 + kills, flag: FLAG, plane }, pass = await ticket; // one number, as the database sorts by one only
+  if (pass) {
+    const id = rowStart(Date.now() + pass.skew) + Array.from({ length: 12 }, () => LETTERS[Math.floor(Math.random() * 64)]).join('');
+    if (await useTicket(me => ({ [`ranks/${id}`]: row, [`rounds/${me}/ranked`]: id }))) return;
+  }
+  await fetch(`${SERVER}/ranks.json`, { method: 'POST', body: JSON.stringify(row) }); // rules from before the tickets
 }
 async function syncRanks(round) { // sends the round, if any, then fetches the ranking of everyone
   if (!SERVER) return;
@@ -2636,10 +2686,10 @@ async function syncRanks(round) { // sends the round, if any, then fetches the r
     return got.ok ? bestEach(Object.entries(await got.json() ?? {}).map(([key, { name, score, flag, plane }]) => ({ key, name, score, flag, plane, found: Math.floor(score / 1000), kills: score % 1000 })).sort((a, b) => b.score - a.score || (a.key < b.key ? -1 : 1))).map(row => ({ ...row, name: clean(row.name) })) : null;
   };
   let next = null, nextAll = null, last = null;
+  const tomorrow = rowStart(Date.now() + 864e5); // a row that says it is from later is made up
   const week = weekStart(Date.now());
   try {
-    const send = more => fetch(url, { method: 'POST', body: JSON.stringify({ name: round.name, score: round.found * 1000 + round.kills, ...more }) }); // one number, as the database sorts by one only
-    if (round) for (const more of [{ flag: FLAG, plane: round.plane }, { flag: FLAG }, {}]) if ((await send(more)).ok) break; // a database whose rules do not know planes or flags yet
+    if (round) await sendRound(round);
     [next, nextAll, last] = await Promise.all([
       get(`orderBy=%22$key%22&startAt=%22${week}%22&limitToLast=${WEEK_ROUNDS}`),
       $('ranks').open ? get(`orderBy=%22score%22&limitToLast=${ROUNDS}`) : boardAll, // only the window shows it
@@ -2647,7 +2697,7 @@ async function syncRanks(round) { // sends the round, if any, then fetches the r
     ]);
   } catch {} // offline, or blocked where the game is hosted: the ranking of this device shows instead
   if (turn !== syncs) return; // a newer round by now
-  board = next;
+  board = next?.filter(({ key }) => key < tomorrow) ?? null;
   boardAll = nextAll;
   if (last) {
     [champion = null] = last;
@@ -2658,12 +2708,17 @@ async function syncRanks(round) { // sends the round, if any, then fetches the r
   showResult();
 }
 // ---------- What the advertising does: rounds played and how often people fly past each brand, by day. The table opens at the address with #ads ----------
-// shortcut: anyone can add made-up numbers one at a time; counting on a server of our own is needed before companies pay by these numbers.
+// Each brand counts once in a round, and only with a ticket, see KEY.
 const adDay = now => new Date(now + 324e5).toISOString().slice(0, 10); // the date in Korea, for everyone
 const PLAYS = 'plays'; // kept next to the brands, under a name none of them has
 const adKey = brand => brand.en.toLowerCase().replaceAll(' ', '-');
-function countOne(key) {
-  if (SERVER) fetch(`${SERVER}/ads/${adDay(Date.now())}/${key}.json?print=silent&x-http-method-override=PUT`, { method: 'POST', body: '{".sv":{"increment":1}}', keepalive: true }).catch(() => {}); // the server adds, so that two at the same moment all count
+async function countOne(key) {
+  if (!SERVER) return;
+  const pass = await ticket, day = adDay(Date.now());
+  if (pass?.seen.has(key)) return;
+  pass?.seen.add(key);
+  try { if (pass && await useTicket(me => ({ [`ads/${day}/${key}`]: { '.sv': { increment: 1 } }, [`rounds/${me}/seen/${key}`]: day }))) return; } catch {}
+  fetch(`${SERVER}/ads/${day}/${key}.json?print=silent&x-http-method-override=PUT`, { method: 'POST', body: '{".sv":{"increment":1}}', keepalive: true }).catch(() => {}); // the server adds, so that two at the same moment all count
 }
 function adCount(days, now, key) {
   const today = adDay(now), week = adDay(now - 6 * 864e5), row = { today: 0, week: 0, all: 0 };
@@ -3015,6 +3070,7 @@ function play() {
   reset();
   releaseInput();
   state.mode = 'play';
+  ticket = takeTicket(ticket).catch(() => null);
   countOne(PLAYS);
   resize();
   join();
