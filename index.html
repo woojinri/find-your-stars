@@ -275,6 +275,17 @@
   #sky p span { grid-area: 1 / 1; } /* both in one place, so that the window keeps its size */
   #sky:has(#everyone[aria-pressed=true]) p :last-child, #sky:has(#friends[aria-pressed=true]) p :first-child { visibility: hidden; }
   #sky .pair { margin: 0; }
+  #card { width: min(380px, calc(100vw - 40px), calc(var(--screen) - 202px)); } /* as tall as the screen allows with a square picture in it */
+  #card .pair { grid-template-columns: 1fr 1fr; margin: 0; }
+  #card .pair button { padding: 0; font-size: 16px; }
+  #photo { display: block; width: 100%; height: auto; margin: 0 0 16px; border-radius: 8px; }
+  @media (max-height: 520px) and (min-width: 501px) { /* a phone on its side: the picture beside the buttons */
+    #card { max-height: none; --photo: min(332px, calc(var(--screen) - 88px)); width: min(var(--photo) + 308px, 100vw - 40px); }
+    #card[open] { display: grid; grid-template: auto 1fr / var(--photo) 1fr; column-gap: 20px; }
+    #photo { grid-area: 1 / 1 / 3 / 2; margin: 0; }
+    #cardTitle { grid-column: 2; }
+    #card .pair { grid-column: 2; align-self: end; }
+  }
   :is(#spans, #sky, #kinds) [aria-pressed=false] { --top: #4a548f; --low: #38417a; --edge: #20275a; color: var(--cream); }
   .ranks { list-style: none; margin: 0 0 16px; border-radius: 12px; background: rgb(255 243 226 / .07); overflow: hidden; /* one box, as wide as the buttons */ padding: 0; font-variant-numeric: tabular-nums; }
   .ranks li { display: grid; grid-template-columns: 1.8em 1fr 3em 2.9em; gap: 6px; align-items: center; padding: 3px 8px; }
@@ -532,6 +543,12 @@
   <div class="pair"><button id="skyClose" class="quiet" data-t="close"></button><button id="send" data-t="sendLink" autofocus></button></div>
 </dialog>
 
+<dialog id="card" aria-labelledby="cardTitle">
+  <h2 id="cardTitle" data-t="card"></h2>
+  <img id="photo" width="1080" height="1080" alt="">
+  <div class="pair"><button id="photoSend" data-t="photoSend" autofocus></button><button id="photoSave" data-t="photoSave"></button><button id="sendResult" class="quiet" data-t="sendLink"></button><button id="cardClose" class="quiet" data-t="close"></button></div>
+</dialog>
+
 <dialog id="privacy" aria-labelledby="privacyTitle">
   <h2 id="privacyTitle" data-t="privacy"></h2>
   <div id="privacyText" tabindex="0"></div>
@@ -642,7 +659,7 @@
         ['바뀐 날', '2026년 12월 30일'],
       ],
       invite: '친구 부르기', inFriends: '🔒 친구 하늘', everyone: '모두와 함께', friends: '친구끼리만', sendLink: '링크 보내기', withEveryone: '게임을 하는 모두와 날아요.\n친구는 링크로 들어와요.', withFriends: '링크를 받은 친구만 만나요.\n같은 지역을 골라 주세요.', inviteFriends: place => `${place}에서 우리끼리만 날자! 링크를 누르면 친구끼리만 나는 하늘로 들어와.`, invitedFriends: place => `친구가 부른 곳은 ${place}! 링크를 받은 친구끼리만 나는 하늘이에요.`, inviteText: place => `${place}에서 같이 날자! 링크를 누르면 같은 하늘로 바로 들어와.`, invited: place => `친구가 부른 곳은 ${place}! 같은 하늘을 날며 3분 동안 별을 모아 보세요.`,
-      share: '친구에게 자랑하기', copied: '복사했어요!', notCopied: '복사 실패',
+      share: '친구에게 자랑하기', card: '자랑 사진', photoSend: '사진 보내기', photoCopy: '사진 복사', photoSave: '사진 저장', photoSaved: '저장했어요!', photoAlt: '내 비행기와 별 개수가 담긴 사진', cardDare: '3분 동안 이만큼! 이길 수 있어?', cardKills: n => `격추 ${n}대`, cardPlace: n => `이번 주 ${n}위`, copied: '복사했어요!', notCopied: '복사 실패',
       brag: (found, kills, place) => `나는 3분 동안 별 ${found}개${kills ? `, 격추 ${kills}대` : ''}!${place ? ` 이번 주 랭킹 ${place}위!` : ''} 이길 수 있어?`,
       winTitle: '비행 끝!', again: '다시 비행하기',
       noLibrary: '3D 라이브러리를 내려받지 못했습니다. 인터넷 연결을 확인한 뒤 페이지를 새로고침해 주세요.',
@@ -683,7 +700,7 @@
         ['Last changed', '30 December 2026'],
       ],
       invite: 'Call a friend', inFriends: '🔒 Friends', everyone: 'Everyone', friends: 'Friends only', sendLink: 'Send link', withEveryone: 'Fly with everyone in the game.\nFriends join with the link.', withFriends: 'Only friends with the link.\nChoose the same place to meet.', inviteFriends: place => `Fly with me, just us! The place is ${place}. The link takes you to our own sky.`, invitedFriends: place => `A friend called you to ${place}! Only friends with the link fly in this sky.`, inviteText: place => `Fly with me! The place is ${place}. The link takes you to the same sky.`, invited: place => `A friend called you to ${place}! Share the sky and collect stars for three minutes.`,
-      share: 'Challenge a friend', copied: 'Copied!', notCopied: 'Not copied',
+      share: 'Challenge a friend', card: 'Your picture', photoSend: 'Send picture', photoCopy: 'Copy picture', photoSave: 'Save picture', photoSaved: 'Saved!', photoAlt: 'A picture of your plane and your stars', cardDare: 'All in 3 minutes! Can you beat me?', cardKills: n => `${n} shot down`, cardPlace: n => `No. ${n} this week`, copied: 'Copied!', notCopied: 'Not copied',
       brag: (found, kills, place) => `I got ${found} star${found === 1 ? '' : 's'}${kills ? ` and ${kills} shot down` : ''} in 3 minutes!${place ? ` Number ${place} this week!` : ''} Can you beat me?`,
       winTitle: 'Time is up', again: 'Fly again',
       noLibrary: 'The 3D library could not be downloaded. Check your internet connection, then reload the page.',
@@ -805,6 +822,7 @@ const PEAKS = [[135, 60, 46, 108], [196, 28, 30, 66], [-95, -130, 74, 152], [70,
 const pick3 = i => ['#e2463b', '#ffd45c', '#2f7fd0'][i % 3];
 const scatter = (tries, seed, wide, put) => { for (let i = 0; i < tries; i++) { const x = (hash(i, seed) - .5) * wide, z = (hash(i, seed + 1) - .5) * wide; put(x, z, heightAt(x, z), i); } };
 // For what stands in a place. The parts are those of solid().
+let ground = []; // what this place is made of; what is built there comes last
 const taken = []; // region => where things stand, so that no tree grows through a roof
 const spread = (most, seed, wide, gap, fits, put) => { // up to so many, never closer to each other than the gap
   const got = [], spots = taken[region] ??= [];
@@ -1770,6 +1788,7 @@ const shapeLand = (() => {
     trees.instanceMatrix.needsUpdate = trees.instanceColor.needsUpdate = true;
     trees.computeBoundingSphere();
     built.forEach((group, of) => { group.visible = of === region; });
+    ground = [land, sea, trees, built.get(region)];
   };
 })();
 
@@ -3869,7 +3888,7 @@ function listRanks(list, rows, all, mine) {
   if (list.id === 'allRanks') wholeRows();
   fitNames(list);
 }
-let brag = ''; // what the share button sends
+let brag = '', bragPlace = 0; // what is sent to a friend
 const HOME = 'https://woojinri.github.io/find-your-stars/'; // always the public game, also from a file on a PC
 const linkTo = (place, sky) => `${HOME}?at=${placeKey(place)}${sky ? '&sky=' + sky.toString(36) : ''}`;
 function sends(id, message) { // message: gives the words, the place and the sky of friends
@@ -3890,7 +3909,122 @@ function sends(id, message) { // message: gives the words, the place and the sky
 }
 const nameOf = place => `${place.icon} ${place[lang][0]}`;
 const invitation = place => [TEXT[lang][room ? 'inviteFriends' : 'inviteText'](nameOf(place)), place, room];
-sends('share', () => [brag, REGIONS[region]]);
+sends('sendResult', () => [brag, REGIONS[region]]);
+// ---------- The picture for friends: your plane in front of what is tallest in this place, with your stars ----------
+const PHOTO = 1080;
+function highest() {
+  const top = new THREE.Vector3(0, -1, 0), at = new THREE.Vector3();
+  for (const mesh of ground[3]?.children ?? []) if (mesh.geometry && !mesh.isInstancedMesh && !mesh.material.transparent) { // not the smoke of a volcano
+    const { array } = mesh.geometry.attributes.position;
+    mesh.updateMatrix();
+    for (let i = 0; i < array.length; i += 3) if (at.fromArray(array, i).applyMatrix4(mesh.matrix).y > top.y && Math.hypot(at.x, at.z) < 480) top.copy(at);
+  }
+  if (top.y < 25) for (let x = -420; x <= 420; x += 20) for (let z = -420; z <= 420; z += 20) if (groundAt(x, z) > top.y) top.set(x, groundAt(x, z), z);
+  return top;
+}
+function photoEye() { // from the side with the freest view of it
+  const eye = new THREE.PerspectiveCamera(38, 1, .5, 2500), top = highest(), at = new THREE.Vector3();
+  let best = -Infinity;
+  for (let i = 0; i < 48; i++) { // all around, then all around from nearer
+    const a = i / 24 * Math.PI * 2, away = (150 + top.y * .9) * (i < 24 ? 1 : .55), x = top.x + Math.sin(a) * away, z = top.z + Math.cos(a) * away, y = Math.max(groundAt(x, z) + 22, top.y * .7);
+    let free = 30;
+    for (let k = .1; k < .85; k += .05) free = Math.min(free, lerp(y, top.y, k) - groundAt(lerp(x, top.x, k), lerp(z, top.z, k)));
+    free -= Math.max(0, y - top.y * .7); // rather from below, with sky behind it
+    if (free > best) { best = free; at.set(x, y, z); }
+  }
+  eye.rotation.order = 'YXZ';
+  eye.position.copy(at);
+  eye.lookAt(top);
+  eye.rotation.y += .17; // the landmark goes to the upper right, the plane to the middle
+  eye.rotation.x -= .15;
+  eye.updateMatrixWorld();
+  return eye;
+}
+function takePhoto() {
+  const eye = photoEye(), kept = [plane.position.clone(), plane.rotation.clone(), plane.visible, sky.position.clone(), renderer.getPixelRatio()];
+  const show = new Set([ambient, sun, sky, ...ground, plane, ...boards.filter(({ position }) => position.distanceTo(eye.position) > 260), // a near one would be cut by the words
+     ...clouds.filter(({ position }) => position.distanceTo(eye.position) > 90)]);
+  const hidden = scene.children.filter(child => child.visible && !show.has(child));
+  for (const child of hidden) child.visible = false;
+  plane.visible = true;
+  plane.position.copy(eye.localToWorld(new THREE.Vector3(-.4, .1, -18)));
+  plane.rotation.set(.12, eye.rotation.y + 2.45, .16);
+  plane.run(0);
+  sky.position.copy(eye.position);
+  renderer.setPixelRatio(1);
+  renderer.setSize(PHOTO, PHOTO, false);
+  renderer.render(scene, eye);
+  const sheet = Object.assign(document.createElement('canvas'), { width: PHOTO, height: PHOTO }), g = sheet.getContext('2d');
+  g.drawImage(renderer.domElement, 0, 0);
+  for (const child of hidden) child.visible = true;
+  plane.position.copy(kept[0]); plane.rotation.copy(kept[1]); plane.visible = kept[2]; sky.position.copy(kept[3]);
+  renderer.setPixelRatio(kept[4]);
+  resize();
+  letter(g);
+  return sheet;
+}
+function letter(g) { // the words on the picture
+  const words = TEXT[lang], font = getComputedStyle(document.body).fontFamily;
+  const pen = Object.assign(document.createElement('canvas'), { width: PHOTO, height: 200 }).getContext('2d', { willReadFrequently: true });
+  const write = (text, size, x, y, room, color = '#fff6df', align = 'left') => { // long ones get smaller letters
+    pen.clearRect(0, 0, PHOTO, 200);
+    pen.font = `800 ${size}px ${font}`;
+    const wide = pen.measureText(text).width;
+    if (wide > room) pen.font = `800 ${Math.floor(size * room / wide)}px ${font}`;
+    pen.textBaseline = 'middle'; pen.fillStyle = color;
+    pen.fillText(text, 40, 100);
+    // Letters have air beside them that differs from letter to letter: line up what is really painted.
+    const { data } = pen.getImageData(0, 0, PHOTO, 200), inked = i => { for (let k = i * 4 + 3; k < data.length; k += PHOTO * 4) if (data[k] > 100) return true; };
+    let from = 0, to = PHOTO - 1;
+    while (from < to && !inked(from)) from++;
+    while (to > from && !inked(to)) to--;
+    g.drawImage(pen.canvas, align === 'left' ? x - from : x - to - 1, y - 100);
+  };
+  const shade = g.createLinearGradient(0, 0, 0, 190);
+  shade.addColorStop(0, 'rgb(18 24 58 / .75)'); shade.addColorStop(1, 'rgb(18 24 58 / 0)');
+  g.fillStyle = shade; g.fillRect(0, 0, PHOTO, 190);
+  write(words.title, 46, 40, 76, 520);
+  write(nameOf(REGIONS[region]), 46, 1040, 76, 420, '#fff6df', 'right');
+  g.fillStyle = '#12183a'; g.beginPath(); g.roundRect(40, 790, 1000, 250, 32); g.fill();
+  write(`★ ${state.found}`, 132, 80, 880, 400, '#ffd95e');
+  write(myName(), 54, 1000, 848, 500, '#fff6df', 'right');
+  write([state.kills && words.cardKills(state.kills), bragPlace && words.cardPlace(bragPlace)].filter(Boolean).join(' · ') || `${LEVELS[levelAt(total)][0]} ${words.levels[levelAt(total)]}`, 38, 1000, 914, 500, '#cfd8ff', 'right');
+  g.fillStyle = 'rgb(255 246 223 / .2)'; g.fillRect(80, 960, 920, 2);
+  write(words.cardDare, 32, 80, 1000, 480);
+  write(HOME.replace(/^https:..|.$/g, ''), 26, 1000, 1000, 420, '#cfd8ff', 'right');
+}
+let sheet, photoFile; // made when the window opens: a phone lets a tap send only what is ready
+const canSend = () => control === 'touch' && photoFile && navigator.canShare?.({ files: [photoFile] });
+const FILE = 'find-your-stars.jpg';
+function tell(id, key, label) {
+  setText(id, key);
+  clearTimeout(tell[id]);
+  tell[id] = setTimeout(() => setText(id, label()), 2500);
+}
+const sendLabel = () => canSend() ? 'photoSend' : 'photoCopy';
+$('share').onclick = () => {
+  sheet = takePhoto();
+  const url = sheet.toDataURL('image/jpeg', .92), bytes = Uint8Array.from(atob(url.split(',')[1]), c => c.charCodeAt(0));
+  photoFile = new File([bytes], FILE, { type: 'image/jpeg' });
+  $('photo').src = url;
+  $('photo').alt = TEXT[lang].photoAlt;
+  setText('photoSend', sendLabel());
+  $('card').showModal();
+};
+$('photoSend').onclick = async () => {
+  if (canSend()) {
+    try { return await navigator.share({ files: [photoFile], text: `${brag}\n${linkTo(REGIONS[region])}` }); }
+    catch (error) { if (error.name === 'AbortError') return; }
+  }
+  let key = 'copied';
+  try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': new Promise(done => sheet.toBlob(done)) })]); } catch { key = 'notCopied'; }
+  tell('photoSend', key, sendLabel);
+};
+$('photoSave').onclick = () => {
+  Object.assign(document.createElement('a'), { href: $('photo').src, download: FILE }).click();
+  tell('photoSave', 'photoSaved', () => 'photoSave');
+};
+$('cardClose').onclick = () => $('card').close();
 sends('invite', () => invitation(REGIONS[region]));
 sends('send', () => invitation(REGIONS[globe.chosen]));
 sends('adSend', () => adMail);
@@ -4077,7 +4211,8 @@ function showResult() {
   $('share').hidden = !state.found;
   const next = nearly(all, me, isBest || !mine);
   $('next').textContent = next ? TEXT[lang].more(next.kind, next.n, next.what) : '';
-  brag = TEXT[lang].brag(state.found, state.kills, board && place <= RANKS ? place : 0);
+  bragPlace = board && place <= RANKS ? place : 0;
+  brag = TEXT[lang].brag(state.found, state.kills, bragPlace);
   $('result').textContent = TEXT[lang].result(state.found, place) + kills + (state.goal >= goal.n ? ` 🎯 ${TEXT[lang].today} ${TEXT[lang].todayDone(daily.streak)}` : '');
 }
 onLang = () => { showLevel(); showInvited(); showUnseen(); globe.show(); signRings(); showCount(); showResult(); showSound(); showPaused(); };
@@ -4296,7 +4431,7 @@ renderer.domElement.addEventListener('mousedown', e => {
   if (e.button === 0) aim.fire = true;
   if (e.button === 2) aim.down = true;
 });
-addEventListener('contextmenu', e => { if (e.target !== $('name')) e.preventDefault(); }); // the right button boosts; only the name keeps its menu, for pasting
+addEventListener('contextmenu', e => { if (e.target !== $('name') && e.target !== $('photo')) e.preventDefault(); }); // the right button boosts; only the name keeps its menu, for pasting, and the picture, for saving
 addEventListener('mouseup', e => {
   if (control !== 'mouse') return;
   if (e.button === 0) aim.fire = false;
@@ -4913,6 +5048,11 @@ function selfTest() {
   try { stamps = new Set(JSON.parse(savedStamps)); } catch { stamps = new Set(); }
   globe.show();
   play();
+  {
+    const at = plane.position.clone(), shown = scene.children.filter(child => child.visible).length, c = takePhoto(), px = c.getContext('2d').getImageData(0, 0, PHOTO, PHOTO).data, seen = new Set();
+    for (let i = 0; i < px.length; i += 4004) seen.add(px[i] << 16 | px[i + 1] << 8 | px[i + 2]);
+    check(c.width === PHOTO && seen.size > 200 && plane.position.equals(at) && scene.children.filter(child => child.visible).length === shown && camera.aspect === innerWidth / innerHeight, 'the picture for friends shows something and leaves the game as it was');
+  }
   check(['ko', 'en'].every(l => /18.*3.*5/.test(TEXT[l].brag(18, 3, 5)) && !/0/.test(TEXT[l].brag(18, 0, 0))), 'the words for a friend tell stars, planes and place, but no zeros');
   {
     const keptStamps = stamps, keptRanks = ranks;
