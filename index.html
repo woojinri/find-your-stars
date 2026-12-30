@@ -91,6 +91,7 @@
   }
   @media (max-height: 340px) { #kinds button { height: 32px; } #models canvas { height: clamp(28px, calc(var(--screen) - 286px), 100px); } }
   #models small { min-height: 38px; line-height: 19px; /* two lines, so that all cards are as tall */ display: block; font-size: 14px; font-weight: 400; }
+  @media (max-height: 340px) { #models small { font-size: 12px; } } /* a third line would make the card taller than the list */
   #models [aria-pressed=true] { outline: 3px solid var(--star); outline-offset: -3px; }
   #models button:focus-visible { outline: 3px solid var(--cream); outline-offset: -3px; } /* inside, as the list would cut it off */
   #models [aria-pressed=true] small { color: var(--star); }
@@ -449,7 +450,7 @@
   .pin:active:not(:disabled) { transform: var(--at); }
   .pin:not([aria-pressed=true]) { --top: #4a548f; --low: #38417a; --edge: #20275a; }
   .pin[aria-pressed=true] { z-index: 1; box-shadow: 0 0 0 4px rgb(255 223 110 / .4); }
-  .pin.stamped::after { content: '✓'; position: absolute; right: -5px; top: -5px; width: 20px; height: 20px; border: 2px solid var(--ink); border-radius: 50%; background: #5fd68a; color: var(--ink); font: 800 12px/16px system-ui, sans-serif; }
+  .pin.stamped::after { content: '✓'; position: absolute; right: 0; top: 0; width: 16px; height: 16px; border: 2px solid var(--ink); border-radius: 50%; background: #5fd68a; color: var(--ink); font: 800 10px/12px system-ui, sans-serif; }
   #pickPanel { position: fixed; z-index: 1; left: 0; right: 0; margin-inline: auto; bottom: 20px; width: min(430px, calc(100vw - 40px)); padding: 14px 20px 20px; border-radius: 12px; background: rgb(18 24 58 / .88); text-align: center; }
   #pickPanel h2 { margin: 0 0 10px; font-size: 16px; font-weight: 600; color: var(--star); }
   #picker { display: grid; grid-template-columns: 48px 1fr 48px; gap: 10px; align-items: center; margin-bottom: 10px; }
@@ -779,18 +780,65 @@ function tower(i, k) { // the height of the roof, 0 where there is none
   return 26 + hash(i, k + 300) ** 3 * 75 + 26 * Math.exp(-((x / 170) ** 2) - ((z - 60) / 170) ** 2);
 }
 const STONES = [[-150, -90, 100, 30, 40], [150, 40, 78, 22, 34]]; // the craters of Easter Island: x, z, top, radius and floor of the crater
+// Dubai: towers along the coast, one far above the others, and an island like a palm. The towers are as solid as those of New York.
+const along = (x, z, ax, az, bx, bz) => { // how far from the line between two points
+  const dx = bx - ax, dz = bz - az, t = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz), 0, 1);
+  return Math.hypot(x - ax - dx * t, z - az - dz * t);
+};
+const TALL = [[22, 45], [17, 92], [12, 135], [7, 180]], LOT = 54; // the tallest: how wide up to which height; from one tower to the next
+const palm = (x, z) => {
+  const side = Math.abs(x + 190);
+  let d = along(side, z, 0, 90, 0, 350) - 12;
+  for (let i = 0; i < 4; i++) d = Math.min(d, along(side, z, 0, 180 + i * 44, 88 - i * 8, 216 + i * 44) - 8);
+  return Math.min(d, Math.max(Math.abs(Math.hypot(side, z - 265) - 140) - 9, 250 - z, 24 - side)); // the ring around it is open where the stem points
+};
+function skyscraper(i, k) {
+  const x = i * LOT, z = k * LOT - 30;
+  if (Math.abs(i) > 6 || k < -2 || k > 1 || Math.hypot(x, z + 30) < 50 || hash(i + 40, k + 90) < .3) return 0;
+  return 34 + hash(i + 90, k) ** 2 * 80;
+}
+const roofs = (x, z) => {
+  const i = Math.round(x / LOT), k = Math.round((z + 30) / LOT), out = Math.max(Math.abs(x - i * LOT), Math.abs(z + 30 - k * LOT)) - 10, d = Math.hypot(x, z + 30);
+  return TALL.reduce((h, [wide, top]) => Math.max(h, top * clamp(1 - (d - wide) / 8, 0, 1)), out > 10 ? 0 : skyscraper(i, k) * Math.min(1, 1 - out / 10));
+};
+const PEAKS = [[135, 60, 46, 108], [196, 28, 30, 66], [-95, -130, 74, 152], [70, -240, 62, 118], [-250, -30, 56, 98], [-230, -260, 60, 132], [270, -170, 56, 112]]; // Rio: x, z, radius, top
+const pick3 = i => ['#e2463b', '#ffd45c', '#2f7fd0'][i % 3];
+const scatter = (tries, seed, wide, put) => { for (let i = 0; i < tries; i++) { const x = (hash(i, seed) - .5) * wide, z = (hash(i, seed + 1) - .5) * wide; put(x, z, heightAt(x, z), i); } };
+// For what stands in a place. The parts are those of solid().
+const taken = []; // region => where things stand, so that no tree grows through a roof
+const spread = (most, seed, wide, gap, fits, put) => { // up to so many, never closer to each other than the gap
+  const got = [], spots = taken[region] ??= [];
+  for (let i = 0; i < 9000 && got.length < most; i++) {
+    const x = (hash(i, seed) - .5) * wide, z = (hash(i, seed + 500) - .5) * wide, h = heightAt(x, z);
+    if (fits(x, z, h) && got.every(([a, b]) => Math.hypot(a - x, b - z) > gap)) { put(x, z, h, got.length); got.push([x, z]); if (gap >= 12) spots.push([x, z]); }
+  }
+};
+const stand = (group, parts) => group.add(new THREE.Mesh(solid(parts), scenery()));
+const set = (parts, x, y, z, size = 1, turn = 0) => parts.map(([geo, color, a = 0, b = 0, c = 0]) => [geo.clone().translate(a, b, c).scale(size, size, size).rotateY(turn), color, x, y, z]); // a group of parts, turned and moved together
+const gable = (w, h, d) => new THREE.ConeGeometry(Math.SQRT1_2, h, 4).rotateY(Math.PI / 4).scale(w, 1, d); // a roof over a box of that size
+const blob = (r, x = 1, y = 1, z = 1) => new THREE.IcosahedronGeometry(r, 1).scale(x, y, z);
+const beam = (from, to, r, sides = 6) => { // a pole from one point to another
+  const a = new THREE.Vector3(...from), b = new THREE.Vector3(...to), way = b.clone().sub(a), long = way.length();
+  return new THREE.CylinderGeometry(r, r, long, sides).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), way.divideScalar(long))).translate(...a.add(b).multiplyScalar(.5));
+};
+const legs = (color, w = 1, d = 2) => [[-w, -d], [w, -d], [-w, d], [w, d]].map(([x, z]) => [box(.9, 4, .9), color, x, 1.4, z]);
+const animal = (coat, neck) => [[box(2.8, 2.8, 6), coat, 0, 4.4, 0], [box(1.2, neck + 2.4, 1.4), coat, 0, 5.2 + neck / 2, 2.8], [box(1.5, 1.6, 2.8), coat, 0, 6.4 + neck, 3.6], ...legs(coat)];
+const SHEEP = dark => [[blob(2.3, .9, .85, 1.25), dark ? '#5a4f48' : '#fffaf0', 0, 3.6, 0], [box(1.3, 1.5, 1.8), '#3f3a38', 0, 4.4, 3], ...legs('#3f3a38', .8, 1.4)];
+const YACHT = sail => [[curved(2.4, [-1.6, -7], [1.6, -7], [2.8, 0], [0, 9], [-2.8, 0]).rotateX(Math.PI / 2), '#ffffff', 0, 1, 0], [cyl(.2, .3, 20, 6), '#8a7a6c', 0, 11, 1], [outline(.3, [0, 0], [6.4, 0], [0, 16]).rotateY(Math.PI / 2), sail, 0, 4, .4], [outline(.3, [0, 0], [6, 0], [0, 13]).rotateY(-Math.PI / 2), sail, 0, 4, 1.8]];
+const TOWERS = [[-66, -205, 36, 168], [-14, -222, 38, 200], [38, -200, 34, 180]]; // Patagonia: x, z, radius, top
+const SPIRES = [[150, -90, 6, 146], [95, -75, 11, 92], [30, -70, 12, 74], [60, -120, 12, 112], [120, -140, 11, 84], [185, -55, 11, 98], [0, -120, 12, 66], [195, -125, 12, 72], [90, -178, 12, 88], [28, -170, 11, 58], [150, -190, 11, 64]]; // Sydney: x, z, half as wide as they are, top; the first is the tower with the golden top
 const REGIONS = [
-  { ko: ['한국', '푸른 섬과 언덕'], en: ['Korea', 'Green islands and hills'], icon: '🌲', at: [36, 128], sea: '#3d5f9c',
+  { ko: ['한국', '푸른 섬과 언덕'], en: ['Korea', 'Green islands and hills'], icon: '🌲', at: [36, 129], sea: '#3d5f9c',
     height: (x, z, n, f) => (n * f - .4) * 300,
     bands: [[4, '#dcb48c'], [38, '#5f9a6d'], [68, '#3a735f'], [96, '#7c6c8c'], [Infinity, '#f6e9ea']], trees: ['pine', '#2c5d50', .5, 8, 62] },
-  { ko: ['이집트', '사막과 피라미드'], en: ['Egypt', 'Desert and pyramids'], icon: '🐪', at: [27, 30], sea: '#2f7f9c',
+  { ko: ['이집트', '사막과 피라미드'], en: ['Egypt', 'Desert and pyramids'], icon: '🐪', at: [23, 28], sea: '#2f7f9c',
     height: (x, z, n, f) => {
       const dunes = 13 * (1 - Math.abs(Math.sin(x / 44 + noise(x / 90, z / 90) * 5))), sand = ((n * .42 + .3) * f - .3) * 260 + dunes * f;
       const land = lerp(sand, -16, river(x - 110 - 70 * Math.sin(z / 130), 16, 85)); // the Nile
       return PYRAMIDS.reduce((h, [px, pz, size]) => Math.max(h, 30 + size - Math.max(Math.abs(x - px), Math.abs(z - pz)) * 1.15), land);
     },
     bands: [[3, '#8fae6a'], [13, '#7fa35c'], [44, '#e6bf83'], [62, '#dba868'], [Infinity, '#cf9a5c']], trees: ['palm', '#3f8a4c', .25, 2, 14] },
-  { ko: ['알프스', '눈 덮인 높은 산'], en: ['The Alps', 'High, snowy mountains'], icon: '🏔️', at: [46, 9], sea: '#3f7fae',
+  { ko: ['알프스', '눈 덮인 높은 산'], en: ['The Alps', 'High, snowy mountains'], icon: '🏔️', at: [44, 14], sea: '#3f7fae',
     height: (x, z, n, f) => {
       const ridge = 1 - Math.abs(2 * noise(x / 120 + 31, z / 120) - 1);
       return ((ridge ** 2 * .8 + n * .42) * f - .37) * 235;
@@ -803,13 +851,13 @@ const REGIONS = [
       return h < 0 ? h : (Math.floor(step) + smoothstep(step % 1, .5, .95)) * 24; // terraces
     },
     bands: [[4, '#c98d5e'], [22, '#b5613f'], [46, '#d08350'], [70, '#a94f38'], [94, '#dd9a62'], [Infinity, '#c46a45']], trees: ['cactus', '#5d8a4c', .55, 6, 110] },
-  { ko: ['아마존', '울창한 숲과 굽은 강'], en: ['The Amazon', 'Dense jungle and winding rivers'], icon: '🦜', at: [-4, -62], sea: '#4f7f78',
+  { ko: ['아마존', '울창한 숲과 굽은 강'], en: ['The Amazon', 'Dense jungle and winding rivers'], icon: '🦜', at: [-3, -59], sea: '#4f7f78',
     height: (x, z, n, f) => {
       const high = ((n * .8 + .12) * f - .25) * 190, main = z - 110 * Math.sin(x / 120) - 35 * Math.sin(x / 41), side = x + 60 - 90 * Math.sin(z / 90);
       return lerp(high, -14, Math.max(river(main, 20, 75), river(side, 8, 55)));
     },
     bands: [[3, '#a98a5c'], [22, '#4f9a4a'], [52, '#37803f'], [Infinity, '#2c6a40']], trees: ['round', '#1f6b35', .2, 5, 90] },
-  { ko: ['산호섬', '맑은 바다의 작은 섬들'], en: ['Coral islands', 'Small islands in a clear sea'], icon: '🏝️', at: [-18, 147], sea: '#22a9b8',
+  { ko: ['산호섬', '맑은 바다의 작은 섬들'], en: ['Coral islands', 'Small islands in a clear sea'], icon: '🏝️', at: [-17, 147], sea: '#22a9b8',
     height: (x, z, n, f) => ((noise(x / 88 + 3, z / 88 + 60) * .8 + n * .3) * f - .55) * 230,
     bands: [[9, '#f7e3b0'], [34, '#7cc268'], [60, '#4a9a5a'], [Infinity, '#8f8a86']], trees: ['palm', '#3c9a52', .3, 5, 45] },
   { ko: ['남극', '얼음 산과 빙산'], en: ['Antarctica', 'Ice mountains and icebergs'], icon: '🐧', at: [-78, 60], sea: '#3c6f9e',
@@ -860,7 +908,7 @@ const REGIONS = [
       glow.position.set(-70, 140, -130);
       group.add(lava, glow);
     } },
-  { ko: ['노르웨이', '깊은 협만과 빨간 집'], en: ['Norway', 'Deep fjords and red cabins'], icon: '⛵', at: [63, 12], sea: '#2c5a80',
+  { ko: ['노르웨이', '깊은 협만과 빨간 집'], en: ['Norway', 'Deep fjords and red cabins'], icon: '⛵', at: [63, 13], sea: '#2c5a80',
     height: (x, z, n, f) => lerp(((n * .55 + .6) * f - .3) * 190, -22, Math.max(river(x - 110 * Math.sin(z / 170) - 30 * Math.sin(z / 60), 28, 88), river(z - 130 - 60 * Math.sin(x / 90), 14, 66), river(z + 190 - 50 * Math.sin(x / 110), 14, 66))),
     bands: [[3, '#8a8f86'], [34, '#6ea35f'], [66, '#4d7f56'], [98, '#737b86'], [Infinity, '#f4f9ff']], trees: ['pine', '#27523f', .4, 12, 74],
     build(group) {
@@ -871,7 +919,7 @@ const REGIONS = [
       }
       group.add(new THREE.Mesh(solid(parts), scenery()));
     } },
-  { ko: ['히말라야', '세상에서 가장 높은 산'], en: ['The Himalayas', 'The highest mountains on earth'], icon: '⛰️', at: [28, 86], sea: '#3f7a9c',
+  { ko: ['히말라야', '세상에서 가장 높은 산'], en: ['The Himalayas', 'The highest mountains on earth'], icon: '⛰️', at: [31, 90], sea: '#3f7a9c',
     height: (x, z, n, f) => {
       const ridge = 1 - Math.abs(2 * noise(x / 140 + 80, z / 140 + 12) - 1);
       return Math.max(((ridge ** 1.6 * .9 + n * .5) * f - .42) * 185, 200 - Math.hypot(x + 40, z + 160) * 1.15 + (n - .5) * 40);
@@ -880,7 +928,7 @@ const REGIONS = [
   { ko: ['킬리만자로', '초원 위의 눈 덮인 산'], en: ['Kilimanjaro', 'A snowy top above the savanna'], icon: '🦁', at: [-3, 37], sea: '#3f86a8',
     height: (x, z, n, f) => lerp(((n * .3 + .38) * f - .3) * 170 + Math.min(150, 195 * Math.exp(-((x + 90) ** 2 + (z + 170) ** 2) / 135 ** 2)) * f, -14, river(z - 120 - 60 * Math.sin(x / 100), 12, 60)),
     bands: [[3, '#b99a62'], [46, '#dcb95f'], [84, '#8f9c54'], [126, '#8b7a6a'], [Infinity, '#fbfdff']], trees: ['acacia', '#6f8f3c', .55, 4, 60] },
-  { ko: ['구이린', '솟아오른 바위 봉우리들'], en: ['Guilin', 'Towers of rock above the river'], icon: '🐼', at: [25, 109], sea: '#4f9088',
+  { ko: ['구이린', '솟아오른 바위 봉우리들'], en: ['Guilin', 'Towers of rock above the river'], icon: '🐼', at: [27, 111], sea: '#4f9088',
     height: (x, z, n, f) => {
       const wide = 78, ci = Math.floor(x / wide), ck = Math.floor(z / wide);
       let h = lerp(((n * .16 + .4) * f - .25) * 95, -14, river(x - 90 * Math.sin(z / 110) - 30 * Math.sin(z / 45), 20, 48));
@@ -908,7 +956,7 @@ const REGIONS = [
         if (h > 8 && h < 55 && Math.hypot(x, z - 170) > 110) landmark(group, i % 4 ? plain : topped, x, z, .9 + hash(i, 23) * .7, hash(i, 24) * 6.3), n++;
       }
     } },
-  { ko: ['울루루', '붉은 사막의 거대한 바위'], en: ['Uluru', 'The great rock in the red desert'], icon: '🦘', at: [-25, 131], sea: '#2f8f9c',
+  { ko: ['울루루', '붉은 사막의 거대한 바위'], en: ['Uluru', 'The great rock in the red desert'], icon: '🦘', at: [-25, 130], sea: '#2f8f9c',
     height: (x, z, n, f) => {
       const plain = ((n * .26 + .42) * f - .3) * 150, hills = [[-40, -90, 190, 95, 96], [210, 150, 42, 42, 66], [265, 95, 36, 36, 52], [160, 205, 34, 34, 48], [240, 215, 30, 30, 40]];
       return hills.reduce((h, [cx, cz, a, b, top]) => {
@@ -917,6 +965,616 @@ const REGIONS = [
       }, plain);
     },
     bands: [[3, '#d9a066'], [36, '#d0693a'], [58, '#b94d2c'], [Infinity, '#c65a33']], trees: ['bush', '#8c9a55', .4, 4, 34] },
+  { ko: ['마추픽추', '산꼭대기의 잉카 도시'], en: ['Machu Picchu', 'The Inca city on a mountain'], icon: '🦙', at: [-14, -74], sea: '#6f8f6a',
+    height: (x, z, n, f) => {
+      const ridge = 1 - Math.abs(2 * noise(x / 130 + 20, z / 130 + 60) - 1), d = Math.hypot(x / 1.35, z + 30), t = Math.max(0, d - 58) / 14;
+      const wild = lerp(((ridge * .75 + n * .5) * f - .3) * 175, -14, Math.max(river(x - 200 - 45 * Math.sin(z / 85), 16, 80), river(x + 215 + 45 * Math.sin(z / 95), 16, 80)));
+      const city = 92 - (Math.floor(t) + smoothstep(t % 1, .55, 1)) * 10; // terraces
+      return Math.max(lerp(wild, city, 1 - smoothstep(d, 105, 165)), (200 - Math.hypot(x - 15, z + 190) * 1.75 + (n - .5) * 30) * f);
+    },
+    bands: [[3, '#9a917c'], [34, '#3f7a48'], [100, '#7fb55a'], [136, '#4f8452'], [Infinity, '#85908a']], trees: ['round', '#2f6f42', .4, 6, 60],
+    build(group) {
+      const parts = [], stone = ['#c2bbab', '#aea696', '#d0c9b8'], straw = '#b7924f', roof = new THREE.ConeGeometry(6.6, 5, 4).rotateY(Math.PI / 4).scale(1.15, 1, .85);
+      for (let i = -6; i <= 6; i++) for (let k = -3; k <= 3; k++) {
+        const x = i * 12, z = k * 13 - 30, h = heightAt(x, z), color = stone[Math.floor(hash(i, k + 8) * 3)];
+        if (Math.hypot(x / 1.35, z + 30) > 52 || Math.abs(k) < 1 && Math.abs(i) < 4) continue; // the square in the middle stays open
+        if (hash(i + 5, k) < .55) parts.push([box(9, 6, 7), color, x, h + 2, z], [box(1.6, 3.4, .4), '#4a453e', x, h + 1.7, z + 3.5], [roof, straw, x, h + 7.4, z]);
+        else for (const [w, d, dx, dz] of [[9, 1.2, 0, -3], [1.2, 7, -4, 0], [1.2, 7, 4, 0]]) parts.push([box(w, 5, d), color, x + dx, h + 1.5, z + dz]); // three walls are left
+      }
+      for (let i = 0; i < 4; i++) parts.push([box(22 - i * 5, 3, 14 - i * 3), stone[i % 3], 0, heightAt(0, -30) + 1 + i * 3, -30]);
+      const coat = ['#f6efe2', '#c79a68', '#8a5f42'];
+      scatter(500, 31, 260, (x, z, h, i) => {
+        if (h < 78 || h > 93 || parts.length > 620 || i % 4 || Math.hypot(x / 1.35, z + 30) < 54) return;
+        const c = coat[i % 3];
+        parts.push([box(2.6, 2.4, 5), c, x, h + 3.4, z], [box(1.3, 4.4, 1.3), c, x, h + 6, z + 2.2], [box(1.5, 1.5, 2.6), c, x, h + 8.4, z + 2.8], [box(.4, 1.2, .4), c, x - .5, h + 9.6, z + 2.2], [box(.4, 1.2, .4), c, x + .5, h + 9.6, z + 2.2], ...[[-.8, -1.8], [.8, -1.8], [-.8, 1.8], [.8, 1.8]].map(([dx, dz]) => [box(.7, 2.8, .7), c, x + dx, h + 1, z + dz]));
+      });
+      group.add(new THREE.Mesh(solid(parts), scenery()));
+    } },
+  { ko: ['카파도키아', '열기구가 뜨는 바위 마을'], en: ['Cappadocia', 'Balloons above the rock village'], icon: '🎈', at: [40, 37], sea: '#5f9aa0',
+    height: (x, z, n, f) => lerp(((n * .62 + .26) * f - .27) * 165, -14, river(x - 70 * Math.sin(z / 105) - 25 * Math.sin(z / 39) + 40, 12, 62)),
+    bands: [[3, '#b3a57c'], [14, '#a9b36c'], [32, '#efd9ae'], [48, '#e6b892'], [64, '#d99a80'], [Infinity, '#f3e4cb']], trees: ['bush', '#7f9a55', .5, 3, 30],
+    build(group) {
+      const parts = [], rock = ['#efdcb8', '#e3c49c', '#d9ae8c'];
+      let n = 0;
+      scatter(3000, 41, 860, (x, z, h, i) => {
+        if (n >= 110 || h < 7 || h > 52 || noise(x / 70 + 5, z / 70) < .5) return;
+        const s = .8 + hash(i, 43) * 1.1, tall = new THREE.LatheGeometry([[7, -3], [5.6, 7], [3.4, 16], [2.2, 21]].map(([a, b]) => new THREE.Vector2(a, b)), 9).scale(s, s, s), c = rock[i % 3];
+        parts.push([tall, c, x, h, z], [new THREE.ConeGeometry(4.2, 7, 9).scale(s, s, s), '#8f6f5e', x, h + 23.5 * s, z]);
+        if (s > 1.2) parts.push([box(1.7, 2.6, .8), '#4e3b33', x, h + 4 * s, z + 6.1 * s], [box(1.3, 1.6, .8), '#4e3b33', x + 1.5, h + 10 * s, z + 4.9 * s]);
+        n++;
+      });
+      const pairs = [['#e2463b', '#ffd45c'], ['#2f7fd0', '#ffffff'], ['#f08a2c', '#fff1c9'], ['#8a4fc0', '#ffc4dc'], ['#2f9c6a', '#ffe27a'], ['#ef5f8f', '#fff']];
+      const cloth = [[1.6, -14], [6, -9], [10.6, -2], [12, 4], [10.6, 9.6], [6, 13.6], [0, 15]].map(([a, b]) => new THREE.Vector2(a, b));
+      for (let i = 0; i < 18; i++) {
+        const a = i * 2.4, d = 90 + i * 22, x = Math.cos(a) * d, z = Math.sin(a) * d, y = Math.max(groundAt(x, z) + 45, 78 + hash(i, 45) * 90), s = .9 + hash(i, 46) * .5;
+        for (let k = 0; k < 12; k++) parts.push([new THREE.LatheGeometry(cloth, 2, k * Math.PI / 6, Math.PI / 6).scale(s, s, s), pairs[i % 6][k % 2], x, y, z]);
+        parts.push([box(4, 3, 4), '#8a5a34', x, y - 20 * s, z], ...[[-1.6, -1.6], [1.6, -1.6], [-1.6, 1.6], [1.6, 1.6]].map(([dx, dz]) => [box(.25, 6 * s, .25), '#5a4030', x + dx, y - 16.5 * s, z + dz]));
+      }
+      group.add(new THREE.Mesh(solid(parts), scenery()));
+    } },
+  { ko: ['캐나다', '단풍 숲과 맑은 호수'], en: ['Canada', 'Maple woods and clear lakes'], icon: '🍁', at: [54, -110], sea: '#1f9aa6',
+    height: (x, z, n, f) => {
+      const ridge = 1 - Math.abs(2 * noise(x / 165 + 47, z / 165 + 8) - 1), north = smoothstep(-z, -40, 220);
+      return ((ridge ** 1.5 * north * .62 + n * .74 + .06) * f - .39) * 200;
+    },
+    bands: [[3, '#b5a883'], [34, '#9aa552'], [66, '#6b8450'], [92, '#7d838e'], [Infinity, '#f7fbff']], trees: ['round', '#e0662c', .3, 4, 64], mix: ['#d8432b', '#ec7a2a', '#f4b63a', '#c5342c', '#e9932f', '#3f7048'],
+    build(group) {
+      const parts = [], hull = curved(1.2, [-1, -5], [1, -5], [1.5, 0], [1, 5], [-1, 5], [-1.5, 0]).rotateX(-Math.PI / 2);
+      let homes = 0, boats = 0;
+      scatter(5000, 51, 900, (x, z, h, i) => {
+        if (homes < 34 && h > 4 && h < 10) {
+          homes++;
+          parts.push([box(9, 6, 8), '#8a5a38', x, h + 2, z], [box(9.6, .7, 8.6), '#6d4429', x, h + 3, z], [box(1.8, 3.4, .5), '#f3dfb4', x, h + 1.6, z + 4], [new THREE.ConeGeometry(7.8, 5, 4).rotateY(Math.PI / 4), '#3f5a4a', x, h + 7.5, z], [box(1.4, 5, 1.4), '#9aa0a8', x + 2.6, h + 8, z - 1.5]);
+        } else if (boats < 26 && h < -4 && h > -20 && Math.hypot(x, z) < 420) {
+          boats++;
+          parts.push([hull.clone().scale(1.5, 1.5, 1.5).rotateY(i), ['#d8342b', '#f2b134', '#2f6fb0'][i % 3], x, .9, z]);
+        }
+      });
+      group.add(new THREE.Mesh(solid(parts), scenery()));
+    } },
+  { ko: ['두바이', '사막 옆 하늘 높은 도시'], en: ['Dubai', 'A city of towers by the desert'], icon: '🏙️', at: [25, 55], sea: '#1f9fb4',
+    height: (x, z, n, f) => {
+      const dunes = ((n * .4 + .4) * f - .25) * 120 + 13 * (1 - Math.abs(Math.sin(x / 40 + noise(x / 90, z / 90) * 5))) * f;
+      const land = lerp(lerp(dunes, 8, smoothstep(z, -230, -165) * (1 - smoothstep(x, 330, 390))), -16, Math.max(smoothstep(z - 22 * Math.sin(x / 90) - Math.max(0, x - 170), 62, 92), 1 - smoothstep(f, .05, .35)));
+      return Math.max(land, Math.min(6, 6 - palm(x, z) * 1.2), ...[[170, 215], [265, 245]].map(([a, b]) => Math.min(6, 26 - Math.hypot(x - a, z - b) * .9)));
+    },
+    solid: roofs, grows: (x, z) => !roofs(x, z),
+    bands: [[9, '#efd8a6'], [34, '#eac286'], [54, '#dfae6e'], [Infinity, '#d39a5c']], trees: ['palm', '#3f9a55', .35, 3, 11],
+    build(group) {
+      const parts = [], glass = ['#8fc3dc', '#b9d3e4', '#6fa3c8', '#d9e4ea', '#c9b48a'], steel = '#dfeaf2';
+      for (let i = -6; i <= 6; i++) for (let k = -2; k <= 1; k++) {
+        const top = skyscraper(i, k), x = i * LOT, z = k * LOT - 30, c = glass[Math.floor(hash(i, k + 60) * 5)];
+        if (!top) continue;
+        const round = hash(i + 7, k) > .6;
+        parts.push([round ? cyl(10, 10, top, 14) : box(20, top, 20), c, x, top / 2, z]);
+        for (let y = 12; y < top - 4; y += 9) parts.push([round ? cyl(10.2, 10.2, 1.6, 14) : box(20.4, 1.6, 20.4), '#4f7690', x, y, z]); // floors
+        parts.push([hash(k, i) > .5 ? new THREE.ConeGeometry(9, 12, round ? 14 : 4).rotateY(round ? 0 : Math.PI / 4) : box(11, 6, 11), steel, x, top + (hash(k, i) > .5 ? 6 : 3), z]);
+      }
+      TALL.forEach(([wide, top], i) => {
+        const from = i ? TALL[i - 1][1] : 0;
+        for (let k = 0; k < 3; k++) { const a = k * Math.PI * 2 / 3 + i * .35; parts.push([cyl(wide * .5, wide * .55, top - k * 9, 12), k % 2 ? '#a9cfe2' : '#c5dfec', Math.sin(a) * wide * .45, (top - k * 9) / 2, Math.cos(a) * wide * .45 - 30]); }
+        for (let y = from + 8; y < top; y += 11) parts.push([cyl(wide * .98, wide * .98, 1.2, 18), '#5f8aa6', 0, y, -30]);
+      });
+      parts.push([cyl(.4, 2.4, 40, 8), steel, 0, 198, -30]);
+      parts.push([curved(9, [-13, 0], [12, 0], [14, 22], [9, 44], [-6, 62], [-13, 66]).rotateY(-.5), '#f7fbff', 170, 5, 215], [cyl(.9, 1.4, 78, 8), '#c9d6e0', 158, 42, 209], [cyl(5, 5, 1.2, 16), '#e2463b', 172, 60, 216]); // the hotel like a sail
+      for (let k = 0; k < 6; k++) parts.push([box(.7, 58, .7).rotateZ(k * Math.PI / 6), '#e6eef4', 265, 40, 245]); // the great wheel
+      parts.push([ring(29, 1.1), '#ffffff', 265, 40, 245], [box(3, 44, 3).rotateZ(.45), '#c2ccd6', 255.5, 20, 245], [box(3, 44, 3).rotateZ(-.45), '#c2ccd6', 274.5, 20, 245]);
+      for (let k = 0; k < 18; k++) parts.push([ball(2), pick3(k), 265 + Math.cos(k * Math.PI / 9) * 29, 40 + Math.sin(k * Math.PI / 9) * 29, 245]);
+      group.add(new THREE.Mesh(solid(parts), scenery()));
+    } },
+  { ko: ['리우', '바위산과 하얀 해변'], en: ['Rio', 'Granite peaks and white beaches'], icon: '🏖️', at: [-23, -43], sea: '#1c86b0',
+    height: (x, z, n, f) => {
+      const bay = Math.hypot(x, (z - 215) * .8), land = lerp(lerp(-18, 5, smoothstep(bay, 96, 142)), ((n * .4 + .42) * f - .32) * 150, smoothstep(bay, 146, 205)); // a flat beach around the bay
+      return PEAKS.reduce((h, [cx, cz, wide, top]) => {
+        const rock = 1 - smoothstep(Math.hypot(x - cx, z - cz), wide * .3, wide * 1.2);
+        return rock ? Math.max(h, (top + (n - .5) * 16) * rock) : h;
+      }, land);
+    },
+    bands: [[8, '#fbf0d2'], [36, '#4fa556'], [66, '#357f48'], [96, '#6f8a68'], [Infinity, '#8f8a90']], trees: ['palm', '#2f8a4a', .42, 5, 62],
+    build(group) {
+      const parts = [], walls = ['#ffffff', '#ffe0a8', '#f7b7a0', '#a9dbe6', '#f6efe2', '#ffd0dc', '#c9e6b4'];
+      let n = 0;
+      scatter(9000, 61, 860, (x, z, h, i) => {
+        if (n >= 230 || h < 9 || h > 34 || noise(x / 80 + 9, z / 80 + 4) < .45) return;
+        n++;
+        const tall = 6 + hash(i, 63) ** 3 * 16;
+        parts.push([box(8, tall + 4, 8), walls[i % 7], x, h + tall / 2 - 2, z], [box(8.6, .9, 8.6), '#c96f4a', x, h + tall, z]);
+        for (let y = 3; y < tall - 1; y += 4) parts.push([box(5.4, 1.5, 8.3), '#56708a', x, h + y, z]);
+      });
+      group.add(new THREE.Mesh(solid(parts), scenery()));
+      const pale = '#eef1ea'; // the statue with open arms
+      landmark(group, [[box(9, 7, 9), '#8f8a90', 0, 3, 0], [lathe([4.4, 6], [3.4, 18], [3, 27], [2.4, 31], [0, 32]), pale, 0, 0, 0], [box(30, 3, 2.8), pale, 0, 27.5, 0], [box(8, 6, 2.6), pale, 0, 26, 0], [ball(2, .85, 1.1, .9), pale, 0, 34.4, 0], [box(1.6, 2.2, 1.2), pale, -15.6, 27.4, 0], [box(1.6, 2.2, 1.2), pale, 15.6, 27.4, 0]], -95, -130, 1.25);
+    } },
+  { ko: ['런던', '템스강과 빅벤'], en: ['London', 'The Thames and Big Ben'], icon: '🎡', at: [50, -10], sea: '#5f8a97',
+    height: (x, z, n, f) => lerp(lerp(9, ((n * .5 + .3) * f - .25) * 150, smoothstep(Math.hypot(x, z - 20), 235, 345)), -16, river(z - 95 - 40 * Math.sin(x / 95), 22, 46)),
+    grows: (x, z) => Math.hypot(x, z - 20) > 240,
+    bands: [[4, '#8f8d80'], [16, '#a3a695'], [46, '#6fa55a'], [Infinity, '#558a50']], trees: ['round', '#3f8447', .4, 5, 62],
+    build(group) {
+      const parts = [], stone = '#d8bd8a', dark = '#8f7848', slate = '#59606b', glass = '#a9cfe2', G = 9;
+      // Parliament and its clock tower
+      parts.push([box(92, 24, 18), stone, -120, G + 11, 8], [gable(94, 9, 20), slate, -120, G + 27.5, 8], [box(15, 66, 15), stone, -60, G + 33, 8], [box(17, 17, 17), '#e6cf9f', -60, G + 74, 8], [gable(17, 24, 17), '#4f6a5c', -60, G + 94.5, 8], [cyl(.3, .7, 9, 6), '#ffd35c', -60, G + 110, 8]);
+      for (const [turn, dx, dz] of [[0, 0, 8.6], [0, 0, -8.6], [1, 8.6, 0], [1, -8.6, 0]]) {
+        const face = cyl(6.6, 6.6, .5, 24).rotateX(Math.PI / 2), hands = [box(.8, 5.4, .5).translate(0, 2.2, 0), box(.8, 4, .5).translate(0, 1.6, 0).rotateZ(-1.9)];
+        for (const [geo, color, out] of [[face, '#fffbe9', 0], [hands[0], '#2c3040', 1], [hands[1], '#2c3040', 1]]) parts.push([turn ? geo.rotateY(Math.PI / 2) : geo, color, -60 + dx + Math.sign(dx) * out * .4, G + 74, 8 + dz + Math.sign(dz) * out * .4]);
+      }
+      for (let i = 0; i < 12; i++) for (const s of [-1, 1]) parts.push([cyl(0, 1.4, 9, 6), dark, -162 + i * 7.6, G + 26, 8 + s * 9], [box(3, 13, .6), '#6d6a66', -162 + i * 7.6, G + 11, 8 + s * 9.1]);
+      parts.push([box(15, 52, 15), stone, -166, G + 26, 8], [box(3, 9, 3), dark, -172, G + 55, 2], [box(3, 9, 3), dark, -160, G + 55, 2], [box(3, 9, 3), dark, -172, G + 55, 14], [box(3, 9, 3), dark, -160, G + 55, 14]);
+      // Tower Bridge
+      const bx = 150, bz = 135;
+      parts.push([box(13, 2.6, 156), '#9fb4c4', bx, 15, bz]);
+      for (const s of [-1, 1]) {
+        const z = bz + s * 21;
+        parts.push([box(20, 16, 18), '#a99c84', bx, 4, z], [box(16, 52, 14), '#d9c9a6', bx, 38, z], [gable(17, 16, 15), slate, bx, 72, z], [box(1.6, 3, 42), '#6fa8d0', bx + s * 5, 56, bz]);
+        for (const [dx, dz] of [[-8, -7], [8, -7], [-8, 7], [8, 7]]) parts.push([cyl(1.8, 1.8, 58, 8), '#c9b78f', bx + dx, 40, z + dz], [cyl(0, 2.4, 9, 8), slate, bx + dx, 73, z + dz]);
+        for (const side of [-6, 6]) {
+          let last = [bx + side, 54, z + s * 7];
+          for (let i = 1; i <= 6; i++) { const t = i / 6, next = [bx + side, 17 + 37 * (1 - t) ** 2, z + s * (7 + 46 * t)]; parts.push([beam(last, next, .9), '#6fa8d0', 0, 0, 0], [beam(next, [next[0], 15, next[2]], .35), '#cfe2ee', 0, 0, 0]); last = next; }
+        }
+        parts.push([box(16, 24, 9), '#d9c9a6', bx, 16, bz + s * 76]);
+      }
+      // the great wheel
+      const wx = -30, wz = 138, wy = 52;
+      parts.push([ring(42, 1), '#ffffff', wx, wy, wz], [ring(38, .5), '#dfe9f2', wx, wy, wz], [cyl(2.4, 2.4, 9, 12).rotateX(Math.PI / 2), '#dfe9f2', wx, wy, wz], [beam([wx, wy, wz + 3], [wx - 20, 6, wz + 26], 1.5), '#ffffff', 0, 0, 0], [beam([wx, wy, wz + 3], [wx + 20, 6, wz + 26], 1.5), '#ffffff', 0, 0, 0]);
+      for (let i = 0; i < 24; i++) { const a = i * Math.PI / 12, s = Math.sin(a), c = Math.cos(a); parts.push([blob(2.5, 1.2, 1, 1), glass, wx + c * 45, wy + s * 45, wz], [beam([0, 0, 0], [c * 41, s * 41, 0], .16, 4), '#eef4f8', wx, wy, wz]); }
+      // the cathedral with the dome, and the glass towers
+      parts.push([box(26, 20, 64), '#e4dccb', 55, G + 9, -60], [box(52, 20, 24), '#e4dccb', 55, G + 9, -60], [cyl(12, 13, 16, 20), '#efe8d8', 55, G + 27, -60], [dome(12.5, 1.25), '#8fa3ae', 55, G + 35, -60], [cyl(1.6, 2, 7, 8), '#efe8d8', 55, G + 53, -60], [ball(1.4), '#ffd35c', 55, G + 57, -60]);
+      for (const s of [-1, 1]) parts.push([box(8, 34, 8), '#e4dccb', 55 + s * 10, G + 17, -30], [cyl(.4, 4, 9, 8), '#8fa3ae', 55 + s * 10, G + 38, -30]);
+      parts.push([lathe([11, 0], [14.5, 28], [14.8, 48], [12, 72], [6, 90], [0, 96]), '#7fb0bf', 140, G - 1, -70], [cyl(.6, 17, 150, 4).rotateY(.5), '#bcd9e8', 60, G + 75, 215], [box(20, 88, 20), '#9fb9c9', 185, G + 44, -20], [box(22, 6, 22), '#d9e4ea', 185, G + 90, -20]);
+      for (let i = 0; i < 8; i++) parts.push([cyl(1, 1, 1, 24).scale([13.4, 14.8, 15.1, 14.4, 12.9, 10.8, 8, 4.4][i], 1.2, [13.4, 14.8, 15.1, 14.4, 12.9, 10.8, 8, 4.4][i]), '#3f6f80', 140, G + 14 + i * 11, -70]);
+      // rows of brick houses, and red buses between them
+      const free = (x, z, h) => h > 7.5 && h < 12 && Math.hypot(x, z - 20) < 232 && !(x > -185 && x < -42 && z > -22 && z < 40) && Math.hypot(x - 55, z + 55) > 48 && Math.hypot(x - 140, z + 70) > 32 && Math.hypot(x - 60, z - 215) > 34 && Math.hypot(x - 185, z + 20) > 30 && Math.hypot(x + 30, z - 145) > 52 && Math.abs(x - 150) > 24;
+      for (let i = -7; i <= 7; i++) for (let k = -7; k <= 8; k++) {
+        const x = i * 32, z = k * 26 + 10, wall = ['#b5654a', '#c98a62', '#a3553f', '#e6d9c0'][Math.floor(hash(i, k + 5) * 4)], tall = 11 + hash(i + 3, k) * 7;
+        if (![[-13, -6], [13, -6], [-13, 6], [13, 6]].every(([a, b]) => free(x + a, z + b, heightAt(x + a, z + b)))) continue;
+        if (hash(i, k + 50) < .1) { parts.push([box(4, 7, 11), '#d8262c', x, G + 4.5, z], [box(4.3, 1.5, 9.6), '#dff0f8', x, G + 3.6, z], [box(4.3, 1.5, 9.6), '#dff0f8', x, G + 6.4, z]); continue; }
+        parts.push([box(26, tall, 12), wall, x, G + tall / 2 - 1, z], [gable(27, 6, 13), slate, x, G + tall + 2, z]);
+        for (const dx of [-9, -3, 3, 9]) parts.push([box(2.6, 3, 12.4), '#f3ecd9', x + dx, G + 3, z], [box(2.6, 3, 12.4), '#f3ecd9', x + dx, G + 8, z], [box(1.6, 4, 1.6), wall, x + dx, G + tall + 3, z]);
+      }
+      stand(group, parts);
+    } },
+  { ko: ['아이슬란드', '폭포와 솟는 온천'], en: ['Iceland', 'Waterfalls and geysers'], icon: '♨️', at: [66, -29], sea: '#2f6280',
+    height: (x, z, n, f) => {
+      const top = 1 - smoothstep(z + 50 + 28 * Math.sin(x / 70), -9, 3); // the long cliff
+      const low = lerp(((n * .5 + .24) * f - .26) * 150, -13, Math.max(1 - smoothstep(Math.hypot(x / 1.7, z + 24), 22, 38), river(x - 60 * Math.sin(z / 75), 9, 34) * smoothstep(z, -20, 15)));
+      const fjord = Math.max(river(x - 110 - 30 * Math.sin(z / 60), 20, 56), river(x + 235 - 25 * Math.sin(z / 70), 20, 56)) * smoothstep(-z, 120, 165);
+      return Math.max(lerp(low, lerp((80 + (n - .5) * 60) * f - 12, -14, fjord), top), 190 - Math.hypot(x + 70, z + 270) * .95 + (n - .5) * 34);
+    },
+    bands: [[5, '#33363d'], [42, '#86a552'], [64, '#55585f'], [96, '#7f9a52'], [118, '#6a6d75'], [Infinity, '#f6fbff']], trees: ['bush', '#6f8f3f', .56, 5, 100],
+    build(group) {
+      const parts = [], edge = x => -50 - 28 * Math.sin(x / 70);
+      for (const [at, wide] of [[0, 34], [-210, 16], [-120, 10], [150, 20], [275, 12]]) {
+        for (let x = at - wide / 2; x < at + wide / 2; x += 3) {
+          const s = hash(Math.round(x), 71), from = [x, heightAt(x, edge(x) - 13) + 1.5, edge(x) - 11], to = [x, Math.max(0, heightAt(x, edge(x) + 8)) - 4, edge(x) + 7 + s * 2];
+          parts.push([beam(from, to, 2 + s, 5), s > .5 ? '#ffffff' : '#cfe8f5', 0, 0, 0], [beam([x, from[1], from[2] - 26], from, 1.7, 5), '#a9d6ea', 0, 0, 0]);
+        }
+        for (let i = 0; i <= wide / 3; i++) { const x = at - wide / 2 + i * 3, z = edge(x) + 9 + hash(i, 74) * 4; parts.push([blob(3 + hash(i, 72) * 2.4), '#f4fbff', x, Math.max(0, heightAt(x, z)) + .6, z]); }
+      }
+      spread(9, 75, 620, 90, (x, z, h) => h > 8 && h < 34 && z > 10, (x, z, h, i) => { // geysers: a hot pool, and most of them are out
+        parts.push([cyl(12, 17, 12, 20), '#d98a4a', x, h - 3.4, z], [cyl(9.5, 9.5, 2.4, 20), '#45c0cf', x, h + 1.7, z]);
+        if (i % 4 === 3) return;
+        const s = .8 + hash(i, 76) * .8;
+        parts.push([lathe([1.6, 0], [2.4, 18], [4.4, 32], [8, 43], [6, 50], [0, 54]).scale(s, s, s), '#eef9ff', x, h, z]);
+        for (let k = 0; k < 7; k++) parts.push([blob(4.5 * s), '#ffffff', x + Math.sin(k * 2.4) * 7 * s, h + (38 + k * 3) * s, z + Math.cos(k * 2.4) * 7 * s]);
+      });
+      spread(26, 77, 760, 26, (x, z, h) => h > 7 && h < 26 && z > 0 && Math.hypot(x, z) > 60, (x, z, h, i) => { // houses with grass on the roof
+        parts.push([box(9, 6, 12), i % 3 ? '#3f4652' : '#a5402f', x, h + 2, z], [box(8, 5, .8), '#ffffff', x, h + 2.6, z + 6], [box(2, 3.6, .8), '#c23a2e', x, h + 1.8, z + 6.3], [gable(11, 6, 13.6), '#6fa04a', x, h + 8, z]);
+      });
+      const church = heightAt(-95, 105);
+      parts.push([box(13, 10, 24), '#ffffff', -95, church + 4, 105], [gable(15, 9, 26), '#c23a2e', -95, church + 13.5, 105], [box(7, 20, 7), '#ffffff', -95, church + 9, 120], [gable(8.4, 13, 8.4), '#c23a2e', -95, church + 25.5, 120]);
+      spread(30, 78, 620, 14, (x, z, h) => h > 7 && h < 36 && z > 0, (x, z, h, i) => parts.push(...set(animal(['#8a5a38', '#e9dcc4', '#4a3a30'][i % 3], 2), x, h, z, .8, i)));
+      stand(group, parts);
+    } },
+  { ko: ['모스크바', '눈 내린 양파 지붕 성당'], en: ['Moscow', 'Onion domes in the snow'], icon: '🏰', at: [56, 46], sea: '#6f95b5',
+    height: (x, z, n, f) => lerp(lerp(10, ((n * .55 + .3) * f - .25) * 140, smoothstep(Math.hypot(x, z + 60), 190, 310)), -15, river(z - 125 - 38 * Math.sin(x / 80), 18, 44)),
+    grows: (x, z) => Math.hypot(x, z + 60) > 195, tint: (x, z) => Math.abs(x) < 88 && z > -118 && z < 50 && '#a08f8c', // the square
+    bands: [[4, '#a9bccb'], [48, '#f4f8fd'], [Infinity, '#dfe9f3']], trees: ['pine', '#3b6b5c', .36, 7, 70], mix: ['#e6f0f5', '#3b6b5c', '#54806f'],
+    build(group) {
+      const parts = [], brick = '#b5493a', white = '#f7efe2', gold = '#ffc94a', G = 10;
+      const onion = (r, a, b, x, y, z) => { // stripes of two colours, and a golden cross
+        const line = [[r * .66, 0], [r, r * .45], [r * 1.06, r * .95], [r * .8, r * 1.55], [r * .3, r * 2.15], [r * .08, r * 2.8]].map(([p, q]) => new THREE.Vector2(p, q));
+        for (let i = 0; i < 12; i++) parts.push([new THREE.LatheGeometry(line, 2, i * Math.PI / 6, Math.PI / 6), i % 2 ? a : b, x, y, z]);
+        parts.push([box(.5, r, .5), gold, x, y + r * 3.1, z], [box(r * .55, .5, .5), gold, x, y + r * 3.2, z]);
+      };
+      const cx = 0, cz = -80;
+      parts.push([cyl(33, 35, 8, 8), white, cx, G + 3, cz], [cyl(11, 13, 26, 8), brick, cx, G + 20, cz], [cyl(9, 11.5, 12, 8), white, cx, G + 39, cz], [cyl(2.2, 10, 32, 8), '#c9604a', cx, G + 61, cz]);
+      for (let i = 0; i < 5; i++) parts.push([cyl(9.4 - i * 1.55, 10 - i * 1.55, 1, 8), i % 2 ? '#3f9a6a' : gold, cx, G + 48 + i * 6.2, cz]);
+      onion(4, gold, '#ffdf8a', cx, G + 76, cz);
+      const looks = [['#3f8fd0', '#ffffff'], ['#d8403a', '#3f9a5a'], ['#f2b134', '#3f7a5a'], ['#3f9a6a', '#ffe08a'], ['#4f6fc8', '#ffd45c'], ['#e0703a', '#fff1c9'], ['#8a4fb0', '#ffffff'], ['#2f9ab0', '#ffd45c']];
+      looks.forEach(([a, b], i) => {
+        const t = i * Math.PI / 4 + Math.PI / 8, big = i % 2 === 0, r = big ? 6.6 : 5, tall = big ? 34 : 24, x = cx + Math.sin(t) * 23, z = cz + Math.cos(t) * 23;
+        parts.push([cyl(r * .8, r * .95, tall, 8), brick, x, G + 4 + tall / 2, z], [cyl(r * .9, r * .9, 1.6, 8), white, x, G + 4 + tall * .55, z], [cyl(r * .92, r * .92, 1.6, 8), white, x, G + 3.6 + tall, z]);
+        onion(r, a, b, x, G + 4 + tall, z);
+      });
+      parts.push(...set(parts.splice(0), 0, G * -.5, 60, 1.5)); // the cathedral, large enough to be seen from far away
+      // the wall of the Kremlin with its towers, and what stands behind it
+      for (const [ax, az, bx, bz] of [[-170, -135, 170, -135], [-170, -135, -170, -20], [170, -135, 170, -20]]) {
+        const long = Math.hypot(bx - ax, bz - az), side = ax === bx;
+        parts.push([side ? box(5, 17, long) : box(long, 17, 5), brick, (ax + bx) / 2, G + 7, (az + bz) / 2]);
+        for (let d = 4; d < long; d += 8) parts.push([box(4, 4, 4), brick, ax + (bx - ax) * d / long, G + 17, az + (bz - az) * d / long]);
+      }
+      for (const [x, z, tall] of [[-170, -135, 30], [-85, -135, 26], [0, -135, 48], [85, -135, 26], [170, -135, 30], [-170, -20, 40], [170, -20, 40]]) {
+        parts.push([box(15, tall, 15), brick, x, G + tall / 2 - 1, z], [box(17, 3, 17), white, x, G + tall, z], [box(10, 12, 10), brick, x, G + tall + 7, z], [gable(11.5, 22, 11.5), '#3f8a6a', x, G + tall + 24, z], [blob(2.4), '#ff4a3c', x, G + tall + 37, z]);
+      }
+      for (const x of [-60, 55]) {
+        parts.push([box(34, 30, 26), white, x, G + 14, -168], [box(35, 2, 27), '#d9c9a6', x, G + 29, -168]);
+        for (const [dx, dz, r, tall] of [[0, 0, 7, 14], [-11, -8, 4, 8], [11, -8, 4, 8], [-11, 8, 4, 8], [11, 8, 4, 8]]) { parts.push([cyl(r * .8, r * .8, tall, 12), white, x + dx, G + 29 + tall / 2, -168 + dz]); onion(r, gold, '#ffdb7a', x + dx, G + 29 + tall, -168 + dz); }
+      }
+      parts.push([box(54, 20, 20), '#f2d17a', -125, G + 9, -165], [gable(57, 8, 23), '#4f9a7a', -125, G + 23, -165], [box(54, 20, 20), '#f2d17a', 122, G + 9, -165], [gable(57, 8, 23), '#4f9a7a', 122, G + 23, -165]);
+      for (const y of [6, 14]) for (let i = -3; i <= 3; i++) for (const x of [-125, 122]) parts.push([box(4, 5, 20.6), '#ffffff', x + i * 7, G + y, -165]);
+      spread(70, 81, 900, 22, (x, z, h) => h > 6 && h < 40 && Math.hypot(x, z + 60) > 205, (x, z, h, i) => { // wooden houses with snow on the roof
+        parts.push([box(10, 9, 10), ['#4f86b8', '#c98a4a', '#5f9a6a', '#b5584a'][i % 4], x, h + 2, z], [box(2.4, 2.8, 10.5), '#fff6dc', x - 2.4, h + 3, z], [box(2.4, 2.8, 10.5), '#fff6dc', x + 2.4, h + 3, z], [gable(12, 7, 12), '#ffffff', x, h + 10, z]);
+      });
+      stand(group, parts);
+    } },
+  { ko: ['몽골', '초원의 게르와 말 떼'], en: ['Mongolia', 'Tents and horses on the steppe'], icon: '🐎', at: [47, 104], sea: '#4f97b8',
+    height: (x, z, n, f) => {
+      const ridge = 1 - Math.abs(2 * noise(x / 130 + 12, z / 130 + 90) - 1);
+      const land = ((n * .5 + .24) * f - .26) * 160 + ridge * n * 170 * smoothstep(-z, 130, 300) * f;
+      return lerp(land, -14, Math.max(river(x + 120 - 75 * Math.sin(z / 85), 9, 52), 1 - smoothstep(Math.hypot((x - 170) / 1.4, z - 90), 40, 80)));
+    },
+    bands: [[4, '#c2b184'], [36, '#a5c463'], [66, '#86b058'], [96, '#8f8f72'], [Infinity, '#a39a92']], trees: ['pine', '#4f7a4a', .66, 24, 90],
+    build(group) {
+      const parts = [], felt = '#fbf6ea';
+      const ger = (x, z, i, s) => {
+        const h = heightAt(x, z);
+        parts.push(...set([[cyl(6.4, 6.4, 7, 18), felt, 0, 1.5, 0], [cyl(6.55, 6.55, .9, 18), '#d8743a', 0, 4.2, 0], [cyl(6.55, 6.55, .6, 18), '#3f78b8', 0, 1.6, 0], [cyl(1.5, 7, 3.6, 18), felt, 0, 6.8, 0], [cyl(1.6, 1.6, .7, 12), '#c9602f', 0, 8.8, 0], [box(3, 4.2, .8), '#e07a34', 0, 1.8, 6.3], [box(1.6, 3, .9), '#3f78b8', 0, 1.6, 6.4], [cyl(.35, .35, 5, 6), '#6a6660', 1.8, 9.5, 0]], x, h, z, s, hash(i, 91) - .5));
+      };
+      spread(11, 82, 640, 95, (x, z, h) => h > 7 && h < 34 && z > -170, (x, z, h, i) => { for (let k = 0; k < 4; k++) { const a = k * 1.7 + i, d = k ? 21 : 0, px = x + Math.sin(a) * d, pz = z + Math.cos(a) * d; if (heightAt(px, pz) > 5) ger(px, pz, i * 9 + k, k ? 1 : 1.35); } });
+      spread(110, 83, 820, 11, (x, z, h) => h > 5 && h < 48 && noise(x / 55 + 3, z / 55) > .52, (x, z, h, i) => parts.push(...set(animal(['#7a4a2c', '#c9985f', '#3f322b', '#efe4d2'][i % 4], 2.4), x, h, z, 1.05, hash(i, 92) * 6.3)));
+      spread(90, 84, 820, 8, (x, z, h) => h > 5 && h < 48 && noise(x / 45 + 30, z / 45) > .62, (x, z, h, i) => parts.push(...set(SHEEP(), x, h, z, .9, hash(i, 93) * 6.3)));
+      spread(8, 85, 700, 110, (x, z, h) => h > 34 && h < 80, (x, z, h) => { // stones and blue ribbons on the hilltops
+        for (let k = 0; k < 14; k++) parts.push([blob(2.4), '#9a948c', x + Math.sin(k * 2.4) * (6 - k * .4), h + k * .5, z + Math.cos(k * 2.4) * (6 - k * .4)]);
+        parts.push([cyl(.4, .5, 20, 6), '#8a5a38', x, h + 12, z]);
+        for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3; parts.push([beam([x, h + 21, z], [x + Math.sin(a) * 13, h + 1, z + Math.cos(a) * 13], .4, 4), ['#2f7fd0', '#ffffff', '#ffd45c'][k % 3], 0, 0, 0]); }
+      });
+      stand(group, parts);
+    } },
+  { ko: ['앙코르와트', '밀림 속 돌 사원'], en: ['Angkor Wat', 'A stone temple in the jungle'], icon: '🛕', at: [11, 103], sea: '#5f9a7f',
+    height: (x, z, n, f) => {
+      const s = Math.max(Math.abs(x), Math.abs(z + 40)); // a square moat around the temple
+      return lerp(lerp(12, ((n * .55 + .28) * f - .25) * 150, smoothstep(s, 185, 310)), -14, Math.max(1 - smoothstep(Math.abs(s - 150), 17, 29), river(x - 285 - 30 * Math.sin(z / 70), 12, 46)));
+    },
+    grows: (x, z) => Math.max(Math.abs(x), Math.abs(z + 40)) > 184,
+    bands: [[4, '#a99a6f'], [18, '#7fb558'], [48, '#4f9a4c'], [Infinity, '#377f42']], trees: ['round', '#2c7539', .2, 6, 90],
+    build(group) {
+      const parts = [], stone = ['#a89c80', '#8f846b', '#bfb394', '#6f6653'], G = 11, Z = -40;
+      const lotus = (x, y, z, s) => { // a tower like a bud
+        [[9, 7], [8.6, 6], [7.8, 6], [6.6, 5.5], [5.2, 5], [3.6, 4.5], [2, 4]].reduce((up, [r, tall], i) => {
+          parts.push([cyl(r * s * .9, r * s, tall * s, 12), stone[i % 2], x, up + tall * s / 2, z], [cyl(r * s * 1.08, r * s * .95, 1.1 * s, 12), stone[2], x, up + tall * s, z]);
+          return up + tall * s;
+        }, y);
+        for (let k = 0; k < 4; k++) parts.push([box(4.4 * s, 9 * s, 19 * s).rotateY(k * Math.PI / 4 * 2), stone[k % 2], x, y + 4 * s, z]);
+        parts.push([cyl(0, 1 * s, 5 * s, 8), stone[2], x, y + 40 * s, z]);
+      };
+      [[210, 6, 190], [146, 13, 130], [84, 17, 78]].reduce((up, [w, tall, d], i) => {
+        parts.push([box(w, tall, d), stone[i], 0, up + tall / 2, Z], [box(w + 3, 1.6, d + 3), stone[2], 0, up + tall - .8, Z]);
+        for (let q = 0; q < 9; q++) for (const s of [-1, 1]) parts.push([box(15 - i * 3, tall / 9, 1.7 + (8 - q) * 1.7), stone[(q + i) % 2 * 2], 0, up + (q + .5) * tall / 9, Z + s * (d / 2 + (8 - q) * .85)]);
+        return up + tall;
+      }, G);
+      for (const [w, d, y] of [[140, 124, G + 19], [80, 74, G + 36]]) for (const s of [-1, 1]) { // galleries on columns
+        parts.push([box(w, 1.8, 8), stone[1], 0, y + 9, Z + s * d / 2], [box(8, 1.8, d), stone[1], s * w / 2, y + 9, Z], [gable(w + 1, 3.4, 9), stone[3], 0, y + 11.6, Z + s * d / 2], [gable(9, 3.4, d + 1), stone[3], s * w / 2, y + 11.6, Z]);
+        for (let a = -w / 2; a <= w / 2; a += 7) if (Math.abs(a) > 5) parts.push([box(1.5, 8, 1.5), stone[2], a, y + 4, Z + s * (d / 2 + 3)]);
+        for (let a = -d / 2; a <= d / 2; a += 7) parts.push([box(1.5, 8, 1.5), stone[2], s * (w / 2 + 3), y + 4, Z + a]);
+      }
+      lotus(0, G + 36, Z, 1.7);
+      for (const a of [-1, 1]) for (const b of [-1, 1]) { lotus(a * 34, G + 36, Z + b * 31, 1); lotus(a * 66, G + 19, Z + b * 58, .75); }
+      parts.push([box(15, 5, 150), stone[0], 0, G - .5, Z + 170], [box(1.6, 3, 150), stone[2], -8, G + 3, Z + 170], [box(1.6, 3, 150), stone[2], 8, G + 3, Z + 170], [box(70, 13, 10), stone[1], 0, G + 5, Z + 122]);
+      for (const x of [-26, 0, 26]) lotus(x, G + 11, Z + 122, .5);
+      spread(120, 86, 360, 9, (x, z, h) => h < -6 && Math.max(Math.abs(x), Math.abs(z - Z)) < 175 && Math.abs(x) > 14, (x, z, h, i) => parts.push([cyl(3, 3, .5, 9), '#4f9a4c', x, .6, z], [cyl(1.8, .7, 1.8, 7), i % 3 ? '#ff9ac4' : '#ffffff', x, 1.8, z]));
+      spread(16, 87, 860, 90, (x, z, h) => h > 10 && h < 50 && Math.max(Math.abs(x), Math.abs(z - Z)) > 205, (x, z, h, i) => { parts.push([box(24, 8, 24), stone[1], x, h + 1, z]); lotus(x, h + 5, z, .8); });
+      stand(group, parts);
+    } },
+  { ko: ['발리', '계단식 논과 물 위의 사원'], en: ['Bali', 'Rice terraces and a lake temple'], icon: '🌾', at: [-8, 115], sea: '#2a9db0',
+    height: (x, z, n, f) => {
+      const step = Math.max(0, ((n * .72 + .24) * f - .28) * 165) / 14, land = (Math.floor(step) + smoothstep(step % 1, .5, 1)) * 14 + (step ? 4 : -18 * (1 - f) - 6);
+      return Math.max(lerp(land, -14, 1 - smoothstep(Math.hypot(x - 30, z - 70), 62, 96)), Math.min(190, 214 - Math.hypot(x + 130, z + 210) * 1.05) + (n - .5) * 36);
+    },
+    tint: (x, z) => { const h = heightAt(x, z); const at = (h - 4) / 14 + .06, flooded = noise(x / 40 + 8, z / 40) > .56; // the water stands on the steps only
+      return h > 8 && h < 78 && Math.hypot(x + 130, z + 210) > 150 && (at % 1 < .12 ? (flooded ? '#8fd3d8' : ['#a9dd5f', '#c9e46e', '#8ed058'][Math.floor(at) % 3]) : '#5fae48'); },
+    bands: [[8, '#ead9a6'], [84, '#5fae4c'], [128, '#4a7f4a'], [Infinity, '#6f625c']], trees: ['palm', '#2f8f45', .5, 9, 84],
+    build(group) {
+      const parts = [], thatch = '#4b3c33', red = '#b5482f', gold = '#f2bf4a';
+      const meru = (x, y, z, tiers, s) => {
+        parts.push([box(15 * s, 5 * s, 15 * s), '#a59c90', x, y + 1.5 * s, z], [box(9 * s, 9 * s, 9 * s), red, x, y + 8 * s, z], [box(3 * s, 6 * s, 9.6 * s), gold, x, y + 7 * s, z]);
+        for (let i = 0; i < tiers; i++) { const w = (17 - i * 13 / tiers) * s; parts.push([gable(w, 4.6 * s, w), thatch, x, y + (14.6 + i * 5.2) * s, z], [box(w * .45, 2.6 * s, w * .45), red, x, y + (16.4 + i * 5.2) * s, z]); }
+        parts.push([cyl(0, .8 * s, 4 * s, 6), gold, x, y + (16 + tiers * 5.2) * s, z]);
+      };
+      const islet = (x, z, r) => parts.push([cyl(r, r + 3, 12, 20), '#8f877b', x, -3.4, z], [cyl(r - 1.5, r - 1.5, 1, 20), '#7fbf58', x, 2.8, z]);
+      islet(20, 62, 19); meru(20, 3, 62, 9, 1.3);
+      islet(62, 84, 13); meru(62, 3, 84, 5, .95);
+      islet(-16, 92, 11); meru(-16, 3, 92, 3, .8);
+      for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5; parts.push([cyl(.25, .25, 7, 5), '#6b4a30', 20 + Math.sin(a) * 15.5, 6, 62 + Math.cos(a) * 15.5], [cyl(.2, 2.8, 1.8, 10), i % 2 ? '#ffd23f' : '#ffffff', 20 + Math.sin(a) * 15.5, 9.8, 62 + Math.cos(a) * 15.5]); }
+      const flatLand = (x, z, h) => [[-7, -7], [7, -7], [-7, 7], [7, 7]].every(([a, b]) => Math.abs(heightAt(x + a, z + b) - h) < 1.6);
+      spread(8, 88, 800, 105, (x, z, h) => h > 11 && h < 70 && flatLand(x, z, h), (x, z, h, i) => {
+        meru(x, h, z, 3 + i % 3 * 2, 1);
+        for (const s of [-1, 1]) for (let k = 0; k < 5; k++) parts.push([box(5 - k * .9, 4.4, 4.5), k % 2 ? '#c96a45' : '#a5553a', x + s * (5.2 - k * .45), h + 1.6 + k * 4.2, z + 17]); // the gate that is cut in two
+      });
+      spread(70, 89, 860, 24, (x, z, h) => h > 11 && h < 66 && flatLand(x, z, h), (x, z, h, i) => {
+        if (i % 3) parts.push([box(9, 6, 8), '#efe2c8', x, h + 2.4, z], [box(2.2, 4, 8.5), '#7a4a2c', x, h + 1.8, z], [gable(12, 5.5, 11), '#d0713f', x, h + 8, z]);
+        else parts.push(...[-3, 3].flatMap(a => [-2.6, 2.6].map(b => [box(.7, 7, .7), '#a5834f', x + a, h + 2.8, z + b])), [box(8, .8, 7), '#c9a566', x, h + 3, z], [gable(10.5, 5, 9.5), '#b5935a', x, h + 8.4, z]);
+      });
+      stand(group, parts);
+    } },
+  { ko: ['인도', '하얀 대리석 타지마할'], en: ['India', 'The white marble Taj Mahal'], icon: '🐘', at: [19, 75], sea: '#4f8f9a',
+    height: (x, z, n, f) => lerp(lerp(13, ((n * .52 + .28) * f - .26) * 145, smoothstep(Math.max(Math.abs(x), Math.abs(z - 5)), 165, 280)), -15, Math.max(river(z + 200 - 32 * Math.sin(x / 85), 20, 50), river(x - 235 - 30 * Math.sin(z / 75), 12, 48) * smoothstep(z, -200, -150))),
+    grows: (x, z) => Math.max(Math.abs(x), Math.abs(z - 5)) > 168,
+    tint: (x, z) => Math.abs(x) < 92 && z > -2 && z < 148 && (Math.abs(x) < 14 || Math.abs(z - 72) < 9 ? '#e0cba8' : '#6fb255'),
+    bands: [[4, '#c2ab7a'], [22, '#d9bf7f'], [50, '#a9b05a'], [Infinity, '#7f9a52']], trees: ['round', '#4f9145', .42, 5, 66],
+    build(group) {
+      const parts = [], white = '#fffaf0', shade = '#d9d3cc', blue = '#8f9db3', gold = '#ffc94a', G = 13, Z = -70;
+      const bulb = (r, x, y, z, color = white) => parts.push([lathe([r * .8, 0], [r, r * .4], [r * 1.05, r * .85], [r * .82, r * 1.4], [r * .36, r * 1.85], [0, r * 2.15]), color, x, y, z], [cyl(.1, r * .07, r * .8, 6), gold, x, y + r * 2.4, z]);
+      const arch = (w, tall, x, y, z, side) => { // a niche with a round top
+        const put = (geo, color, out) => parts.push([side ? geo.rotateY(Math.PI / 2) : geo, color, x + (side ? Math.sign(x) * out : 0), y, z + (side ? 0 : Math.sign(z - Z) * out)]);
+        put(box(w, tall - w / 2, .8).translate(0, (tall - w / 2) / 2, 0), blue, 0);
+        put(cyl(w / 2, w / 2, .8, 20).rotateX(Math.PI / 2).translate(0, tall - w / 2, 0), blue, 0);
+      };
+      parts.push([box(128, 9, 128), white, 0, G + 3.5, Z], [box(130, 1.4, 130), shade, 0, G + 7.6, Z], [box(64, 36, 46), white, 0, G + 26, Z], [box(46, 36, 64), white, 0, G + 26, Z], [box(56, 36, 56), white, 0, G + 26, Z], [box(26, 44, 66), white, 0, G + 30, Z], [box(66, 44, 26), white, 0, G + 30, Z], [cyl(17, 18, 13, 28), white, 0, G + 50, Z]);
+      bulb(19.5, 0, G + 56, Z);
+      for (const s of [-1, 1]) {
+        arch(17, 34, 0, G + 8, Z + s * 33.2, false); arch(17, 34, s * 33.2, G + 8, Z, true);
+        for (const y of [8, 26]) for (const a of [-18, 18]) { arch(7, 14, a, G + y, Z + s * 32.2, false); arch(7, 14, s * 32.2, G + y, Z + a, true); }
+        for (const t of [-1, 1]) {
+          parts.push([cyl(5.6, 6, 7, 12), white, s * 19, G + 47, Z + t * 19]); bulb(6.4, s * 19, G + 50, Z + t * 19);
+          parts.push([cyl(3, 4.2, 66, 14), white, s * 57, G + 40, Z + t * 57], ...[22, 42, 62].map(y => [cyl(4.8, 4.2, 1.6, 14), shade, s * 57, G + y, Z + t * 57]), [cyl(2.6, 2.6, 6, 10), white, s * 57, G + 76, Z + t * 57]);
+          bulb(3.8, s * 57, G + 79, Z + t * 57);
+        }
+        const x = s * 122; // the red buildings on both sides
+        parts.push([box(34, 28, 62), '#b5583f', x, G + 13, Z], [box(35, 2, 63), white, x, G + 27, Z]);
+        for (const [dz, r] of [[-20, 7.5], [0, 10], [20, 7.5]]) { bulb(r, x, G + 28, Z + dz); }
+        for (const dz of [-20, 0, 20]) parts.push([box(1, dz ? 13 : 18, 10), white, x - s * 17.2, G + (dz ? 7 : 9.5), Z + dz], [box(1, dz ? 11 : 16, 7.4), '#7a3a2c', x - s * 17.5, G + (dz ? 6 : 8.5), Z + dz]);
+      }
+      for (const [z, d] of [[31, 62], [113, 62]]) parts.push([box(13, 1.6, d), white, 0, G + .5, z], [box(9.6, 1.8, d - 3), '#5fb0d0', 0, G + .6, z]);
+      parts.push([box(24, 2.4, 24), white, 0, G + .8, 72], [box(17, 2.6, 17), '#5fb0d0', 0, G + .9, 72]);
+      for (let i = 0; i < 12; i++) for (const x of [-20, 20]) if (Math.abs(4 + i * 12.4 - 72) > 10) parts.push([cyl(0, 2.5, 13, 7), '#2f7044', x, G + 6, 4 + i * 12.4]);
+      const elephant = [[box(6, 6, 9), '#8d929c', 0, 8, 0], [box(5, 5, 4.4), '#8d929c', 0, 10, 6], [box(1.5, 7, 1.5), '#8d929c', 0, 6, 8.6], [box(.6, 4.4, 3.4).rotateY(.5), '#a3a8b2', -3.6, 10, 5], [box(.6, 4.4, 3.4).rotateY(-.5), '#a3a8b2', 3.6, 10, 5], [box(6.5, 3, 6), '#d8343c', 0, 9.8, -.4], [box(6.7, .8, 6.2), gold, 0, 8.4, -.4], [box(.5, .5, 3), '#fffaf0', -1.6, 7.6, 9], [box(.5, .5, 3), '#fffaf0', 1.6, 7.6, 9], ...[[-2, -3], [2, -3], [-2, 3], [2, 3]].map(([a, b]) => [box(2, 6, 2), '#7f848e', a, 2.6, b])];
+      for (let i = 0; i < 6; i++) parts.push(...set(elephant, i % 2 ? 44 : -44, G, 20 + (i >> 1) * 48, .9, i % 2 ? -1.57 : 1.57));
+      spread(18, 94, 800, 60, (x, z, h) => h > 6 && h < 40 && Math.max(Math.abs(x), Math.abs(z - 5)) > 185, (x, z, h, i) => parts.push(...set(elephant, x, h, z, 1, i)));
+      spread(80, 95, 860, 20, (x, z, h) => h > 6 && h < 42 && Math.max(Math.abs(x), Math.abs(z - 5)) > 190 && noise(x / 90 + 40, z / 90) > .45, (x, z, h, i) => { // houses of the pink city
+        const tall = 9 + hash(i, 96) * 9, c = ['#e8927c', '#f0b08a', '#d97a6a', '#f4cf9a'][i % 4];
+        parts.push([box(12, tall + 4, 11), c, x, h + tall / 2 - 2, z], [box(13, 1, 12), white, x, h + tall, z], [box(3, 4.4, 11.5), white, x - 3, h + 4, z], [box(3, 4.4, 11.5), white, x + 3, h + 4, z]);
+        if (i % 3 === 0) parts.push([cyl(3, 3, 3, 10), white, x, h + tall + 2, z], [dome(3.4, 1.1), c, x, h + tall + 3.4, z]);
+      });
+      stand(group, parts);
+    } },
+  { ko: ['마다가스카르', '바오바브나무의 붉은 땅'], en: ['Madagascar', 'Baobabs on red earth'], icon: '🦎', at: [-19, 47], sea: '#22a3ad',
+    height: (x, z, n, f) => lerp(((n * .42 + .32) * f - .27) * 145, -14, Math.max(river(x + 70 - 80 * Math.sin(z / 105), 13, 54), river(z + 120 - 50 * Math.sin(x / 80), 9, 44) * smoothstep(x, -90, -40))),
+    bands: [[5, '#efd3a0'], [30, '#cf7a45'], [52, '#bb6239'], [Infinity, '#9a5a3a']], trees: ['bush', '#7f9f45', .42, 5, 58],
+    build(group) {
+      const parts = [], bark = ['#b39a80', '#a58a70', '#c2a98c'], leaf = ['#5f9a42', '#77ab4c'];
+      const baobab = (x, z, i, s) => {
+        const h = heightAt(x, z), c = bark[i % 3], tree = [[new THREE.LatheGeometry([[4.2, -2], [4.6, 5], [4.1, 17], [2.8, 25], [1.2, 28]].map(([a, b]) => new THREE.Vector2(a, b)), 9), c]];
+        for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3 + i, px = Math.sin(a) * 8, pz = Math.cos(a) * 8, y = 30 + k % 2 * 2.6; tree.push([beam([0, 24, 0], [px, y, pz], .8, 5), c], [blob(4.6, 1, .5, 1), leaf[k % 2], px * 1.15, y + 1.6, pz * 1.15]); }
+        tree.push([blob(5, 1, .5, 1), leaf[0], 0, 32.6, 0]);
+        parts.push(...set(tree, x, h, z, s, i));
+      };
+      for (let i = 0; i < 12; i++) for (const s of [-1, 1]) { const x = 45 + s * 21, z = 330 - i * 30; if (heightAt(x, z) > 4) baobab(x, z, i * 2 + (s > 0), 1.15 + hash(i, 97 + s) * .3); } // the avenue
+      spread(75, 98, 880, 34, (x, z, h) => h > 7 && h < 58 && Math.abs(x - 45) > 50, (x, z, h, i) => baobab(x, z, i, .8 + hash(i, 99) * .9));
+      spread(150, 101, 420, 7, (x, z, h) => h > 6 && Math.hypot(x - 210, z + 250) < 100, (x, z, h, i) => parts.push([cyl(0, 3.6, 26 + hash(i, 102) * 26, 5).rotateY(i), ['#8f959c', '#a3a9b0', '#7a8088'][i % 3], x, h + 11, z])); // the stone needles
+      spread(40, 103, 760, 24, (x, z, h) => h > 5 && h < 26, (x, z, h, i) => parts.push([box(8, 7, 9), '#b5774a', x, h + 1.8, z], [box(2, 4, 9.4), '#5a3a28', x, h + 1.6, z], [gable(11, 7.5, 12), '#c9a566', x, h + 9, z]));
+      spread(36, 104, 700, 16, (x, z, h) => h > 5 && h < 40, (x, z, h, i) => parts.push(...set([...animal(['#8a6a50', '#efe6d8', '#4a3f38'][i % 3], .4), [blob(1.5), '#a58a70', 0, 6, 1]], x, h, z, 1, i)));
+      stand(group, parts);
+    } },
+  { ko: ['케이프타운', '구름 덮인 테이블산'], en: ['Cape Town', 'Table Mountain in its cloud'], icon: '🐋', at: [-34, 19], sea: '#1c7fa8',
+    height: (x, z, n, f) => {
+      const coast = z - 120 - 35 * Math.sin(x / 80), plain = ((n * .5 + .3) * f - .26) * 140;
+      const land = lerp(lerp(plain, 8, smoothstep(coast, -140, -70)), -18, smoothstep(coast, 0, 34));
+      const table = 1 - smoothstep(Math.max(Math.abs(x + 30) / 2.3, Math.abs(z + 185)) + (n - .5) * 26, 42, 74), lion = 1 - smoothstep(Math.hypot(x - 215, z + 95), 8, 70);
+      return Math.max(land, 46 - Math.hypot(x - 205, z - 285) * .75, table ? (150 + (n - .5) * 9) * table : land, lion ? 118 * lion ** .8 : land);
+    },
+    bands: [[7, '#f7e8c0'], [40, '#8fb45c'], [74, '#6f9250'], [142, '#8d8378'], [Infinity, '#8a9a62']], trees: ['acacia', '#5a8a46', .56, 8, 66],
+    build(group) {
+      const parts = [], walls = ['#ff8f6b', '#6fc3e0', '#ffd45c', '#a5d86f', '#ff9ac4', '#ffffff', '#b59ae0'];
+      for (let i = 0; i < 44; i++) { const a = i / 44, x = -112 + a * 166, front = i % 2; parts.push([blob(11 + hash(i, 111) * 6, 1.4, .5, 1), '#ffffff', x, 152 - front * 9, -185 + (front ? 52 : 36) + hash(i, 112) * 6]); } // the tablecloth
+      spread(190, 113, 640, 15, (x, z, h) => z > -75 && h > 6.5 && h < 34 && x > -250 && x < 260, (x, z, h, i) => {
+        const tall = i % 9 ? 7 + hash(i, 114) * 5 : 24 + hash(i, 115) * 34, w = i % 9 ? 9 : 12, c = i % 9 ? walls[i % 7] : '#c9d6df';
+        parts.push([box(w, tall + 5, w), c, x, h + tall / 2 - 2.5, z], [box(w + .8, 1, w + .8), '#ffffff', x, h + tall, z]);
+        if (i % 9) parts.push([box(2, 4, w + .5), '#5a4a44', x, h + 2, z], [box(1.8, 2, w + .5), '#ffffff', x - 3, h + 4, z], [box(1.8, 2, w + .5), '#ffffff', x + 3, h + 4, z]);
+        else for (let y = 5; y < tall; y += 6) parts.push([box(w + .4, 2, w + .4), '#6f93a8', x, h + y, z]);
+      });
+      const from = [-40, heightAt(-40, -60) + 14, -60], to = [-40, 156, -140]; // the cable car
+      parts.push([beam(from, to, .3, 5), '#4a4f58', 0, 0, 0], [box(9, 14, 9), '#ffffff', from[0], from[1] - 6, from[2]], [box(14, 9, 12), '#ffffff', to[0], to[1] - 2, to[2] - 5]);
+      for (const t of [.3, .72]) parts.push([cyl(4, 4, 4.4, 12), '#e2463b', lerp(from[0], to[0], t), lerp(from[1], to[1], t) - 4.6, lerp(from[2], to[2], t)], [box(.4, 3, .4), '#4a4f58', lerp(from[0], to[0], t), lerp(from[1], to[1], t) - 1.4, lerp(from[2], to[2], t)]);
+      spread(9, 116, 1000, 85, (x, z, h) => h < -14 && Math.hypot(x, z) < 460, (x, z, h, i) => parts.push(...set([[blob(9, 1, .75, 2.1), '#3f5a70'], [blob(8.4, .95, .5, 1.9), '#e6eef2', 0, -2.6, .8], [box(14, 1, 6).rotateX(-.5), '#3f5a70', 0, 6, -20], [beam([0, 0, -14], [0, 6, -19], 1.8), '#3f5a70'], [box(9, .8, 4), '#35506a', -9, -1, 6], [box(9, .8, 4), '#35506a', 9, -1, 6], [cyl(3.4, .5, 13, 8), '#e9f8ff', 0, 12, 9]], x, 1, z, .9 + hash(i, 117) * .5, i * 1.3)));
+      spread(70, 118, 700, 5, (x, z, h) => h > 2 && h < 7.4 && z > 60, (x, z, h, i) => parts.push(...set([[blob(1.5, 1, 1.5, 1), '#22262e', 0, 2.2, 0], [blob(1.2, 1, 1.4, 1), '#ffffff', 0, 2.1, .6], [blob(1), '#22262e', 0, 4.9, .1], [box(.5, .4, 1.2), '#ff9a3c', 0, 4.8, 1.2]], x, h, z, 1.2, hash(i, 119) * 2 - 1)));
+      spread(16, 120, 900, 50, (x, z, h) => h < -10 && Math.hypot(x, z) < 460, (x, z, h, i) => parts.push(...set(YACHT(['#ffffff', '#ffd45c', '#ff7a5c'][i % 3]), x, 0, z, 1.1, i)));
+      stand(group, parts);
+    } },
+  { ko: ['모로코', '파란 마을과 붉은 사막'], en: ['Morocco', 'A blue town by the red desert'], icon: '🕌', at: [32, -6], sea: '#2f97a5',
+    height: (x, z, n, f) => {
+      const dunes = ((n * .42 + .33) * f - .27) * 145 + 15 * (1 - Math.abs(Math.sin(x / 42 + noise(x / 90, z / 90 + 7) * 5))) * f, hill = 1 - smoothstep(Math.hypot(x + 10, z + 95), 20, 160);
+      return Math.max(lerp(dunes, -14, Math.max(1 - smoothstep(Math.hypot((x - 125) / 1.3, z - 120), 34, 64), river(x + 235 - 40 * Math.sin(z / 80), 12, 50))), hill ? 14 + hill * 74 : -99);
+    },
+    bands: [[4, '#a9b86a'], [18, '#efc286'], [46, '#e8a05c'], [Infinity, '#d5854a']], tint: (x, z) => Math.hypot(x + 10, z + 95) < 125 && '#cfe0ee',
+    trees: ['palm', '#3f9550', .3, 2, 13],
+    build(group) {
+      const parts = [], blues = ['#5a9ae6', '#7ab4ee', '#b4d8f7', '#ffffff', '#4a88d8', '#92c6f2'], X = -10, Z = -95;
+      spread(230, 121, 270, 12.5, (x, z) => Math.hypot(x - X, z - Z) < 128 && Math.hypot(x - X, z - Z) > 16, (x, z, h, i) => {
+        const tall = 9 + hash(i, 122) * 9, w = 10 + hash(i, 123) * 3, c = blues[i % 6];
+        parts.push([box(w, tall + 9, w), c, x, h + tall / 2 - 4.5, z], [box(w + .6, 1.2, w + .6), i % 6 === 3 ? '#a9d2f5' : '#ffffff', x, h + tall, z], [box(2.6, 4.6, w + .5), i % 2 ? '#1f4f96' : '#e8a24a', x, h + 1.8, z], [cyl(1.3, 1.3, w + .5, 12).rotateX(Math.PI / 2), i % 2 ? '#1f4f96' : '#e8a24a', x, h + 4.1, z], [box(1.5, 1.8, w + .5), '#1f4f96', x - 3, h + 6.4, z], [box(1.5, 1.8, w + .5), '#1f4f96', x + 3, h + 6.4, z]);
+      });
+      const H = heightAt(X, Z); // the mosque on top
+      parts.push([box(24, 14, 22), '#ffffff', X, H + 5, Z], [gable(25, 6, 23), '#3f9a6a', X, H + 15, Z], [box(9, 46, 9), '#efc98a', X + 14, H + 21, Z - 6], [box(10.4, 2, 10.4), '#3f9a6a', X + 14, H + 34, Z - 6], [box(10.4, 2, 10.4), '#ffffff', X + 14, H + 44, Z - 6], [box(5.4, 9, 5.4), '#efc98a', X + 14, H + 49, Z - 6], [dome(3.2, 1.2), '#3f9a6a', X + 14, H + 53.5, Z - 6], [ball(.9), '#ffd35c', X + 14, H + 58.5, Z - 6]);
+      const gate = heightAt(0, 40); // the gate towards those who take off
+      parts.push([box(16, 26, 9), '#d98a52', -15, gate + 9, 40], [box(16, 26, 9), '#d98a52', 15, gate + 9, 40], [box(46, 9, 9), '#d98a52', 0, gate + 24, 40], [ring(8.4, 1.2, Math.PI), '#3f86d8', 0, gate + 11, 44.4]);
+      for (let i = -5; i <= 5; i++) parts.push([gable(3, 3.4, 6), '#e6a268', i * 4.2, gate + 30, 40]);
+      const camel = [...animal('#d2a466', 3), [blob(1.9, .8, 1, 1), '#c2935a', 0, 6.4, -.4], [box(3.2, 1.4, 3), '#c8323c', 0, 5.7, -.4]];
+      for (let i = 0; i < 12; i++) { const x = -190 + i * 15, z = 215 + 14 * Math.sin(i / 2), h = heightAt(x, z); if (h > 3) parts.push(...set(camel, x, h, z, 1.35, 1.4)); } // a caravan
+      spread(26, 124, 800, 40, (x, z, h) => h > 5 && h < 50 && Math.hypot(x - X, z - Z) > 160, (x, z, h, i) => parts.push(...set(camel, x, h, z, 1.3, i)));
+      spread(24, 125, 760, 45, (x, z, h) => h > 5 && h < 30 && Math.hypot(x - X, z - Z) > 160, (x, z, h, i) => parts.push([gable(17, 8, 13), ['#7a3f34', '#a5553a', '#3f3a44'][i % 3], x, h + 3.4, z], [box(17.4, 1, 13.4), '#f2d9a6', x, h + .2, z], [box(3.4, 4, .6), '#f2d9a6', x, h + 1.8, z + 5.2]));
+      stand(group, parts);
+    } },
+  { ko: ['파타고니아', '세 개의 바위 탑과 빙하'], en: ['Patagonia', 'Three towers and a glacier'], icon: '🦊', at: [-50, -72], sea: '#3fb0b8',
+    height: (x, z, n, f) => {
+      const ridge = 1 - Math.abs(2 * noise(x / 120 + 66, z / 120 + 41) - 1), north = smoothstep(-z, 50, 210);
+      const land = lerp(((n * .5 + .26) * f - .26) * 145 + (ridge ** 1.5 * 78 + 12) * north * f, -16, 1 - smoothstep(Math.hypot((x - 10) / 1.7, z - 45), 48, 88));
+      const ice = (1 - smoothstep(Math.abs(x - 125 - 22 * Math.sin(z / 60)), 26, 40)) * (1 - smoothstep(z, 8, 14)) * smoothstep(z, -330, -280);
+      const h = TOWERS.reduce((h, [cx, cz, wide, top]) => { const rock = 1 - smoothstep(Math.hypot(x - cx, z - cz), wide * .2, wide * 1.15); return rock ? Math.max(h, (top + (n - .5) * 30) * rock) : h; }, land);
+      return ice ? lerp(h, 24 - z * .2 + 5 * Math.sin(x / 5) * Math.sin(z / 9), ice) : h;
+    },
+    tint: (x, z) => z < 14 && z > -300 && Math.abs(x - 125 - 22 * Math.sin(z / 60)) < 33 && (hash(Math.round(x), Math.round(z)) > .35 ? '#e9f7ff' : '#9fd6ee'),
+    grows: (x, z) => z > 20 || Math.abs(x - 125 - 22 * Math.sin(z / 60)) > 46,
+    bands: [[4, '#a89d88'], [34, '#d2ba5f'], [62, '#9f9a55'], [98, '#80797a'], [150, '#b59d94'], [Infinity, '#eef2f7']], trees: ['bush', '#c9a03f', .5, 5, 60], mix: ['#c9a03f', '#b5532f', '#8f9a45', '#d8b94f'],
+    build(group) {
+      const parts = [], ice = ['#ffffff', '#c3e8f7', '#9fd6ee'];
+      spread(26, 131, 330, 17, (x, z, h) => h < -9 && z > 0, (x, z, h, i) => { const s = 3 + hash(i, 132) * 6; parts.push([new THREE.OctahedronGeometry(s).scale(1.3, .9, 1).rotateY(i), ice[i % 3], x, s * .3, z]); });
+      for (let i = 0; i < 26; i++) parts.push([cyl(1.4, 3, 20 + hash(i, 133) * 9, 5).rotateY(i), ice[i % 3], 100 + i * 2.05, 9, 12 + hash(i, 134) * 4]); // the wall of the glacier
+      spread(60, 135, 820, 14, (x, z, h) => h > 5 && h < 46 && Math.abs(x - 125) > 45, (x, z, h, i) => parts.push(...set(animal('#c98f58', 3.6), x, h, z, .95, i)));
+      spread(24, 136, 700, 40, (x, z, h) => h > 5 && h < 40 && Math.abs(x - 125) > 45, (x, z, h, i) => parts.push(...set([[box(2, 2, 5), '#e07a34', 0, 2.8, 0], [box(2.2, 2, 2), '#e07a34', 0, 4.4, 3], [box(.8, .8, 1.4), '#fff3e2', 0, 4, 4.4], [cyl(0, .6, 1.4, 4), '#3a2a24', -.7, 6, 2.8], [cyl(0, .6, 1.4, 4), '#3a2a24', .7, 6, 2.8], [box(1.5, 1.5, 4).rotateX(.5), '#e07a34', 0, 3.8, -3.8], [box(1.3, 1.3, 1.4), '#fff3e2', 0, 5, -5.8], ...[[-.7, -1.8], [.7, -1.8], [-.7, 1.8], [.7, 1.8]].map(([a, b]) => [box(.6, 2.4, .6), '#3a2a24', a, .9, b])], x, h, z, 1.3, i)));
+      spread(22, 137, 760, 45, (x, z, h) => h > 5 && h < 28 && Math.abs(x - 125) > 50, (x, z, h) => parts.push([box(13, 8, 9), '#fff3e2', x, h + 2, z], [box(2.4, 4.4, 9.5), '#4a5a6a', x, h + 1.8, z], [box(2, 2.4, 9.5), '#8fbcd0', x - 4, h + 3, z], [box(2, 2.4, 9.5), '#8fbcd0', x + 4, h + 3, z], [gable(15, 6.5, 11), '#c2382e', x, h + 9.2, z]));
+      stand(group, parts);
+    } },
+  { ko: ['멕시코', '마야 피라미드와 푸른 샘'], en: ['Mexico', 'A Mayan pyramid and blue pools'], icon: '🌮', at: [20, -89], sea: '#1fb0b5',
+    height: (x, z, n, f) => lerp(lerp(12, ((n * .52 + .3) * f - .25) * 130, smoothstep(Math.max(Math.abs(x), Math.abs(z + 60)), 150, 260)), -15, Math.max(...[[150, 65, 25], [-165, 30, 30], [-60, 130, 21], [240, -150, 32], [-240, -190, 32]].map(([a, b, r]) => 1 - smoothstep(Math.hypot(x - a, z - b), r, r + 13)))),
+    solid: (x, z) => { const out = Math.max(Math.abs(x), Math.abs(z + 80)); return out > 68 ? 0 : 12 + 82 * clamp((68 - out) / 50, 0, 1); },
+    grows: (x, z) => Math.max(Math.abs(x), Math.abs(z + 60)) > 150,
+    bands: [[7, '#f7e7bf'], [17, '#a9cb6c'], [44, '#5fa950'], [Infinity, '#3f8d48']], trees: ['round', '#3a8c45', .3, 6, 70],
+    build(group) {
+      const parts = [], stone = ['#cfc3a5', '#b9ac8d'], G = 11, Z = -80;
+      for (let i = 0; i < 9; i++) parts.push([box(124 - i * 11.4, 7.6, 124 - i * 11.4), stone[i % 2], 0, G + 3.8 + i * 7.6, Z], [box(125.4 - i * 11.4, 1.2, 125.4 - i * 11.4), '#e2d8bd', 0, G + 7.2 + i * 7.6, Z]);
+      for (let i = 0; i < 27; i++) for (let k = 0; k < 4; k++) parts.push([box(21, 2.54, 3).translate(0, 0, 66.6 - i * 1.9).rotateY(k * Math.PI / 2), i % 2 ? '#e9dfc4' : '#d6cba9', 0, G + 1.3 + i * 2.54, Z]);
+      for (let k = 0; k < 4; k++) for (const s of [-1, 1]) parts.push([beam([s * 11.6, 1, 68], [s * 11.6, 68.4, 17.6], 1.5, 4).rotateY(k * Math.PI / 2), stone[1], 0, G, Z]);
+      parts.push([box(23, 12, 23), stone[0], 0, G + 74, Z], [box(25, 2.4, 25), '#e2d8bd', 0, G + 81, Z], ...[-6.5, 0, 6.5].map(x => [box(3.8, 8, 23.6), '#5a5040', x, G + 72.6, Z]));
+      for (const s of [-1, 1]) parts.push([box(4, 4.6, 8), '#8fae7a', s * 11.6, G + 2.4, Z + 71], [box(4.2, 1.2, 4), '#c2382e', s * 11.6, G + 2, Z + 75]); // heads of the serpents
+      for (let i = 0; i < 6; i++) for (let k = 0; k < 9; k++) parts.push([cyl(1.7, 1.9, 13, 9), stone[(i + k) % 2], 88 + i * 9, G + 5.5, -125 + k * 10], [box(4.6, 1.4, 4.6), '#e2d8bd', 88 + i * 9, G + 12.6, -125 + k * 10]);
+      parts.push([box(56, 9, 44), stone[1], -112, G + 3.5, -110], [cyl(15, 17, 17, 20), stone[0], -112, G + 16, -110], [cyl(11, 12, 10, 20), stone[1], -112, G + 29, -110], [dome(11, .85), '#a59878', -112, G + 34, -110]);
+      for (const s of [-1, 1]) parts.push([box(9, 15, 62), stone[0], -112 + s * 22, G + 6.5, -15], [ring(3.6, 1.1).rotateY(Math.PI / 2), '#e2d8bd', -112 + s * 16.4, G + 10, -15]);
+      const walls = ['#ff7a5c', '#ffd23f', '#3fb8c8', '#ff8fbe', '#8fd05a', '#ffffff', '#f2973f'];
+      spread(110, 141, 880, 17, (x, z, h) => h > 7 && h < 32 && Math.max(Math.abs(x), Math.abs(z + 60)) > 165 && noise(x / 80 + 14, z / 80) > .48, (x, z, h, i) => {
+        const tall = 7 + hash(i, 142) * 5;
+        parts.push([box(10, tall + 5, 9), walls[i % 7], x, h + tall / 2 - 2.5, z], [box(10.8, 1.1, 9.8), '#ffffff', x, h + tall, z], [box(2.4, 4.4, 9.5), '#5f3a2a', x, h + 2.2, z], [box(1.9, 2.2, 9.5), '#ffffff', x - 3.3, h + 4, z], [box(1.9, 2.2, 9.5), '#ffffff', x + 3.3, h + 4, z]);
+      });
+      stand(group, parts);
+    } },
+  { ko: ['카리브해', '해적선과 보물섬'], en: ['Caribbean', 'Pirate ships and treasure'], icon: '🏴‍☠️', at: [18, -66], sea: '#12a3b8',
+    height: (x, z, n, f) => ((noise(x / 118 + 15, z / 118 + 33) * .78 + n * .32) * f - .56) * 215,
+    bands: [[8, '#fdeab8'], [32, '#74c466'], [66, '#429a52'], [Infinity, '#8d877d']], trees: ['palm', '#33994c', .3, 5, 70],
+    build(group) {
+      const parts = [], wood = '#7a4a2c', pale = '#a5703f';
+      const hull = curved(9, [-6, -31], [6, -31], [9.4, -12], [8.6, 12], [0, 37], [-8.6, 12], [-9.4, -12]).rotateX(Math.PI / 2);
+      const ship = sail => {
+        const all = [[hull, wood, 0, 3, 0], [hull.clone().scale(1.06, .16, 1.04), '#f2bf4a', 0, 6, 0], [box(13, 8, 14), wood, 0, 10, -23], [box(14, 1.2, 15), pale, 0, 14.4, -23], [box(9, 3.4, .8), '#ffe08a', 0, 11, -30.2], [beam([0, 8, 32], [0, 17, 52], .8), pale]];
+        for (const [z, tall] of [[-14, 40], [4, 48], [20, 36]]) {
+          all.push([cyl(.7, 1.1, tall, 8), pale, 0, 6 + tall / 2, z]);
+          for (const [up, w] of [[.36, 25], [.64, 20], [.86, 13]]) all.push([curved(.8, [-w / 2, -tall * .11], [0, -tall * .085], [w / 2, -tall * .11], [w / 2.3, tall * .11], [-w / 2.3, tall * .11]), sail, 0, 6 + tall * up, z + 1.6], [cyl(.4, .4, w + 2, 6).rotateZ(Math.PI / 2), pale, 0, 6 + tall * (up + .12), z + 1]);
+        }
+        all.push([box(.4, 6, 9), '#1c1f29', 0, 57, 0], [blob(1.5, .4, 1, 1), '#ffffff', 0, 57.6, 0], [box(.7, 1, 1.8), '#ffffff', 0, 56, 0]);
+        for (const s of [-1, 1]) for (let k = -2; k <= 2; k++) all.push([cyl(.8, .8, 3.4, 8).rotateZ(Math.PI / 2), '#2b2e38', s * 9.6, 3.4, k * 7 - 3]);
+        return all;
+      };
+      const deep = (x, z) => [0, 1, 2, 3, 4, 5, 6, 7].every(k => heightAt(x + Math.sin(k * .785) * 42, z + Math.cos(k * .785) * 42) < -3);
+      spread(11, 151, 940, 105, (x, z, h) => h < -8 && Math.hypot(x, z) < 470 && deep(x, z), (x, z, h, i) => parts.push(...set(ship(['#f7f0de', '#2b2e38', '#c2382e'][i % 3]), x, 0, z, .95 + hash(i, 152) * .3, hash(i, 153) * 6.3)));
+      spread(12, 154, 900, 70, (x, z, h) => h > 3 && h < 12, (x, z, h, i) => { // chests full of gold
+        parts.push(...set([[box(14, 8, 9), '#8a5230', 0, 4, 0], [box(14.6, 1.6, 9.6), '#f2bf4a', 0, 7.4, 0], [box(1.6, 8.4, 9.6), '#f2bf4a', -5, 4, 0], [box(1.6, 8.4, 9.6), '#f2bf4a', 5, 4, 0], [box(14, 2.4, 9).rotateX(-1), '#8a5230', 0, 13, -6.4], ...Array.from({ length: 12 }, (_, k) => [blob(1.7), k % 4 ? '#ffd23f' : ['#e2463b', '#3f9ad8', '#4fc27a'][k % 3], (k % 4 - 1.5) * 3.2, 8.8 + (k % 3) * .6, ((k >> 2) - 1) * 2.6])], x, h - .6, z, 1.2, hash(i, 155) - .5));
+      });
+      spread(3, 156, 800, 190, (x, z, h) => h > 14 && h < 60, (x, z, h) => { // forts
+        parts.push([box(52, 24, 52), '#c2b490', x, h + 4, z], [box(54, 2, 54), '#d8ccaa', x, h + 16, z]);
+        for (const [a, b] of [[-26, -26], [26, -26], [-26, 26], [26, 26]]) parts.push([cyl(9, 10, 32, 12), '#cfc19c', x + a, h + 7, z + b], [cyl(10.4, 10.4, 2, 12), '#d8ccaa', x + a, h + 23, z + b], [cyl(0, 8, 9, 12), '#b5563c', x + a, h + 28.5, z + b]);
+        for (let k = -2; k <= 2; k++) for (const s of [-1, 1]) parts.push([box(5, 4, 3), '#cfc19c', x + k * 9, h + 19, z + s * 25.5], [box(3, 4, 5), '#cfc19c', x + s * 25.5, h + 19, z + k * 9]);
+      });
+      spread(60, 157, 900, 20, (x, z, h) => h > 7 && h < 28, (x, z, h, i) => parts.push([box(9, 7, 8), ['#ffd98a', '#8fd6e0', '#ff9f8a', '#ffffff'][i % 4], x, h + 2, z], [box(2.2, 4, 8.5), '#6b4a30', x, h + 2, z], [gable(12, 6, 11), '#b5935a', x, h + 8.4, z]));
+      stand(group, parts);
+    } },
+  { ko: ['뉴질랜드', '양 떼와 난쟁이 마을'], en: ['New Zealand', 'Sheep and little round doors'], icon: '🐑', at: [-43, 171], sea: '#2f8fa5',
+    height: (x, z, n, f) => {
+      const ridge = 1 - Math.abs(2 * noise(x / 135 + 5, z / 135 + 71) - 1), land = ((n * .5 + .22) * f - .24) * 135 + noise(x / 38 + 60, z / 38) ** 2 * 26 * f + (ridge ** 1.4 * 125 + 14) * smoothstep(-z, 90, 270) * f;
+      return lerp(land, -15, Math.max(1 - smoothstep(Math.hypot(x + 215, z + 290), 44, 78), 1 - smoothstep(Math.hypot((x + 130) / 1.5, z - 95), 42, 78), river(x - 190 - 45 * Math.sin(z / 80), 10, 48)));
+    },
+    tint: (x, z) => { const h = heightAt(x, z); return h > 4 && h < 24 && noise(x / 34 + 3, z / 34 + 9) > .7 && ['#9a6fd0', '#d88ac8', '#7a7fd8'][Math.floor(hash(Math.round(x), Math.round(z)) * 3)]; }, // lupins
+    bands: [[4, '#c2b58a'], [48, '#7ec653'], [80, '#5fa44c'], [104, '#8a8d8c'], [Infinity, '#f8fcff']], trees: ['round', '#2f7f42', .56, 6, 66],
+    build(group) {
+      const parts = [], doors = ['#e0443a', '#ffd23f', '#3f9ad8', '#4fae5a', '#f28a3c', '#9a6fd0'];
+      const slope = (x, z) => heightAt(x, z - 10) - heightAt(x, z + 8);
+      spread(46, 161, 760, 30, (x, z, h) => h > 7 && h < 52 && slope(x, z) > -1 && slope(x, z) < 9 && z > -190, (x, z, h, i) => { // houses in the hills
+        const c = doors[i % 6], y = h + 3.4;
+        parts.push([blob(13, 1.25, .8, 1), '#78c24e', x, h + 1, z - 5], [cyl(6.6, 6.6, 9, 22).rotateX(Math.PI / 2), '#e6d3a8', x, y, z + 2.6], [cyl(4.4, 4.4, 1, 22).rotateX(Math.PI / 2), '#7a5434', x, y, z + 7.2], [cyl(3.8, 3.8, 1.2, 22).rotateX(Math.PI / 2), c, x, y, z + 7.4], [ball(.45), '#ffd35c', x, y, z + 8.2]);
+        for (const s of [-1, 1]) parts.push([cyl(2.4, 2.4, 6, 16).rotateX(Math.PI / 2), '#7a5434', x + s * 9.4, y + .6, z + 2.6], [cyl(1.9, 1.9, 6.4, 16).rotateX(Math.PI / 2), '#ffe9a8', x + s * 9.4, y + .6, z + 2.6]);
+        parts.push([cyl(1, 1.2, 7, 8), '#b5774a', x + 5, h + 12, z - 6]);
+      });
+      spread(160, 162, 840, 8, (x, z, h) => h > 5 && h < 60 && noise(x / 60 + 21, z / 60) > .42, (x, z, h, i) => parts.push(...set(SHEEP(i % 14 === 0), x, h, z, 1.15, hash(i, 163) * 6.3)));
+      stand(group, parts);
+    } },
+  { ko: ['북극', '산타 마을과 북극곰'], en: ['North Pole', 'Santa’s village and polar bears'], icon: '🎅', at: [82, -90], sea: '#2c5f92',
+    height: (x, z, n, f) => {
+      const ice = ((noise(x / 100 + 7, z / 100 + 21) * .5 + n * .5) * f - .36) * 165;
+      return lerp(9, ice > 0 ? Math.min(ice, 30 + ice * .4) + 3 : ice - 5, smoothstep(Math.hypot(x, z + 50), 135, 215));
+    },
+    grows: (x, z) => Math.hypot(x, z + 50) > 128,
+    bands: [[5, '#b9def3'], [28, '#f6fbff'], [Infinity, '#deedf8']], trees: ['pine', '#3f7f5c', .5, 6, 60], mix: ['#3f7f5c', '#e6f3f8', '#5a9a76'],
+    build(group) {
+      const parts = [], G = 9, red = '#d8303a', white = '#ffffff';
+      for (let i = 0; i < 7; i++) { // the great tree
+        const r = 34 - i * 4.4, y = G + 14 + i * 13.4;
+        parts.push([cyl(r * .3, r, 20, 16), i % 2 ? '#2f8a52' : '#277a48', 0, y, -80], [cyl(r * .96, r * 1.01, 1.7, 16), white, 0, y - 9.6, -80]);
+        for (let k = 0; k < 10; k++) { const a = k * Math.PI / 5 + i * .3; parts.push([blob(1.9), [red, '#ffd23f', '#3f9ad8', '#ff8fbe'][(k + i) % 4], Math.sin(a) * r * .92, y - 6.4, -80 + Math.cos(a) * r * .92]); }
+      }
+      parts.push([cyl(4, 5, 12, 10), '#7a5434', 0, G + 2, -80]);
+      const star = [...Array(10)].map((_, i) => { const a = i * Math.PI / 5 + Math.PI / 2, r = i % 2 ? 3.6 : 8.4; return [Math.cos(a) * r, Math.sin(a) * r]; });
+      parts.push([outline(2.4, ...star), '#ffd23f', 0, G + 112, -80]);
+      const light = glowSprite('#ffdf7a', 70);
+      light.position.set(0, G + 112, -80);
+      group.add(light);
+      for (let i = 0; i < 8; i++) for (const s of [-1, 1]) { // sticks of candy along the way
+        const x = s * 24, z = 78 - i * 15;
+        for (let k = 0; k < 8; k++) parts.push([cyl(1.3, 1.3, 2.1, 10), k % 2 ? red : white, x, G + 1 + k * 2.1, z]);
+        for (let k = 0; k < 5; k++) parts.push([new THREE.TorusGeometry(3.4, 1.3, 8, 4, Math.PI / 5).rotateZ(k * Math.PI / 5), k % 2 ? white : red, x - s * 3.4, G + 16.8, z]);
+      }
+      const home = (x, z, h, i, s = 1) => {
+        const c = [red, '#3f8a5a', '#c97a3f', '#3f78b8'][i % 4];
+        parts.push(...set([[box(13, 12, 12), c, 0, 4, 0], [box(3.4, 6, 12.6), '#6b4a30', 0, 3, 0], [box(2.8, 3, 12.6), '#ffe9a0', -4, 5.4, 0], [box(2.8, 3, 12.6), '#ffe9a0', 4, 5.4, 0], [box(13.6, 3, 2.8), '#ffe9a0', 0, 5.4, 0], [gable(17, 9.5, 16), white, 0, 14.6, 0], [box(2.6, 8, 2.6), '#a5553a', 4, 16, 0], [box(3.4, 1.2, 3.4), white, 4, 20.4, 0]], x, h, z, s));
+      };
+      for (let i = 0; i < 14; i++) { const a = i * Math.PI * 2 / 14 + .22, x = Math.sin(a) * 98, z = -50 + Math.cos(a) * 92; if (Math.abs(x) > 26 || z < 0) home(x, z, G, i, 1.1); }
+      spread(26, 171, 760, 45, (x, z, h) => h > 7 && h < 36 && Math.hypot(x, z + 50) > 170, (x, z, h, i) => i % 3 ? home(x, z, h, i) : parts.push([dome(9), '#eaf6fd', x, h, z], [cyl(3.4, 3.4, 7, 14).rotateX(Math.PI / 2), '#cfe6f3', x, h + 1.6, z + 9], [cyl(2.5, 2.5, 7.4, 14).rotateX(Math.PI / 2), '#4a6a8a', x, h + 1.6, z + 9]));
+      spread(46, 172, 150, 11, (x, z) => Math.hypot(x, z + 50) < 78 && Math.abs(x) > 30 && Math.hypot(x, z + 80) > 38, (x, z, h, i) => { const s = 5 + hash(i, 173) * 4, c = [red, '#3f9ad8', '#4fae5a', '#ffd23f', '#b06fd0'][i % 5], bow = i % 5 === 3 ? red : '#ffe08a'; parts.push([box(s, s, s), c, x, G + s / 2, z], [box(s + .3, s + .3, s * .22), bow, x, G + s / 2, z], [box(s * .22, s + .3, s + .3), bow, x, G + s / 2, z], [blob(s * .2), bow, x - s * .16, G + s * 1.12, z], [blob(s * .2), bow, x + s * .16, G + s * 1.12, z]); });
+      spread(18, 174, 620, 40, (x, z, h) => h > 6 && h < 34 && Math.hypot(x, z + 50) > 118, (x, z, h) => parts.push(...set([[blob(4.4), white, 0, 3.4, 0], [blob(3.2), white, 0, 9, 0], [blob(2.3), white, 0, 13.2, 0], [cyl(0, .5, 2.6, 6).rotateX(Math.PI / 2), '#ff8a2c', 0, 13.2, 3], [cyl(1.7, 1.7, 3, 10), '#22262e', 0, 16.4, 0], [cyl(2.7, 2.7, .5, 10), '#22262e', 0, 15, 0], [cyl(2.5, 2.5, 1.1, 10), red, 0, 11.2, 0]], x, h, z, 1.1)));
+      spread(20, 175, 800, 45, (x, z, h) => h > 4 && h < 40 && Math.hypot(x, z + 50) > 150, (x, z, h, i) => parts.push(...set([[blob(3.8, .8, .8, 1.4), '#fff9ec', 0, 5.4, 0], [blob(2.1), '#fff9ec', 0, 7, 5.6], [box(1.4, 1.2, 1.6), '#e6dccb', 0, 6.6, 7.6], [blob(.5), '#22262e', 0, 7, 8.5], ...[[-1.8, -2.8], [1.8, -2.8], [-1.8, 3], [1.8, 3]].map(([a, b]) => [box(1.8, 5, 1.8), '#fff9ec', a, 1.8, b])], x, h, z, 1.3, i)));
+      for (let i = 0; i < 7; i++) { // Santa is out already
+        const x = -75 + i * 17, y = 128 + Math.sin(i * .7) * 4, deer = animal(i % 2 ? '#a5703f' : '#8a5a38', 1.6);
+        if (i) parts.push(...set([...deer, [beam([-.6, 8.6, 3], [-3, 12, 2], .3, 4), '#e6d3a8'], [beam([.6, 8.6, 3], [3, 12, 2], .3, 4), '#e6d3a8'], ...(i === 6 ? [[blob(.8), '#ff3c3c', 0, 7.4, 5]] : [])], x, y, -20, 1.2, 1.57), [beam([x - 17, y + 6, -20], [x, y + 6, -20], .25, 4), '#ffd23f', 0, 0, 0]);
+        else parts.push(...set([[box(8, 5, 15), red, 0, 4, 0], [box(8.6, 1, 15.6), '#ffd23f', 0, 6.6, 0], [box(8, 7, 2), red, 0, 8, -6.6], [box(.9, .9, 20), '#ffd23f', -3.6, .2, 0], [box(.9, .9, 20), '#ffd23f', 3.6, .2, 0], [blob(3), red, 0, 9, 1], [blob(1.7), '#ffd9bd', 0, 12.6, 1.4], [blob(1.6, 1, .8, .8), white, 0, 11.6, 2.4], [cyl(0, 1.8, 4, 10), red, 0, 15, 1], [blob(3.6), '#a5703f', 0, 9.6, -3.4]], x, y, -20, 1.2, 1.57));
+      }
+      stand(group, parts);
+    } },
+  { ko: ['시드니', '오페라하우스와 항구'], en: ['Sydney', 'The opera house and the harbour'], icon: '🐨', at: [-35, 151], sea: '#1f7fae',
+    height: (x, z, n, f) => {
+      const land = lerp(lerp(10, ((n * .5 + .34) * f - .26) * 135, smoothstep(Math.hypot((x - 50) * .9, z - 60), 225, 330)), -17, river(z - 75 - 28 * Math.sin(x / 100), 46, 74));
+      return Math.max(land, Math.min(8, 58 - Math.hypot(x - 45, (z - 28) * .8) * 1.1)); // the point with the opera house
+    },
+    solid: (x, z) => SPIRES.reduce((h, [cx, cz, wide, top]) => Math.max(h, top * clamp(1 - (Math.max(Math.abs(x - cx), Math.abs(z - cz)) - wide) / 9, 0, 1)), 0),
+    grows: (x, z) => !SPIRES.some(([cx, cz, wide]) => Math.max(Math.abs(x - cx), Math.abs(z - cz)) < wide + 8) && Math.hypot(x - 45, z - 40) > 62,
+    bands: [[5, '#f0dfb5'], [16, '#a9b596'], [48, '#6fa856'], [Infinity, '#558a4c']], trees: ['round', '#4a8a52', .46, 6, 62],
+    build(group) {
+      const parts = [], shell = (w, h, long) => { // two curved sides that meet in a ridge; seen from both sides
+        const out = [1, -1].map(side => {
+          const geo = new THREE.PlaneGeometry(1, 1, 12, 9), p = geo.attributes.position;
+          for (let i = 0; i < p.count; i++) { const v = p.getX(i) * 2, u = p.getY(i) + .5, up = Math.cos(u * Math.PI / 2) ** .75; p.setXYZ(i, w * v * Math.sqrt(1 - u * u * .96), h * up * (1 - Math.abs(v) ** 1.7), long * (u - .3 * up * (1 - Math.abs(v)) * (1 - u))); }
+          if (side < 0) geo.setIndex([...geo.index.array].reverse());
+          return [geo, '#fffdf6'];
+        });
+        return [...out, [curved(.6, [-w * .86, 0], [w * .86, 0], [w * .55, h * .46], [0, h * .82], [-w * .55, h * .46]), '#8a7a6c', 0, 0, long * .1]];
+      };
+      const y = 13;
+      parts.push([box(58, 8, 84), '#d9b99a', 45, 8, 40], [box(62, 3, 88), '#c9a585', 45, 5, 40]);
+      for (const [x, s] of [[32, 1], [58, .82]]) for (const [z, w, h, turn] of [[62, 11, 30, Math.PI], [47, 12, 39, Math.PI], [31, 11, 29, Math.PI], [22, 8.6, 20, 0]]) parts.push(...set(shell(w, h, 24), x, y - 1, z, s, turn));
+      // the bridge
+      const X = -85, C = 58, HALF = 92, arc = (i, top) => [C - HALF + i * HALF / 9, (top ? 22 : 8) + (top ? 60 : 62) * (1 - ((i - 9) / 9) ** 2)];
+      parts.push([box(17, 2.6, 270), '#6a7684', X, 28, C]);
+      for (const s of [-7, 7]) for (let i = 0; i < 18; i++) {
+        const [z0, a0] = arc(i, 0), [z1, a1] = arc(i + 1, 0), [, b0] = arc(i, 1), [, b1] = arc(i + 1, 1);
+        parts.push([beam([X + s, a0, z0], [X + s, a1, z1], 1.3), '#7d8a99', 0, 0, 0], [beam([X + s, b0, z0], [X + s, b1, z1], 1.3), '#7d8a99', 0, 0, 0], [beam([X + s, a0, z0], [X + s, b0, z0], .6), '#93a0ae', 0, 0, 0], [beam([X + s, i < 9 ? b0 : a0, z0], [X + s, i < 9 ? a1 : b1, z1], .6), '#93a0ae', 0, 0, 0]);
+        if (a0 > 30) parts.push([beam([X + s, 28, z0], [X + s, a0, z0], .4, 4), '#93a0ae', 0, 0, 0]);
+      }
+      for (let i = 2; i < 17; i++) { const [z, b] = arc(i, 1); parts.push([beam([X - 7, b, z], [X + 7, b, z], .7), '#93a0ae', 0, 0, 0]); }
+      for (const s of [-1, 1]) for (const dx of [-11, 11]) parts.push([box(8, 60, 11), '#d2bd9a', X + dx, 22, C + s * (HALF + 5)], [box(9.4, 2.4, 12.4), '#e6d6b8', X + dx, 48, C + s * (HALF + 5)]);
+      SPIRES.forEach(([x, z, wide, top], i) => {
+        if (!i) return void parts.push([cyl(3, 5, 128, 14), '#d9dde2', x, 64, z], [cyl(12, 6, 12, 20), '#e0a83a', x, 134, z], [cyl(10, 12, 6, 20), '#f2c65a', x, 143, z], [cyl(.4, 1.6, 26, 8), '#ffffff', x, 158, z]);
+        const c = ['#9fc4d8', '#d9cdb8', '#7fa3bd', '#c2d2dc', '#e4dccb'][i % 5];
+        parts.push([box(wide * 2, top, wide * 2), c, x, top / 2, z], [box(wide, 7, wide), '#dfe6ec', x, top + 3, z]);
+        for (let h = 15; h < top - 3; h += 7) parts.push([box(wide * 2 + .5, 2.6, wide * 2 + .5), '#4f7288', x, h, z]);
+      });
+      spread(26, 181, 760, 40, (x, z, h) => h < -10 && Math.hypot(x - X, z - C) > 40, (x, z, h, i) => i % 5 ? parts.push(...set(YACHT(['#ffffff', '#ffffff', '#ff7a5c', '#ffd45c', '#6fc3e0'][i % 5]), x, 0, z, 1.2, i)) : parts.push(...set([[box(9, 5, 26), '#2f7a52', 0, 2, 0], [box(8, 4, 20), '#ffe08a', 0, 6.4, 0], [box(8.4, 1.6, 18), '#4a5a6a', 0, 6.8, 0], [box(5, 3, 7), '#ffe08a', 0, 9.6, 3], [cyl(1.4, 1.4, 5, 10), '#2f7a52', 0, 10, -4]], x, 0, z, 1.1, i)));
+      spread(120, 182, 880, 17, (x, z, h) => h > 6 && h < 44 && Math.hypot(x - 60, z + 70) > 180 && Math.abs(x - X) > 22, (x, z, h, i) => parts.push([box(10, 8, 9), ['#ffffff', '#f2e2c4', '#e6c9a8'][i % 3], x, h + 2, z], [box(2.2, 4.2, 9.5), '#4a6a8a', x, h + 2, z], [gable(12, 5.4, 11), '#c9583f', x, h + 8.6, z]));
+      stand(group, parts);
+    } },
 ];
 // What only this place has, in the order of REGIONS: the gift of its purple rings and what that gives, and what is in the air: colour, size, speed east, up and south, streaks.
 const LOCAL = [
@@ -935,6 +1593,27 @@ const LOCAL = [
   { ko: '대나무 숲', en: 'Bamboo', icon: '🎋', gives: 'slow', air: ['#a9dc8c', .55, 6, -3, 2] },
   { ko: '모아이', en: 'Moai', icon: '🗿', gives: 'heal', air: ['#eafcff', .35, 10, 1, 3] },
   { ko: '별똥별', en: 'Shooting star', icon: '🌠', gives: 'magnet', air: ['#f0a07a', .35, 16, 0, 5] },
+  { ko: '태양의 돌', en: 'Sun stone', icon: '☀️', gives: 'heal', air: ['#f3f7ff', .6, 8, 1, 3] },
+  { ko: '열기구', en: 'Balloon', icon: '🎈', gives: 'slow', air: ['#ffe6c4', .35, 5, 2, 2] },
+  { ko: '단풍바람', en: 'Maple wind', icon: '🍁', gives: 'magnet', air: ['#ff8a4a', .65, 7, -4, 2] },
+  { ko: '보석', en: 'Jewel', icon: '💎', gives: 'power', air: ['#ffe6b0', .35, 14, 0, 5] },
+  { ko: '삼바', en: 'Samba', icon: '🥁', gives: 'dash', air: ['#ffe27a', .5, 5, -2, 2] },
+  { ko: '홍차 시간', en: 'Tea time', icon: '☕', gives: 'heal', air: ['#cfe0ee', 1.6, 2, -40, 1, true] },
+  { ko: '간헐천', en: 'Geyser', icon: '💨', gives: 'dash', air: ['#ffffff', .55, 6, 6, 2] },
+  { ko: '종소리', en: 'Bells', icon: '🔔', gives: 'slow', air: ['#ffffff', .55, 3, -7, 1] },
+  { ko: '초원의 말', en: 'Wild horse', icon: '🐎', gives: 'dash', air: ['#f4f0c9', .35, 14, 1, 4] },
+  { ko: '연꽃', en: 'Lotus', icon: '🌺', gives: 'magnet', air: ['#ffc4dc', .5, 4, -2, 2] },
+  { ko: '꽃바구니', en: 'Flower basket', icon: '🌼', gives: 'heal', air: ['#fff0a8', .5, 4, -2, 2] },
+  { ko: '코끼리', en: 'Elephant', icon: '🐘', gives: 'power', air: ['#ffc98a', .4, 6, -2, 3] },
+  { ko: '카멜레온', en: 'Chameleon', icon: '🦎', gives: 'slow', air: ['#ffb08a', .35, 8, 1, 3] },
+  { ko: '고래', en: 'Whale', icon: '🐋', gives: 'power', air: ['#eafcff', .4, 12, 1, 3] },
+  { ko: '요술 등불', en: 'Magic lamp', icon: '✨', gives: 'power', air: ['#f4bf7a', .4, 18, 0, 5] },
+  { ko: '콘도르', en: 'Condor', icon: '🦅', gives: 'dash', air: ['#ffffff', .4, 30, -2, 6] },
+  { ko: '카카오', en: 'Cacao', icon: '🍫', gives: 'heal', air: ['#ffe9a0', .4, 4, 3, 2] },
+  { ko: '보물', en: 'Treasure', icon: '💰', gives: 'magnet', air: ['#fff0b8', .35, 9, 1, 3] },
+  { ko: '양털 구름', en: 'Woolly cloud', icon: '☁️', gives: 'slow', air: ['#ffffff', .45, 7, 1, 2] },
+  { ko: '선물', en: 'Present', icon: '🎁', gives: 'magnet', air: ['#ffffff', .6, 4, -7, 2] },
+  { ko: '파도타기', en: 'Surf', icon: '🏄', gives: 'dash', air: ['#e6fbff', .35, 9, 2, 3] },
 ];
 let region = 0;
 try { region = Math.max(0, REGIONS.findIndex(({ en }) => en[0] === localStorage.getItem('region'))); } catch {}
@@ -1066,7 +1745,7 @@ const shapeLand = (() => {
   scene.add(land, sea, trees);
   const tinted = new THREE.Color(), built = new Map(); // region => its landmarks, made at the first visit
   return () => {
-    const { bands, tint, grows, build, sea: water, trees: [shape, leaves, sparse, low, high] } = REGIONS[region], colors = bands.map(([limit, color]) => [limit, new THREE.Color(color)]);
+    const { bands, tint, grows, mix, build, sea: water, trees: [shape, leaves, sparse, low, high] } = REGIONS[region], colors = bands.map(([limit, color]) => [limit, new THREE.Color(color)]);
     for (let i = 0; i < p.count; i++) {
       const x = p.getX(i), z = p.getZ(i), h = heightAt(x, z), special = tint?.(x, z), c = special ? tinted.set(special) : colors.find(([limit]) => h + hash(x, z) * 8 - 4 < limit)[1];
       p.setY(i, h);
@@ -1076,17 +1755,20 @@ const shapeLand = (() => {
     geo.computeVertexNormals();
     geo.computeBoundingSphere();
     sea.material.color.set(water);
+    if (build && !built.has(region)) { const group = new THREE.Group(); built.set(region, group); scene.add(group); build(group); }
+    const spots = taken[region] ?? [];
     let n = 0;
     for (let i = 0; i < 20000 && n < (shape === 'ice' ? 90 : 1400); i++) {
       const x = (hash(i, 1) - .5) * 1200, z = (hash(i, 2) - .5) * 1200, h = heightAt(x, z), s = .6 + hash(i, 3) * .8;
-      if (h > low && h < high && noise(x / 60, z / 60 + 40) > sparse && (grows?.(x, z) ?? true)) trees.setMatrixAt(n++, m.makeScale(s, s, s).setPosition(x, Math.max(h, 0), z));
+      if (h > low && h < high && noise(x / 60, z / 60 + 40) > sparse && (grows?.(x, z) ?? true) && spots.every(([a, b]) => Math.hypot(a - x, b - z) > 12)) {
+        trees.setColorAt(n, tinted.set(mix?.[Math.floor(hash(i, 4) * mix.length)] ?? leaves));
+        trees.setMatrixAt(n++, m.makeScale(s, s, s).setPosition(x, Math.max(h, 0), z));
+      }
     }
     trees.count = n;
     trees.geometry = shapes[shape];
-    trees.material.color.set(leaves);
-    trees.instanceMatrix.needsUpdate = true;
+    trees.instanceMatrix.needsUpdate = trees.instanceColor.needsUpdate = true;
     trees.computeBoundingSphere();
-    if (build && !built.has(region)) { const group = new THREE.Group(); built.set(region, group); scene.add(group); build(group); }
     built.forEach((group, of) => { group.visible = of === region; });
   };
 })();
@@ -3703,7 +4385,7 @@ const globe = (() => {
   function pick(i) {
     chosen = (i + REGIONS.length) % REGIONS.length;
     const [a, b] = REGIONS[chosen].at;
-    aim = [clamp(a, -55, 40) * Math.PI / 180, b * Math.PI / 180];
+    aim = [clamp(a, -60, 60) * Math.PI / 180, b * Math.PI / 180];
     show();
   }
   let held = null;
@@ -3730,14 +4412,16 @@ const globe = (() => {
     const wide = beside ? card.left : w, high = beside ? h : card.top, half = Math.tan(20 * Math.PI / 180);
     camera.position.z = 10.3 / Math.sin(Math.atan(Math.min(wide, high) * .43 * 2 / h * half));
     camera.aspect = w / h;
+    const across = Math.min(wide, high) * .43; // half of the globe, in pixels
     camera.setViewOffset(w, h, w / 2 - wide / 2, h / 2 - high / 2, w, h);
     camera.updateMatrixWorld();
     ball.updateMatrixWorld();
     for (const pin of pins) {
       v.copy(pin.spot).applyMatrix4(ball.matrixWorld);
-      pin.hidden = v.dot(near.copy(camera.position).sub(v)) < 0; // on the far side
+      const facing = v.dot(near.copy(camera.position).sub(v)) / v.length() / near.length(), size = Math.min(1, across * .285 / 44 * facing); // smaller towards the rim, where they come closer to each other
+      pin.hidden = facing < .25; // at the rim and on the far side
       v.project(camera);
-      pin.style.setProperty('--at', pin.style.transform = `translate(${(v.x + 1) / 2 * w - 22}px, ${(1 - v.y) / 2 * h - 22}px)`);
+      pin.style.setProperty('--at', pin.style.transform = `translate(${(v.x + 1) / 2 * w - 22}px, ${(1 - v.y) / 2 * h - 22}px) scale(${size})`);
     }
     renderer.render(scene, camera);
   }
