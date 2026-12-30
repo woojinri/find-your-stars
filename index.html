@@ -632,7 +632,7 @@
   const TEXT = {
     ko: {
       title: '나의 별을 찾아서',
-      intro: '3분 동안 별을 최대한 많이 모아 주세요. 적 비행기를 조심하세요.',
+      newYear: '🎉 새해 복 많이 받으세요! 불꽃놀이 아래에서 3분 동안 별을 모아 주세요.', newYearCard: '🎉 새해 복 많이 받으세요!', intro: '3분 동안 별을 최대한 많이 모아 주세요. 적 비행기를 조심하세요.',
       turn: '좌우 회전',
       climb: '상승, 하강',
       boost: '가속, 연료 사용', ammo: '총알', health: '체력', fire: '총알 발사', fireButton: '발사', fireMouse: '왼쪽 버튼', fireTouch: '발사 버튼', reloaded: '총알 가득!', locked: name => name ? `⚠ ${name}님이 조준 중!` : '⚠ 적이 조준 중! 피하세요', noAmmo: '분홍색 고리를 지나면 총알이 찹니다', downed: brand => brand ? `${brand.hit} 격추!` : '격추!', shotDown: '다시 출발! −10초', kills: n => ` 적 비행기 ${n}대를 격추했습니다.`, fuel: '연료', refuelled: '연료 가득!', wear: (brand, n, all) => `${brand.ko} 장착! ${n}/${all}`, gold: '황금 비행기 완성!',
@@ -673,7 +673,7 @@
     },
     en: {
       title: 'Find your stars',
-      intro: 'Collect as many stars as you can in three minutes, and watch out for enemy planes.',
+      newYear: '🎉 Happy New Year! Collect as many stars as you can in three minutes, under the fireworks.', newYearCard: '🎉 Happy New Year!', intro: 'Collect as many stars as you can in three minutes, and watch out for enemy planes.',
       turn: 'Turn',
       climb: 'Climb and dive',
       boost: 'Boost, uses fuel', ammo: 'Ammo', health: 'Health', fire: 'Shoot', fireButton: 'Fire', fireMouse: 'Left button', fireTouch: 'Fire button', reloaded: 'Reloaded!', locked: name => name ? `⚠ ${name} is aiming at you!` : '⚠ Enemy lock! Turn away', noAmmo: 'Fly through a pink ring to reload', downed: brand => brand ? `Got one with ${brand.product}!` : 'Got one!', shotDown: 'Try again! −10 s', kills: n => ` You shot down ${n} enemy plane${n > 1 ? 's' : ''}.`, fuel: 'Fuel', refuelled: 'Full tank!', wear: (brand, n, all) => `${brand.en}! ${n}/${all}`, gold: 'Golden plane!',
@@ -1699,6 +1699,11 @@ function glowSprite(color, size, extra) {
   return s;
 }
 
+// The first week of every year: fireworks, party hats and a night sky. It comes and goes by itself; #newyear shows it on any day.
+const isNewYear = date => date.getMonth() === 0 && date.getDate() <= 7;
+const partyNow = () => location.hash === '#newyear' || location.hash !== '#test' && isNewYear(new Date());
+let festive = partyNow();
+
 // Sky dome, sun and distant stars travel with the camera.
 const SKIES = [ // sky: horizon, middle, top; ambient: from above, from below, strength; glow: colour and size of the sun or moon
   { name: 'dusk', sky: ['#eda184', '#75559a', '#141b4d'], ambient: ['#b9b4ff', '#6a4a5a', 2], sun: ['#ffc795', 3], from: [-.6, .28, -.75], glow: ['#ffd9a0', 700], stars: .7 },
@@ -1722,7 +1727,7 @@ let skyIndex, setSky;
   sky.add(new THREE.Points(far, farMat), disc);
   scene.add(sky);
   setSky = index => {
-    skyIndex = index % SKIES.length;
+    skyIndex = festive ? SKIES.findIndex(({ name }) => name === 'night') : index % SKIES.length; // fireworks need a dark sky
     const look = SKIES[skyIndex], [low, mid, top] = look.sky.map(color => new THREE.Color(color)), c = new THREE.Color(), colors = dome.attributes.color;
     for (let i = 0; i < p.count; i++) {
       const t = p.getY(i) / 1800;
@@ -2045,6 +2050,7 @@ const rider = (fur, cap, ...parts) => () => [
   ...pair(s => [[cyl(.25, .25, .16, 16).rotateX(Math.PI / 2 - .3), '#3a2a22', s * .29, 1.5, -.72], [cyl(.18, .18, .18, 16).rotateX(Math.PI / 2 - .3), '#9fe0ff', s * .29, 1.505, -.74], [bead(.12, .8, 1.15, .7), '#231a18', s * .3, 1.08, -.72], [bead(.04), '#ffffff', s * .3 - .04, 1.13, -.81]]),
   [band(.5, .17).rotateX(Math.PI / 2), cap, 0, .5, 0], ...pair(s => [[slab(.3, .1, 1.2, .04).rotateX(.12).rotateY(s * .25), cap, s * .28, .5, 1]]), ...parts];
 const RIM = [[band(.66, .1).rotateX(Math.PI / 2).scale(1, 1, 1.25), '#3a2a22', 0, .86, .1], [slab(1, .5, .07, .2).rotateX(-.5), '#bfe6ff', 0, 1.12, -.95]]; // the open seat and its little window
+const HAT = solid([...[0, 1, 2, 3].map(i => [cyl(.36 - i * .09 - .09, .36 - i * .09, .22, 14), i % 2 ? '#ffe066' : '#ff5c8a', 0, i * .22, 0]), [bead(.15), '#ffffff', 0, .9, 0], [band(.36, .05).rotateX(Math.PI / 2), '#ffffff', 0, -.1, 0]]).scale(.86, .86, .86).rotateX(.42).translate(0, 1.8, .3); // for New Year
 const MODELS = [
   { names: { ko: '강아지', en: 'Dog' }, icon: '🐶', paint: '#fff0da', trim: '#e2a158', ink: '#8f5a2c',
     art: g => { for (const [x, y, r] of [[226, 82, 52], [330, 176, 44], [412, 62, 32]]) for (const at of [x, 1024 - x]) { g.beginPath(); g.ellipse(at, y, r * 1.1, r, 0, 0, 7); g.fill(); } },
@@ -2190,7 +2196,12 @@ function makePlane(paint, wings) {
     extras = shape.map(([key, geo]) => part(geo, { body: bodyMat, wings: wingMat, bits: productMat }[key]));
     glass.visible = !model.rider;
     group.pilot = model.rider && part(model.seated ??= solid(model.rider()).scale(.87, .87, .87), productMat, .1);
-    if (group.pilot) { extras.push(group.pilot); group.pilot.position.y = SEAT; }
+    if (group.pilot) {
+      extras.push(group.pilot);
+      group.pilot.position.y = SEAT;
+      group.pilot.add(group.hat = new THREE.Mesh(HAT, productMat));
+      group.hat.visible = festive;
+    }
     group.wear(group.brand);
   };
   group.hop = 0; // 1 when a star is collected, 0 when the animal sits again
@@ -2198,6 +2209,7 @@ function makePlane(paint, wings) {
     group.prop.rotation.z += dt * 30;
     group.hop = Math.max(0, group.hop - dt * 1.8);
     if (!group.pilot) return;
+    group.hat.visible = festive;
     group.pilot.rotation.z = group.rotation.z * .35; // leans into the turn
     group.pilot.position.y = SEAT + Math.sin(group.hop * Math.PI) * .4;
   };
@@ -2456,6 +2468,65 @@ function moveSparks(dt) {
   sparks.scale.setScalar(2 + 14 * (1 - (1 - sparkAge) ** 3));
   sparks.material.opacity = 1 - sparkAge;
 }
+
+// Fireworks for New Year: high up and far ahead, so that they hide nothing.
+const fireworks = (() => {
+  const all = new THREE.Group(), ends = [], lines = [], shades = [], v = new THREE.Vector3(), { map } = glowSprite('#fff', 1).material;
+  for (let i = 0; i < 120; i++) {
+    v.randomDirection().multiplyScalar(lerp(.86, 1, Math.random()));
+    ends.push(...v);
+    lines.push(...v.clone().multiplyScalar(.6), ...v);
+    shades.push(0, 0, 0, 1, 1, 1);
+  }
+  const dots = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(ends, 3));
+  const rays = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(lines, 3)).setAttribute('color', new THREE.Float32BufferAttribute(shades, 3));
+  const RISE = .9, LAST = 2.2, light = { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false };
+  const shells = Array.from({ length: 6 }, () => {
+    const body = new THREE.Group();
+    body.add(new THREE.Points(dots, new THREE.PointsMaterial({ map, size: 7, ...light })), new THREE.LineSegments(rays, new THREE.LineBasicMaterial({ vertexColors: true, ...light })));
+    for (const part of body.children) part.frustumCulled = false;
+    body.visible = false;
+    all.add(body);
+    return { body, age: LAST, size: 0, at: new THREE.Vector3() };
+  });
+  function show({ body, age, size, at }) {
+    const t = Math.max(0, age / LAST);
+    body.visible = age < LAST;
+    body.position.copy(at);
+    body.position.y -= age < 0 ? (age / RISE) ** 2 * 90 : t * t * 16; // up as one spark, then slowly down
+    body.scale.setScalar(age < 0 ? .4 : size * (1 - (1 - t) ** 4) + .4);
+    body.children[1].visible = age >= 0;
+    body.children[0].material.size = age < 0 ? 3 : 7;
+    for (const { material } of body.children) material.opacity = age < 0 ? .02 : 1 - t * t;
+  }
+  function launch(shell, age = -RISE, size = 34 + Math.random() * 24) {
+    Object.assign(shell, { age, size });
+    const color = ['#ffd95e', '#ff6f91', '#7ee6ff', '#a98bff', '#8dffa8', '#ff9d5c'][Math.floor(Math.random() * 6)];
+    for (const { material } of shell.body.children) material.color.set(color);
+  }
+  let wait = 1;
+  all.move = dt => {
+    if (festive && !calm.matches && (wait -= dt) < 0) {
+      wait = Math.random() < .3 ? .25 : .7 + Math.random() * 1.1; // now and then several together
+      const shell = shells.find(({ age }) => age >= LAST), a = state.yaw + (Math.random() - .5) * Math.min(1.1, camera.aspect), d = 230 + Math.random() * 130;
+      if (shell) {
+        shell.at.set(camera.position.x - Math.sin(a) * d, camera.position.y + d * (.08 + Math.random() * .13), camera.position.z - Math.cos(a) * d);
+        launch(shell);
+        tone(95, RISE, .5, 38, .1);
+      }
+    }
+    for (const shell of shells) if (shell.age < LAST) { shell.age += dt; show(shell); }
+  };
+  all.pose = eye => { // three in the sky of a picture; without an eye: gone again
+    shells.forEach((shell, i) => {
+      if (!eye || i > 2) shell.age = LAST;
+      else { launch(shell, .7, [30, 24, 27][i]); eye.localToWorld(shell.at.set([-66, -8, 74][i], [44, 66, 52][i], -300)); }
+      show(shell);
+    });
+  };
+  return all;
+})();
+scene.add(fireworks);
 
 // What is in the air: a box of specks around the camera, so a few are enough for the whole sky.
 const air = (() => {
@@ -3942,8 +4013,8 @@ function photoEye() { // from the side with the freest view of it
 }
 function takePhoto() {
   const eye = photoEye(), kept = [plane.position.clone(), plane.rotation.clone(), plane.visible, sky.position.clone(), renderer.getPixelRatio()];
-  const show = new Set([ambient, sun, sky, ...ground, plane, ...boards.filter(({ position }) => position.distanceTo(eye.position) > 260), // a near one would be cut by the words
-     ...clouds.filter(({ position }) => position.distanceTo(eye.position) > 90)]);
+  const show = new Set([ambient, sun, sky, ...ground, plane, fireworks, ...boards.filter(({ position }) => position.distanceTo(eye.position) > 260), // a near one would be cut by the words
+     ...clouds.filter(({ position }) => !festive && position.distanceTo(eye.position) > 90)]);
   const hidden = scene.children.filter(child => child.visible && !show.has(child));
   for (const child of hidden) child.visible = false;
   plane.visible = true;
@@ -3951,11 +4022,13 @@ function takePhoto() {
   plane.rotation.set(.12, eye.rotation.y + 2.45, .16);
   plane.run(0);
   sky.position.copy(eye.position);
+  if (festive) fireworks.pose(eye);
   renderer.setPixelRatio(1);
   renderer.setSize(PHOTO, PHOTO, false);
   renderer.render(scene, eye);
   const sheet = Object.assign(document.createElement('canvas'), { width: PHOTO, height: PHOTO }), g = sheet.getContext('2d');
   g.drawImage(renderer.domElement, 0, 0);
+  if (festive) fireworks.pose();
   for (const child of hidden) child.visible = true;
   plane.position.copy(kept[0]); plane.rotation.copy(kept[1]); plane.visible = kept[2]; sky.position.copy(kept[3]);
   renderer.setPixelRatio(kept[4]);
@@ -3990,7 +4063,7 @@ function letter(g) { // the words on the picture
   write(myName(), 54, 1000, 848, 500, '#fff6df', 'right');
   write([state.kills && words.cardKills(state.kills), bragPlace && words.cardPlace(bragPlace)].filter(Boolean).join(' · ') || `${LEVELS[levelAt(total)][0]} ${words.levels[levelAt(total)]}`, 38, 1000, 914, 500, '#cfd8ff', 'right');
   g.fillStyle = 'rgb(255 246 223 / .2)'; g.fillRect(80, 960, 920, 2);
-  write(words.cardDare, 32, 80, 1000, 480);
+  write(festive ? words.newYearCard : words.cardDare, 32, 80, 1000, 480);
   write(HOME.replace(/^https:..|.$/g, ''), 26, 1000, 1000, 420, '#cfd8ff', 'right');
 }
 let sheet, photoFile; // made when the window opens: a phone lets a tap send only what is ready
@@ -4166,7 +4239,7 @@ function openHangar() {
 $('hangarOpen').onclick = $('newPlane').onclick = openHangar;
 $('hangarClose').onclick = () => $('hangar').close();
 function showInvited() {
-  setText('intro', 'intro');
+  setText('intro', festive ? 'newYear' : 'intro');
   setText('start', invited < 0 ? 'pick' : 'start');
   if (invited >= 0) $('intro').textContent = TEXT[lang][room ? 'invitedFriends' : 'invited'](nameOf(REGIONS[invited]));
 }
@@ -4243,6 +4316,7 @@ function guide(dt, { turn, climb, fire }) { // what to say now
 }
 function play() {
   if (!$('settings').hidden) $('gear').click(); // left open on the start or win screen
+  festive = partyNow();
   if (state.mode !== 'start' && state.mode !== 'globe') setSky(skyIndex + 1); // the start screen already shows the sky of the coming round
   reset();
   releaseInput();
@@ -4317,6 +4391,7 @@ function update(dt, input) {
   camera.lookAt(look.copy(pos).addScaledVector(forward, 14));
   sky.position.copy(camera.position);
   if (air.visible) air.move(dt);
+  fireworks.move(dt);
 
   const reach = PICKUP * (gifted('magnet') ? 2.5 : 1);
   for (const star of stars) {
@@ -5052,6 +5127,16 @@ function selfTest() {
     const at = plane.position.clone(), shown = scene.children.filter(child => child.visible).length, c = takePhoto(), px = c.getContext('2d').getImageData(0, 0, PHOTO, PHOTO).data, seen = new Set();
     for (let i = 0; i < px.length; i += 4004) seen.add(px[i] << 16 | px[i + 1] << 8 | px[i + 2]);
     check(c.width === PHOTO && seen.size > 200 && plane.position.equals(at) && scene.children.filter(child => child.visible).length === shown && camera.aspect === innerWidth / innerHeight, 'the picture for friends shows something and leaves the game as it was');
+  }
+  {
+    check([[0, 1], [0, 7]].every(day => isNewYear(new Date(2027, ...day))) && [[0, 8], [11, 31], [1, 1]].every(day => !isNewYear(new Date(2027, ...day))), 'New Year lasts from the first to the seventh of January');
+    const sky = skyIndex;
+    festive = true; plane.run(0); setSky(2); showInvited();
+    for (let i = 0; i < 100; i++) fireworks.move(.05);
+    check(plane.hat.visible && SKIES[skyIndex].name === 'night' && $('intro').textContent === TEXT[lang].newYear && (calm.matches || fireworks.children.some(shell => shell.visible)), 'New Year brings hats, a dark sky, a wish and fireworks');
+    festive = false; plane.run(0); setSky(sky); showInvited();
+    for (let i = 0; i < 100; i++) fireworks.move(.05);
+    check(!plane.hat.visible && fireworks.children.every(shell => !shell.visible), 'and takes them away again');
   }
   check(['ko', 'en'].every(l => /18.*3.*5/.test(TEXT[l].brag(18, 3, 5)) && !/0/.test(TEXT[l].brag(18, 0, 0))), 'the words for a friend tell stars, planes and place, but no zeros');
   {
