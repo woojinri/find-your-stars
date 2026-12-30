@@ -183,8 +183,14 @@
   #ads :is(th, td):first-child { padding-left: 0; text-align: left; }
   #ads .plays td { border-bottom: 1px solid rgb(255 255 255 / .35); color: var(--star); font-weight: 700; }
   #adsClose { flex: none; }
-  #ranksTop { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; margin: 0 0 16px; }
+  #ranksTop { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 10px; margin: 0 0 16px; }
   #ranksTop h2 { margin: 0; }
+  #champion { box-sizing: border-box; flex: 0 0 100%; min-width: 0; height: 38px; margin: 6px 0 0; padding: 0 12px; border-radius: 12px; background: rgb(255 217 94 / .16); font-size: 16px; line-height: 38px; text-align: center; }
+  #champion .name { display: block; white-space: nowrap; }
+  @media (max-height: 500px) and (min-width: 501px) { /* no height to spare: in the place of the title, as the buttons beside it tell which ranking it is */
+    #ranksTop:has(#champion:not([hidden])) h2 { display: none; }
+    #champion { flex: 1 1 0; order: -1; margin: 0; }
+  }
   #spans { flex: 0 0 170px; display: flex; gap: 10px; }
   @media (max-width: 480px) { #spans { flex-basis: 100%; } } /* always under the title, so that they stay in place when it changes */
   #spans button { flex: 1 1 0; height: 38px; padding: 0 8px; font-size: 16px; }
@@ -381,7 +387,7 @@
 </div>
 
 <dialog id="ranks" aria-labelledby="ranksTitle">
-  <div id="ranksTop"><h2 id="ranksTitle"></h2><div id="spans"><button id="week" data-t="thisWeek" aria-pressed="true"></button><button id="always" data-t="allTime" aria-pressed="false"></button></div></div>
+  <div id="ranksTop"><h2 id="ranksTitle"></h2><div id="spans"><button id="week" data-t="thisWeek" aria-pressed="true"></button><button id="always" data-t="allTime" aria-pressed="false"></button></div><p id="champion" hidden><span class="name"></span></p></div>
   <p id="noRanks" hidden></p>
   <ol class="ranks" id="allRanks"></ol>
   <div class="pair"><button id="resetRanks" data-t="resetBest"></button><button id="ranksClose" data-t="close" autofocus></button></div>
@@ -483,7 +489,7 @@
       count: found => `별 ${found}개`,
       more: (kind, n, what) => `${{ stars: `별 ${n}개`, downs: `${n}대`, stamps: `도장 ${n}개` }[kind]}${n < 6 ? '만' : ''} 더 ${{ stars: '모았으면', downs: '격추했으면', stamps: '받으면' }[kind]} ${what}!`, nextPlace: n => `${n}위`, myBest: '내 최고 기록',
       result: (found, place) => `별 ${found}개를 모았습니다.${place ? ` 랭킹 ${place}위입니다.` : ''}`,
-      best: found => `최고 별 ${found}개`, noBest: '기록 없음', name: '이름', player: '조종사', ranking: '랭킹 보기', adsTitle: '플레이와 광고 숫자', adsPlays: '플레이한 판', adsBrand: '브랜드', adsToday: '오늘', adsWeek: '7일', adsAll: '전체', adsNote: (today, all) => `광고판을 지난 횟수: 오늘 ${today}번, 지금까지 ${all}번 (한국 날짜)`, adsLoading: '불러오는 중…', adsFailed: '숫자를 불러오지 못했습니다. 인터넷을 확인하고 다시 열어 주세요.', online: '전체 랭킹', weekly: '이번 주 랭킹', thisWeek: '이번 주', allTime: '전체', noRanks: '이번 주 첫 기록의 주인공이 되어 보세요! 월요일마다 새로 시작합니다.', onDevice: '이 기기의 랭킹', nameHint: '모두에게 보입니다', others: n => `함께 나는 사람 ${n}명`, bots: n => `AI 비행사 ${n}명`, late: '한발 늦었어요!', place: (n, last) => n > last ? `${last}위 밖` : `${n}위`, close: '닫기', resetBest: '내 기록 지우기', resetTitle: '내 기록을 지울까요?', resetText: '이 기기에 저장된 기록만 지웁니다. 온라인 랭킹은 그대로입니다. 되돌릴 수 없습니다.', resetYes: '지우기', soundOn: '소리 켜기', soundOff: '소리 끄기',
+      best: found => `최고 별 ${found}개`, noBest: '기록 없음', name: '이름', player: '조종사', ranking: '랭킹 보기', adsTitle: '플레이와 광고 숫자', adsPlays: '플레이한 판', adsBrand: '브랜드', adsToday: '오늘', adsWeek: '7일', adsAll: '전체', adsNote: (today, all) => `광고판을 지난 횟수: 오늘 ${today}번, 지금까지 ${all}번 (한국 날짜)`, adsLoading: '불러오는 중…', adsFailed: '숫자를 불러오지 못했습니다. 인터넷을 확인하고 다시 열어 주세요.', online: '전체 랭킹', weekly: '이번 주 랭킹', thisWeek: '이번 주', champion: (name, found) => `👑 지난주 1등: ${name} ★ ${found}`, crown: '지난주 1등', crownHint: '👑 이번 주 1등은 다음 주에 왕관!', allTime: '전체', noRanks: '이번 주 첫 기록의 주인공이 되어 보세요! 월요일마다 새로 시작합니다.', onDevice: '이 기기의 랭킹', nameHint: '모두에게 보입니다', others: n => `함께 나는 사람 ${n}명`, bots: n => `AI 비행사 ${n}명`, late: '한발 늦었어요!', place: (n, last) => n > last ? `${last}위 밖` : `${n}위`, close: '닫기', resetBest: '내 기록 지우기', resetTitle: '내 기록을 지울까요?', resetText: '이 기기에 저장된 기록만 지웁니다. 온라인 랭킹은 그대로입니다. 되돌릴 수 없습니다.', resetYes: '지우기', soundOn: '소리 켜기', soundOff: '소리 끄기',
       outside: '섬 쪽으로 돌아가는 중', paused: '잠시 멈춤. 톱니바퀴나 Esc를 누르면 이어집니다', pausedTouch: '잠시 멈춤. 톱니바퀴를 누르면 이어집니다',
     },
     en: {
@@ -512,7 +518,7 @@
       count: found => `${found} star${found === 1 ? '' : 's'}`,
       more: (kind, n, what) => `${n < 6 ? 'Only ' : ''}${n} more ${{ stars: 'star', downs: 'plane', stamps: 'stamp' }[kind]}${n === 1 ? '' : 's'}${kind === 'downs' ? ' shot down' : ''} for ${what}!`, nextPlace: n => `place ${n}`, myBest: 'your best',
       result: (found, place) => `You collected ${found} star${found === 1 ? '' : 's'}.${place ? ` That is number ${place} in the ranking.` : ''}`,
-      best: found => `Best: ${found} star${found === 1 ? '' : 's'}`, noBest: 'No record yet', name: 'Name', player: 'Pilot', ranking: 'Ranking', adsTitle: 'Plays and billboard passes', adsPlays: 'Rounds played', adsBrand: 'Brand', adsToday: 'Today', adsWeek: '7 days', adsAll: 'All', adsNote: (today, all) => `Billboard passes: ${today} today, ${all} so far (Korean dates)`, adsLoading: 'Loading…', adsFailed: 'Could not load the numbers. Check the connection and open this again.', online: 'All time', weekly: 'This week', thisWeek: 'Week', allTime: 'All', noRanks: 'Be the first this week! It starts anew every Monday.', onDevice: 'Ranking on this device', nameHint: 'Everyone can see it', others: n => `${n} other pilot${n > 1 ? 's' : ''} here`, bots: n => `${n} AI pilot${n > 1 ? 's' : ''} here`, late: 'Someone was faster!', place: (n, last) => n > last ? `No. ${last}+` : `No. ${n}`, close: 'Close', resetBest: 'Clear mine', resetTitle: 'Clear your rounds?', resetText: 'Clears the rounds saved on this device. The online ranking stays. This cannot be undone.', resetYes: 'Delete', soundOn: 'Turn sound on', soundOff: 'Turn sound off',
+      best: found => `Best: ${found} star${found === 1 ? '' : 's'}`, noBest: 'No record yet', name: 'Name', player: 'Pilot', ranking: 'Ranking', adsTitle: 'Plays and billboard passes', adsPlays: 'Rounds played', adsBrand: 'Brand', adsToday: 'Today', adsWeek: '7 days', adsAll: 'All', adsNote: (today, all) => `Billboard passes: ${today} today, ${all} so far (Korean dates)`, adsLoading: 'Loading…', adsFailed: 'Could not load the numbers. Check the connection and open this again.', online: 'All time', weekly: 'This week', thisWeek: 'Week', champion: (name, found) => `👑 Last week: ${name} ★ ${found}`, crown: 'Best of last week', crownHint: '👑 Win this week, wear the crown!', allTime: 'All', noRanks: 'Be the first this week! It starts anew every Monday.', onDevice: 'Ranking on this device', nameHint: 'Everyone can see it', others: n => `${n} other pilot${n > 1 ? 's' : ''} here`, bots: n => `${n} AI pilot${n > 1 ? 's' : ''} here`, late: 'Someone was faster!', place: (n, last) => n > last ? `No. ${last}+` : `No. ${n}`, close: 'Close', resetBest: 'Clear mine', resetTitle: 'Clear your rounds?', resetText: 'Clears the rounds saved on this device. The online ranking stays. This cannot be undone.', resetYes: 'Delete', soundOn: 'Turn sound on', soundOff: 'Turn sound off',
       outside: 'Turning back to the islands', paused: 'Paused. Press the gear or Esc to continue', pausedTouch: 'Paused. Tap the gear to continue',
     },
   };
@@ -1999,7 +2005,7 @@ function hearRow(id, row, live) {
   if (awake) flyer.body.visible = flyer.tag.visible = true;
   if (changed) {
     Object.assign(flyer, { name: name.slice(0, 10), flag, score, found: Math.floor(score / 1000), kills: score % 1000 });
-    flyer.tag.write(`${flyer.name}  ★ ${flyer.found}`);
+    writeFlyer(flyer);
   }
   if (changed || appears) showCount();
 }
@@ -2013,6 +2019,7 @@ function dropFlyer(id) {
   flyer.tag.material.dispose();
   showCount();
 }
+const writeFlyer = flyer => flyer.tag.write(`${crowned(flyer.name) ? '👑 ' : ''}${flyer.name}  ★ ${flyer.found}`);
 function makeTag() { // a name that keeps its size at any distance and shows through hills, so that players find each other
   const c = document.createElement('canvas');
   c.width = 512; c.height = 64;
@@ -2269,11 +2276,17 @@ const FLAG = (() => {
 function nameCell({ name, flag, tag }) { // the flag, or a robot for an AI pilot, in front of the name
   const cell = document.createElement('span'), picture = document.createElement('span');
   picture.className = 'flag';
-  if (tag && !flag) picture.textContent = bots.some(bot => bot.tag === tag) ? '🤖' : '';
+  const robot = tag && bots.some(bot => bot.tag === tag);
+  if (tag && !flag) picture.textContent = robot ? '🤖' : '';
   if (/^[A-Z]{2}$/.test(flag)) { // anyone could have written this
     picture.textContent = String.fromCodePoint(...[...flag].map(letter => letter.charCodeAt() + 127397));
     picture.role = 'img';
     try { picture.ariaLabel = picture.title = new Intl.DisplayNames(lang, { type: 'region' }).of(flag); } catch {}
+  }
+  if (crowned(name) && !robot) { // in the place of the flag, so that the name keeps its room
+    picture.textContent = '👑';
+    picture.role = 'img';
+    picture.ariaLabel = picture.title = TEXT[lang].crown;
   }
   const text = document.createElement('span');
   text.className = 'name';
@@ -2336,6 +2349,8 @@ function saveRanks() {
   showResult();
 }
 // Firebase names its rows by the time they arrive: eight letters of milliseconds, in the order of the alphabet. So the rows of this week need no date of their own.
+let champion = null, crownWeek = ''; // the best of last week, and the week for which that was looked up
+const crowned = name => name === champion?.name && !name.includes('*') && !['ko', 'en'].some(l => name === TEXT[l].player); // many share a hidden name, or none
 function weekStart(now) { // Monday, 0:00 in Korea, as the start of such a name
   const day = Math.floor((now + 324e5) / 864e5), LETTERS = '-0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz';
   let time = (day - (day + 3) % 7) * 864e5 - 324e5, name = ''; // day 0, 1 January 1970, was a Thursday
@@ -2349,18 +2364,25 @@ async function syncRanks(round) { // sends the round, if any, then fetches the r
     const got = await fetch(`${url}?${query}`);
     return got.ok ? bestEach(Object.entries(await got.json() ?? {}).map(([key, { name, score, flag, plane }]) => ({ key, name, score, flag, plane, found: Math.floor(score / 1000), kills: score % 1000 })).sort((a, b) => b.score - a.score || (a.key < b.key ? -1 : 1))).map(row => ({ ...row, name: clean(row.name) })) : null;
   };
-  let next = null, nextAll = null;
+  let next = null, nextAll = null, last = null;
+  const week = weekStart(Date.now());
   try {
     const send = more => fetch(url, { method: 'POST', body: JSON.stringify({ name: round.name, score: round.found * 1000 + round.kills, ...more }) }); // one number, as the database sorts by one only
     if (round) for (const more of [{ flag: FLAG, plane: round.plane }, { flag: FLAG }, {}]) if ((await send(more)).ok) break; // a database whose rules do not know planes or flags yet
-    [next, nextAll] = await Promise.all([
-      get(`orderBy=%22$key%22&startAt=%22${weekStart(Date.now())}%22&limitToLast=${WEEK_ROUNDS}`),
+    [next, nextAll, last] = await Promise.all([
+      get(`orderBy=%22$key%22&startAt=%22${week}%22&limitToLast=${WEEK_ROUNDS}`),
       $('ranks').open ? get(`orderBy=%22score%22&limitToLast=${ROUNDS}`) : boardAll, // only the window shows it
+      crownWeek === week ? null : get(`orderBy=%22$key%22&startAt=%22${weekStart(Date.now() - 7 * 864e5)}%22&endAt=%22${week}%22&limitToLast=${WEEK_ROUNDS}`), // once: it does not change any more
     ]);
   } catch {} // offline, or blocked where the game is hosted: the ranking of this device shows instead
   if (turn !== syncs) return; // a newer round by now
   board = next;
   boardAll = nextAll;
+  if (last) {
+    [champion = null] = last;
+    crownWeek = week;
+    for (const flyer of flyers.values()) writeFlyer(flyer);
+  }
   showCount();
   showResult();
 }
@@ -2458,7 +2480,7 @@ function wholeRows() { // the ranking window ends after a row, not in the middle
 }
 function fitRanks() {
   wholeRows();
-  fitNames($('allRanks')); fitNames($('topRanks'));
+  fitNames($('allRanks')); fitNames($('topRanks')); fitNames($('champion'));
   onPixels();
 }
 function onPixels() { // the middle of the screen can be half a pixel off, which blurs edges: windows move to a whole one
@@ -2617,6 +2639,9 @@ function showResult() {
   const shown = weekly ? board : boardAll, listed = shown ?? ranks;
   $('ranksTitle').textContent = TEXT[lang][!shown ? 'onDevice' : weekly ? 'weekly' : 'online'];
   $('spans').hidden = !board && !boardAll; // out of reach: this device keeps one ranking
+  $('champion').hidden = $('spans').hidden;
+  $('champion').firstChild.textContent = champion ? TEXT[lang].champion(champion.name, champion.found) : TEXT[lang].crownHint;
+  fitNames($('champion'));
   $('noRanks').hidden = !shown || shown.length > 0;
   $('noRanks').textContent = TEXT[lang].noRanks;
   $('name').placeholder = SERVER && TEXT[lang].nameHint;
@@ -3261,6 +3286,14 @@ function selfTest() {
     $('name').value = '시발';
     check(myName() === '**', 'a rude name is never sent');
     $('name').value = typed;
+  }
+  {
+    const kept = champion, first = name => nameCell({ name, flag: 'KR' }).firstChild.textContent;
+    champion = { name: 'a', found: 9 };
+    check(first('a') === '👑' && first('b') === '🇰🇷' && nameCell({ name: 'a', tag: bots[0].tag }).firstChild.textContent === '🤖', 'the crown for the best of last week only');
+    champion = { name: TEXT.ko.player, found: 9 };
+    check(first(TEXT.ko.player) === '🇰🇷', 'no crown for a name that many share');
+    champion = kept;
   }
   check(nameCell({ name: 'a', flag: 'KR' }).textContent === '🇰🇷a' && ['<b>', 'kr', 5, undefined].every(flag => nameCell({ name: 'a', flag }).textContent === 'a'), 'a flag in front of the name, and nothing for a broken one');
   check(/^[A-Z]{2}$/.test(FLAG) && $('crew').querySelector('.me .flag')?.textContent !== '', 'your own flag is known');
