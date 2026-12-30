@@ -1124,12 +1124,24 @@ const starGeo = (() => {
   return new THREE.ExtrudeGeometry(s, { depth: 1, bevelSize: .4, bevelThickness: .5, bevelSegments: 1 }).center();
 })();
 const starMat = flat('#ffd95e', { emissive: '#ffb52e', emissiveIntensity: .9 });
-const stars = Array.from({ length: TOTAL }, () => {
+const makeStar = () => {
   const star = new THREE.Group();
   star.add(new THREE.Mesh(starGeo, starMat), glowSprite('#ffcf66', 26));
   scene.add(star);
   return star;
-});
+};
+const stars = Array.from({ length: TOTAL }, makeStar);
+// A plane you shoot down leaves a star where it was, for you alone and only for a while.
+const DROP = 10, drops = Array.from({ length: 4 }, makeStar); // seconds; more than you can win at once
+function dropStar({ x, y, z }) {
+  const star = drops.reduce((a, b) => a.until <= b.until ? a : b), k = Math.min(1, (EDGE - 20) / Math.hypot(x, z)); // the oldest one; never outside, where the plane turns back
+  x *= k; z *= k;
+  star.position.set(x, clamp(y, groundAt(x, z) + 9, CEILING), z);
+  star.visible = true;
+  star.until = state.time + DROP;
+}
+const clearDrops = () => drops.forEach(star => Object.assign(star, { visible: false, until: 0 }));
+clearDrops();
 
 // Sparks for a found star. They travel with the plane, which would otherwise be past them at once.
 const sparks = (() => {
@@ -1559,9 +1571,11 @@ function hitFoe(foe) {
 function shotOneDown(at) {
   state.kills++;
   showCount();
-  Object.assign(state, { fuel: 1, spent: false, ammo: Math.min(AMMO, state.ammo + 10) }); // the reward
+  const healed = state.health < HEALTH;
+  Object.assign(state, { fuel: 1, spent: false, ammo: Math.min(AMMO, state.ammo + 10), health: Math.min(HEALTH, state.health + 1) }); // the reward, and a star to fetch
+  dropStar(at);
   tone(200, 0, .6, 40, .6);
-  celebrate(TEXT[lang].downed(plane.brand), { color: '#ffab5e', small: true, at });
+  celebrate(TEXT[lang].downed(plane.brand) + (healed ? ' ♥ +1' : ''), { color: '#ffab5e', small: true, at });
   towardsGoal('downs');
   if (plane.brand) for (let i = 0; i < 9; i++) shoot(at, new THREE.Vector3().randomDirection(), 45, false, true, plane.brand); // the products burst out of it
 }
@@ -2015,6 +2029,7 @@ function reset() {
   toRunway();
   resetFight();
   hideStars();
+  clearDrops();
   placeRings();
   showCount();
   sparkAge = 1;
@@ -2353,6 +2368,15 @@ function update(dt, input) {
     if (playing && star.position.distanceTo(pos) < PICKUP) {
       touchStar(star);
     }
+  }
+  if (playing) for (const star of drops) {
+    const left = star.until - state.time;
+    star.visible = left > 3 || left > 0 && left % .4 > .15; // blinks before it goes
+    star.rotation.y += dt * 3;
+    if (left <= 0 || star.position.distanceTo(pos) >= PICKUP) continue;
+    star.until = 0;
+    star.visible = false;
+    collect(star, null);
   }
   for (const ring of rings) {
     if (!ring.visible) {
@@ -2885,6 +2909,23 @@ function selfTest() {
   play();
   check(['ko', 'en'].every(l => /18.*3.*5/.test(TEXT[l].brag(18, 3, 5)) && !/0/.test(TEXT[l].brag(18, 0, 0))), 'the words for a friend tell stars, planes and place, but no zeros');
   check(langFor('Asia/Seoul', 'en-US') === 'ko' && langFor('America/New_York', 'ko-KR') === 'ko' && langFor('Asia/Tokyo', 'ja-JP') === 'en' && langFor(undefined, undefined) === 'en', 'Korean in Korea and for those who read it, English elsewhere');
+  play();
+  state.health = 2;
+  shotOneDown({ clone: () => new THREE.Vector3(), x: 900, y: 0, z: 0 });
+  const won = drops.find(star => star.visible);
+  check(state.health === 3 && $('pop').textContent.endsWith('♥ +1') && drops.filter(star => star.visible).length === 1 && Math.hypot(won.position.x, won.position.z) < EDGE && won.position.y > groundAt(won.position.x, won.position.z) + 5, 'a plane shot down gives a heart and a star within reach');
+  plane.position.copy(won.position);
+  update(.001, steer);
+  update(.001, steer);
+  check(state.found === 1 && !won.visible, 'the star of a plane shot down counts once');
+  state.health = HEALTH;
+  shotOneDown(new THREE.Vector3(0, 200, 0));
+  check(state.health === HEALTH && !$('pop').textContent.includes('♥') && drops.some(star => star.visible), 'never more hearts than there are');
+  plane.position.set(400, 200, 400);
+  state.time += DROP;
+  update(.001, steer);
+  check(state.found === 1 && !drops.some(star => star.visible), 'a star left behind goes away');
+  play();
   const stopped = (type, button) => !$('count').dispatchEvent(new MouseEvent(type, { button, bubbles: true, cancelable: true }));
   check([renderer.domElement, $('start'), $('name')].map(at => at.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }))).join() === 'false,false,true', 'no browser menu except on the name');
   check(['mousedown', 'mouseup', 'auxclick'].every(type => [1, 3, 4].every(button => stopped(type, button))) && !stopped('mousedown', 0) && !aim.fire && !aim.down, 'the other mouse buttons do nothing in flight');
