@@ -29,24 +29,26 @@
     font: 18px/1.5 Bahnschrift, "DIN Alternate", "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif; }
   /* Korean sits 3px high in lines measured by a Latin font, so a Korean font leads wherever Korean is shown. */
   :lang(ko) body, #lang:lang(ko), #name, .ranks li :nth-child(2) { font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif; }
-  canvas { position: fixed; inset: 0; display: block; }
-  canvas { touch-action: none; }
-  [data-control=mouse] canvas { cursor: crosshair; }
+  body > canvas { position: fixed; inset: 0; display: block; }
+  body > canvas { touch-action: none; } /* the game's own; pictures in windows must let a finger scroll */
+  [data-control=mouse] > canvas { cursor: crosshair; }
   [hidden] { display: none !important; }
 
   .hud { pointer-events: none; position: fixed; background: rgb(18 24 58 / .72); border-radius: 12px; padding: 10px 16px; font-variant-numeric: tabular-nums; }
   #tally { top: 20px; left: 20px; width: 200px; }
-  #score { display: flex; justify-content: space-between; align-items: center; white-space: nowrap; }
+  #score { display: flex; justify-content: space-between; align-items: center; height: 28px; white-space: nowrap; } /* the tally is as tall as the clock and the buttons beside it */
   #goal { font-size: 14px; }
-  #todayRow { padding: 6px 12px; border-radius: 8px; background: rgb(255 217 94 / .16); font-size: 16px; }
+  #todayRow { padding: 6px 16px; border-radius: 12px; background: rgb(255 217 94 / .16); font-size: 16px; }
   #todayRow b { color: var(--star); }
   @media (max-width: 500px), (max-height: 500px) { #todayRow b { display: block; } }
   @media (min-height: 501px) and (max-height: 700px) { body:not([data-control=touch]) #intro { display: none; } }
   #today.done { color: #7df0b0; }
+  #place:empty { display: none; }
   #place { font-size: 14px; font-weight: 600; color: var(--star); }
   #others { margin-top: 6px; font-size: 14px; font-weight: 600; color: #8fdcff; }
   #others:empty { display: none; }
   #crew { list-style: none; margin: 2px -8px 0; padding: 0; font-size: 14px; line-height: 20px; }
+  #crew:empty { display: none; }
   #crew li { display: grid; grid-template-columns: 1fr 2.6em 2.9em; gap: 6px; padding: 0 8px; border-radius: 6px; white-space: nowrap; }
   #crew li > :first-child { overflow: hidden; text-overflow: ellipsis; }
   #crew .me { background: rgb(255 217 94 / .22); color: var(--star); font-weight: 600; }
@@ -61,19 +63,40 @@
   #full[aria-pressed=false] .close, #full[aria-pressed=true] .open { display: none; }
   @media (min-width: 501px) { #bar:has(#full:not([hidden])) ~ #hud #clock { right: 136px; } } /* left of both buttons */
   @media (max-width: 500px) { #full { display: none; } }
+  #invite { margin-top: 10px; }
+  @media (max-height: 500px) { #leaving { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } #leaving button { padding: 0 6px; } } /* a phone on its side */
   #quit { margin-top: 10px; }
+  #ready { margin-bottom: 10px; }
+  #hangarOpen { position: relative; }
+  #hangarOpen.new::after { content: ''; position: absolute; right: 5px; top: 5px; width: 9px; height: 9px; border-radius: 50%; background: #ff6b57; }
+  #newPlane { width: 100%; margin-bottom: 10px; }
+  #hangar { width: min(720px, calc(100vw - 40px)); }
+  #hangar p { margin: 0 0 16px; font-size: 15px; line-height: 22px; }
+  #models { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; margin: 0 0 16px; scrollbar-width: none; } /* cards line up with the title and the button; the next row, cut off, shows that there is more */
+  @media (max-height: 500px) { #hangar p { display: none; } }
+  @media (min-width: 600px) { #models { grid-template-columns: repeat(4, 1fr); } }
+  #models button { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; height: auto; white-space: normal; word-break: keep-all; padding: 6px 6px 10px; font-size: 16px; line-height: 22px; --top: #4a548f; --low: #38417a; --edge: #20275a; color: var(--cream); }
+  #models canvas { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; margin-bottom: 6px; border-radius: 8px; }
+  #models small { min-height: 38px; line-height: 19px; /* two lines, so that all cards are as tall */ display: block; font-size: 14px; font-weight: 400; }
+  #models [aria-pressed=true] { outline: 3px solid var(--star); outline-offset: -3px; }
+  #models button:focus-visible { outline: 3px solid var(--cream); outline-offset: -3px; } /* inside, as the list would cut it off */
+  #models [aria-pressed=true] small { color: var(--star); }
+  #models button:disabled { opacity: 1; --top: #262e5c; --low: #262e5c; --edge: #1b2148; }
+  #models :disabled canvas { filter: brightness(.35); }
+  #hangarClose { width: 100%; flex: none; }
   #extras { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
   #extras button { width: 100%; }
   #extras svg { width: 24px; margin: auto; }
-  dialog { width: min(380px, calc(100vw - 40px)); padding: 24px; border: 0; border-radius: 12px; background: var(--ink); color: var(--cream); }
+  dialog { width: min(380px, calc(100vw - 40px)); max-width: none; /* browsers take off two pixels more */ padding: 24px; border: 0; border-radius: 12px; background: var(--ink); color: var(--cream); }
   dialog::backdrop { background: rgb(18 24 58 / .6); }
-  dialog h2 { margin: 0 0 8px; font-size: 24px; line-height: 1.3; }
+  body:has(> dialog[open]) > :not(dialog, canvas) { visibility: hidden; } /* nothing peeks out from behind a window */
+  dialog h2 { margin: 0 0 8px; font-size: 24px; line-height: 32px; }
   .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; } /* always equal; stacked when two do not fit */
   .pair button { padding: 0 8px; }
   #share { width: 100%; margin-bottom: 10px; }
-  #hint { bottom: 20px; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 40px); text-align: center; text-wrap: balance; }
+  #hint { bottom: 20px; left: 0; right: 0; margin-inline: auto; width: max-content; max-width: calc(100vw - 40px); text-align: center; text-wrap: balance; }
   #hint:empty { display: none; }
-  #warn { bottom: 84px; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 40px); font-weight: 600; background: rgb(190 32 32 / .88); }
+  #warn { bottom: 84px; left: 0; right: 0; margin-inline: auto; width: max-content; max-width: calc(100vw - 40px); font-weight: 600; background: rgb(190 32 32 / .88); }
   #hurt.warn { opacity: .3; animation: alarm .5s ease-in-out infinite alternate; }
   #settings:not([hidden]) ~ #hud :is(#warn, #hurt, #threat, #way, #gauges) { display: none; }
   #threat, #way { position: fixed; left: -18px; top: -18px; width: 36px; height: 36px; pointer-events: none; fill: #ff4a3d; stroke: var(--cream); stroke-width: 2; stroke-linejoin: round; }
@@ -105,9 +128,12 @@
   #boost, #fire { font-size: 16px; line-height: 1.2; -webkit-tap-highlight-color: transparent; } /* phones paint a square over a pressed button */
   #boost.spent, #fire.spent { opacity: .4; }
 
-  .panel { --gap: clamp(20px, 5vh, 60px); position: fixed; --side: clamp(20px, 7vw, 110px); left: var(--side); bottom: var(--gap); width: min(430px, calc(100vw - 2 * var(--side)));
+  .panel { --gap: clamp(20px, 5vh, 60px); position: fixed; --side: 20px; left: var(--side); bottom: var(--gap); width: min(430px, calc(100vw - 2 * var(--side)));
     max-height: calc(var(--screen) - 20px - var(--gap)); overflow: auto; background: rgb(18 24 58 / .88); border-radius: 12px; padding: 24px 32px; scrollbar-width: thin; scrollbar-color: rgb(255 243 226 / .4) transparent; outline: none; }
-  h1 { font-size: clamp(34px, 6vw, 46px); line-height: 1.15; margin: 0 0 14px; font-weight: 600; text-wrap: balance; }
+  @media (min-width: 768px) { .panel { --side: 60px; } }
+  @media (min-width: 1200px) { .panel { --side: 90px; } }
+  /* Line heights are whole pixels: a panel stands on its lower edge, so half a pixel in one line would blur or shift all above it. */
+  h1 { font-size: 46px; line-height: 54px; margin: 0 0 16px; font-weight: 600; text-wrap: balance; }
   p { margin: 0 0 16px; text-wrap: balance; }
   label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
   input { width: 18px; height: 18px; margin: 0; accent-color: var(--star); }
@@ -120,15 +146,17 @@
   .options input[type=range] { flex: 1; min-width: 0; }
   .options output { width: 3em; text-align: right; font-variant-numeric: tabular-nums; }
   .options.hud { --label: 5.4em; z-index: 1; width: 300px; max-height: calc(var(--screen) - 98px); overflow: auto; pointer-events: auto; top: 78px; right: 20px; margin: 0; padding: 16px; }
-  :lang(en) .options.hud { --label: 7.6em; }
+  :lang(en) .options.hud { --label: 137px; }
   [data-control=touch] .options input { height: 34px; } /* easier to hit with a finger */
   body:not([data-control=touch]) :is(#boost, #fire) { display: none; }
   dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; margin: 0 0 16px; }
+  [data-control=touch] dl { grid-template-columns: 1fr 1fr; column-gap: 10px; } /* the columns of the buttons above */
+  @media (max-width: 359px) { dl { font-size: 16px; } #startPanel > :is(h1, p, dl) { margin-bottom: 12px; } }
   dt { color: var(--star); }
   dd { margin: 0; }
   /* A soft, thick key: lit from above, with a darker lower edge. Yellow is for the main step, navy for the rest. */
   button { --top: #ffeb9c; --low: #ffd04f; --edge: #cf9226; font: inherit; font-size: 18px; font-weight: 600; color: var(--ink); background: linear-gradient(var(--top), var(--low)) border-box; border: 0 solid var(--edge); border-bottom-width: 4px; border-radius: 12px; height: 48px; padding: 0 16px; white-space: nowrap; cursor: pointer; }
-  #start, #quit { width: 100%; }
+  #start, #quit, #invite { width: 100%; }
   button:hover { --top: #fff3c2; --low: #ffdb70; }
   :is(.quiet, #askNo, #home, #resetRanks, #sound, #lang, #quit) { --top: #4a548f; --low: #38417a; --edge: #20275a; color: var(--cream); }
   :is(.quiet, #askNo, #home, #resetRanks, #sound, #lang, #quit):hover { --top: #5963a3; --low: #444e8c; }
@@ -140,30 +168,39 @@
   @media (prefers-reduced-motion: reduce) { button { transition: none; } button:active:not(:disabled), #boost.down, #fire.down { transform: none; } }
   button:focus-visible { outline: 3px solid var(--cream); outline-offset: 3px; }
   .best { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 16px; }
-  #best { display: grid; place-content: center; border-radius: 12px; background: rgb(255 243 226 / .12); }
+  #best { padding-bottom: 4px; /* the words level with those of the button beside it, which has a lower edge */ display: grid; place-content: center; border-radius: 12px; background: rgb(255 243 226 / .12); }
+  #told { margin: 0 0 16px; }
+  #told p { margin: 0; }
+  #next { padding-top: 8px; font-weight: 600; color: var(--star); }
+  #next:empty { display: none; }
   #board { margin: 0 0 4px; font-size: 16px; color: var(--star); }
-  #adsScroll { margin-bottom: 16px; padding-right: 6px; }
+  #adsScroll { margin: 0 -10px 16px 0; padding-right: 10px; }
   #adsNote { margin: 0 0 12px; }
   #ads table { width: 100%; font-size: 16px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
   #ads th { position: sticky; top: 0; background: var(--ink); }
   #ads :is(th, td) { padding: 4px; text-align: right; white-space: nowrap; }
+  #ads :is(th, td):last-child { padding-right: 0; }
   #ads :is(th, td):first-child { padding-left: 0; text-align: left; }
   #ads .plays td { border-bottom: 1px solid rgb(255 255 255 / .35); color: var(--star); font-weight: 700; }
   #adsClose { flex: none; }
-  #ranksTop { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; margin: 0 0 12px; }
+  #ranksTop { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; margin: 0 0 16px; }
   #ranksTop h2 { margin: 0; }
   #spans { flex: 0 0 170px; display: flex; gap: 8px; }
   @media (max-width: 480px) { #spans { flex-basis: 100%; } } /* always under the title, so that they stay in place when it changes */
   #spans button { flex: 1 1 0; height: 38px; padding: 0 8px; font-size: 16px; }
   #spans [aria-pressed=false] { --top: #4a548f; --low: #38417a; --edge: #20275a; color: var(--cream); }
-  .ranks { list-style: none; margin: 0 0 16px; padding: 0; font-variant-numeric: tabular-nums; }
-  .ranks li { display: grid; grid-template-columns: 1.8em 1fr 3em 2.9em; gap: 6px; padding: 3px 8px; border-radius: 6px; }
-  .ranks li > :nth-child(2) { display: flex; align-items: baseline; min-width: 0; overflow-wrap: anywhere; } /* a long name takes a second line rather than being cut off */
+  .ranks { list-style: none; margin: 0 0 16px; border-radius: 12px; background: rgb(255 243 226 / .07); overflow: hidden; /* one box, as wide as the buttons */ padding: 0; font-variant-numeric: tabular-nums; }
+  .ranks li { display: grid; grid-template-columns: 1.8em 1fr 3em 2.9em; gap: 6px; align-items: center; padding: 3px 8px; }
+  .ranks li > :nth-child(2) { display: flex; align-items: center; min-width: 0; overflow-wrap: anywhere; } /* a long name takes a second line rather than being cut off */
   .ranks .flag { flex: none; }
+  #allRanks img { flex: none; width: 36px; height: 24px; margin-right: 6px; border-radius: 4px; object-fit: cover; }
+  #ranks { width: min(470px, calc(100vw - 40px)); }
+  @media (max-width: 480px) { #ranks { padding: 16px; } #allRanks li { grid-template-columns: 1.8em 1fr 3.1em 2.7em; column-gap: 4px; } #allRanks img { width: 30px; height: 20px; margin-right: 4px; } } /* room for the names */
   .ranks li > :nth-child(n+3) { white-space: nowrap; }
-  .ranks li :nth-child(4) { text-align: right; opacity: .8; }
-  :is(#ranks, #ads)[open] { display: flex; flex-direction: column; box-sizing: border-box; max-height: calc(var(--screen) - 40px); } /* the title and buttons stay, the list scrolls */
-  #allRanks, #adsScroll { min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / .35) transparent; }
+  .ranks li > :nth-child(4) { opacity: .8; }
+  :is(#ranks, #ads, #hangar)[open] { display: flex; flex-direction: column; box-sizing: border-box; max-height: calc(var(--screen) - 40px); } /* the title and buttons stay, the list scrolls */
+  #allRanks, #adsScroll, #models { min-height: 0; overflow-y: auto; }
+  #allRanks, #adsScroll { scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / .35) transparent; }
   .ranks .me { background: rgb(255 217 94 / .22); }
   #clock.low { color: #ff9d86; }
   /* One box with its label inside, as tall and wide as the buttons. */
@@ -176,16 +213,28 @@
   [data-control=touch] #startPanel .options { display: none; }
   #start { position: sticky; bottom: -24px; }
   #settings:not([hidden]) ~ #hud :is(#boost, #fire) { display: none; }
+  #settings:not([hidden]) ~ :is(.panel, #globe) { visibility: hidden; } /* nothing peeks out from behind them */
   /* Start screen: phones get the gear, others have the settings in the panel. */
-  [data-mode=start]:not([data-control=touch]) :is(#gear, #settings), body:not([data-mode=play]) #quit { display: none; }
-  body:not([data-mode=play]) #settings { background: var(--ink); box-shadow: 0 0 0 1px rgb(255 243 226 / .5); }
+  [data-mode=start]:not([data-control=touch]) :is(#gear, #settings), body:not([data-mode=play]) :is(#quit, #invite) { display: none; }
+  body:not([data-mode=play]) #settings { background: var(--ink); }
   @media (max-width: 500px) {
     #tally { width: min(200px, calc(100vw - 166px)); padding: 10px 12px; } /* up to the clock */
     .panel { --side: 20px; --gap: 20px; max-height: calc(var(--screen) - 98px); padding: 20px; }
     #start { bottom: -20px; }
     dialog { padding: 20px; }
-    h1 { font-size: 30px; }
+    h1 { font-size: 30px; line-height: 36px; }
     .ranks { font-size: 16px; }
+  }
+  @media (max-width: 500px) and (max-height: 700px) { /* a short phone: the buttons stay in view */
+    #topRanks li:nth-child(n+3):not(.me) { display: none; }
+    #winPanel button { height: 40px; }
+  }
+  @media (max-width: 500px) and (max-height: 610px) {
+    #topRanks li:not(.me) { display: none; }
+    #told { font-size: 16px; }
+    #winPanel > * { margin-bottom: 10px; }
+    #winPanel #board { margin-bottom: 4px; }
+    #winPanel > :last-child { margin-bottom: 0; }
   }
   @media (max-width: 359px) {
     .pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -198,10 +247,12 @@
     #crew { font-size: 13px; line-height: 17px; }
     #settings:not([hidden]) ~ #hud :is(#others, #crew) { display: none; }
     .options.hud { left: 20px; width: auto; }
+    #settings:not([hidden]) ~ #hud #hint { left: 20px; right: 20px; width: auto; } /* as wide as the settings above it */
     [data-mode=play] .options.hud { top: 78px; max-height: calc(var(--screen) - 98px); }
   }
   @media (max-width: 500px), (max-height: 500px) { /* a phone: little room, so everything covers as little of the sky as it can */
     [data-mode=play] #tally { width: min(176px, calc(100vw - 166px)); padding: 6px 8px; font-size: 15px; background: rgb(18 24 58 / .35); }
+    #tally:has(#crew:empty) #score { height: 36px; } /* alone it is as tall as the clock */
     #others { display: none; }
     #crew { margin-top: 2px; font-size: 12px; line-height: 16px; }
     #crew li { padding: 0 4px; gap: 4px; }
@@ -217,10 +268,12 @@
   }
   @media (min-height: 501px) and (max-height: 760px) { /* a laptop: the settings are in the panel, and it still fits without scrolling */
     body:not([data-control=touch]) #startPanel { --gap: 20px; padding-block: 16px; }
-    body:not([data-control=touch]) #startPanel > :is(p, .options, dl) { margin-bottom: 10px; }
+    body:not([data-control=touch]) #startPanel > :is(h1, p, .options, dl) { margin-bottom: 10px; }
     body:not([data-control=touch]) #startPanel :is(#nameRow, button) { height: 40px; }
     body:not([data-control=touch]) #startPanel #extras button { padding-block: 0; }
     body:not([data-control=touch]) #start { bottom: -16px; }
+    #winPanel { --gap: 20px; padding-block: 16px; }
+    #topRanks { font-size: 16px; }
   }
   @media (max-height: 500px) and (min-width: 501px) { /* a phone held sideways, not an upright one whose keyboard is open: one row of buttons on top, boost under the right thumb */
     #boost { bottom: 24px; }
@@ -228,16 +281,20 @@
     #fire { bottom: 124px; }
     #pop { font-size: 48px; }
     #pop.small { font-size: 34px; }
-    #settings:not([hidden]) ~ #hud #hint { left: 20px; transform: none; max-width: calc(100vw - 350px); }
-    h1 { font-size: 30px; margin-bottom: 8px; }
+    #settings:not([hidden]) ~ #hud #hint { left: 20px; right: auto; max-width: calc(100vw - 350px); }
+    h1 { font-size: 30px; line-height: 36px; margin-bottom: 8px; }
     #winPanel { --gap: 20px; left: 20px; width: calc(100vw - 40px); max-height: calc(var(--screen) - 98px); padding: 16px 24px;
       display: grid; grid-template: auto 1fr auto auto / repeat(2, minmax(0, 1fr)); column-gap: 32px; }
     #winPanel > * { grid-column: 1; margin-block: 0; }
     #winPanel h1 { margin-bottom: 4px; }
+    #told { font-size: 16px; }
+    #next { padding-top: 0; }
     #board { margin-bottom: 4px; }
     #board { grid-area: 1 / 2; align-self: end; }
-    #topRanks { grid-area: 2 / 2 / span 3; }
-    #winPanel .pair { align-self: end; margin-top: 8px; }
+    #topRanks { grid-area: 2 / 2 / span 3; font-size: 16px; }
+    #winPanel :is(.pair, #share) { align-self: end; margin-top: 8px; }
+    #winPanel #newPlane { grid-area: 4 / 2; align-self: end; } /* beside the last buttons, as there is no height to spare */
+    #topRanks:has(+ #newPlane:not([hidden])) { grid-row-end: span 2; }
     [data-control=touch] #settings input { height: 28px; }
     [data-control=touch] #startPanel { --gap: 20px; left: 20px; width: calc(100vw - 40px); max-height: calc(var(--screen) - 98px); padding: 16px 24px;
       display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; align-items: center; }
@@ -254,30 +311,33 @@
     #winPanel .pair { grid-template-columns: 1fr 1fr; }
     #winPanel .pair button { padding: 0; font-size: 16px; }
     #winPanel { padding: 12px 16px; column-gap: 20px; }
-    h1 { font-size: 24px; }
+    h1 { font-size: 24px; line-height: 28px; }
     [data-control=touch] #startPanel { padding: 12px 16px; column-gap: 20px; }
     [data-control=touch] #start { bottom: -12px; }
     dl { column-gap: 12px; }
   }
   /* The globe: pins over the picture, and a card with the chosen place under it, or beside it on a phone held sideways. */
   #globe { outline: none; }
-  [data-mode=globe] canvas { cursor: grab; }
+  [data-mode=globe] > canvas { cursor: grab; }
   [data-mode=globe] canvas:active { cursor: grabbing; }
   .pin { position: fixed; left: 0; top: 0; width: 44px; height: 44px; padding: 0; border-radius: 50%; font-size: 22px; line-height: 1; transition: none; }
   .pin:active:not(:disabled) { transform: var(--at); }
   .pin:not([aria-pressed=true]) { --top: #4a548f; --low: #38417a; --edge: #20275a; }
   .pin[aria-pressed=true] { z-index: 1; box-shadow: 0 0 0 4px rgb(255 223 110 / .4); }
   .pin.stamped::after { content: '✓'; position: absolute; right: -5px; top: -5px; width: 20px; height: 20px; border: 2px solid var(--ink); border-radius: 50%; background: #5fd68a; color: var(--ink); font: 800 12px/16px system-ui, sans-serif; }
-  #pickPanel { position: fixed; z-index: 1; left: 50%; bottom: 20px; transform: translateX(-50%); width: min(430px, calc(100vw - 40px)); padding: 14px 20px 20px; border-radius: 12px; background: rgb(18 24 58 / .88); text-align: center; }
-  #pickPanel h2 { margin: 0 0 8px; font-size: 16px; font-weight: 600; color: var(--star); }
-  #picker { display: grid; grid-template-columns: 48px 1fr 48px; gap: 10px; align-items: center; margin-bottom: 8px; }
+  #pickPanel { position: fixed; z-index: 1; left: 0; right: 0; margin-inline: auto; bottom: 20px; width: min(430px, calc(100vw - 40px)); padding: 14px 20px 20px; border-radius: 12px; background: rgb(18 24 58 / .88); text-align: center; }
+  #pickPanel h2 { margin: 0 0 10px; font-size: 16px; font-weight: 600; color: var(--star); }
+  #picker { display: grid; grid-template-columns: 48px 1fr 48px; gap: 10px; align-items: center; margin-bottom: 10px; }
   #picker button { padding: 0; }
-  #placeName { margin: 0; line-height: 1.35; }
-  #stamp { margin: 0 0 12px; font-size: 15px; }
+  #placeName { margin: 0; line-height: 20px; }
+  #local { margin: 0; color: #d9c0ff; }
+  #stamp { margin: 0 0 10px; }
+  #local, #stamp { font-size: 15px; line-height: 22px; }
   #stamp.done { color: #7fe3a3; }
-  #placeName b { display: block; font-size: 22px; }
+  #placeName b { display: block; font-size: 22px; line-height: 30px; }
   #placeName span { font-size: 15px; opacity: .85; }
-  @media (max-height: 500px) and (min-width: 501px) { #pickPanel { left: auto; right: 20px; transform: none; width: min(340px, 48vw); padding: 14px 16px 16px; } }
+  @media (max-height: 500px) and (min-width: 501px) { #stamp { display: none; } #local { margin-bottom: 10px; } } /* no room for both; the pins show the stamps too */
+  @media (max-height: 500px) and (min-width: 501px) { #pickPanel { left: auto; right: 20px; width: min(340px, calc(100vw - 320px)); padding: 14px 16px 16px; } }
   button:disabled { opacity: .6; cursor: default; }
 </style>
 </head>
@@ -290,7 +350,7 @@
   <label><span data-t="musicVolume"></span><input type="range" class="volume" data-bus="music" min="0" max="100" step="10"><output></output></label>
   <label><span data-t="effectsVolume"></span><input type="range" class="volume" data-bus="effects" min="0" max="100" step="10"><output></output></label>
   <label><span data-t="engineVolume"></span><input type="range" class="volume" data-bus="engine" min="0" max="100" step="10"><output></output></label>
-  <button id="quit" data-t="quit"></button>
+  <div id="leaving"><button id="invite" class="quiet" data-t="invite"></button><button id="quit" data-t="quit"></button></div>
 </div>
 <div id="hud" hidden>
   <div id="tally" class="hud">
@@ -329,6 +389,13 @@
   <button id="adsClose" data-t="close" autofocus></button>
 </dialog>
 
+<dialog id="hangar" aria-labelledby="hangarTitle">
+  <h2 id="hangarTitle" data-t="hangarTitle"></h2>
+  <p data-t="hangarNote"></p>
+  <div id="models"></div>
+  <button id="hangarClose" data-t="close" autofocus></button>
+</dialog>
+
 <dialog id="ask" aria-labelledby="askTitle" aria-describedby="askText">
   <h2 id="askTitle" data-t="quitTitle"></h2>
   <p id="askText" data-t="quitText"></p>
@@ -365,16 +432,19 @@
   <div id="pickPanel">
     <h2><span id="pickTitle" data-t="pickTitle"></span> <span id="stamps"></span></h2>
     <div id="picker"><button id="lastPlace" class="quiet" data-label="lastPlace">◀</button><p id="placeName" aria-live="polite"><b></b><span></span></p><button id="nextPlace" class="quiet" data-label="nextPlace">▶</button></div>
+    <p id="local"></p>
     <p id="stamp"></p>
+    <div id="ready" class="pair"><button id="hangarOpen" class="quiet" data-t="hangar"></button><button id="call" class="quiet" data-t="invite"></button></div>
     <div class="pair"><button id="back" class="quiet" data-t="quit"></button><button id="go" data-t="start"></button></div>
   </div>
 </section>
 
 <section id="winPanel" class="panel" tabindex="-1" aria-labelledby="winTitle" hidden>
   <h1 id="winTitle" data-t="winTitle"></h1>
-  <p id="result"></p>
+  <div id="told"><p id="result"></p><p id="next"></p></div>
   <p id="board"></p>
   <ol class="ranks" id="topRanks"></ol>
+  <button id="newPlane" hidden></button>
   <button id="share" class="quiet" data-t="share"></button>
   <div class="pair"><button id="home" data-t="quit"></button><button id="again" data-t="again"></button></div>
 </section>
@@ -396,12 +466,17 @@
       turnTouch: '좌우로 끌기', climbTouch: '위아래로 끌기', boostTouch: '가속 버튼',
       pauseMouse: 'Esc', pauseTouch: '톱니바퀴',
       loading: '불러오는 중…', start: '이륙하기', pick: '지역 고르기', pickTitle: '어디에서 날까요?', stamps: (n, all) => n < all ? `도장 ${n}/${all}` : '🌍 세계 일주 완성!', stamped: '✓ 도장을 받은 곳', stampHow: '별을 하나 모으면 도장을 받아요', newStamp: (place, n, all) => n < all ? `✓ ${place} 도장! ${n}/${all}` : '🌍 세계 일주 완성!', nextPlace: '다음 지역', lastPlace: '이전 지역',
-      share: '친구에게 자랑하기', copied: '복사했어요! 붙여넣어 보내세요', notCopied: '복사하지 못했어요',
+      gives: { dash: '빠르게 날아요', slow: '적이 느려져요', power: '한 발이면 격추!', heal: '체력이 가득 차요', magnet: '별이 끌려와요' }, giftRing: '보라색 고리',
+      hangar: '비행기 고르기', hangarTitle: '내 비행기', hangarNote: '모양만 다르고 빠르기와 힘은 모두 같아요.', riding: '타는 중', ride: '눌러서 타기', newPlane: name => `새 비행기 ${name} 열림!`,
+      planeGoals: { stamps: n => `도장 ${n}개`, stars: n => `한 판에 별 ${n}개`, downs: n => `한 판에 ${n}대 격추`, days: n => n > 1 ? `오늘의 도전 ${n}일 연속` : '오늘의 도전 성공' },
+      invite: '친구 부르기', inviteText: place => `${place}에서 같이 날자! 링크를 누르면 같은 하늘로 바로 들어와.`, invited: place => `친구가 부른 곳은 ${place}! 같은 하늘을 날며 3분 동안 별을 모아 보세요.`,
+      share: '친구에게 자랑하기', copied: '복사 완료! 붙여넣기', notCopied: '복사하지 못했어요',
       brag: (found, kills, place) => `나는 3분 동안 별 ${found}개${kills ? `, 격추 ${kills}대` : ''}!${place ? ` 이번 주 랭킹 ${place}위!` : ''} 이길 수 있어?`,
       winTitle: '비행 끝!', again: '다시 비행하기',
       noLibrary: '3D 라이브러리를 내려받지 못했습니다. 인터넷 연결을 확인한 뒤 페이지를 새로고침해 주세요.',
       noWebgl: '이 브라우저에서 3D 그래픽을 시작하지 못했습니다. 하드웨어 가속을 켜거나 다른 브라우저를 사용해 주세요.',
       count: found => `별 ${found}개`,
+      more: (kind, n, what) => `${{ stars: `별 ${n}개`, downs: `${n}대`, stamps: `도장 ${n}개` }[kind]}${n < 6 ? '만' : ''} 더 ${{ stars: '모았으면', downs: '격추했으면', stamps: '받으면' }[kind]} ${what}!`, nextPlace: n => `${n}위`, myBest: '내 최고 기록',
       result: (found, place) => `별 ${found}개를 모았습니다.${place ? ` 랭킹 ${place}위입니다.` : ''}`,
       best: found => `최고 별 ${found}개`, noBest: '기록 없음', name: '이름', player: '조종사', ranking: '랭킹 보기', adsTitle: '플레이와 광고 숫자', adsPlays: '플레이한 판', adsBrand: '브랜드', adsToday: '오늘', adsWeek: '7일', adsAll: '전체', adsNote: (today, all) => `광고판을 지난 횟수: 오늘 ${today}번, 지금까지 ${all}번 (한국 날짜)`, adsLoading: '불러오는 중…', adsFailed: '숫자를 불러오지 못했습니다. 인터넷을 확인하고 다시 열어 주세요.', online: '전체 랭킹', weekly: '이번 주 랭킹', thisWeek: '이번 주', allTime: '전체', noRanks: '이번 주 첫 기록의 주인공이 되어 보세요! 월요일마다 새로 시작합니다.', onDevice: '이 기기의 랭킹', nameHint: '모두에게 보입니다', others: n => `함께 나는 사람 ${n}명`, bots: n => `AI 비행사 ${n}명`, late: '한발 늦었어요!', place: (n, last) => n > last ? `${last}위 밖` : `${n}위`, close: '닫기', resetBest: '내 기록 지우기', resetTitle: '내 기록을 지울까요?', resetText: '이 기기에 저장된 기록만 지웁니다. 온라인 랭킹은 그대로입니다. 되돌릴 수 없습니다.', resetYes: '지우기', soundOn: '소리 켜기', soundOff: '소리 끄기',
       outside: '섬 쪽으로 돌아가는 중', paused: '잠시 멈춤. 톱니바퀴나 Esc를 누르면 이어집니다', pausedTouch: '잠시 멈춤. 톱니바퀴를 누르면 이어집니다',
@@ -411,7 +486,7 @@
       intro: 'Collect as many stars as you can in three minutes, and watch out for enemy planes.',
       turn: 'Turn',
       climb: 'Climb and dive',
-      boost: 'Go faster, uses fuel', ammo: 'Ammo', health: 'Health', fire: 'Shoot', fireButton: 'Fire', fireMouse: 'Left button', fireTouch: 'Fire button', reloaded: 'Reloaded!', locked: name => name ? `⚠ ${name} is aiming at you!` : '⚠ Enemy lock! Turn away', noAmmo: 'Fly through a pink ring to reload', downed: brand => brand ? `Got one with ${brand.product}!` : 'Got one!', shotDown: 'Try again! −10 s', kills: n => ` You shot down ${n} enemy plane${n > 1 ? 's' : ''}.`, fuel: 'Fuel', refuelled: 'Full tank!', wear: (brand, n, all) => `${brand.en}! ${n}/${all}`, gold: 'Golden plane!',
+      boost: 'Boost, uses fuel', ammo: 'Ammo', health: 'Health', fire: 'Shoot', fireButton: 'Fire', fireMouse: 'Left button', fireTouch: 'Fire button', reloaded: 'Reloaded!', locked: name => name ? `⚠ ${name} is aiming at you!` : '⚠ Enemy lock! Turn away', noAmmo: 'Fly through a pink ring to reload', downed: brand => brand ? `Got one with ${brand.product}!` : 'Got one!', shotDown: 'Try again! −10 s', kills: n => ` You shot down ${n} enemy plane${n > 1 ? 's' : ''}.`, fuel: 'Fuel', refuelled: 'Full tank!', wear: (brand, n, all) => `${brand.en}! ${n}/${all}`, gold: 'Golden plane!',
       today: 'Today\'s challenge', todayDone: streak => `done!${streak > 1 ? ` ${streak} days in a row` : ''}`,
       goals: { downs: (n, brand) => `Shoot down ${n} planes with ${brand.en}`, stars: (n, brand) => `Collect ${n} stars wearing ${brand.en}`, boards: n => `Fly past ${n} billboards` },
       guide: { steer: 'Move the mouse to steer', steerTouch: 'Hold the left side and slide to steer', shoot: 'Press the left button to shoot', shootTouch: 'Press Fire to shoot', board: 'Follow the yellow arrow past a billboard', star: 'Follow the arrow to a shining star', done: 'Ready! Collect many stars' }, empty: 'Fly through a teal ring to refuel', pause: 'Pause and settings',
@@ -420,12 +495,17 @@
       turnTouch: 'Drag left, right', climbTouch: 'Drag up, down', boostTouch: 'Boost button',
       pauseMouse: 'Esc', pauseTouch: 'Gear button',
       loading: 'Loading…', start: 'Take off', pick: 'Choose a place', pickTitle: 'Where to?', stamps: (n, all) => n < all ? `Stamps ${n}/${all}` : '🌍 All around the world!', stamped: '✓ Stamp collected', stampHow: 'Collect one star here for its stamp', newStamp: (place, n, all) => n < all ? `✓ ${place} stamp! ${n}/${all}` : '🌍 All around the world!', nextPlace: 'Next place', lastPlace: 'Previous place',
-      share: 'Challenge a friend', copied: 'Copied! Paste it to a friend', notCopied: 'Could not copy',
+      gives: { dash: 'You fly faster', slow: 'Enemies slow down', power: 'One hit is enough!', heal: 'All hearts are back', magnet: 'Stars come closer' }, giftRing: 'Purple rings',
+      hangar: 'Choose a plane', hangarTitle: 'Your planes', hangarNote: 'They only look different: all are equally fast and strong.', riding: 'Flying this', ride: 'Tap to fly', newPlane: name => `New plane: ${name}!`,
+      planeGoals: { stamps: n => `${n} stamps`, stars: n => `${n} stars in a round`, downs: n => `${n} shot down in a round`, days: n => n > 1 ? `${n}-day challenge streak` : 'One daily challenge' },
+      invite: 'Call a friend', inviteText: place => `Fly with me! The place is ${place}. The link takes you to the same sky.`, invited: place => `A friend called you to ${place}! Share the sky and collect stars for three minutes.`,
+      share: 'Challenge a friend', copied: 'Copied! Now paste it', notCopied: 'Could not copy',
       brag: (found, kills, place) => `I got ${found} star${found === 1 ? '' : 's'}${kills ? ` and ${kills} shot down` : ''} in 3 minutes!${place ? ` Number ${place} this week!` : ''} Can you beat me?`,
       winTitle: 'Time is up', again: 'Fly again',
       noLibrary: 'The 3D library could not be downloaded. Check your internet connection, then reload the page.',
       noWebgl: 'This browser could not start 3D graphics. Turn on hardware acceleration or try another browser.',
       count: found => `${found} star${found === 1 ? '' : 's'}`,
+      more: (kind, n, what) => `${n < 6 ? 'Only ' : ''}${n} more ${{ stars: 'star', downs: 'plane', stamps: 'stamp' }[kind]}${n === 1 ? '' : 's'}${kind === 'downs' ? ' shot down' : ''} for ${what}!`, nextPlace: n => `place ${n}`, myBest: 'your best',
       result: (found, place) => `You collected ${found} star${found === 1 ? '' : 's'}.${place ? ` That is number ${place} in the ranking.` : ''}`,
       best: found => `Best: ${found} star${found === 1 ? '' : 's'}`, noBest: 'No record yet', name: 'Name', player: 'Pilot', ranking: 'Ranking', adsTitle: 'Plays and billboard passes', adsPlays: 'Rounds played', adsBrand: 'Brand', adsToday: 'Today', adsWeek: '7 days', adsAll: 'All', adsNote: (today, all) => `Billboard passes: ${today} today, ${all} so far (Korean dates)`, adsLoading: 'Loading…', adsFailed: 'Could not load the numbers. Check the connection and open this again.', online: 'All time', weekly: 'This week', thisWeek: 'Week', allTime: 'All', noRanks: 'Be the first this week! It starts anew every Monday.', onDevice: 'Ranking on this device', nameHint: 'Everyone can see it', others: n => `${n} other pilot${n > 1 ? 's' : ''} here`, bots: n => `${n} AI pilot${n > 1 ? 's' : ''} here`, late: 'Someone was faster!', place: (n, last) => n > last ? `No. ${last}+` : `No. ${n}`, close: 'Close', resetBest: 'Clear mine', resetTitle: 'Clear your rounds?', resetText: 'Clears the rounds saved on this device. The online ranking stays. This cannot be undone.', resetYes: 'Delete', soundOn: 'Turn sound on', soundOff: 'Turn sound off',
       outside: 'Turning back to the islands', paused: 'Paused. Press the gear or Esc to continue', pausedTouch: 'Paused. Tap the gear to continue',
@@ -654,8 +734,30 @@ const REGIONS = [
     },
     bands: [[3, '#d9a066'], [36, '#d0693a'], [58, '#b94d2c'], [Infinity, '#c65a33']], trees: ['bush', '#8c9a55', .4, 4, 34] },
 ];
+// What only this place has, in the order of REGIONS: the gift of its purple rings and what that gives, and what is in the air: colour, size, speed east, up and south, streaks.
+const LOCAL = [
+  { ko: '꽃바람', en: 'Blossoms', icon: '🌸', gives: 'magnet', air: ['#ffc4dc', .55, 5, -3, 2] },
+  { ko: '모래바람', en: 'Sandstorm', icon: '🌪️', gives: 'dash', air: ['#f0cf94', .4, 34, -1, 9] },
+  { ko: '눈바람', en: 'Snowdrift', icon: '❄️', gives: 'slow', air: ['#ffffff', .5, 3, -7, 1] },
+  { ko: '독수리', en: 'Eagle', icon: '🦅', gives: 'power', air: ['#e8a273', .35, 14, 0, 4] },
+  { ko: '단비', en: 'Warm rain', icon: '🌧️', gives: 'heal', air: ['#cfe6ff', 2.6, 2, -60, 0, true] },
+  { ko: '돌고래', en: 'Dolphin', icon: '🐬', gives: 'dash', air: ['#d9fbff', .35, 4, 5, 1] },
+  { ko: '얼음바람', en: 'Icy wind', icon: '🧊', gives: 'slow', air: ['#ffffff', .55, 26, -8, 8] },
+  { ko: '도시 불빛', en: 'City lights', icon: '🌃', gives: 'magnet', air: ['#ffe2a0', .4, 2, 2, 1] },
+  { ko: '용암', en: 'Lava', icon: '🔥', gives: 'power', air: ['#ff8a4a', .45, 3, 9, 2] },
+  { ko: '오로라', en: 'Aurora', icon: '🌌', gives: 'heal', air: ['#b8ffe0', .45, 3, -3, 1] },
+  { ko: '산바람', en: 'Mountain wind', icon: '🎐', gives: 'dash', air: ['#ffffff', .5, 20, -5, 5] },
+  { ko: '사자', en: 'Lion', icon: '🦁', gives: 'power', air: ['#ffdf9a', .35, 7, 1, 3] },
+  { ko: '대나무 숲', en: 'Bamboo', icon: '🎋', gives: 'slow', air: ['#a9dc8c', .55, 6, -3, 2] },
+  { ko: '모아이', en: 'Moai', icon: '🗿', gives: 'heal', air: ['#eafcff', .35, 10, 1, 3] },
+  { ko: '별똥별', en: 'Shooting star', icon: '🌠', gives: 'magnet', air: ['#f0a07a', .35, 16, 0, 5] },
+];
 let region = 0;
 try { region = Math.max(0, REGIONS.findIndex(({ en }) => en[0] === localStorage.getItem('region'))); } catch {}
+// A link from a friend names the place: ?at=new-york
+const placeKey = ({ en }) => en[0].toLowerCase().replaceAll(' ', '-');
+let invited = REGIONS.findIndex(place => placeKey(place) === new URLSearchParams(location.search).get('at')); // -1 without one, and after the first flight
+if (invited >= 0) region = invited;
 const heightAt = (x, z) => REGIONS[region].height(x, z, rolling(x, z), 1 - smoothstep(Math.hypot(x, z), 380, 630));
 const groundAt = (x, z) => Math.max(heightAt(x, z), REGIONS[region].solid?.(x, z) ?? 0, 0);
 
@@ -866,9 +968,11 @@ const standing = parts => parts.map(([shape, color, x, y, z]) => [shape.translat
 const flag = y => [[cyl(.04, .04, 1.3, 6), '#fff', 0, y, 0], ...sides(name(1.5), y + .4, .05, .7)]; // for food without a packet
 
 // Made-up brands: real ones are trademarks. To change or add one, change or add its row. The order is what is sent to other players.
+// logo, if there is one: the company's picture as a data: address (a file beside the game could not be drawn when the game itself is opened as a file).
+// A wide one takes the place of the name, any other that of the icon.
 // parts: the product the plane shoots, about 3 across: [shape, colour, x, y, z] for each part.
 const BRANDS = [
-  { ko: '별콜라', en: 'STAR COLA', icon: '🥤', paint: '#d3203a', trim: '#fff6ea', hit: '콜라로', product: 'a cola',
+  { ko: '별콜라', en: 'STAR COLA', icon: '🥤', logo: 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%221000%22 height=%22360%22 viewBox=%220 0 1000 360%22%3E%3Ccircle cx=%22170%22 cy=%22180%22 r=%22160%22 fill=%22%23d3203a%22/%3E%3Cpath d=%22M170.0 68.0L202.9 140.7L282.2 149.5L223.3 203.3L239.4 281.5L170.0 242.0L100.6 281.5L116.7 203.3L57.8 149.5L137.1 140.7Z%22 fill=%22%23ffd35c%22 stroke=%22%23fff6ea%22 stroke-width=%2212%22 stroke-linejoin=%22round%22/%3E%3Cg fill=%22%23d3203a%22 font-family=%22Malgun Gothic,Apple SD Gothic Neo,Noto Sans KR,sans-serif%22 font-weight=%22800%22%3E%3Ctext x=%22370%22 y=%22205%22 font-size=%22200%22 textLength=%22610%22 lengthAdjust=%22spacingAndGlyphs%22%3E별콜라%3C/text%3E%3Ctext x=%22374%22 y=%22318%22 font-size=%2284%22 textLength=%22602%22 lengthAdjust=%22spacingAndGlyphs%22%3ESTAR COLA%3C/text%3E%3C/g%3E%3C/svg%3E', paint: '#d3203a', trim: '#fff6ea', hit: '콜라로', product: 'a cola',
     parts: () => [[lathe([0, -1.5], [.5, -1.5], [.6, -1.3], [.58, -.7], [.62, .1], [.5, .55], [.25, 1.05], [.23, 1.35]), '#3a120c', 0, 0, 0], [cyl(.28, .28, .22), '#e0243f', 0, 1.42, 0], ...wrap(.64, .62, .75, 0, -.25, 0)] },
   { ko: '파랑팝', en: 'BLUE POP', icon: '🐳', paint: '#1f5fd6', trim: '#dff1ff', hit: '탄산음료로', product: 'a soda',
     parts: () => [[lathe([0, -1.3], [.62, -1.3], [.8, -1.1], [.8, 1.05], [.64, 1.25], [.6, 1.18], [0, 1.18]), '#cfd8e2', 0, 0, 0], [slab(.3, .5, .06, .12).rotateX(Math.PI / 2), '#9aa6b4', 0, 1.24, .1], ...wrap(.815, .815, 2, 0, 0, 0)] },
@@ -878,7 +982,7 @@ const BRANDS = [
     parts: () => [[dome(1.3, .75), '#d98a35', 0, .28, 0], ...[[0, 0], [.6, .2], [-.5, .4], [.1, .7], [-.3, -.6], [.5, -.5]].map(([x, z]) => [ball(.08, 1, .6, 1.5), '#fff3cf', x, 1.22 - (x * x + z * z) * .32, z]), [lying(ring(1.18, .16)), '#63c043', 0, .2, 0], [cyl(1.2, 1.2, .16), '#e23b2e', 0, .08, 0], [slab(2.05, 2.05, .1).rotateX(Math.PI / 2), '#ffc928', 0, -.04, 0], [cyl(1.28, 1.24, .34), '#5a2c17', 0, -.27, 0], [cyl(1.26, 1.05, .45), '#d98a35', 0, -.66, 0], ...flag(1.7)] },
   { ko: '번개운동화', en: 'BOLT SHOES', icon: '👟', paint: '#1b1b22', trim: '#ffe14a', hit: '운동화로', product: 'a shoe',
     parts: () => [[curved(1.05, [-1.5, -.5], [0, -.42], [1.45, -.5], [1.6, -.15], [.9, .15], [.1, .8], [-.5, .75], [-1.35, .9], [-1.55, .2]), '#ffe14a', 0, 0, 0], [slab(3.3, .36, 1.15), '#ffffff', 0, -.6, 0], [slab(3.2, .12, 1.12, .05), '#1b1b22', 0, -.82, 0], ...[.2, .5, .8].map(x => [slab(.12, .1, .7, .04).rotateZ(-.6), '#ffffff', x, .82 - x * .75, 0]), ...sides(name(1.5), .02, .56, -.45)] },
-  { ko: '토끼전자', en: 'BUNNY TECH', icon: '🐰', paint: '#7b4fd0', trim: '#efe6ff', hit: '휴대폰으로', product: 'a phone',
+  { ko: '토끼전자', en: 'BUNNY TECH', icon: '🐰', logo: 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22400%22 viewBox=%220 0 400 400%22%3E%3Cg fill=%22%236a3fc8%22%3E%3Crect x=%2296%22 y=%2210%22 width=%2276%22 height=%22210%22 rx=%2238%22/%3E%3Crect x=%22228%22 y=%2210%22 width=%2276%22 height=%22210%22 rx=%2238%22/%3E%3Crect x=%2250%22 y=%22160%22 width=%22300%22 height=%22230%22 rx=%2296%22/%3E%3C/g%3E%3Cg fill=%22%23fff%22%3E%3Ccircle cx=%22140%22 cy=%22262%22 r=%2222%22/%3E%3Ccircle cx=%22260%22 cy=%22262%22 r=%2222%22/%3E%3Crect x=%22164%22 y=%22318%22 width=%2272%22 height=%2218%22 rx=%229%22/%3E%3Crect x=%22123%22 y=%2244%22 width=%2222%22 height=%22116%22 rx=%2211%22/%3E%3Crect x=%22255%22 y=%2244%22 width=%2222%22 height=%22116%22 rx=%2211%22/%3E%3C/g%3E%3C/svg%3E', paint: '#7b4fd0', trim: '#efe6ff', hit: '휴대폰으로', product: 'a phone',
     parts: () => [[slab(1.5, 3, .24, .25), '#7b4fd0', 0, 0, 0], [slab(1.36, 2.84, .06, .2), '#101426', 0, 0, .12], [slab(.6, .6, .1, .15), '#5a35a8', -.35, 1.05, -.14], [lying(cyl(.13, .13, .1)), '#101426', -.45, 1.15, -.2], [lying(cyl(.13, .13, .1)), '#101426', -.25, .95, -.2], ...sides(icon(.55), .1, .16)] },
   { ko: '화산피자', en: 'VOLCANO PIZZA', icon: '🍕', paint: '#2f8f4e', trim: '#ffe9d6', hit: '피자로', product: 'a pizza',
     parts: () => [...standing([[outline(.26, [0, -1.7], [1.25, 1], [-1.25, 1]).rotateX(-Math.PI / 2), '#ffc94a', 0, 0, 0], [new THREE.CapsuleGeometry(.24, 2.4, 6, 14).rotateZ(Math.PI / 2), '#c47a2f', 0, .06, -1.05], ...[[-.5, -.5], [.45, -.6], [.05, .15], [-.05, .95]].map(([x, z]) => [cyl(.27, .27, .1), '#d8352a', x, .15, z]), ...[[.55, 0], [-.4, .25], [0, -.85]].map(([x, z]) => [ball(.1, 1.4, .6, 1), '#4fa83f', x, .17, z])]), ...flag(1.7)] },
@@ -962,24 +1066,46 @@ function solid(parts) { // one shape out of several: first the coloured ones, th
   for (const [key, list, size] of [['position', position, 3], ['normal', normal, 3], ['uv', uv, 2], ['color', colors, 3]]) geo.setAttribute(key, new THREE.Float32BufferAttribute(list, size));
   return geo;
 }
+await Promise.all(BRANDS.filter(brand => brand.logo).map(brand => new Promise(done => {
+  const picture = new Image();
+  picture.onload = () => { brand[picture.width > picture.height * 1.5 ? 'banner' : 'emblem'] = picture; done(); };
+  picture.onerror = done; // the name and the icon stay
+  picture.src = brand.logo;
+})));
+function put(g, picture, x, y, width, height, tall = 1) { // as large as fits, around the middle x, y
+  const k = Math.min(width / picture.width, height / picture.height / tall), w = picture.width * k, h = picture.height * k * tall;
+  g.drawImage(picture, x - w / 2, y - h / 2, w, h);
+}
+function plate(g, x, y, width, height, color) {
+  g.fillStyle = color; g.beginPath(); g.roundRect(x, y, width, height, 16); g.fill();
+}
 const productMat = gloss('#fff', { vertexColors: true });
 // A brand's picture (wing, name, icon) and its product are made when first seen: all of them at once would take long.
 function dress(brand) {
   if (brand.look) return brand;
-  const { ko, en, icon, paint, trim, ink = trim } = brand, { g, map, write } = canvas(768, 384);
+  const { ko, en, icon, paint, trim, ink = trim, art: pattern, banner, emblem } = brand, { g, map, write } = canvas(768, 384);
   g.scale(.75, .75);
   g.fillStyle = paint; g.fillRect(0, 0, 1024, 512);
   g.fillStyle = ink;
   for (const x of [0, 114, 886, 944]) g.fillRect(x, 0, x % 944 ? 24 : 80, 241); // the wing tips and a stripe
   if (ko) {
-    g.save(); g.scale(1, 1.45); // tall letters, as they are seen at a flat angle
-    for (const x of [300, 724]) write(110, ko, x, 86, 300);
-    g.restore();
+    if (banner) for (const x of [300, 724]) { plate(g, x - 165, 14, 330, 213, ink); put(g, banner, x, 120.5, 300, 183, 1.45); }
+    else {
+      g.save(); g.scale(1, 1.45); // tall letters, as they are seen at a flat angle
+      for (const x of [300, 724]) write(110, ko, x, 86, 300);
+      g.restore();
+    }
     g.fillRect(0, 262, 640, 8); g.fillRect(0, 498, 640, 8);
-    write(120, ko, 320, 356, 590);
-    write(52, en, 320, 452, 560);
-    g.fillRect(768, 256, 256, 256);
-    write(170, icon, 896, 396);
+    if (banner) { plate(g, 16, 286, 608, 196, ink); put(g, banner, 320, 384, 576, 164); }
+    else {
+      write(120, ko, 320, 356, 590);
+      write(52, en, 320, 452, 560);
+    }
+  }
+  pattern?.(g);
+  if (icon) {
+    g.fillStyle = ink; g.fillRect(768, 256, 256, 256);
+    if (banner || emblem) put(g, banner || emblem, 896, 384, 176, 176); else write(170, icon, 896, 396);
   }
   const art = gloss('#fff', { map, emissive: '#fff', emissiveMap: map, emissiveIntensity: .22 });
   brand.look = [productMat, art];
@@ -1009,6 +1135,30 @@ const shapes = (() => { // the same for every plane; the colours differ
   };
 })();
 const discMat = new THREE.MeshBasicMaterial({ color: '#dfe6f5', transparent: true, opacity: .13, depthWrite: false, side: THREE.DoubleSide });
+// Your own planes: the first is there from the start, the others are won. paint: wings, trim: body; more: parts in the colour of the body, of the wings, and in their own.
+// To add one, put it at the end: its number is sent to other players, up to nine.
+const cone = (r, h) => cyl(0, r, h, 12), pair = part => [-1, 1].flatMap(part);
+const MODELS = [
+  { names: { ko: '빨간 비행기', en: 'Red plane' }, paint: '#fff0da', trim: '#e4513f' },
+  { names: { ko: '쌍날개', en: 'Biplane' }, need: ['stamps', 3], icon: '🍀', paint: '#2f8f5b', trim: '#fff3d6',
+    more: () => ({ wings: [[push(rounded(7.8, 1.7, .7), .18).rotateX(-Math.PI / 2), '#fff', 0, 2.05, -.8]], bits: pair(s => [[slab(.12, 1.9, .3, .04), '#8a5a34', s * 2.7, 1.1, -.8], [slab(.1, 1.3, .24, .04).rotateZ(s * -.3), '#8a5a34', s * .6, 1.45, -1.1]]) }) },
+  { names: { ko: '꿀벌', en: 'Bee' }, need: ['stars', 10], icon: '🐝', paint: '#ffc62e', trim: '#ffc62e', ink: '#2a2118',
+    art: g => { for (let x = 190; x < 860; x += 120) g.fillRect(x, 0, 44, 250); },
+    more: () => ({ bits: [...[[-1.2, .93], [.35, .87], [1.5, .69]].map(([z, r]) => [ring(r, .1), '#2a2118', 0, 0, z]), ...pair(s => [[cyl(.05, .05, 1).rotateZ(s * -.4), '#2a2118', s * .55, 1.25, -2], [ball(.17), '#2a2118', s * .75, 1.75, -2]]), [cone(.2, .9).rotateX(Math.PI / 2), '#2a2118', 0, 0, 3.9]] }) },
+  { names: { ko: '상어', en: 'Shark' }, need: ['downs', 3], icon: '🦈', paint: '#4c7696', trim: '#7fa6c0', ink: '#dcebf4',
+    more: () => ({ body: [[curved(.16, [.2, .8], [1.2, 2.5], [1.75, 2.6], [1.6, 1.6], [1.9, .7]).rotateY(-Math.PI / 2), '#fff', 0, 0, 0]], bits: pair(s => [[ball(.27), '#ffffff', s * .72, .5, -2.05], [ball(.14), '#14202c', s * .9, .54, -2.2], ...[0, 1, 2, 3].map(i => [cone(.13, .32).rotateX(Math.PI), '#ffffff', s * (.42 + i * .13), -.62 + i * .1, -2.35 + i * .3])]) }) },
+  { names: { ko: '고양이', en: 'Cat' }, need: ['days', 1], icon: '🐱', paint: '#fff1dc', trim: '#f29a4b', ink: '#f29a4b',
+    art: g => { for (const x of [220, 300, 700, 780]) g.fillRect(x, 0, 26, 150); },
+    more: () => ({ body: [...pair(s => [[cyl(0, .42, .85, 4).rotateZ(s * -.25), '#fff', s * .58, 1.15, -2]]), [cyl(.13, .2, 1.8).rotateX(.7), '#fff', 0, .8, 4]], bits: pair(s => [[cyl(0, .22, .5, 4).rotateZ(s * -.25), '#ff9fb0', s * .6, 1.12, -2.2], [ball(.2), '#2c3a2a', s * .62, .55, -2.3], ...[-.12, .12].map(y => [slab(1, .04, .04, .01).rotateZ(s * y * 1.5), '#ffffff', s * 1.2, y - .05, -2.35])]) }) },
+  { names: { ko: '로켓', en: 'Rocket' }, need: ['stamps', 8], icon: '🚀', paint: '#d9342b', trim: '#f6f8ff',
+    more: () => ({ body: pair(s => [[cyl(.4, .4, 2.6).rotateX(Math.PI / 2), '#fff', s * 2.5, -.4, -.2]]), wings: pair(s => [[cone(.4, .9).rotateX(-Math.PI / 2), '#fff', s * 2.5, -.4, -1.95]]), bits: pair(s => [[cyl(.42, .3, .35).rotateX(Math.PI / 2), '#3a4058', s * 2.5, -.4, 1.2], [cone(.3, 1.3).rotateX(Math.PI / 2), '#ffb02e', s * 2.5, -.4, 2]]) }) },
+  { names: { ko: '불새', en: 'Firebird' }, need: ['days', 3], icon: '🔥', paint: '#ff8a1c', trim: '#d3222f', ink: '#ffe066', glow: '#3a0c00',
+    art: g => { for (let x = 150; x < 900; x += 90) { g.beginPath(); g.moveTo(x, 250); g.lineTo(x + 45, 60); g.lineTo(x + 90, 250); g.fill(); } },
+    more: () => ({ wings: [...pair(s => [[slab(.16, 1.5, 1.5, .06).rotateZ(s * -.35), '#fff', s * 4.95, .75, -.4]]), ...[-.5, 0, .5].map(a => [slab(.5, .12, 2, .05).rotateY(a), '#fff', Math.sin(a) * 1.6, .1, 4.4])], bits: [...[0, 1, 2].map(i => [cone(.2, .9 - i * .15).rotateX(.6), '#ffe066', 0, 1.55 - i * .2, .1 + i * .75])] }) },
+  { names: { ko: '유니콘', en: 'Unicorn' }, need: ['stamps', 15], icon: '🦄', paint: '#ffffff', trim: '#fbeeff', ink: '#c79bff',
+    art: g => { ['#ff7d9c', '#ffb35c', '#ffe46b', '#7fe0a0', '#74c4ff', '#b79bff'].forEach((color, i) => { g.fillStyle = color; g.fillRect(0, i * 42, 1024, 42); }); },
+    more: () => ({ bits: [[cone(.24, 1.8).rotateX(-.9), '#ffce4a', 0, 1.35, -2.5], ...['#ff7d9c', '#ffb35c', '#ffe46b', '#7fe0a0', '#74c4ff'].map((color, i) => [ball(.34, .6, 1, 1), color, 0, 1.05 - i * .06, .9 + i * .45]), ...pair(s => [[cone(.18, .5).rotateZ(s * -.3), '#fbeeff', s * .5, 1.05, -2], [ball(.15), '#4a2f7a', s * .75, .5, -2.1]])] }) },
+];
 const liveries = new Map(); // planes of the same colours share a picture
 function makePlane(paint, wings) {
   const group = new THREE.Group(), bodyMat = gloss(paint), wingMat = gloss(wings);
@@ -1019,7 +1169,7 @@ function makePlane(paint, wings) {
     group.add(mesh);
     return mesh;
   };
-  const own = liveries.get(paint + wings) ?? { paint: wings, trim: paint };
+  let own = liveries.get(paint + wings) ?? { paint: wings, trim: paint };
   liveries.set(paint + wings, own);
   part(shapes.body, bodyMat); part(shapes.wings, wingMat); part(shapes.bits, productMat);
   const decals = part(shapes.decals);
@@ -1032,6 +1182,15 @@ function makePlane(paint, wings) {
     wingMat.color.set(paint); // the wings are what you see most
     for (const mat of [bodyMat, wingMat]) { mat.emissive.set(glow); mat.metalness = brand === GOLD ? .55 : .05; }
     decals.material = look[1];
+  };
+  let extras = [];
+  group.become = model => { // another of your own planes; a brand worn at the time stays on
+    group.model = model;
+    own = model;
+    group.remove(...extras);
+    const shape = model.shape ??= Object.entries(model.more?.() ?? {}).map(([key, parts]) => [key, solid(parts)]);
+    extras = shape.map(([key, geo]) => part(geo, { body: bodyMat, wings: wingMat, bits: productMat }[key]));
+    group.wear(group.brand);
   };
   group.wear(null);
   return group;
@@ -1079,7 +1238,7 @@ function setRegion(next) {
 }
 setRegion(region);
 function advertise(board, brand, daily = false) {
-  const { ko, en, icon, paint, trim, missile, look } = dress(brand), { g, map, write } = board.picture;
+  const { ko, en, icon, paint, trim, missile, look, banner, emblem } = dress(brand), { g, map, write } = board.picture;
   board.brand = brand;
   if (!board.product) {
     board.add(board.product = new THREE.Mesh(missile, look)); // the product itself, as large as a house
@@ -1092,11 +1251,15 @@ function advertise(board, brand, daily = false) {
   g.globalAlpha = .13; g.fillStyle = trim; // rays from the picture
   for (let i = 0; i < 12; i++) { g.beginPath(); g.moveTo(98, 108); g.arc(98, 108, 600, i * Math.PI / 6, (i + .5) * Math.PI / 6); g.fill(); }
   g.globalAlpha = 1;
-  g.beginPath(); g.arc(98, 108, 76, 0, 7); g.fill();
-  write(92, icon, 98, 116);
+  if (banner) { plate(g, 16, 16, 480, 176, trim); put(g, banner, 256, 104, 448, 144); }
+  else {
+    g.beginPath(); g.arc(98, 108, 76, 0, 7); g.fill();
+    if (emblem) put(g, emblem, 98, 108, 104, 104); else write(92, icon, 98, 116);
+    g.fillStyle = trim;
+    write(80, ko, 344, 86, 310);
+    write(36, en, 344, 154, 310);
+  }
   g.fillStyle = trim;
-  write(80, ko, 344, 86, 310);
-  write(36, en, 344, 154, 310);
   g.fillRect(0, 208, 512, 48);
   g.fillStyle = paint;
   write(26, daily ? '★ 오늘의 브랜드  Brand of the day ★' : '지나가면 변신!  Fly by to wear it', 256, 233, 490);
@@ -1216,6 +1379,32 @@ function moveSparks(dt) {
   sparks.material.opacity = 1 - sparkAge;
 }
 
+// What is in the air: a box of specks around the camera, so a few are enough for the whole sky.
+const air = (() => {
+  const REACH = 45, at = new Float32Array(1500).map(() => Math.random() * REACH * 2), geo = new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(at, 3));
+  const [dot, streak] = [g => g.arc(32, 32, 26, 0, 7), g => g.rect(30, 0, 4, 64)].map(shape => {
+    const c = document.createElement('canvas'), g = c.getContext('2d');
+    c.width = c.height = 64;
+    g.fillStyle = '#fff'; shape(g); g.fill();
+    return new THREE.CanvasTexture(c);
+  });
+  const points = new THREE.Points(geo, new THREE.PointsMaterial({ map: dot, transparent: true, opacity: .7, depthWrite: false, fog: false }));
+  points.material.onBeforeCompile = shader => { // no big blobs right in front of the eye
+    shader.vertexShader = shader.vertexShader.replace('#include <logdepthbuf_vertex>', 'gl_PointSize = min(gl_PointSize, size * scale * .09);\n#include <logdepthbuf_vertex>');
+  };
+  points.frustumCulled = false;
+  points.visible = !calm.matches;
+  return Object.assign(points, { move(dt) {
+    const [color, size, ...way] = LOCAL[region].air, middle = camera.position.toArray();
+    points.material.color.set(color);
+    points.material.size = size;
+    points.material.map = way[3] ? streak : dot;
+    for (let i = 0; i < at.length; i++) at[i] = middle[i % 3] - REACH + THREE.MathUtils.euclideanModulo(at[i] + way[i % 3] * dt * (.7 + i % 7 / 10) - middle[i % 3] + REACH, REACH * 2);
+    geo.attributes.position.needsUpdate = true;
+  } });
+})();
+scene.add(air);
+
 function isHollow(x, z) {
   let around = 0;
   for (let i = 0; i < 8; i++) around += groundAt(x + Math.cos(i * Math.PI / 4) * 65, z + Math.sin(i * Math.PI / 4) * 65) / 8;
@@ -1304,41 +1493,47 @@ function hearStar(i, no) {
 
 // ---------- Rings: round ones fill the fuel, square ones the ammo; a used ring is back after a while ----------
 const RING = 11, RING_BACK = 30; // radius; seconds
-const RINGS = { fuel: ['#4fe6d2', '#1fb8a6', 28], ammo: ['#ff8fb3', '#e0406f', 4] }; // colour, glow, corners
+const RINGS = { fuel: ['#4fe6d2', '#1fb8a6', 28], ammo: ['#ff8fb3', '#e0406f', 4], gift: ['#c9a2ff', '#7d4be0', 6] }; // colour, glow, corners
 // What a ring gives, as a picture in its middle: a fuel pump or three bullets, 24 units wide, with the word under it.
 const RING_ICONS = {
   fuel: 'M4 22V4a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v9h1a2 2 0 0 1 2 2v3a1 1 0 0 0 2 0V9l-3-3 1.4-1.4L22 8v10a3 3 0 0 1-6 0v-3h-1v7ZM6.5 4.5v5h6v-5Z',
   ammo: 'M2 22V10q0-5 2.5-8Q7 5 7 10v12ZM9.5 22V10q0-5 2.5-8 2.5 3 2.5 8v12ZM17 22V10q0-5 2.5-8Q22 5 22 10v12Z',
 };
+const giftText = ({ icon, gives, [lang]: name }) => `${icon} ${name}: ${TEXT[lang].gives[gives]}`;
+const GIFT = 8, gifted = kind => state.gift > 0 && LOCAL[region].gives === kind; // seconds
 const ringSigns = Object.fromEntries(Object.entries(RINGS).map(([kind, [color]]) => {
   const c = document.createElement('canvas');
   c.width = c.height = 256;
-  const g = c.getContext('2d'), map = new THREE.CanvasTexture(c), icon = new Path2D(RING_ICONS[kind]);
+  const g = c.getContext('2d'), map = new THREE.CanvasTexture(c), icon = new Path2D(RING_ICONS[kind] ?? '');
   map.colorSpace = THREE.SRGBColorSpace;
   return [kind, { map, write() {
+    const word = TEXT[lang][kind] ?? LOCAL[region][lang];
     g.clearRect(0, 0, 256, 256);
     g.lineJoin = 'round'; g.strokeStyle = 'rgb(18 24 58 / .85)';
     g.save(); g.translate(56, 8); g.scale(6, 6);
     g.lineWidth = 2.5; g.stroke(icon); g.fillStyle = color; g.fill(icon, 'evenodd');
     g.restore();
-    g.font = '800 72px "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif';
+    const write = size => { g.font = `800 ${size}px "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif`; };
     g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.lineWidth = 15; g.strokeText(TEXT[lang][kind], 128, 206, 236);
-    g.fillStyle = '#fff'; g.fillText(TEXT[lang][kind], 128, 206, 236);
+    if (kind === 'gift') { write(120); g.fillStyle = '#fff'; g.fillText(LOCAL[region].icon, 128, 88); }
+    write(72);
+    write(Math.min(72, 72 * 226 / g.measureText(word).width)); // a long word gets smaller, not narrower
+    g.lineWidth = 15; g.strokeText(word, 128, 206);
+    g.fillStyle = '#fff'; g.fillText(word, 128, 206);
     map.needsUpdate = true;
   } }];
 }));
 const signRings = () => Object.values(ringSigns).forEach(sign => sign.write());
-signRings();
-const rings = Array.from({ length: 10 }, (_, i) => {
-  const kind = i % 2 ? 'ammo' : 'fuel', [color, emissive, corners] = RINGS[kind];
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(RING, .8, 8, corners).rotateZ(Math.PI / 4), flat(color, { emissive, emissiveIntensity: .9 }));
+const rings = Array.from({ length: 14 }, (_, i) => {
+  const kind = i > 9 ? 'gift' : i % 2 ? 'ammo' : 'fuel', [color, emissive, corners] = RINGS[kind];
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(RING, .8, 8, corners).rotateZ(Math.PI / (kind === 'gift' ? 6 : 4)), flat(color, { emissive, emissiveIntensity: .9 }));
   const sign = new THREE.Sprite(new THREE.SpriteMaterial({ map: ringSigns[kind].map, transparent: true, depthWrite: false, fog: false }));
   ring.add(sign);
   return Object.assign(ring, { kind, color, sign });
 });
 scene.add(...rings);
 function placeRings() { // after hideStars, to keep clear of the stars
+  signRings(); // the gift is another one in every region
   rings.forEach((ring, i) => {
     let x, z, tries = 0;
     const clear = (other, gap) => Math.hypot(other.position.x - x, other.position.z - z) > gap;
@@ -1563,6 +1758,7 @@ function hitFoe(foe) {
   if (foe.shield > 0) return;
   if (bots.includes(foe)) foe.shield = .7; // like a player, an AI pilot gets a moment to escape after a hit
   tone(700, 0, .06, 500, .2);
+  if (gifted('power')) foe.health = 1;
   if (--foe.health > 0) return;
   foe.body.visible = false;
   foe.back = state.time + 12;
@@ -1625,6 +1821,7 @@ function placeBot(bot) { // comes in from the edge, like a player who takes off
   const a = Math.random() * Math.PI * 2;
   bot.body.position.set(Math.sin(a) * 600, 90, Math.cos(a) * 600);
   Object.assign(bot, { yaw: a, pitch: 0, roll: 0, health: FOE_HEALTH, gun: 0, star: null, prey: null, rest: 0, speed: BOT_SPEED, felt: FOE_HEALTH, notice: 1, dodge: 0, breath: 0, shield: 0, mood: 10 + Math.random() * 15 });
+  bot.body.become(MODELS[Math.floor(Math.random() * MODELS.length)]); // shows what there is to win
   bot.body.wear(BRANDS[Math.floor(Math.random() * BRANDS.length)]); // the sky is full of brands
   bot.body.visible = bot.tag.visible = bot.here = true; // here: also while shot down for a moment
   showCount();
@@ -1758,6 +1955,11 @@ function hear({ path, data }) { // one change: the whole list first, then a row 
   stars.forEach((_, i) => hearStar(i, data?.stars?.[region * TOTAL + i] ?? 0));
   link.shared = true;
 }
+// The brand worn, -1 for none; from the second plane on, its number in the hundreds and one more, so that older copies of the game show a plain plane.
+function skinCode() {
+  const model = MODELS.indexOf(plane.model), brand = SKINS.indexOf(plane.brand);
+  return model > 0 ? model * 100 + brand + 1 : brand;
+}
 function hearRow(id, row, live) {
   if (id === link.id) return;
   if (!row) return dropFlyer(id);
@@ -1772,7 +1974,8 @@ function hearRow(id, row, live) {
     flyer.body.visible = flyer.tag.visible = false;
     scene.add(flyer.body, flyer.tag);
   }
-  const wears = SKINS[at[6]] ?? null; // the billboard passed last
+  const code = at[6] ?? -1, model = MODELS[Math.floor(code / 100)], wears = SKINS[code < 100 ? code : code % 100 - 1] ?? null; // the billboard passed last
+  if (code >= 100 && model && flyer.body.model !== model) flyer.body.become(model);
   if ((flyer.body.brand ?? null) !== wears) flyer.body.wear(wears);
   const hits = Number(row.hits?.[link.id]) || 0, downs = Number(row.downs?.[link.id]) || 0;
   if (!isNew && hits > flyer.hits && state.shield <= 0) getHit(id);
@@ -1859,7 +2062,7 @@ function moveFlyers(dt) {
   mine.busy = true;
   putPlane(mine.id, {
     name: myName(), ...(flagged && { flag: FLAG }), t: { '.sv': 'timestamp' }, score: state.found * 1000 + state.kills, shots: mine.shots, hits: mine.hits, downs: mine.downs,
-    at: [p.x, p.y, p.z].map(n => n.toFixed(1)).concat([wrapAngle(state.yaw), state.pitch, state.roll].map(n => n.toFixed(2)), region ? [SKINS.indexOf(plane.brand), region] : plane.brand ? SKINS.indexOf(plane.brand) : []).join(),
+    at: [p.x, p.y, p.z].map(n => n.toFixed(1)).concat([wrapAngle(state.yaw), state.pitch, state.roll].map(n => n.toFixed(2)), region ? [skinCode(), region] : skinCode() < 0 ? [] : skinCode()).join(),
   }).then(answer => { if (answer.ok || link !== mine) return; if (flagged) flagged = false; else leave(); }, () => { mine.wait = SEND_ALONE; }) // refused: this round is flown alone
     .finally(() => { mine.busy = false; });
 }
@@ -2017,12 +2220,12 @@ function releaseInput() {
   stickId = null;
   $('stick').hidden = true;
 }
-const state = { mode: 'start', yaw: 0, pitch: 0, roll: 0, speed: 45, time: 0, found: 0, fuel: 1, spent: false, ammo: AMMO, health: HEALTH, kills: 0, gun: 0, shield: 0, goal: 0 }; // goal: steps done of today's challenge; shield: seconds left in which nothing hits
+const state = { mode: 'start', yaw: 0, pitch: 0, roll: 0, speed: 45, time: 0, found: 0, fuel: 1, spent: false, ammo: AMMO, health: HEALTH, kills: 0, gun: 0, shield: 0, gift: 0, goal: 0 }; // goal: steps done of today's challenge; shield and gift: seconds left in which nothing hits, and of what a purple ring gave
 const forward = new THREE.Vector3(), camGoal = new THREE.Vector3(), look = new THREE.Vector3();
 const clockText = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
 function reset() {
-  Object.assign(state, { yaw: 0, pitch: 0, roll: 0, speed: 45, time: 0, found: 0, fuel: 1, spent: false, ammo: AMMO, health: HEALTH, kills: 0, gun: 0, shield: 0, goal: 0 });
+  Object.assign(state, { yaw: 0, pitch: 0, roll: 0, speed: 45, time: 0, found: 0, fuel: 1, spent: false, ammo: AMMO, health: HEALTH, kills: 0, gun: 0, shield: 0, gift: 0, goal: 0 });
   goal = goalOf(Date.now());
   plane.wear(null);
   for (const board of boards) { board.got = false; board.post.color.set(POST); }
@@ -2120,12 +2323,12 @@ async function syncRanks(round) { // sends the round, if any, then fetches the r
   const turn = ++syncs, url = `${SERVER}/ranks.json`;
   const get = async query => {
     const got = await fetch(`${url}?${query}`);
-    return got.ok ? bestEach(Object.entries(await got.json() ?? {}).map(([key, { name, score, flag }]) => ({ key, name, score, flag, found: Math.floor(score / 1000), kills: score % 1000 })).sort((a, b) => b.score - a.score || (a.key < b.key ? -1 : 1))) : null;
+    return got.ok ? bestEach(Object.entries(await got.json() ?? {}).map(([key, { name, score, flag, plane }]) => ({ key, name, score, flag, plane, found: Math.floor(score / 1000), kills: score % 1000 })).sort((a, b) => b.score - a.score || (a.key < b.key ? -1 : 1))) : null;
   };
   let next = null, nextAll = null;
   try {
     const send = more => fetch(url, { method: 'POST', body: JSON.stringify({ name: round.name, score: round.found * 1000 + round.kills, ...more }) }); // one number, as the database sorts by one only
-    if (round && !(await send({ flag: FLAG })).ok && FLAG) await send(); // a database whose rules do not know flags yet
+    if (round) for (const more of [{ flag: FLAG, plane: round.plane }, { flag: FLAG }, {}]) if ((await send(more)).ok) break; // a database whose rules do not know planes or flags yet
     [next, nextAll] = await Promise.all([
       get(`orderBy=%22$key%22&startAt=%22${weekStart(Date.now())}%22&limitToLast=${WEEK_ROUNDS}`),
       $('ranks').open ? get(`orderBy=%22score%22&limitToLast=${ROUNDS}`) : boardAll, // only the window shows it
@@ -2185,7 +2388,7 @@ $('adsClose').onclick = () => $('ads').close();
 $('ads').onclose = () => history.replaceState(null, '', location.pathname + location.search); // so that the address opens it again
 addEventListener('hashchange', openAds);
 function addRank(found, kills) {
-  const round = found ? { name: myName(), flag: FLAG, found, kills } : null;
+  const round = found ? { name: myName(), flag: FLAG, found, kills, plane: MODELS.indexOf(plane.model) || undefined } : null; // none: the first plane
   if (round) ranks = bestEach([...ranks, round].sort((a, b) => b.found - a.found || b.kills - a.kills)).slice(0, RANKS); // a tie goes to the earlier round
   board = boardAll = null;
   saveRanks();
@@ -2202,7 +2405,7 @@ function ask(title, text, yes, action) {
   $('ask').showModal();
 }
 $('askNo').onclick = () => $('ask').close();
-$('showRanks').onclick = () => { $('ranks').showModal(); $('allRanks').scrollTop = 0; syncRanks(); };
+$('showRanks').onclick = () => { $('ranks').showModal(); showResult(); $('allRanks').scrollTop = 0; syncRanks(); };
 function showSpan(week) {
   weekly = week;
   $('week').setAttribute('aria-pressed', week);
@@ -2226,24 +2429,131 @@ function listRanks(list, rows, all, mine) {
       cell.textContent = text;
       return cell;
     }));
-    item.firstChild.after(nameCell(row === mine ? { ...row, flag: row.flag ?? FLAG } : row));
+    const who = nameCell(row === mine ? { ...row, flag: row.flag ?? FLAG } : row);
+    item.firstChild.after(who);
+    if (list.id === 'allRanks' && $('ranks').open) { // the plane of that round
+      const model = MODELS[row.plane] ?? MODELS[0], picture = new Image();
+      if (!model.picture) photograph();
+      picture.src = model.picture;
+      picture.alt = picture.title = model.names[lang];
+      who.firstChild.after(picture);
+    }
     return item;
   }));
 }
 let brag = ''; // what the share button sends
 const HOME = 'https://woojinri.github.io/find-your-stars/'; // always the public game, also from a file on a PC
-let shareTimer;
-$('share').onclick = async () => {
-  if (control === 'touch' && navigator.share) { // a phone lists its own apps
-    try { return await navigator.share({ text: brag, url: HOME }); }
-    catch (error) { if (error.name === 'AbortError') return; } // closed without choosing; anything else: copy instead
+const linkTo = place => `${HOME}?at=${placeKey(place)}`;
+function sends(id, message) { // message: gives the words and the place
+  const label = $(id).dataset.t;
+  let timer;
+  $(id).onclick = async () => {
+    const [text, place] = message(), url = linkTo(place);
+    if (control === 'touch' && navigator.share) { // a phone lists its own apps
+      try { return await navigator.share({ text, url }); }
+      catch (error) { if (error.name === 'AbortError') return; } // closed without choosing; anything else: copy instead
+    }
+    let answer = 'copied';
+    try { await navigator.clipboard.writeText(`${text}\n${url}`); } catch { answer = 'notCopied'; }
+    setText(id, answer);
+    clearTimeout(timer);
+    timer = setTimeout(() => setText(id, label), 2500);
+  };
+}
+const nameOf = place => `${place.icon} ${place[lang][0]}`;
+const invitation = place => [TEXT[lang].inviteText(nameOf(place)), place];
+sends('share', () => [brag, REGIONS[region]]);
+sends('invite', () => invitation(REGIONS[region]));
+sends('call', () => invitation(REGIONS[globe.chosen]));
+// ---------- The hangar: planes won so far, by their English names, and the one you fly. Kept on this device ----------
+let planesWon = new Set(), unseen = null; // unseen: the newest one, until the hangar is opened
+try { planesWon = new Set(JSON.parse(localStorage.getItem('planes'))); } catch {}
+const has = model => !model.need || planesWon.has(model.names.en);
+const reached = kind => ({ stamps: stampCount(), days: goalDone() || daily.day === goal.day - 1 ? daily.streak : 0, stars: Math.max(state.found, ...ranks.map(row => row.found)), downs: Math.max(state.kills, ...ranks.map(row => row.kills)) })[kind];
+function winPlanes() { // a plane once won stays, also when the days in a row are over
+  for (const model of MODELS) if (!has(model) && reached(model.need[0]) >= model.need[1]) {
+    planesWon.add(model.names.en);
+    unseen = model;
   }
-  let answer = 'copied';
-  try { await navigator.clipboard.writeText(`${brag}\n${HOME}`); } catch { answer = 'notCopied'; }
-  setText('share', answer);
-  clearTimeout(shareTimer);
-  shareTimer = setTimeout(() => setText('share', 'share'), 2500);
-};
+  try { localStorage.setItem('planes', JSON.stringify([...planesWon])); } catch {}
+  showUnseen();
+}
+function showUnseen() {
+  $('hangarOpen').classList.toggle('new', !!unseen);
+  $('newPlane').hidden = !unseen;
+  $('newPlane').textContent = unseen ? TEXT[lang].newPlane(`${unseen.icon} ${unseen.names[lang]}`) : '';
+}
+function takePlane(model) {
+  plane.become(model);
+  try { localStorage.setItem('plane', model.names.en); } catch {}
+}
+plane.become(MODELS[0]);
+try { plane.become(MODELS.find(model => has(model) && model.names.en === localStorage.getItem('plane')) ?? MODELS[0]); } catch {}
+function photograph() { // each plane once, in a corner of the game's own picture, which is drawn anew right after
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(30, 1.5, 1, 60), light = new THREE.DirectionalLight('#fff4dd', 3), body = makePlane('#fff', '#fff');
+  const w = 240, h = 160, ratio = renderer.getPixelRatio();
+  scene.background = new THREE.Color('#6fa9dc');
+  light.position.set(-4, 8, 3);
+  scene.add(body, light, new THREE.AmbientLight('#dfe8ff', 1.6));
+  body.rotation.set(.12, 2.45, .16);
+  camera.position.set(0, 4, 13);
+  camera.lookAt(0, .4, 0);
+  renderer.setScissorTest(true);
+  renderer.setViewport(0, 0, w, h);
+  renderer.setScissor(0, 0, w, h);
+  for (const model of MODELS) {
+    body.become(model);
+    renderer.render(scene, camera);
+    model.photo = Object.assign(document.createElement('canvas'), { width: w, height: h });
+    model.photo.getContext('2d').drawImage(renderer.domElement, 0, renderer.domElement.height - h * ratio, w * ratio, h * ratio, 0, 0, w, h);
+    model.picture = model.photo.toDataURL();
+  }
+  renderer.setScissorTest(false);
+  renderer.setViewport(0, 0, innerWidth, innerHeight);
+}
+function showModels() {
+  if (!MODELS[0].photo) photograph();
+  $('models').replaceChildren(...MODELS.map(model => {
+    const card = document.createElement('button'), note = document.createElement('small'), mine = has(model), rides = plane.model === model;
+    const [kind, n] = model.need ?? [];
+    note.textContent = rides ? TEXT[lang].riding : mine ? TEXT[lang].ride : `🔒 ${TEXT[lang].planeGoals[kind](n)}${n > 1 ? ` (${reached(kind)}/${n})` : ''}`;
+    card.disabled = !mine;
+    card.setAttribute('aria-pressed', rides);
+    card.append(model.photo, model.names[lang], note);
+    card.onclick = () => { takePlane(model); showModels(); $('models').children[MODELS.indexOf(model)].focus(); };
+    return card;
+  }));
+}
+function openHangar() {
+  showModels();
+  unseen = null;
+  showUnseen();
+  $('hangar').showModal();
+  $('models').scrollTop = 0;
+}
+$('hangarOpen').onclick = $('newPlane').onclick = openHangar;
+$('hangarClose').onclick = () => $('hangar').close();
+function showInvited() {
+  setText('intro', 'intro');
+  setText('start', invited < 0 ? 'pick' : 'start');
+  if (invited >= 0) $('intro').textContent = TEXT[lang].invited(nameOf(REGIONS[invited]));
+}
+// What was nearly reached: { kind, n: how many more, what }. The nearest of the next place in the ranking, your own best round and the planes still to win.
+function nearly(all, me, isBest) {
+  const { found, kills } = state, near = [], own = ranks.find(row => row.name === me);
+  const toPass = row => row.found - found + (kills > row.kills ? 0 : 1); // stars; a tie goes to more planes shot down, then to the earlier round
+  const ahead = all.filter(row => row.name !== me && (row.found > found || row.found === found && row.kills >= kills));
+  if (isBest && ahead.length) {
+    const n = toPass(ahead.at(-1));
+    near.push({ kind: 'stars', n, what: TEXT[lang].nextPlace(1 + ahead.filter(row => toPass(row) > n).length) });
+  }
+  if (own) near.push({ kind: 'stars', n: toPass(own), what: TEXT[lang].myBest });
+  for (const model of MODELS) if (!has(model) && model.need[0] !== 'days') {
+    const [kind, n] = model.need;
+    near.push({ kind, n: n - { stars: found, downs: kills, stamps: stampCount() }[kind], what: `${model.icon} ${model.names[lang]}` });
+  }
+  return near.filter(({ n, what }) => n > 0 && !(isBest && what === TEXT[lang].myBest)).sort((a, b) => a.n - b.n)[0];
+}
 function showResult() {
   const best = ranks[0]?.found ?? 0;
   $('best').textContent = best ? TEXT[lang].best(best) : TEXT[lang].noBest;
@@ -2263,10 +2573,12 @@ function showResult() {
   const isBest = mine?.found === state.found && mine.kills === state.kills; // the place belongs to your best round, so it is told only then
   const place = isBest ? all.indexOf(mine) + 1 : 0;
   $('share').hidden = !state.found;
+  const next = nearly(all, me, isBest || !mine);
+  $('next').textContent = next ? TEXT[lang].more(next.kind, next.n, next.what) : '';
   brag = TEXT[lang].brag(state.found, state.kills, board && place <= RANKS ? place : 0);
   $('result').textContent = TEXT[lang].result(state.found, place) + kills + (state.goal >= goal.n ? ` 🎯 ${TEXT[lang].today} ${TEXT[lang].todayDone(daily.streak)}` : '');
 }
-onLang = () => { globe.show(); signRings(); showCount(); showResult(); showSound(); showPaused(); };
+onLang = () => { showInvited(); showUnseen(); globe.show(); signRings(); showCount(); showResult(); showSound(); showPaused(); };
 // The first round explains itself, one thing at a time, and nobody attacks until that is done.
 const GUIDE = ['steer', 'shoot', 'board', 'star'];
 let guided = location.hash === '#test', guideStep = 0, tried = 0; // tried: seconds of steering or shooting
@@ -2309,6 +2621,7 @@ function win() {
   leave();
   resize();
   addRank(state.found, state.kills);
+  winPlanes();
   // Whoever is still shooting or boosting when time runs out must not press a button here.
   $('winPanel').style.pointerEvents = 'none';
   setTimeout(() => { $('winPanel').style.pointerEvents = ''; }, 1000);
@@ -2333,6 +2646,7 @@ function update(dt, input) {
   state.fuel = clamp(state.fuel + (boost ? -dt / BURN : dt / REFILL), 0, 1);
   if (state.fuel === 0) state.spent = true;
   state.shield -= dt;
+  state.gift -= dt;
   plane.visible = state.shield <= 0 || Math.floor(state.shield * 8) % 2 === 0; // blinks while nothing can hit it
   sight.visible = playing;
   if (!playing) lock.visible = false;
@@ -2344,7 +2658,7 @@ function update(dt, input) {
   state.pitch = lerp(state.pitch, climb * .75, ease(2.6));
   if (pos.y > CEILING) state.pitch = Math.min(state.pitch, 0);
   state.roll = lerp(state.roll, -turn * .8, ease(4));
-  state.speed = lerp(state.speed, boost ? 95 : 45, ease(2));
+  state.speed = lerp(state.speed, gifted('dash') ? 115 : boost ? 95 : 45, ease(2));
 
   forward.set(-Math.sin(state.yaw) * Math.cos(state.pitch), Math.sin(state.pitch), -Math.cos(state.yaw) * Math.cos(state.pitch));
   pos.addScaledVector(forward, state.speed * dt);
@@ -2361,11 +2675,13 @@ function update(dt, input) {
   camera.position.y = Math.max(camera.position.y, groundAt(camera.position.x, camera.position.z) + 3);
   camera.lookAt(look.copy(pos).addScaledVector(forward, 14));
   sky.position.copy(camera.position);
+  if (air.visible) air.move(dt);
 
+  const reach = PICKUP * (gifted('magnet') ? 2.5 : 1);
   for (const star of stars) {
     if (!star.visible) continue;
     star.rotation.y += dt * 1.6;
-    if (playing && star.position.distanceTo(pos) < PICKUP) {
+    if (playing && star.position.distanceTo(pos) < reach) {
       touchStar(star);
     }
   }
@@ -2373,7 +2689,7 @@ function update(dt, input) {
     const left = star.until - state.time;
     star.visible = left > 3 || left > 0 && left % .4 > .15; // blinks before it goes
     star.rotation.y += dt * 3;
-    if (left <= 0 || star.position.distanceTo(pos) >= PICKUP) continue;
+    if (left <= 0 || star.position.distanceTo(pos) >= reach) continue;
     star.until = 0;
     star.visible = false;
     collect(star, null);
@@ -2391,9 +2707,11 @@ function update(dt, input) {
     ring.visible = false;
     ring.back = state.time + RING_BACK;
     if (ring.kind === 'fuel') Object.assign(state, { fuel: 1, spent: false });
-    else state.ammo = AMMO;
+    else if (ring.kind === 'ammo') state.ammo = AMMO;
+    else if (LOCAL[region].gives === 'heal') Object.assign(state, { health: HEALTH, shield: GIFT / 2 });
+    else state.gift = GIFT;
     tone(330, 0, .35, 880);
-    celebrate(TEXT[lang][ring.kind === 'fuel' ? 'refuelled' : 'reloaded'], { color: ring.color, size: 2.2, small: true, buzz: 30 }); // small sparks keep the way ahead visible
+    celebrate(ring.kind === 'gift' ? giftText(LOCAL[region]) : TEXT[lang][ring.kind === 'fuel' ? 'refuelled' : 'reloaded'], { color: ring.color, size: 2.2, small: true, buzz: 30 }); // small sparks keep the way ahead visible
   }
   if (playing) for (const board of boards) {
     const away = board.position.distanceTo(pos);
@@ -2414,7 +2732,7 @@ function update(dt, input) {
     if (isNew) towardsGoal('boards');
   }
   if (playing) shootAhead(dt, input.fire);
-  moveFoes(dt, playing);
+  moveFoes(gifted('slow') ? dt * .3 : dt, playing);
   moveBots(dt, playing);
   if (playing) { moveFlyers(dt); warn(dt); }
   moveBullets(dt, playing);
@@ -2441,8 +2759,9 @@ function update(dt, input) {
 
   const dry = !!input.fire && state.ammo === 0;
   const lesson = guide(dt, input), urgent = outside ? TEXT[lang].outside : state.spent ? TEXT[lang].empty : dry ? TEXT[lang].noAmmo : '';
-  $('hint').textContent = urgent || lesson;
-  $('hint').classList.toggle('guide', !urgent && !!lesson);
+  const here = LOCAL[region], gift = state.gift > 0 ? `${here.icon} ${TEXT[lang].gives[here.gives]} ${Math.ceil(state.gift)}` : guided && state.time < 11 ? `${here.icon} ${TEXT[lang].giftRing}: ${TEXT[lang].gives[here.gives]}` : '';
+  $('hint').textContent = urgent || lesson || gift;
+  $('hint').classList.toggle('guide', !urgent && !!(lesson || gift));
 }
 
 addEventListener('keydown', e => {
@@ -2572,16 +2891,35 @@ function resize() { // also runs on every change of mode
   camera.updateProjectionMatrix();
 }
 addEventListener('resize', () => { resize(); showCount(); });
-// Phones: hides the browser bars while flying. Only allowed from a tap; iPhones do not have it, so they keep the bars.
+// Hides the browser bars. Only allowed from a tap or click; iPhones do not have it, so they keep the bars.
+let windowed = false; // on a PC: the player chose to leave full screen
 function fullScreen() {
-  if (control === 'touch' && !document.fullscreenElement) document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }).catch(() => {});
+  if (matchMedia('(display-mode: fullscreen)').matches) return; // opened from the home screen: full already, and asking again only brings up the browser's notice
+  if (!windowed && !document.fullscreenElement) document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }).catch(() => {});
 }
 $('full').onclick = () => {
   $('full').blur(); // a stray Space must not press this
+  windowed = !!document.fullscreenElement;
   (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {});
 };
-document.addEventListener('fullscreenchange', () => $('full').setAttribute('aria-pressed', !!document.fullscreenElement)); // Esc and F11 also end it
-$('start').onclick = () => { startAudio(); fullScreen(); openGlobe(); };
+document.addEventListener('click', e => { // a PC goes full screen at the first click anywhere, and again when a round goes on after Esc
+  if (control === 'mouse' && !paused() && !e.target.closest('#full, #start, #again')) fullScreen(); // those three ask by themselves
+});
+document.addEventListener('fullscreenchange', () => {
+  const on = !!document.fullscreenElement;
+  $('full').setAttribute('aria-pressed', on);
+  if (on) windowed = false;
+  else if (control === 'mouse' && !windowed && !paused()) { // by Esc, which the browser keeps for itself: in a round it still has to pause
+    if (state.mode === 'play') $('gear').click(); else windowed = true;
+  }
+});
+$('start').onclick = () => {
+  startAudio(); fullScreen();
+  if (invited < 0) return openGlobe();
+  invited = -1; // straight to the friend; from the next flight on you choose
+  showInvited();
+  takeOff();
+};
 $('again').onclick = () => { startAudio(); fullScreen(); play(); };
 
 // ---------- The globe: turn it, choose where to fly ----------
@@ -2626,6 +2964,7 @@ const globe = (() => {
     pins.forEach((pin, i) => { pin.setAttribute('aria-pressed', i === chosen); const got = stamps.has(REGIONS[i].en[0]); pin.classList.toggle('stamped', got); pin.title = pin.ariaLabel = REGIONS[i][lang][0] + (got ? ' ✓' : ''); });
     const got = stamps.has(REGIONS[chosen].en[0]);
     $('stamps').textContent = TEXT[lang].stamps(stampCount(), REGIONS.length);
+    $('local').textContent = giftText(LOCAL[chosen]);
     $('stamp').textContent = TEXT[lang][got ? 'stamped' : 'stampHow'];
     $('stamp').classList.toggle('done', got);
   }
@@ -2680,13 +3019,17 @@ function openGlobe() {
   $('globe').hidden = false;
   $('globe').focus();
   globe.open();
+  winPlanes(); // also what a round that was given up brought
 }
 $('back').onclick = toStart;
 $('go').onclick = () => {
   if (globe.chosen !== region) setRegion(globe.chosen);
+  takeOff();
+};
+function takeOff() {
   try { localStorage.setItem('region', REGIONS[region].en[0]); } catch {}
   play();
-};
+}
 
 // Open index.html#test to run these checks; results go to the console.
 function selfTest() {
@@ -2704,6 +3047,8 @@ function selfTest() {
   }
   const check = (ok, what) => { if (!ok) throw new Error('Self-test failed: ' + what); };
   const savedRanks = ranks;
+  const savedPlanes = [planesWon, unseen, plane.model, localStorage.getItem('planes'), localStorage.getItem('plane')];
+  planesWon = new Set(planesWon);
   const savedDaily = daily, savedGoal = localStorage.getItem('daily'), savedStamps = localStorage.getItem('stamps');
   daily = { day: goal.day, streak: 1 }; // done already, to stay out of the other checks
   const savedRegion = region;
@@ -2846,7 +3191,7 @@ function selfTest() {
   check($('hint').textContent.startsWith('4/4'), 'then a star');
   plane.position.copy(stars[0].position);
   update(.001, steer); update(.001, steer);
-  check(guided && $('hint').textContent === '' && $('way').hasAttribute('hidden'), 'and the guide is over');
+  check(guided && !$('hint').textContent.includes('/4') && $('way').hasAttribute('hidden'), 'and the guide is over');
   play();
   update(.05, { ...steer, turn: 1 });
   const box = $('gauges').getBoundingClientRect(), under = plane.position.clone().project(camera);
@@ -2876,9 +3221,26 @@ function selfTest() {
     act(3);
     check(state.goal === 2 && daily.streak === 4, 'and only once a day');
   }
+  check(BRANDS.every(brand => !brand.logo === !(brand.banner || brand.emblem)), 'every logo can be drawn');
+  check(LOCAL.length === REGIONS.length && LOCAL.every(({ ko, en, icon, gives }) => ko && en && icon && TEXT.ko.gives[gives] && TEXT.en.gives[gives]), 'every place has a gift');
   REGIONS.forEach(({ ko, en }, i) => {
     setRegion(i);
     play();
+    {
+      const ring = rings[10], { gives } = LOCAL[i], still = { turn: 0, climb: 0, boost: 0, fire: false };
+      stars.forEach(star => star.position.set(0, -500, 0));
+      Object.assign(state, { health: 2, speed: 45, fuel: 1 });
+      plane.position.copy(ring.position);
+      update(.01, still);
+      check(!ring.visible && (gives === 'heal' ? state.health === HEALTH && state.shield > 3 && state.gift <= 0 : gifted(gives)), en[0] + ': its ring gives ' + gives);
+      const foe = foes[0];
+      if (gives === 'power') { foe.health = 3; hitFoe(foe); check(!foe.body.visible, 'one hit is enough'); }
+      if (gives === 'slow') { const from = foe.body.position.clone(); moveFoes(0, false); update(.05, still); check(foe.body.position.distanceTo(from) < FOE_SPEED * .05 * .7, 'enemies are slow'); }
+      if (gives === 'magnet') { const had = state.found; stars[0].visible = true; stars[0].position.copy(plane.position).x += 30; update(.01, still); check(state.found === had + 1, 'a star from afar'); }
+      if (gives === 'dash') { for (let k = 0; k < 40; k++) update(.05, still); check(state.speed > 95 && state.fuel === 1, 'faster, without fuel'); }
+      state.gift = .01; update(.05, still); check(!gifted(gives), 'and it ends');
+      play();
+    }
     check(ko.length === 2 && en.length === 2 && boards.some(board => board.sea) && boards.some(board => !board.sea) && boards.every((board, i) => boards.every((other, j) => i === j || board.position.distanceTo(other.position) > 60)), en[0] + ': billboards in the sea and on land');
     for (let round = 0; round < 10; round++) {
       hideStars();
@@ -2908,6 +3270,53 @@ function selfTest() {
   globe.show();
   play();
   check(['ko', 'en'].every(l => /18.*3.*5/.test(TEXT[l].brag(18, 3, 5)) && !/0/.test(TEXT[l].brag(18, 0, 0))), 'the words for a friend tell stars, planes and place, but no zeros');
+  {
+    const keptStamps = stamps, keptRanks = ranks;
+    ranks = [];
+    planesWon = new Set(); unseen = null;
+    stamps = new Set(REGIONS.slice(0, 3).map(({ en }) => en[0]));
+    state.kills = 0; state.found = 0;
+    winPlanes();
+    check(has(MODELS[0]) && has(MODELS[1]) && !has(MODELS[5]) && !has(MODELS[7]) && unseen, 'three stamps win a plane');
+    openHangar();
+    check(!unseen && $('models').children.length === MODELS.length && $('models').children[7].disabled && !$('models').children[1].disabled, 'the hangar shows won and locked planes');
+    $('models').children[1].click();
+    $('hangar').close();
+    check(plane.model === MODELS[1] && skinCode() === 100, 'a plane won can be flown');
+    plane.wear(BRANDS[2]);
+    check(skinCode() === 103 && plane.model === MODELS[1], 'a brand goes on any plane');
+    plane.wear(null);
+    ranks = [{ name: 'a', found: 9, kills: 0, plane: 3 }, { name: 'b', found: 8, kills: 0 }, { name: 'c', found: 7, kills: 0, plane: 'x' }];
+    $('showRanks').click();
+    check(String([...$('allRanks').querySelectorAll('img')].map(({ alt }) => alt)) === String([3, 0, 0].map(i => MODELS[i].names[lang])), 'the ranking shows the plane of each round');
+    $('ranks').close();
+    ranks = [];
+    addRank(5, 1);
+    check(ranks[0].plane === 1, 'a round keeps its plane');
+    {
+      const kept = [planesWon, ranks, state.found, state.kills], row = (name, found, kills) => ({ name, found, kills });
+      const say = (found, kills, rows, best = true) => { Object.assign(state, { found, kills }); const next = nearly(rows, 'me', best); return next && next.kind + next.n + next.what; };
+      planesWon = new Set(MODELS.slice(1).map(model => model.names.en));
+      ranks = [];
+      const rows = [row('a', 20, 0), row('b', 12, 3), row('c', 12, 1), row('me', 10, 2)], place = n => TEXT[lang].nextPlace(n);
+      check(say(10, 2, rows) === 'stars2' + place(3), 'a tie in stars is won by more planes shot down');
+      check(say(12, 2, rows) === 'stars1' + place(2) && say(12, 3, rows) === 'stars1' + place(2), 'the earlier round keeps its place');
+      check(say(21, 0, rows) === undefined, 'nothing is left for the first');
+      ranks = [row('me', 10, 2)];
+      check(say(8, 0, rows, false) === 'stars3' + TEXT[lang].myBest, 'your own best comes first');
+      planesWon.delete('Shark');
+      check(say(8, 2, rows, false).startsWith('downs1🦈'), 'a plane nearly won is told');
+      [planesWon, ranks, state.found, state.kills] = kept;
+    }
+    check(MODELS.length <= 10 && MODELS.every((model, i) => ['ko', 'en'].every(l => model.names[l] && (!i || TEXT[l].planeGoals[model.need[0]](model.need[1])))), 'every plane has a name and a goal');
+    stamps = keptStamps; ranks = keptRanks;
+  }
+  check(new Set(REGIONS.map(placeKey)).size === REGIONS.length && REGIONS.every(place => /^[a-z-]+$/.test(placeKey(place))), 'every place has its own link');
+  invited = 7;
+  showInvited();
+  check($('intro').textContent.includes(REGIONS[7][lang][0]) && $('start').textContent === TEXT[lang].start, 'the start screen tells where a friend is');
+  $('start').click();
+  check(state.mode === 'play' && invited === -1 && $('intro').textContent === TEXT[lang].intro && $('start').textContent === TEXT[lang].pick, 'straight to the friend, once');
   check(langFor('Asia/Seoul', 'en-US') === 'ko' && langFor('America/New_York', 'ko-KR') === 'ko' && langFor('Asia/Tokyo', 'ja-JP') === 'en' && langFor(undefined, undefined) === 'en', 'Korean in Korea and for those who read it, English elsewhere');
   play();
   state.health = 2;
@@ -3102,6 +3511,10 @@ function selfTest() {
   setControl(chosen);
   check(Object.keys(TEXT.ko).join() === Object.keys(TEXT.en).join(), 'both languages have every text');
   setRegion(savedRegion);
+  [planesWon, unseen] = savedPlanes;
+  plane.become(savedPlanes[2]);
+  ['planes', 'plane'].forEach((key, i) => savedPlanes[3 + i] === null ? localStorage.removeItem(key) : localStorage.setItem(key, savedPlanes[3 + i]));
+  showUnseen();
   console.log('Self-test passed');
 }
 
@@ -3112,7 +3525,7 @@ syncRanks();
 openAds();
 showSound();
 $('start').disabled = false;
-setText('start', 'pick');
+showInvited();
 // Browsers keep an old copy of the page for a while: if there is a newer one, load it, once for each version.
 fetch(location.pathname + location.search, { cache: 'no-cache' }).then(({ ok, headers }) => {
   const newest = headers.get('last-modified');
@@ -3120,7 +3533,7 @@ fetch(location.pathname + location.search, { cache: 'no-cache' }).then(({ ok, he
   sessionStorage.setItem('newest', newest);
   location.reload();
 }).catch(() => {}); // opened as a file, or offline
-if (location.hash === '#test') { window.game = { smooth, renderer, REGIONS, setRegion, globe, heightAt, teach: () => { guided = false; guideStep = 0; }, SKINS, boards, bots, hideStar, flyers, link: () => link, rings, foes, bullets, placeFoe, shoot, getHit, setSky, SKIES, sound: () => ({ audio, bus, volume }), state, plane, stars, camera, update, heightAt, render: () => renderer.render(scene, camera) }; selfTest(); }
+if (location.hash === '#test') { window.game = { MODELS, openHangar, smooth, renderer, REGIONS, setRegion, globe, heightAt, teach: () => { guided = false; guideStep = 0; }, SKINS, boards, bots, hideStar, flyers, link: () => link, rings, foes, bullets, placeFoe, shoot, getHit, setSky, SKIES, sound: () => ({ audio, bus, volume }), state, plane, stars, camera, update, heightAt, render: () => renderer.render(scene, camera) }; selfTest(); }
 
 let last = performance.now();
 renderer.setAnimationLoop(now => {
