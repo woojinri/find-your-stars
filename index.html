@@ -147,6 +147,12 @@
   @media (min-width: 1200px) { .panel { --side: 90px; } }
   /* Line heights are whole pixels: a panel stands on its lower edge, so half a pixel in one line would blur or shift all above it. */
   h1 { font-size: 46px; line-height: 54px; margin: 0 0 16px; font-weight: 600; text-wrap: balance; }
+  #winTop { display: flex; justify-content: space-between; align-items: center; margin: 0 0 16px; }
+  #winTop h1 { margin: 0; }
+  #level { margin: 0; text-align: right; white-space: nowrap; font-size: 12px; line-height: 12px; }
+  #level b { display: block; margin-bottom: 4px; font-size: 15px; line-height: 16px; font-weight: 600; color: var(--star); }
+  #level.up span { color: #7df0b0; }
+  @media (min-width: 501px) and (min-height: 501px) { #level { font-size: 14px; line-height: 20px; } #level b { margin: 0; font-size: 20px; line-height: 28px; } }
   p { margin: 0 0 16px; text-wrap: balance; }
   label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
   input { width: 18px; height: 18px; margin: 0; accent-color: var(--star); }
@@ -181,7 +187,8 @@
   @media (prefers-reduced-motion: reduce) { button { transition: none; } button:active:not(:disabled), #boost.down, #fire.down { transform: none; } }
   button:focus-visible { outline: 3px solid var(--cream); outline-offset: 3px; }
   .best { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 16px; }
-  #best { padding-bottom: 4px; /* the words level with those of the button beside it, which has a lower edge */ display: grid; place-content: center; border-radius: 12px; background: rgb(255 243 226 / .12); }
+  #best { padding-bottom: 4px; /* the words level with those of the button beside it, which has a lower edge */ display: grid; place-content: center; border-radius: 12px; background: rgb(255 243 226 / .12); text-align: center; white-space: nowrap; font-size: 13px; line-height: 16px; }
+  #best b { font-size: 15px; line-height: 18px; font-weight: 600; color: var(--star); }
   #told { margin: 0 0 16px; }
   #told p { margin: 0; }
   #next { padding-top: 8px; font-weight: 600; color: var(--star); }
@@ -223,7 +230,7 @@
   #ranks { width: min(470px, calc(100vw - 40px)); }
   @media (max-width: 480px) { #ranks { padding: 16px; } #allRanks img { width: 27px; height: 18px; margin-right: 4px; } }
   @media (max-width: 480px), (max-height: 500px) { .ranks li { grid-template-columns: 24px 1fr 43px 40px; column-gap: 4px; font-size: 14px; } .ranks .name { font-size: 16px; line-height: 24px; } } /* room for the names */
-  @media (max-width: 359px) { #best { font-size: 14px; white-space: nowrap; } #allRanks img, #crew .flag { display: none; } #pop.hello span { font-size: 17px; } }
+  @media (max-width: 359px) { #allRanks img, #crew .flag { display: none; } #pop.hello span { font-size: 17px; } }
   .ranks li > :nth-child(n+3) { white-space: nowrap; }
   .ranks li > :nth-child(4) { opacity: .8; }
   :is(#ranks, #ads, #hangar, #privacy)[open] { display: flex; flex-direction: column; box-sizing: border-box; max-height: calc(var(--screen) - 40px); } /* the title and buttons stay, the list scrolls */
@@ -325,7 +332,7 @@
     #winPanel { --gap: 20px; left: 20px; width: calc(100vw - 40px); max-height: calc(var(--screen) - 98px); padding: 15px 24px;
       display: grid; grid-template: auto 1fr auto auto / repeat(2, minmax(0, 1fr)); column-gap: 32px; }
     #winPanel > * { grid-column: 1; margin-block: 0; }
-    #winPanel h1 { margin-bottom: 4px; }
+    #winPanel #winTop { margin-bottom: 4px; }
     #told { font-size: 16px; }
     #next { padding-top: 0; }
     #board { margin-bottom: 4px; }
@@ -351,6 +358,7 @@
     #winPanel .pair button { padding: 0; font-size: 16px; }
     #winPanel { padding: 12px 16px; column-gap: 20px; }
     h1 { font-size: 24px; line-height: 28px; }
+    #level b { margin: 0; } /* no taller than the title */
     [data-control=touch] #startPanel { padding: 12px 16px; column-gap: 20px; }
     [data-control=touch] #start { bottom: -12px; }
   }
@@ -461,7 +469,7 @@
   <p id="intro" data-t="intro"></p>
   <p id="todayRow"><b data-t="today"></b> <span id="today"></span></p>
   <label id="nameRow"><span data-t="name"></span><input id="name" maxlength="10" autocomplete="off" spellcheck="false"></label>
-  <p class="best"><span id="best"></span><button id="showRanks" class="quiet" data-t="ranking"></button></p>
+  <p class="best"><span id="best"><b></b><span></span></span><button id="showRanks" class="quiet" data-t="ranking"></button></p>
   <div class="options" id="startOptions">
     <div id="extras">
       <button id="sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 4V5L7 9Z"/><path class="waves" d="M16 9a4 4 0 0 1 0 6M18.5 6a8 8 0 0 1 0 12"/><path class="mute" d="m16 9 6 6m0-6-6 6"/></svg></button>
@@ -494,7 +502,7 @@
 </section>
 
 <section id="winPanel" class="panel" tabindex="-1" aria-labelledby="winTitle" hidden>
-  <h1 id="winTitle" data-t="winTitle"></h1>
+  <div id="winTop"><h1 id="winTitle" data-t="winTitle"></h1><p id="level"><b></b><span></span></p></div>
   <div id="told"><p id="result"></p><p id="next"></p></div>
   <p id="board"></p>
   <ol class="ranks" id="topRanks"></ol>
@@ -526,9 +534,9 @@
       privacy: '개인정보 안내', privacyText: [ // keep true: whatever the game starts to keep or send belongs here
         ['묻지 않는 것', '회원 가입이 없습니다. 전화번호, 이메일, 위치, 사진을 묻지 않습니다. 쿠키와 광고 추적 도구도 쓰지 않습니다.'],
         ['랭킹에 올라가는 것', '별을 모은 판이 끝나면 이름, 국기, 별과 격추 수, 비행기, 시각이 저장됩니다. 누구나 볼 수 있으니 진짜 이름 대신 별명을 써 주세요. 국기는 기기의 시간대와 언어로 정합니다.'],
-        ['함께 날 때 보내는 것', '이름, 국기, 점수, 비행기 위치와 인사를 보내고, 비행이 끝나면 지웁니다. 친구끼리만 나는 하늘도 완전한 비밀은 아닙니다.'],
+        ['함께 날 때 보내는 것', '이름, 국기, 점수, 계급, 비행기 위치와 인사를 보내고, 비행이 끝나면 지웁니다. 친구끼리만 나는 하늘도 완전한 비밀은 아닙니다.'],
         ['숫자만 세는 것', '플레이한 판과 광고판을 지난 횟수를 셉니다. 누가 했는지는 저장하지 않습니다.'],
-        ['이 기기에만 남는 것', '이름, 설정, 최고 기록, 도장, 비행기입니다. 브라우저에서 이 사이트의 데이터를 지우면 사라집니다.'],
+        ['이 기기에만 남는 것', '이름, 설정, 최고 기록, 모은 별, 도장, 비행기입니다. 브라우저에서 이 사이트의 데이터를 지우면 사라집니다.'],
         ['기록 지우기', '랭킹의 내 기록 지우기는 이 기기의 기록만 지웁니다. 온라인 랭킹에 올라간 기록은 남습니다.'],
         ['게임이 쓰는 서비스', '게임은 GitHub와 jsDelivr에서 불러오고, 랭킹과 함께 날기는 Google Firebase(싱가포르)를 씁니다. 접속하면 인터넷 주소(IP)가 이 회사들에 전해집니다.'],
         ['바뀐 날', '2026년 12월 30일'],
@@ -542,6 +550,7 @@
       count: found => `별 ${found}개`,
       more: (kind, n, what) => `${{ stars: `별 ${n}개`, downs: `${n}대`, stamps: `도장 ${n}개` }[kind]}${n < 6 ? '만' : ''} 더 ${{ stars: '모았으면', downs: '격추했으면', stamps: '받으면' }[kind]} ${what}!`, nextPlace: n => `${n}위`, myBest: '내 최고 기록',
       result: (found, place) => `별 ${found}개를 모았습니다.${place ? ` 랭킹 ${place}위입니다.` : ''}`,
+      levels: ['훈련생', '새내기', '파일럿', '베테랑', '에이스', '대장', '전설'], toLevel: (n, level) => `${level}까지 ★ ${n}`, levelUp: '계급이 올랐어요!', topLevel: total => `모은 별 ★ ${total}`,
       best: found => `최고 별 ${found}개`, noBest: '기록 없음', name: '이름', player: '조종사', ranking: '랭킹 보기', adsTitle: '플레이와 광고 숫자', adsPlays: '플레이한 판', adsBrand: '브랜드', adsToday: '오늘', adsWeek: '7일', adsAll: '전체', adsNote: (today, all) => `광고판을 지난 횟수: 오늘 ${today}번, 지금까지 ${all}번 (한국 날짜)`, adsLoading: '불러오는 중…', adsFailed: '숫자를 불러오지 못했습니다. 인터넷을 확인하고 다시 열어 주세요.', online: '전체 랭킹', weekly: '이번 주 랭킹', thisWeek: '이번 주', greet: '인사 보내기', champion: (name, found) => `👑 지난주 1등: ${name} ★ ${found}`, crown: '지난주 1등', crownHint: '👑 이번 주 1등은 다음 주에 왕관!', allTime: '전체', noRanks: '이번 주 첫 기록의 주인공이 되어 보세요! 월요일마다 새로 시작합니다.', onDevice: '이 기기의 랭킹', nameHint: '모두에게 보입니다', others: n => `함께 나는 사람 ${n}명`, bots: n => `AI 비행사 ${n}명`, late: '한발 늦었어요!', place: (n, last) => n > last ? `${last}위 밖` : `${n}위`, close: '닫기', resetBest: '내 기록 지우기', resetTitle: '내 기록을 지울까요?', resetText: '이 기기에 저장된 기록만 지웁니다. 온라인 랭킹은 그대로입니다. 되돌릴 수 없습니다.', resetYes: '지우기', soundOn: '소리 켜기', soundOff: '소리 끄기',
       outside: '섬 쪽으로 돌아가는 중', paused: '잠시 멈춤. 톱니바퀴나 Esc를 누르면 이어집니다', pausedTouch: '잠시 멈춤. 톱니바퀴를 누르면 이어집니다',
     },
@@ -565,9 +574,9 @@
       privacy: 'Privacy', privacyText: [
         ['What we never ask', 'There is no account. The game does not ask for your phone number, email, location or photos. It uses no cookies and no advertising trackers.'],
         ['What goes in the ranking', 'After a round with a star, your name, flag, stars, planes shot down, your plane and the time are saved. Anyone can see them, so use a nickname, not your real name. The flag comes from the time zone and language of your device.'],
-        ['What is sent in flight', 'Your name, flag, score, position and greetings are sent, and removed when the flight ends. A sky for friends only is not fully secret either.'],
+        ['What is sent in flight', 'Your name, flag, score, rank, position and greetings are sent, and removed when the flight ends. A sky for friends only is not fully secret either.'],
         ['What is only counted', 'Rounds played and billboards passed. Who did it is not saved.'],
-        ['What stays on this device', 'Your name, settings, best rounds, stamps and planes. They are gone when you clear the data of this site in your browser.'],
+        ['What stays on this device', 'Your name, settings, best rounds, stars, stamps and planes. They are gone when you clear the data of this site in your browser.'],
         ['Clearing records', 'Clear mine in the ranking clears the records on this device only. Rounds in the online ranking stay there.'],
         ['Services the game uses', 'The game loads from GitHub and jsDelivr. The ranking and flying together use Google Firebase (Singapore). These companies receive your internet address (IP) when you connect.'],
         ['Last changed', '30 December 2026'],
@@ -581,6 +590,7 @@
       count: found => `${found} star${found === 1 ? '' : 's'}`,
       more: (kind, n, what) => `${n < 6 ? 'Only ' : ''}${n} more ${{ stars: 'star', downs: 'plane', stamps: 'stamp' }[kind]}${n === 1 ? '' : 's'}${kind === 'downs' ? ' shot down' : ''} for ${what}!`, nextPlace: n => `place ${n}`, myBest: 'your best',
       result: (found, place) => `You collected ${found} star${found === 1 ? '' : 's'}.${place ? ` That is number ${place} in the ranking.` : ''}`,
+      levels: ['Trainee', 'Rookie', 'Aviator', 'Veteran', 'Ace', 'Captain', 'Legend'], toLevel: (n, level) => `★ ${n} to ${level}`, levelUp: 'You moved up!', topLevel: total => `★ ${total} in all`,
       best: found => `Best: ${found} star${found === 1 ? '' : 's'}`, noBest: 'No record yet', name: 'Name', player: 'Pilot', ranking: 'Ranking', adsTitle: 'Plays and billboard passes', adsPlays: 'Rounds played', adsBrand: 'Brand', adsToday: 'Today', adsWeek: '7 days', adsAll: 'All', adsNote: (today, all) => `Billboard passes: ${today} today, ${all} so far (Korean dates)`, adsLoading: 'Loading…', adsFailed: 'Could not load the numbers. Check the connection and open this again.', online: 'All time', weekly: 'This week', thisWeek: 'Week', greet: 'Say hello', champion: (name, found) => `👑 Last week: ${name} ★ ${found}`, crown: 'Best of last week', crownHint: '👑 Win this week, wear the crown!', allTime: 'All', noRanks: 'Be the first this week! It starts anew every Monday.', onDevice: 'Ranking on this device', nameHint: 'Everyone can see it', others: n => `${n} other pilot${n > 1 ? 's' : ''} here`, bots: n => `${n} AI pilot${n > 1 ? 's' : ''} here`, late: 'Someone was faster!', place: (n, last) => n > last ? `No. ${last}+` : `No. ${n}`, close: 'Close', resetBest: 'Clear mine', resetTitle: 'Clear your rounds?', resetText: 'Clears the rounds saved on this device. The online ranking stays. This cannot be undone.', resetYes: 'Delete', soundOn: 'Turn sound on', soundOff: 'Turn sound off',
       outside: 'Turning back to the islands', paused: 'Paused. Press the gear or Esc to continue', pausedTouch: 'Paused. Tap the gear to continue',
     },
@@ -2063,7 +2073,7 @@ function hearRow(id, row, live) {
   const code = at[6] ?? -1, model = MODELS[Math.floor(code / 100)], wears = SKINS[code < 100 ? code : code % 100 - 1] ?? null; // the billboard passed last
   if (code >= 100 && model && flyer.body.model !== model) flyer.body.become(model);
   if ((flyer.body.brand ?? null) !== wears) flyer.body.wear(wears);
-  const hits = Number(row.hits?.[link.id]) || 0, downs = Number(row.downs?.[link.id]) || 0, hello = Number(row.hits?.[HELLO]) || 0;
+  const hits = Number(row.hits?.[link.id]) || 0, downs = Number(row.downs?.[link.id]) || 0, hello = Number(row.hits?.[HELLO]) || 0, level = LEVELS[row.hits?.[LEVEL]]?.[0] ?? '';
   if (!isNew && hits > flyer.hits && state.shield <= 0) getHit(id);
   if (!isNew && downs > flyer.downs) shotOneDown(flyer.body.position);
   if (!isNew && shots > flyer.shots) flyer.burst = Math.min(3, shots - flyer.shots);
@@ -2076,10 +2086,10 @@ function hearRow(id, row, live) {
   const awake = live || t !== flyer.t;
   if (!flyer.body.visible || flyer.body.position.distanceTo(goal) > 120) { flyer.body.position.copy(goal); Object.assign(flyer, { yaw, pitch, roll }); } // new, or back at the start
   Object.assign(flyer, { t, shots, hits, downs, goalYaw: yaw, goalPitch: pitch, goalRoll: roll, silent: awake ? 0 : flyer.silent ?? 0 });
-  const changed = flyer.name !== name.slice(0, 10) || flyer.score !== score, appears = awake && !flyer.body.visible;
+  const changed = flyer.level !== level || flyer.name !== name.slice(0, 10) || flyer.score !== score, appears = awake && !flyer.body.visible;
   if (awake) flyer.body.visible = flyer.tag.visible = true;
   if (changed) {
-    Object.assign(flyer, { name: name.slice(0, 10), flag, score, found: Math.floor(score / 1000), kills: score % 1000 });
+    Object.assign(flyer, { level, name: name.slice(0, 10), flag, score, found: Math.floor(score / 1000), kills: score % 1000 });
     writeFlyer(flyer);
   }
   if (changed || appears) showCount();
@@ -2133,7 +2143,7 @@ function dropFlyer(id) {
   flyer.tag.material.dispose();
   showCount();
 }
-const writeFlyer = flyer => flyer.tag.write(`${crowned(flyer.name) ? '👑 ' : ''}${flyer.name}  ★ ${flyer.found}`);
+const writeFlyer = flyer => flyer.tag.write(`${crowned(flyer.name) ? '👑 ' : flyer.level ? flyer.level + ' ' : ''}${flyer.name}  ★ ${flyer.found}`);
 function makeTag() { // a name that keeps its size at any distance and shows through hills, so that players find each other
   const c = document.createElement('canvas');
   c.width = 512; c.height = 64;
@@ -2187,7 +2197,7 @@ function moveFlyers(dt) {
   mine.wait = flyers.size ? SEND : SEND_ALONE;
   mine.busy = true;
   putPlane(mine.id, {
-    name: myName(), ...(flagged && { flag: FLAG }), t: { '.sv': 'timestamp' }, score: state.found * 1000 + state.kills, shots: mine.shots, hits: { ...mine.hits, [HELLO]: mine.hello }, downs: mine.downs,
+    name: myName(), ...(flagged && { flag: FLAG }), t: { '.sv': 'timestamp' }, score: state.found * 1000 + state.kills, shots: mine.shots, hits: { ...mine.hits, [HELLO]: mine.hello, [LEVEL]: levelAt(total) }, downs: mine.downs,
     at: [p.x, p.y, p.z].map(n => n.toFixed(1)).concat([wrapAngle(state.yaw), state.pitch, state.roll].map(n => n.toFixed(2)), skyNow() ? [skinCode(), skyNow()] : skinCode() < 0 ? [] : skinCode()).join(),
   }).then(answer => { if (answer.ok || link !== mine) return; if (flagged) flagged = false; else leave(); }, () => { mine.wait = SEND_ALONE; }) // refused: this round is flown alone
     .finally(() => { mine.busy = false; });
@@ -2682,6 +2692,25 @@ $('friends').onclick = () => { room = lastRoom ||= 36 ** 4 + Math.floor(Math.ran
 $('call').onclick = () => { $('sky').showModal(); showSky(); };
 $('skyClose').onclick = () => $('sky').close();
 showSky(); // a link can bring you here with friends only
+// ---------- Levels: all the stars of finished rounds together. Kept on this device ----------
+const LEVELS = [['🌱', 0], ['🐣', 5], ['🛩️', 20], ['🎖️', 50], ['🦅', 100], ['🛡️', 200], ['🌟', 400]], LEVEL = '-level'; // stars needed; LEVEL: where it travels, see HELLO
+let total = ranks.reduce((sum, row) => sum + row.found, 0), rose = false; // the rounds known from before there were levels; rose: in the last round
+try { const kept = localStorage.getItem('total'); if (kept !== null) total = Math.max(0, Math.floor(Number(kept)) || 0); else localStorage.setItem('total', total); /* now, as the ranking can be cleared */ } catch {}
+const levelAt = stars => LEVELS.findLastIndex(([, need]) => stars >= need);
+const levelName = i => `${LEVELS[i][0]} ${TEXT[lang].levels[i]}`;
+function addStars(n) {
+  const before = levelAt(total);
+  total += n;
+  rose = levelAt(total) > before;
+  try { localStorage.setItem('total', total); } catch {}
+  showLevel();
+}
+function showLevel() {
+  const i = levelAt(total), next = LEVELS[i + 1], words = TEXT[lang];
+  $('best').firstChild.textContent = $('level').firstChild.textContent = levelName(i);
+  $('level').lastChild.textContent = rose ? words.levelUp : next ? words.toLevel(next[1] - total, words.levels[i + 1]) : words.topLevel(total);
+  $('level').classList.toggle('up', rose);
+}
 // ---------- The hangar: planes won so far, by their English names, and the one you fly. Kept on this device ----------
 let planesWon = new Set(), unseen = null; // unseen: the newest one, until the hangar is opened
 try { planesWon = new Set(JSON.parse(localStorage.getItem('planes'))); } catch {}
@@ -2773,7 +2802,7 @@ function nearly(all, me, isBest) {
 }
 function showResult() {
   const best = ranks[0]?.found ?? 0;
-  $('best').textContent = best ? TEXT[lang].best(best) : TEXT[lang].noBest;
+  $('best').lastChild.textContent = best ? TEXT[lang].best(best) : TEXT[lang].noBest;
   const all = board ?? ranks, me = myName(), mine = all.find(row => row.name === me);
   $('board').textContent = TEXT[lang][board ? 'weekly' : 'onDevice'];
   const shown = weekly ? board : boardAll, listed = shown ?? ranks;
@@ -2798,7 +2827,7 @@ function showResult() {
   brag = TEXT[lang].brag(state.found, state.kills, board && place <= RANKS ? place : 0);
   $('result').textContent = TEXT[lang].result(state.found, place) + kills + (state.goal >= goal.n ? ` 🎯 ${TEXT[lang].today} ${TEXT[lang].todayDone(daily.streak)}` : '');
 }
-onLang = () => { showInvited(); showUnseen(); globe.show(); signRings(); showCount(); showResult(); showSound(); showPaused(); };
+onLang = () => { showLevel(); showInvited(); showUnseen(); globe.show(); signRings(); showCount(); showResult(); showSound(); showPaused(); };
 // The first round explains itself, one thing at a time, and nobody attacks until that is done.
 const GUIDE = ['steer', 'shoot', 'board', 'star'];
 let guided = location.hash === '#test', guideStep = 0, tried = 0; // tried: seconds of steering or shooting
@@ -2840,11 +2869,13 @@ function win() {
   state.mode = 'won';
   leave();
   resize();
+  addStars(state.found); // first: a device from before levels has counted its ranking already
   addRank(state.found, state.kills);
   winPlanes();
   // Whoever is still shooting or boosting when time runs out must not press a button here.
   $('winPanel').style.pointerEvents = 'none';
   setTimeout(() => { $('winPanel').style.pointerEvents = ''; }, 1000);
+  if (rose) [659, 880, 1109, 1319].forEach((note, i) => tone(note, 1.2 + i * .1, .5));
   // Starts after a last star's own chime.
   [440, 554, 659, 880, 1109].forEach((note, i) => tone(note, .35 + i * .13, .7));
   $('hud').hidden = true;
@@ -3274,7 +3305,7 @@ function selfTest() {
   planesWon = new Set(planesWon);
   const savedDaily = daily, savedGoal = localStorage.getItem('daily'), savedStamps = localStorage.getItem('stamps');
   daily = { day: goal.day, streak: 1 }; // done already, to stay out of the other checks
-  const savedRegion = region;
+  const savedRegion = region, savedTotal = total, keptTotal = localStorage.getItem('total');
   setRegion(0);
   botsIn = Infinity; // they would take stars and shots from the other checks
   const steer = { turn: 0, climb: 0, boost: 0 };
@@ -3776,6 +3807,15 @@ function selfTest() {
   setRegion(savedRegion);
   [planesWon, unseen] = savedPlanes;
   plane.become(savedPlanes[2]);
+  total = 19;
+  addStars(0);
+  check(levelAt(0) === 0 && levelAt(4) === 0 && levelAt(5) === 1 && levelAt(1e6) === LEVELS.length - 1 && !rose && $('level').textContent.includes(TEXT[lang].toLevel(1, TEXT[lang].levels[2])), 'one star is missing for the next level');
+  addStars(1);
+  check(rose && levelAt(total) === 2 && localStorage.getItem('total') === '20' && $('best').textContent.includes(TEXT[lang].levels[2]), 'and brings it');
+  check(TEXT.ko.levels.length === LEVELS.length && TEXT.en.levels.length === LEVELS.length, 'every level has its names');
+  total = savedTotal; rose = false;
+  keptTotal === null ? localStorage.removeItem('total') : localStorage.setItem('total', keptTotal);
+  showLevel();
   ['planes', 'plane'].forEach((key, i) => savedPlanes[3 + i] === null ? localStorage.removeItem(key) : localStorage.setItem(key, savedPlanes[3 + i]));
   showUnseen();
   console.log('Self-test passed');
@@ -3796,7 +3836,7 @@ fetch(location.pathname + location.search, { cache: 'no-cache' }).then(({ ok, he
   sessionStorage.setItem('newest', newest);
   location.reload();
 }).catch(() => {}); // opened as a file, or offline
-if (location.hash === '#test') { window.game = { showCrew, MODELS, openHangar, smooth, renderer, REGIONS, setRegion, globe, heightAt, teach: () => { guided = false; guideStep = 0; }, SKINS, boards, bots, hideStar, flyers, link: () => link, rings, foes, bullets, placeFoe, shoot, getHit, setSky, SKIES, sound: () => ({ audio, bus, volume }), state, plane, stars, camera, update, heightAt, render: () => renderer.render(scene, camera) }; selfTest(); }
+if (location.hash === '#test') { window.game = { addStars, setTotal: n => { total = n; showLevel(); }, showCrew, MODELS, openHangar, smooth, renderer, REGIONS, setRegion, globe, heightAt, teach: () => { guided = false; guideStep = 0; }, SKINS, boards, bots, hideStar, flyers, link: () => link, rings, foes, bullets, placeFoe, shoot, getHit, setSky, SKIES, sound: () => ({ audio, bus, volume }), state, plane, stars, camera, update, heightAt, render: () => renderer.render(scene, camera) }; selfTest(); }
 
 let last = performance.now();
 renderer.setAnimationLoop(now => {
