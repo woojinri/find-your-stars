@@ -73,11 +73,18 @@
   #newPlane { width: 100%; margin-bottom: 10px; }
   #hangar { width: min(720px, calc(100vw - 40px)); }
   #hangar p { margin: 0 0 16px; font-size: 15px; line-height: 22px; }
-  #models { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; margin: 0 0 16px; scrollbar-width: none; } /* cards line up with the title and the button; the next row, cut off, shows that there is more */
-  @media (max-height: 500px) { #hangar p { display: none; } }
+  #models { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); grid-auto-rows: 1fr; gap: 10px; margin: 0 0 16px; scrollbar-width: none; scroll-snap-type: y mandatory; } /* cards line up with the title and the button; #moreModels says that there is more */
+  #models button { scroll-snap-align: start; }
+  #hangarTop { display: flex; justify-content: space-between; align-items: center; margin: 0 0 8px; }
+  #hangarTop h2 { margin: 0; }
+  #moreModels { font-size: 14px; line-height: 32px; font-weight: 600; color: var(--star); white-space: nowrap; }
   @media (min-width: 600px) { #models { grid-template-columns: repeat(4, 1fr); } }
   #models button { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; height: auto; white-space: normal; word-break: keep-all; padding: 6px 6px 10px; font-size: 16px; line-height: 22px; --top: #4a548f; --low: #38417a; --edge: #20275a; color: var(--cream); }
   #models canvas { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; margin-bottom: 6px; border-radius: 8px; }
+  @media (max-height: 500px) { /* one whole row has to fit */
+    #hangar p { display: none; }
+    #models canvas { aspect-ratio: auto; height: clamp(36px, calc(var(--screen) - 284px), 100px); object-fit: contain; background: #6fa9dc; }
+  }
   #models small { min-height: 38px; line-height: 19px; /* two lines, so that all cards are as tall */ display: block; font-size: 14px; font-weight: 400; }
   #models [aria-pressed=true] { outline: 3px solid var(--star); outline-offset: -3px; }
   #models button:focus-visible { outline: 3px solid var(--cream); outline-offset: -3px; } /* inside, as the list would cut it off */
@@ -93,7 +100,7 @@
   body:has(> dialog[open]) > :not(dialog, canvas) { visibility: hidden; } /* nothing peeks out from behind a window */
   dialog h2 { margin: 0 0 8px; font-size: 24px; line-height: 32px; }
   .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; } /* always equal; stacked when two do not fit */
-  .pair button { padding: 0 8px; }
+  .pair button { padding: 0 4px; }
   #share { width: 100%; margin-bottom: 10px; }
   #hint { bottom: 20px; left: 0; right: 0; margin-inline: auto; width: max-content; max-width: calc(100vw - 40px); text-align: center; text-wrap: balance; }
   #hint:empty { display: none; }
@@ -230,7 +237,7 @@
   #ranks { width: min(470px, calc(100vw - 40px)); }
   @media (max-width: 480px) { #ranks { padding: 16px; } #allRanks img { width: 27px; height: 18px; margin-right: 4px; } }
   @media (max-width: 480px), (max-height: 500px) { .ranks li { grid-template-columns: 24px 1fr 43px 40px; column-gap: 4px; font-size: 14px; } .ranks .name { font-size: 16px; line-height: 24px; } } /* room for the names */
-  @media (max-width: 359px) { #allRanks img, #crew .flag { display: none; } #pop.hello span { font-size: 17px; } }
+  @media (max-width: 359px) { #score, #goal, #place { font-size: 12px !important; } #allRanks img, #crew .flag { display: none; } #pop.hello span { font-size: 17px; } }
   .ranks li > :nth-child(n+3) { white-space: nowrap; }
   .ranks li > :nth-child(4) { opacity: .8; }
   :is(#ranks, #ads, #hangar, #privacy)[open] { display: flex; flex-direction: column; box-sizing: border-box; max-height: calc(var(--screen) - 40px); } /* the title and buttons stay, the list scrolls */
@@ -452,7 +459,7 @@
 </dialog>
 
 <dialog id="hangar" aria-labelledby="hangarTitle">
-  <h2 id="hangarTitle" data-t="hangarTitle"></h2>
+  <div id="hangarTop"><h2 id="hangarTitle" data-t="hangarTitle"></h2><span id="moreModels"></span></div>
   <p data-t="hangarNote"></p>
   <div id="models"></div>
   <button id="hangarClose" data-t="close" autofocus></button>
@@ -528,8 +535,8 @@
       turnTouch: '좌우로 끌기', climbTouch: '위아래로 끌기', boostTouch: '가속 버튼',
       pauseMouse: 'Esc', pauseTouch: '톱니바퀴',
       loading: '불러오는 중…', start: '이륙하기', pick: '지역 고르기', pickTitle: '어디에서 날까요?', stamps: (n, all) => n < all ? `도장 ${n}/${all}` : '🌍 세계 일주 완성!', stamped: '✓ 도장을 받은 곳', stampHow: '별을 하나 모으면 도장을 받아요', newStamp: (place, n, all) => n < all ? `✓ ${place} 도장! ${n}/${all}` : '🌍 세계 일주 완성!', nextPlace: '다음 지역', lastPlace: '이전 지역',
-      gives: { dash: '빠르게 날아요', slow: '적이 느려져요', power: '한 발이면 격추!', heal: '체력이 가득 차요', magnet: '별이 끌려와요' }, giftRing: '보라색 고리',
-      hangar: '비행기 고르기', hangarTitle: '내 비행기', hangarNote: '모양만 다르고 빠르기와 힘은 모두 같아요.', riding: '타는 중', ride: '눌러서 타기', newPlane: name => `새 비행기 ${name} 열림!`,
+      gives: { dash: '빠르게 날아요', slow: '적이 느려져요', power: '한 발이면 격추!', heal: '체력이 가득 차요', magnet: '별이 끌려와요' }, giftRing: '보라색 고리', rain: '별비!', rainHint: '별이 쏟아져요',
+      hangar: '비행기 고르기', hangarTitle: '내 비행기', moreCards: '더 있어요', hangarNote: '모양만 다르고 빠르기와 힘은 모두 같아요.', riding: '타는 중', ride: '눌러서 타기', newPlane: name => `새 비행기 ${name} 열림!`,
       planeGoals: { stamps: n => `도장 ${n}개`, stars: n => `한 판에 별 ${n}개`, downs: n => `한 판에 ${n}대 격추`, days: n => n > 1 ? `오늘의 도전 ${n}일 연속` : '오늘의 도전 성공' },
       privacy: '개인정보 안내', privacyText: [ // keep true: whatever the game starts to keep or send belongs here
         ['묻지 않는 것', '회원 가입이 없습니다. 전화번호, 이메일, 위치, 사진을 묻지 않습니다. 쿠키와 광고 추적 도구도 쓰지 않습니다.'],
@@ -542,7 +549,7 @@
         ['바뀐 날', '2026년 12월 30일'],
       ],
       invite: '친구 부르기', inFriends: '🔒 친구 하늘', everyone: '모두와 함께', friends: '친구끼리만', sendLink: '링크 보내기', withEveryone: '게임을 하는 모두와 날아요.\n친구는 링크로 들어와요.', withFriends: '링크를 받은 친구만 만나요.\n같은 지역을 골라 주세요.', inviteFriends: place => `${place}에서 우리끼리만 날자! 링크를 누르면 친구끼리만 나는 하늘로 들어와.`, invitedFriends: place => `친구가 부른 곳은 ${place}! 링크를 받은 친구끼리만 나는 하늘이에요.`, inviteText: place => `${place}에서 같이 날자! 링크를 누르면 같은 하늘로 바로 들어와.`, invited: place => `친구가 부른 곳은 ${place}! 같은 하늘을 날며 3분 동안 별을 모아 보세요.`,
-      share: '친구에게 자랑하기', copied: '복사 완료! 붙여넣기', notCopied: '복사하지 못했어요',
+      share: '친구에게 자랑하기', copied: '복사했어요!', notCopied: '복사 실패',
       brag: (found, kills, place) => `나는 3분 동안 별 ${found}개${kills ? `, 격추 ${kills}대` : ''}!${place ? ` 이번 주 랭킹 ${place}위!` : ''} 이길 수 있어?`,
       winTitle: '비행 끝!', again: '다시 비행하기',
       noLibrary: '3D 라이브러리를 내려받지 못했습니다. 인터넷 연결을 확인한 뒤 페이지를 새로고침해 주세요.',
@@ -568,9 +575,9 @@
       turnTouch: 'Drag left, right', climbTouch: 'Drag up, down', boostTouch: 'Boost button',
       pauseMouse: 'Esc', pauseTouch: 'Gear button',
       loading: 'Loading…', start: 'Take off', pick: 'Choose a place', pickTitle: 'Where to?', stamps: (n, all) => n < all ? `Stamps ${n}/${all}` : '🌍 All around the world!', stamped: '✓ Stamp collected', stampHow: 'Collect one star here for its stamp', newStamp: (place, n, all) => n < all ? `✓ ${place} stamp! ${n}/${all}` : '🌍 All around the world!', nextPlace: 'Next place', lastPlace: 'Previous place',
-      gives: { dash: 'You fly faster', slow: 'Enemies slow down', power: 'One hit is enough!', heal: 'All hearts are back', magnet: 'Stars come closer' }, giftRing: 'Purple rings',
-      hangar: 'Choose a plane', hangarTitle: 'Your planes', hangarNote: 'They only look different: all are equally fast and strong.', riding: 'Flying this', ride: 'Tap to fly', newPlane: name => `New plane: ${name}!`,
-      planeGoals: { stamps: n => `${n} stamps`, stars: n => `${n} stars in a round`, downs: n => `${n} shot down in a round`, days: n => n > 1 ? `${n}-day challenge streak` : 'One daily challenge' },
+      gives: { dash: 'You fly faster', slow: 'Enemies slow down', power: 'One hit is enough!', heal: 'All hearts are back', magnet: 'Stars come closer' }, giftRing: 'Purple rings', rain: 'Star rain!', rainHint: 'Catch the falling stars',
+      hangar: 'Pick a plane', hangarTitle: 'Your planes', moreCards: 'More', hangarNote: 'They only look different: all are equally fast and strong.', riding: 'Flying this', ride: 'Tap to fly', newPlane: name => `New plane: ${name}!`,
+      planeGoals: { stamps: n => `${n} stamps`, stars: n => `${n} stars in a round`, downs: n => `${n} shot down in a round`, days: n => n > 1 ? `${n}-day streak` : 'One daily challenge' },
       privacy: 'Privacy', privacyText: [
         ['What we never ask', 'There is no account. The game does not ask for your phone number, email, location or photos. It uses no cookies and no advertising trackers.'],
         ['What goes in the ranking', 'After a round with a star, your name, flag, stars, planes shot down, your plane and the time are saved. Anyone can see them, so use a nickname, not your real name. The flag comes from the time zone and language of your device.'],
@@ -582,7 +589,7 @@
         ['Last changed', '30 December 2026'],
       ],
       invite: 'Call a friend', inFriends: '🔒 Friends', everyone: 'Everyone', friends: 'Friends only', sendLink: 'Send link', withEveryone: 'Fly with everyone in the game.\nFriends join with the link.', withFriends: 'Only friends with the link.\nChoose the same place to meet.', inviteFriends: place => `Fly with me, just us! The place is ${place}. The link takes you to our own sky.`, invitedFriends: place => `A friend called you to ${place}! Only friends with the link fly in this sky.`, inviteText: place => `Fly with me! The place is ${place}. The link takes you to the same sky.`, invited: place => `A friend called you to ${place}! Share the sky and collect stars for three minutes.`,
-      share: 'Challenge a friend', copied: 'Copied! Now paste it', notCopied: 'Could not copy',
+      share: 'Challenge a friend', copied: 'Copied!', notCopied: 'Not copied',
       brag: (found, kills, place) => `I got ${found} star${found === 1 ? '' : 's'}${kills ? ` and ${kills} shot down` : ''} in 3 minutes!${place ? ` Number ${place} this week!` : ''} Can you beat me?`,
       winTitle: 'Time is up', again: 'Fly again',
       noLibrary: 'The 3D library could not be downloaded. Check your internet connection, then reload the page.',
@@ -1395,6 +1402,44 @@ function dropStar({ x, y, z }) {
 }
 const clearDrops = () => drops.forEach(star => Object.assign(star, { visible: false, until: 0 }));
 clearDrops();
+
+// The last seconds of a round: stars fall ahead of the plane, for you alone, as everyone's round ends at another moment.
+const RAIN = 30, FALL = 45, rain = Array.from({ length: 8 }, () => { // seconds; metres a second
+  const star = makeStar(), tail = glowSprite('#ffe9a8', 1);
+  tail.scale.set(5, 46, 1);
+  tail.position.y = 20;
+  star.add(star.tail = tail);
+  star.visible = false;
+  return star;
+});
+function dropRain(star) { // it falls to about the plane's height, then sinks slowly, so that you can see it fall and still catch it
+  const pos = plane.position, a = state.yaw + (Math.random() - .5) * 1.6, d = 200 + Math.random() * 170;
+  let x = pos.x - Math.sin(a) * d, z = pos.z - Math.cos(a) * d;
+  const k = Math.min(1, (EDGE - 20) / Math.hypot(x, z));
+  x *= k; z *= k;
+  star.low = groundAt(x, z) + 9;
+  star.level = Math.max(star.low, Math.min(pos.y, CEILING - 20) + (Math.random() - .5) * 40);
+  star.position.set(x, star.level + 40 + Math.random() * 80, z);
+  star.visible = true;
+}
+function moveRain(dt, reach) { // reach: how close a star is yours, 0 when nobody plays
+  const raining = reach && state.time >= ROUND - RAIN;
+  if (raining && !state.rain) {
+    state.rain = true;
+    rain.forEach(dropRain);
+    celebrate(`🌠 ${TEXT[lang].rain}`, { size: 3, small: true, buzz: [60, 60, 200] });
+    [1319, 1109, 880, 1319].forEach((note, i) => tone(note, i * .12, .5));
+  }
+  for (const star of rain) {
+    if (!raining) { star.visible = false; continue; }
+    star.tail.visible = star.position.y > star.level;
+    star.position.y = star.tail.visible ? Math.max(star.level, star.position.y - FALL * dt) : Math.max(star.low, star.position.y - 3 * dt);
+    star.rotation.y += dt * 3;
+    const away = star.position.distanceTo(plane.position);
+    if (away < reach) collect(star, null);
+    if (away < reach || away > 380 || away > 40 && step3.subVectors(star.position, plane.position).dot(forward) < 0) dropRain(star); // caught, or passed by
+  }
+}
 
 // Sparks for a found star. They travel with the plane, which would otherwise be past them at once.
 const sparks = (() => {
@@ -2356,12 +2401,12 @@ function releaseInput() {
   stickId = null;
   $('stick').hidden = true;
 }
-const state = { mode: 'start', yaw: 0, pitch: 0, roll: 0, speed: 45, time: 0, found: 0, fuel: 1, spent: false, ammo: AMMO, health: HEALTH, kills: 0, gun: 0, shield: 0, gift: 0, goal: 0 }; // goal: steps done of today's challenge; shield and gift: seconds left in which nothing hits, and of what a purple ring gave
+const state = { mode: 'start', yaw: 0, pitch: 0, roll: 0, speed: 45, time: 0, found: 0, fuel: 1, spent: false, ammo: AMMO, health: HEALTH, kills: 0, gun: 0, shield: 0, gift: 0, goal: 0, rain: false }; // goal: steps done of today's challenge; shield and gift: seconds left in which nothing hits, and of what a purple ring gave
 const forward = new THREE.Vector3(), camGoal = new THREE.Vector3(), look = new THREE.Vector3();
 const clockText = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
 function reset() {
-  Object.assign(state, { yaw: 0, pitch: 0, roll: 0, speed: 45, time: 0, found: 0, fuel: 1, spent: false, ammo: AMMO, health: HEALTH, kills: 0, gun: 0, shield: 0, gift: 0, goal: 0 });
+  Object.assign(state, { yaw: 0, pitch: 0, roll: 0, speed: 45, time: 0, found: 0, fuel: 1, spent: false, ammo: AMMO, health: HEALTH, kills: 0, gun: 0, shield: 0, gift: 0, goal: 0, rain: false });
   goal = goalOf(Date.now());
   plane.wear(null);
   for (const board of boards) { board.got = false; board.post.color.set(POST); }
@@ -2603,11 +2648,20 @@ function wholeRows() { // the ranking window ends after a row, not in the middle
   const list = $('allRanks'), row = list.firstChild?.offsetHeight;
   list.style.maxHeight = '';
   if (row && list.scrollHeight > list.clientHeight) list.style.maxHeight = Math.floor(list.clientHeight / row) * row + 'px';
+  const cards = $('models'), card = cards.firstChild?.getBoundingClientRect().height + 10; // with the gap under it
+  cards.style.maxHeight = '';
+  if (card && cards.scrollHeight > cards.clientHeight) cards.style.maxHeight = Math.ceil(Math.max(1, Math.floor((cards.clientHeight + 10) / card)) * card - 10) + 'px';
+  showMore();
   const page = $('privacyText');
   page.style.maxHeight = '';
   if (page.scrollHeight > page.clientHeight) page.style.maxHeight = Math.floor(page.clientHeight / LINE) * LINE + 'px';
 }
 const LINE = 24;
+function showMore() { // which way the other planes are
+  const { scrollTop, scrollHeight, clientHeight } = $('models'), rest = scrollHeight - clientHeight;
+  $('moreModels').textContent = rest > 2 ? `${scrollTop < rest - 2 ? '▼' : '▲'} ${TEXT[lang].moreCards}` : '';
+}
+$('models').onscroll = showMore;
 $('privacyText').onscrollend = e => { // stops at a whole line
   const { scrollTop: at, scrollHeight, clientHeight } = e.target, to = Math.round(at / LINE) * LINE;
   if (Math.abs(to - at) > .5 && to <= scrollHeight - clientHeight) e.target.scrollTo({ top: to, behavior: 'smooth' });
@@ -2776,6 +2830,7 @@ function openHangar() {
   unseen = null;
   showUnseen();
   $('hangar').showModal();
+  fitRanks();
   $('models').scrollTop = 0;
 }
 $('hangarOpen').onclick = $('newPlane').onclick = openHangar;
@@ -2946,6 +3001,7 @@ function update(dt, input) {
     star.visible = false;
     collect(star, null);
   }
+  moveRain(dt, playing && reach);
   for (const ring of rings) {
     if (!ring.visible) {
       if (state.time >= ring.back) ring.visible = true;
@@ -3012,8 +3068,9 @@ function update(dt, input) {
   const dry = !!input.fire && state.ammo === 0;
   const lesson = guide(dt, input), urgent = outside ? TEXT[lang].outside : state.spent ? TEXT[lang].empty : dry ? TEXT[lang].noAmmo : '';
   const here = LOCAL[region], gift = state.gift > 0 ? `${here.icon} ${TEXT[lang].gives[here.gives]} ${Math.ceil(state.gift)}` : guided && state.time < 11 ? `${here.icon} ${TEXT[lang].giftRing}: ${TEXT[lang].gives[here.gives]}` : '';
-  $('hint').textContent = urgent || lesson || gift;
-  $('hint').classList.toggle('guide', !urgent && !!(lesson || gift));
+  const falls = state.rain && state.time < ROUND - RAIN + 5 ? `🌠 ${TEXT[lang].rainHint}` : '';
+  $('hint').textContent = urgent || falls || lesson || gift;
+  $('hint').classList.toggle('guide', !urgent && !!(falls || lesson || gift));
 }
 
 addEventListener('keydown', e => {
@@ -3383,9 +3440,19 @@ function selfTest() {
     check(stars.every(star => star.visible && star.position.distanceTo(plane.position) > PICKUP), 'a found star moves to a new place');
   }
   check(state.mode === 'play', 'the round goes on after seven stars');
+  check(rain.every(star => !star.visible), 'no star rain before its time');
+  state.time = ROUND - RAIN;
+  update(.001, steer);
+  check(rain.every(({ visible, position: p }) => visible && p.y > groundAt(p.x, p.z) + 5 && Math.hypot(p.x, p.z) < EDGE), 'stars rain at the end of a round');
+  const before = state.found, height = rain[1].position.y;
+  rain[0].position.copy(plane.position);
+  update(.05, steer);
+  check(state.found === before + 1 && rain[0].visible && rain[0].position.distanceTo(plane.position) > PICKUP && rain[1].position.y <= height, 'they fall, count, and more follow');
   ranks = [];
   state.time = ROUND - .01;
   update(.02, steer);
+  update(.01, steer);
+  check(rain.every(star => !star.visible), 'and stop with the round');
   check(state.mode === 'won' && !$('winPanel').hidden && ranks.length === 1 && ranks[0].found >= TOTAL + 2, 'the round ends in time and is ranked');
   const lastSky = skyIndex;
   update(2, steer);
@@ -3838,7 +3905,7 @@ fetch(location.pathname + location.search, { cache: 'no-cache' }).then(({ ok, he
   sessionStorage.setItem('newest', newest);
   location.reload();
 }).catch(() => {}); // opened as a file, or offline
-if (location.hash === '#test') { window.game = { addStars, setTotal: n => { total = n; showLevel(); }, showCrew, MODELS, openHangar, smooth, renderer, REGIONS, setRegion, globe, heightAt, teach: () => { guided = false; guideStep = 0; }, SKINS, boards, bots, hideStar, flyers, link: () => link, rings, foes, bullets, placeFoe, shoot, getHit, setSky, SKIES, sound: () => ({ audio, bus, volume }), state, plane, stars, camera, update, heightAt, render: () => renderer.render(scene, camera) }; selfTest(); }
+if (location.hash === '#test') { window.game = { rain, addStars, setTotal: n => { total = n; showLevel(); }, showCrew, MODELS, openHangar, smooth, renderer, REGIONS, setRegion, globe, heightAt, teach: () => { guided = false; guideStep = 0; }, SKINS, boards, bots, hideStar, flyers, link: () => link, rings, foes, bullets, placeFoe, shoot, getHit, setSky, SKIES, sound: () => ({ audio, bus, volume }), state, plane, stars, camera, update, heightAt, render: () => renderer.render(scene, camera) }; selfTest(); }
 
 let last = performance.now();
 renderer.setAnimationLoop(now => {
