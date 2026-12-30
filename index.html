@@ -197,7 +197,7 @@
   #allRanks img { flex: none; width: 36px; height: 24px; margin-right: 6px; border-radius: 4px; object-fit: cover; }
   #ranks { width: min(470px, calc(100vw - 40px)); }
   @media (max-width: 480px) { #ranks { padding: 16px; } #allRanks img { width: 27px; height: 18px; margin-right: 4px; } }
-  @media (max-width: 480px), (max-height: 500px) { .ranks li { grid-template-columns: 24px 1fr 38px 40px; column-gap: 4px; font-size: 14px; } .ranks .name { font-size: 16px; line-height: 24px; } } /* room for the names */
+  @media (max-width: 480px), (max-height: 500px) { .ranks li { grid-template-columns: 24px 1fr 43px 40px; column-gap: 4px; font-size: 14px; } .ranks .name { font-size: 16px; line-height: 24px; } } /* room for the names */
   @media (max-width: 359px) { #allRanks img { display: none; } }
   .ranks li > :nth-child(n+3) { white-space: nowrap; }
   .ranks li > :nth-child(4) { opacity: .8; }
@@ -288,7 +288,7 @@
     #pop.small { font-size: 34px; }
     #settings:not([hidden]) ~ #hud #hint { left: 20px; right: auto; max-width: calc(100vw - 350px); }
     h1 { font-size: 30px; line-height: 36px; margin-bottom: 8px; }
-    #winPanel { --gap: 20px; left: 20px; width: calc(100vw - 40px); max-height: calc(var(--screen) - 98px); padding: 16px 24px;
+    #winPanel { --gap: 20px; left: 20px; width: calc(100vw - 40px); max-height: calc(var(--screen) - 98px); padding: 15px 24px;
       display: grid; grid-template: auto 1fr auto auto / repeat(2, minmax(0, 1fr)); column-gap: 32px; }
     #winPanel > * { grid-column: 1; margin-block: 0; }
     #winPanel h1 { margin-bottom: 4px; }
@@ -304,8 +304,8 @@
     [data-control=touch] #startPanel { --gap: 20px; left: 20px; width: calc(100vw - 40px); max-height: calc(var(--screen) - 98px); padding: 16px 24px;
       display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; align-items: center; }
     [data-control=touch] #intro { display: none; } /* the challenge says enough where there is no room for both */
-    [data-control=touch] #startPanel > * { grid-column: 1; margin-block: 0 8px; }
-    [data-control=touch] #startPanel dl { grid-area: 1 / 2 / span 3; align-self: start; }
+    [data-control=touch] #startPanel > * { grid-column: 1; margin-block: 0 10px; }
+    [data-control=touch] #startPanel dl { grid-area: 2 / 2 / span 2; align-self: stretch; align-content: space-evenly; gap: 0 12px; grid-template-columns: auto 1fr; padding: 0 16px; border-radius: 12px; background: rgb(255 243 226 / .07); font-size: 16px; line-height: 24px; white-space: nowrap; } /* a box from the top of the challenge to the bottom of the name */
     #nameRow, #showRanks, #winPanel button, [data-control=touch] #start { height: 40px; }
     #winPanel li { padding-block: 0; }
     [data-control=touch] #startPanel > :is(.best, #start) { margin-bottom: 0; }
@@ -319,8 +319,8 @@
     h1 { font-size: 24px; line-height: 28px; }
     [data-control=touch] #startPanel { padding: 12px 16px; column-gap: 20px; }
     [data-control=touch] #start { bottom: -12px; }
-    dl { column-gap: 12px; }
   }
+  @media (max-height: 500px) and (min-width: 501px) and (max-width: 600px) { [data-control=touch] #startPanel dl { padding: 0 12px; column-gap: 8px; font-size: 14px; } }
   /* The globe: pins over the picture, and a card with the chosen place under it, or beside it on a phone held sideways. */
   #globe { outline: none; }
   [data-mode=globe] > canvas { cursor: grab; }
