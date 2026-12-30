@@ -73,18 +73,23 @@
   #newPlane { width: 100%; margin-bottom: 10px; }
   #hangar { width: min(720px, calc(100vw - 40px)); }
   #hangar p { margin: 0 0 16px; font-size: 15px; line-height: 22px; }
+  @media (max-width: 480px) { #hangar p { white-space: pre-line; } } /* two lines for each list, so that the window keeps its size */
   #models { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); grid-auto-rows: 1fr; gap: 10px; margin: 0 0 16px; scrollbar-width: none; scroll-snap-type: y mandatory; } /* cards line up with the title and the button; #moreModels says that there is more */
   #models button { scroll-snap-align: start; }
-  #hangarTop { display: flex; justify-content: space-between; align-items: center; margin: 0 0 8px; }
+  #hangarTop { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 10px; margin: 0 0 10px; }
+  #kinds { flex: 1 0 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  #kinds button { height: 38px; padding: 0 8px; font-size: 16px; }
   #hangarTop h2 { margin: 0; }
   #moreModels { font-size: 14px; line-height: 32px; font-weight: 600; color: var(--star); white-space: nowrap; }
   @media (min-width: 600px) { #models { grid-template-columns: repeat(4, 1fr); } }
   #models button { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; height: auto; white-space: normal; word-break: keep-all; padding: 6px 6px 10px; font-size: 16px; line-height: 22px; --top: #4a548f; --low: #38417a; --edge: #20275a; color: var(--cream); }
   #models canvas { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; margin-bottom: 6px; border-radius: 8px; }
   @media (max-height: 500px) { /* one whole row has to fit */
-    #hangar p { display: none; }
-    #models canvas { aspect-ratio: auto; height: clamp(36px, calc(var(--screen) - 284px), 100px); object-fit: contain; background: #6fa9dc; }
+    #hangar p, #hangarTop h2 { display: none; }
+    #kinds { flex: 0 0 calc(75% - 2.5px); order: -1; } /* over three of the four cards */
+    #models canvas { aspect-ratio: auto; height: clamp(28px, calc(var(--screen) - 292px), 100px); object-fit: contain; background: #6fa9dc; }
   }
+  @media (max-height: 340px) { #kinds button { height: 32px; } #models canvas { height: clamp(28px, calc(var(--screen) - 286px), 100px); } }
   #models small { min-height: 38px; line-height: 19px; /* two lines, so that all cards are as tall */ display: block; font-size: 14px; font-weight: 400; }
   #models [aria-pressed=true] { outline: 3px solid var(--star); outline-offset: -3px; }
   #models button:focus-visible { outline: 3px solid var(--cream); outline-offset: -3px; } /* inside, as the list would cut it off */
@@ -98,6 +103,8 @@
   dialog { width: min(380px, calc(100vw - 40px)); max-width: none; /* browsers take off two pixels more */ padding: 24px; border: 0; border-radius: 12px; background: var(--ink); color: var(--cream); }
   dialog::backdrop { background: rgb(18 24 58 / .6); }
   body:has(> dialog[open]) > :not(dialog, canvas) { visibility: hidden; } /* nothing peeks out from behind a window */
+  #askText { white-space: pre-line; }
+  #ask .pair:has(#askNo[hidden]) { grid-template-columns: 1fr; }
   dialog h2 { margin: 0 0 8px; font-size: 24px; line-height: 32px; }
   .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; } /* always equal; stacked when two do not fit */
   .pair button { padding: 0 4px; }
@@ -118,6 +125,7 @@
   #knob { position: absolute; left: 34px; top: 34px; width: 48px; height: 48px; border-radius: 50%; background: rgb(255 243 226 / .75); }
   #pop { position: fixed; top: 24%; left: 0; right: 0; text-align: center; font-size: 76px; font-weight: 600; line-height: 1; color: var(--star); text-shadow: 0 2px 12px var(--ink), 0 0 3px var(--ink); opacity: 0; pointer-events: none; }
   #pop.small { font-size: 46px; }
+  #pop .streak { position: absolute; bottom: 100%; left: 0; right: 0; font-size: .45em; line-height: 1.25; white-space: nowrap; color: #ffab5e; } /* above the star, towards the sky: the plane is below */
   #pop.hello { top: 78px; width: max-content; margin-inline: auto; font-size: 56px; line-height: 80px; } /* the greeting, and who sent it under it */
   #pop.hello span { display: block; font-size: 20px; line-height: 26px; white-space: nowrap; }
   #greet { position: fixed; top: 78px; right: 20px; display: flex; gap: 10px; }
@@ -205,15 +213,50 @@
   #next { padding-top: 8px; font-weight: 600; color: var(--star); }
   #next:empty { display: none; }
   #board { margin: 0 0 4px; font-size: 16px; color: var(--star); }
+  #ads { width: min(420px, calc(100vw - 40px)); }
   #adsScroll { margin: 0 -10px 16px 0; padding-right: 10px; }
-  #adsNote { margin: 0 0 12px; }
+  #adsNote { margin: 0 0 12px; white-space: pre-line; }
+  @media (max-width: 459px) { #ads :is(th, td):nth-child(3) { display: none; } } /* no room for all; the report has them */
+  @media (max-width: 359px) { #ads :is(th, td):nth-child(2) { display: none; } }
   #ads table { width: 100%; font-size: 16px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
   #ads th { position: sticky; top: 0; background: var(--ink); }
-  #ads :is(th, td) { padding: 4px; text-align: right; white-space: nowrap; }
+  #ads tr { height: 36px; }
+  #ads :is(th, td) { padding: 0 4px; text-align: right; white-space: nowrap; }
   #ads :is(th, td):last-child { padding-right: 0; }
   #ads :is(th, td):first-child { padding-left: 0; text-align: left; }
-  #ads .plays td { border-bottom: 1px solid rgb(255 255 255 / .35); color: var(--star); font-weight: 700; }
-  #adsClose { flex: none; }
+  #ads .plays td { box-shadow: inset 0 -1px rgb(255 255 255 / .35); color: var(--star); font-weight: 700; }
+  #adsRows tr:not(.plays) { cursor: pointer; }
+  #adsRows tr:not(.plays):hover { background: rgb(255 255 255 / .08); }
+  #adsRows button { display: block; width: 100%; height: 36px; padding: 0; border: 0; color: inherit; background: none; font: inherit; text-align: left; }
+  #adsRows span { display: inline-block; width: 26px; }
+  #adsRows button::after { content: ' ›'; color: var(--star); }
+  #adsClose, #ads .pair { flex: none; margin: 0; }
+  #ads:not(.report) :is(#adReport, .pair), #ads.report :is(#adsScroll, #adsClose), #ads:not(.list, .report) #adsScroll { display: none; }
+  #adReport { margin: 0 0 16px; }
+  #adReport > * { box-sizing: border-box; border-radius: 12px; background: rgb(255 243 226 / .12); }
+  #adReport dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-content: center; height: 64px; margin: 0 0 10px; padding: 0 8px; text-align: center; } /* one box: three would not be whole pixels wide */
+  #adReport dt { font-size: 14px; line-height: 18px; }
+  #adReport dd { margin: 0; font-size: 18px; line-height: 24px; font-weight: 700; color: var(--star); }
+  #adReport > div { padding: 12px 0; }
+  #adReport > div > * { --wide: calc(100% - 28px); --wide: calc(14 * round(down, (100% - 20px) / 14, 1px) - 4px); width: var(--wide); margin: 0 0 0 calc((100% - var(--wide)) / 2); margin-left: round(down, (100% - var(--wide)) / 2, 1px); } /* fourteen bars of whole pixels, all alike, and the words end where they do */
+  #adReport #adDay { margin-bottom: 8px; font-size: 16px; line-height: 24px; white-space: nowrap; }
+  #adBars { display: grid; grid-template-columns: repeat(14, 1fr); column-gap: 4px; height: 96px; padding: 0; border-bottom: 1px solid rgb(255 255 255 / .35); list-style: none; }
+  #adBars li { display: flex; align-items: end; border-radius: 4px 4px 0 0; }
+  #adBars i { flex: 1; border-radius: inherit; background: var(--star); }
+  #adBars .on { background: rgb(255 255 255 / .12); }
+  #adBars .on i { background: var(--cream); }
+  #adEnds { display: flex; justify-content: space-between; font-size: 14px; line-height: 20px; }
+  @media (max-height: 500px) and (min-width: 501px) { /* a phone on its side: the numbers beside the days */
+    #ads { width: min(528px, calc(100vw - 40px)); }
+    #ads tr, #adsRows button { height: 28px; }
+    #ads.list #adsNote { display: none; }
+    #ads.report #adsNote { margin: 0 0 8px; font-size: 14px; line-height: 20px; white-space: nowrap; }
+    #adReport { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    #adReport dl { height: auto; margin: 0; padding: 0 4px; }
+    #adReport > div { padding: 8px 0; }
+    #adReport #adDay { margin-bottom: 0; }
+    #adBars { height: 36px; }
+  }
   #ranksTop { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 10px; margin: 0 0 16px; }
   #ranksTop h2 { margin: 0; }
   #noRanks { margin: 0 0 16px; }
@@ -231,7 +274,7 @@
   #sky p span { grid-area: 1 / 1; } /* both in one place, so that the window keeps its size */
   #sky:has(#everyone[aria-pressed=true]) p :last-child, #sky:has(#friends[aria-pressed=true]) p :first-child { visibility: hidden; }
   #sky .pair { margin: 0; }
-  :is(#spans, #sky) [aria-pressed=false] { --top: #4a548f; --low: #38417a; --edge: #20275a; color: var(--cream); }
+  :is(#spans, #sky, #kinds) [aria-pressed=false] { --top: #4a548f; --low: #38417a; --edge: #20275a; color: var(--cream); }
   .ranks { list-style: none; margin: 0 0 16px; border-radius: 12px; background: rgb(255 243 226 / .07); overflow: hidden; /* one box, as wide as the buttons */ padding: 0; font-variant-numeric: tabular-nums; }
   .ranks li { display: grid; grid-template-columns: 1.8em 1fr 3em 2.9em; gap: 6px; align-items: center; padding: 3px 8px; }
   .ranks li > :nth-child(2) { display: flex; align-items: center; min-width: 0; }
@@ -299,7 +342,7 @@
   @media (max-width: 500px) { /* a phone held upright: tally, clock and gear in one row, the settings under them */
     #clock { padding-inline: 12px; }
     #warn { text-align: center; text-wrap: balance; }
-    #pop { top: 268px; }
+    #pop { top: min(268px, var(--screen) - 386px); } /* clear of the fire button on a short phone */
     #pop.hello { top: 136px; }
     #greet { flex-direction: column; } /* a row would reach the tally */
     #crew { font-size: 13px; line-height: 17px; }
@@ -498,12 +541,17 @@
   <h2 id="adsTitle" data-t="adsTitle"></h2>
   <p id="adsNote" role="status"></p>
   <div id="adsScroll" tabindex="0"><table><thead><tr><th data-t="adsBrand"></th><th data-t="adsToday"></th><th data-t="adsWeek"></th><th data-t="adsAll"></th></tr></thead><tbody id="adsRows"></tbody></table></div>
+  <div id="adReport">
+    <dl><div><dt data-t="adsToday"></dt><dd id="adToday"></dd></div><div><dt data-t="adsWeek"></dt><dd id="adWeek"></dd></div><div><dt data-t="adsAll"></dt><dd id="adAll"></dd></div></dl>
+    <div><p id="adDay" role="status"></p><ul id="adBars"></ul><div id="adEnds"><span></span><span></span></div></div>
+  </div>
   <button id="adsClose" data-t="close" autofocus></button>
+  <div class="pair"><button id="adBack" class="quiet" data-t="close"></button><button id="adSend" data-t="adSend"></button></div>
 </dialog>
 
 <dialog id="hangar" aria-labelledby="hangarTitle">
-  <div id="hangarTop"><h2 id="hangarTitle" data-t="hangarTitle"></h2><span id="moreModels"></span></div>
-  <p data-t="hangarNote"></p>
+  <div id="hangarTop"><h2 id="hangarTitle" data-t="hangarTitle"></h2><span id="moreModels"></span><div id="kinds"><button value="planes" data-t="planes"></button><button value="paints" data-t="paints"></button><button value="smokes" data-t="smokes"></button></div></div>
+  <p id="hangarNote"></p>
   <div id="models"></div>
   <button id="hangarClose" data-t="close" autofocus></button>
 </dialog>
@@ -578,8 +626,8 @@
       turnTouch: '좌우로 끌기', climbTouch: '위아래로 끌기', boostTouch: '가속 버튼',
       pauseMouse: 'Esc', pauseTouch: '톱니바퀴',
       loading: '불러오는 중…', start: '이륙하기', pick: '지역 고르기', pickTitle: '어디에서 날까요?', stamps: (n, all) => n < all ? `도장 ${n}/${all}` : '🌍 세계 일주 완성!', stamped: '✓ 도장을 받은 곳', stampHow: '별을 하나 모으면 도장을 받아요', newStamp: (place, n, all) => n < all ? `✓ ${place} 도장! ${n}/${all}` : '🌍 세계 일주 완성!', nextPlace: '다음 지역', lastPlace: '이전 지역',
-      gives: { dash: '빠르게 날아요', slow: '적이 느려져요', power: '한 발이면 격추!', heal: '체력이 가득 차요', magnet: '별이 끌려와요' }, giftRing: '보라색 고리', ship: '비행선!', shipHint: '함께 쏘면 별이 떨어져요', shipDown: n => `별 ${n}개!`, rain: '별비!', rainHint: '별이 쏟아져요',
-      hangar: '비행기 고르기', hangarTitle: '내 비행기', moreCards: '더 있어요', hangarNote: '모양만 다르고 빠르기와 힘은 모두 같아요.', riding: '타는 중', ride: '눌러서 타기', newPlane: name => `새 비행기 ${name} 열림!`,
+      gives: { dash: '빠르게 날아요', slow: '적이 느려져요', power: '한 발이면 격추!', heal: '체력이 가득 차요', magnet: '별이 끌려와요' }, giftRing: '보라색 고리', ship: '비행선!', shipHint: '함께 쏘면 별이 떨어져요', shipDown: n => `별 ${n}개!`, rain: '별비!', rainHint: '별이 쏟아져요', streak: n => `${n}연속!`,
+      hangar: '비행기 고르기', hangarTitle: '내 비행기', moreCards: '더 있어요', hangarNote: '모양만 달라요.\n빠르기와 힘은 모두 같아요.', riding: '타는 중', ride: '눌러서 타기', newPlane: name => `새 비행기 ${name} 열림!`, planes: '비행기', paints: '색', smokes: '연기', paintNote: '모은 별로 열려요.\n광고판을 지나면 광고 옷을 입어요.', smokeNote: '모은 별로 열려요.\n광고 옷을 입어도 그대로 나와요.', wearing: '쓰는 중', use: '눌러서 쓰기', lookGoal: n => `모은 별 ${n}개`, newLook: name => `새로 열림: ${name}!`,
       planeGoals: { stamps: n => `도장 ${n}개`, stars: n => `한 판에 별 ${n}개`, downs: n => `한 판에 ${n}대 격추`, days: n => n > 1 ? `오늘의 도전 ${n}일 연속` : '오늘의 도전 성공' },
       privacy: '개인정보 안내', privacyText: [ // keep true: whatever the game starts to keep or send belongs here
         ['묻지 않는 것', '회원 가입이 없습니다. 전화번호, 이메일, 위치, 사진을 묻지 않습니다. 쿠키와 광고 추적 도구도 쓰지 않습니다.'],
@@ -587,7 +635,7 @@
         ['함께 날 때 보내는 것', '이름, 국기, 점수, 계급, 비행기 위치와 인사를 보내고, 비행이 끝나면 지웁니다. 친구끼리만 나는 하늘도 완전한 비밀은 아닙니다.'],
         ['숫자만 세는 것', '플레이한 판과 광고를 지난 횟수를 셉니다. 이 숫자에는 누가 했는지가 없습니다.'],
         ['가짜 기록 막기', '게임을 시작하면 이 기기에 이름 없는 번호를 붙입니다. 그 번호로 마지막 판을 시작한 시각, 랭킹에 올린 기록, 지난 광고를 저장하고, 다음 판을 시작하면 새로 바꿉니다. 가짜를 막는 데만 쓰고 다른 사람은 볼 수 없습니다.'],
-        ['이 기기에만 남는 것', '이름, 설정, 최고 기록, 모은 별, 도장, 비행기입니다. 브라우저에서 이 사이트의 데이터를 지우면 사라집니다.'],
+        ['이 기기에만 남는 것', '이름, 설정, 최고 기록, 모은 별, 도장, 비행기와 색과 연기, 처음 세 판을 했는지입니다. 브라우저에서 이 사이트의 데이터를 지우면 사라집니다.'],
         ['기록 지우기', '랭킹의 내 기록 지우기는 이 기기의 기록만 지웁니다. 온라인 랭킹에 올라간 기록은 남습니다.'],
         ['게임이 쓰는 서비스', '게임은 GitHub와 jsDelivr에서 불러오고, 랭킹과 함께 날기는 Google Firebase(싱가포르)를 씁니다. 접속하면 인터넷 주소(IP)가 이 회사들에 전해집니다.'],
         ['바뀐 날', '2026년 12월 30일'],
@@ -602,7 +650,7 @@
       more: (kind, n, what) => `${{ stars: `별 ${n}개`, downs: `${n}대`, stamps: `도장 ${n}개` }[kind]}${n < 6 ? '만' : ''} 더 ${{ stars: '모았으면', downs: '격추했으면', stamps: '받으면' }[kind]} ${what}!`, nextPlace: n => `${n}위`, myBest: '내 최고 기록',
       result: (found, place) => `별 ${found}개를 모았습니다.${place ? ` 랭킹 ${place}위입니다.` : ''}`,
       levels: ['훈련생', '새내기', '파일럿', '베테랑', '에이스', '대장', '전설'], toLevel: (n, level) => `${level}까지 ★ ${n}`, levelUp: '계급이 올랐어요!', topLevel: total => `모은 별 ★ ${total}`,
-      best: found => `최고 별 ${found}개`, noBest: '기록 없음', name: '이름', player: '조종사', ranking: '랭킹 보기', adsTitle: '플레이와 광고 숫자', adsPlays: '플레이한 판', adsBrand: '브랜드', adsToday: '오늘', adsWeek: '7일', adsAll: '전체', adsNote: (today, all) => `광고판을 지난 횟수: 오늘 ${today}번, 지금까지 ${all}번 (한국 날짜)`, adsLoading: '불러오는 중…', adsFailed: '숫자를 불러오지 못했습니다. 인터넷을 확인하고 다시 열어 주세요.', online: '전체 랭킹', weekly: '이번 주 랭킹', thisWeek: '이번 주', greet: '인사 보내기', champion: (name, found) => `👑 지난주 1등: ${name} ★ ${found}`, crown: '지난주 1등', crownHint: '👑 이번 주 1등은 다음 주에 왕관!', allTime: '전체', noRanks: '이번 주 첫 기록의 주인공이 되어 보세요! 월요일마다 새로 시작합니다.', onDevice: '이 기기의 랭킹', nameHint: '모두에게 보입니다', others: n => `함께 나는 사람 ${n}명`, bots: n => `AI 비행사 ${n}명`, late: '한발 늦었어요!', place: (n, last) => n > last ? `${last}위 밖` : `${n}위`, close: '닫기', resetBest: '내 기록 지우기', resetTitle: '내 기록을 지울까요?', resetText: '이 기기에 저장된 기록만 지웁니다. 온라인 랭킹은 그대로입니다. 되돌릴 수 없습니다.', resetYes: '지우기', soundOn: '소리 켜기', soundOff: '소리 끄기',
+      best: found => `최고 별 ${found}개`, noBest: '기록 없음', name: '이름', player: '조종사', ranking: '랭킹 보기', adsTitle: '플레이와 광고 숫자', adsPlays: '플레이한 판', adsBrand: '브랜드', adsToday: '오늘', adsWeek: '7일', adsAll: '전체', adsNote: (today, all) => `오늘 ${today}번, 전체 ${all}번 지나갔어요.`, adsOpen: '브랜드를 누르면 보고서가 열려요.', adSend: '보고서 보내기', adList: '목록으로', adBest: n => `최근 14일, 최고 ${n}번`, adDay: (day, n) => `${day}: ${n}번`, adSince: (day, plays, n) => `${day}부터 ${plays}판에서 ${n}번 지나갔어요.`, adWords: (brand, day, today, week, all) => `${brand} 광고 보고서 (${day})\n오늘 ${today}번, 7일 ${week}번, 전체 ${all}번`, adsLoading: '불러오는 중…', adsFailed: '숫자를 불러오지 못했습니다. 인터넷을 확인하고 다시 열어 주세요.', online: '전체 랭킹', weekly: '이번 주 랭킹', thisWeek: '이번 주', greet: '인사 보내기', champion: (name, found) => `👑 지난주 1등: ${name} ★ ${found}`, crown: '지난주 1등', crownHint: '👑 이번 주 1등은 다음 주에 왕관!', allTime: '전체', noRanks: '이번 주 첫 기록의 주인공이 되어 보세요! 월요일마다 새로 시작합니다.', onDevice: '이 기기의 랭킹', nameHint: '모두에게 보입니다', others: n => `함께 나는 사람 ${n}명`, bots: n => `AI 비행사 ${n}명`, late: '한발 늦었어요!', place: (n, last) => n > last ? `${last}위 밖` : `${n}위`, close: '닫기', resetBest: '내 기록 지우기', homeTitle: '홈 화면에 둘까요?', homeText: '앱처럼 바로 열려요.\n별과 비행기는 그대로예요.', homeYes: '추가하기', homeWay: '홈 화면에 두는 방법', homeHow: '공유 버튼을 누르고\n‘홈 화면에 추가’를 고르세요.\n별과 비행기는 새로 시작돼요.', homeOk: '알겠어요', resetTitle: '내 기록을 지울까요?', resetText: '이 기기에 저장된 기록만 지웁니다. 온라인 랭킹은 그대로입니다. 되돌릴 수 없습니다.', resetYes: '지우기', soundOn: '소리 켜기', soundOff: '소리 끄기',
       outside: '섬 쪽으로 돌아가는 중', paused: '잠시 멈춤. 톱니바퀴나 Esc를 누르면 이어집니다', pausedTouch: '잠시 멈춤. 톱니바퀴를 누르면 이어집니다',
     },
     en: {
@@ -619,8 +667,8 @@
       turnTouch: 'Drag left, right', climbTouch: 'Drag up, down', boostTouch: 'Boost button',
       pauseMouse: 'Esc', pauseTouch: 'Gear button',
       loading: 'Loading…', start: 'Take off', pick: 'Choose a place', pickTitle: 'Where to?', stamps: (n, all) => n < all ? `Stamps ${n}/${all}` : '🌍 All around the world!', stamped: '✓ Stamp collected', stampHow: 'Collect one star here for its stamp', newStamp: (place, n, all) => n < all ? `✓ ${place} stamp! ${n}/${all}` : '🌍 All around the world!', nextPlace: 'Next place', lastPlace: 'Previous place',
-      gives: { dash: 'You fly faster', slow: 'Enemies slow down', power: 'One hit is enough!', heal: 'All hearts are back', magnet: 'Stars come closer' }, giftRing: 'Purple rings', ship: 'Airship!', shipHint: 'Shoot it together for stars', shipDown: n => `${n} stars!`, rain: 'Star rain!', rainHint: 'Catch the falling stars',
-      hangar: 'Pick a plane', hangarTitle: 'Your planes', moreCards: 'More', hangarNote: 'They only look different: all are equally fast and strong.', riding: 'Flying this', ride: 'Tap to fly', newPlane: name => `New plane: ${name}!`,
+      gives: { dash: 'You fly faster', slow: 'Enemies slow down', power: 'One hit is enough!', heal: 'All hearts are back', magnet: 'Stars come closer' }, giftRing: 'Purple rings', ship: 'Airship!', shipHint: 'Shoot it together for stars', shipDown: n => `${n} stars!`, rain: 'Star rain!', rainHint: 'Catch the falling stars', streak: n => `${n} in a row!`,
+      hangar: 'Pick a plane', hangarTitle: 'Your planes', moreCards: 'More', hangarNote: 'They only look different.\nAll are equally fast and strong.', riding: 'Flying this', ride: 'Tap to fly', newPlane: name => `New plane: ${name}!`, planes: 'Planes', paints: 'Colours', smokes: 'Smoke', paintNote: 'Opened by all your stars.\nBillboards dress you in brands.', smokeNote: 'Opened by all your stars.\nIt stays when you wear a brand.', wearing: 'In use', use: 'Tap to use', lookGoal: n => `${n} stars in all`, newLook: name => `New: ${name}!`,
       planeGoals: { stamps: n => `${n} stamps`, stars: n => `${n} stars in a round`, downs: n => `${n} shot down in a round`, days: n => n > 1 ? `${n}-day streak` : 'One daily challenge' },
       privacy: 'Privacy', privacyText: [
         ['What we never ask', 'There is no account. The game does not ask for your phone number, email, location or photos. It uses no cookies and no advertising trackers.'],
@@ -628,7 +676,7 @@
         ['What is sent in flight', 'Your name, flag, score, rank, position and greetings are sent, and removed when the flight ends. A sky for friends only is not fully secret either.'],
         ['What is only counted', 'Rounds played and advertisements passed. These numbers do not say who did it.'],
         ['Against fake records', 'When you start, this device gets a number without a name. With it the game keeps when your last round began, its row in the ranking and the advertisements you passed, until the next round replaces them. It is only used against fakes, and other players cannot see it.'],
-        ['What stays on this device', 'Your name, settings, best rounds, stars, stamps and planes. They are gone when you clear the data of this site in your browser.'],
+        ['What stays on this device', 'Your name, settings, best rounds, stars, stamps, planes, colours, smoke and your first three rounds. They are gone when you clear the data of this site in your browser.'],
         ['Clearing records', 'Clear mine in the ranking clears the records on this device only. Rounds in the online ranking stay there.'],
         ['Services the game uses', 'The game loads from GitHub and jsDelivr. The ranking and flying together use Google Firebase (Singapore). These companies receive your internet address (IP) when you connect.'],
         ['Last changed', '30 December 2026'],
@@ -643,7 +691,7 @@
       more: (kind, n, what) => `${n < 6 ? 'Only ' : ''}${n} more ${{ stars: 'star', downs: 'plane', stamps: 'stamp' }[kind]}${n === 1 ? '' : 's'}${kind === 'downs' ? ' shot down' : ''} for ${what}!`, nextPlace: n => `place ${n}`, myBest: 'your best',
       result: (found, place) => `You collected ${found} star${found === 1 ? '' : 's'}.${place ? ` That is number ${place} in the ranking.` : ''}`,
       levels: ['Trainee', 'Rookie', 'Aviator', 'Veteran', 'Ace', 'Captain', 'Legend'], toLevel: (n, level) => `★ ${n} to ${level}`, levelUp: 'You moved up!', topLevel: total => `★ ${total} in all`,
-      best: found => `Best: ${found} star${found === 1 ? '' : 's'}`, noBest: 'No record yet', name: 'Name', player: 'Pilot', ranking: 'Ranking', adsTitle: 'Plays and billboard passes', adsPlays: 'Rounds played', adsBrand: 'Brand', adsToday: 'Today', adsWeek: '7 days', adsAll: 'All', adsNote: (today, all) => `Billboard passes: ${today} today, ${all} so far (Korean dates)`, adsLoading: 'Loading…', adsFailed: 'Could not load the numbers. Check the connection and open this again.', online: 'All time', weekly: 'This week', thisWeek: 'Week', greet: 'Say hello', champion: (name, found) => `👑 Last week: ${name} ★ ${found}`, crown: 'Best of last week', crownHint: '👑 Win this week, wear the crown!', allTime: 'All', noRanks: 'Be the first this week! It starts anew every Monday.', onDevice: 'Ranking on this device', nameHint: 'Everyone can see it', others: n => `${n} other pilot${n > 1 ? 's' : ''} here`, bots: n => `${n} AI pilot${n > 1 ? 's' : ''} here`, late: 'Someone was faster!', place: (n, last) => n > last ? `No. ${last}+` : `No. ${n}`, close: 'Close', resetBest: 'Clear mine', resetTitle: 'Clear your rounds?', resetText: 'Clears the rounds saved on this device. The online ranking stays. This cannot be undone.', resetYes: 'Delete', soundOn: 'Turn sound on', soundOff: 'Turn sound off',
+      best: found => `Best: ${found} star${found === 1 ? '' : 's'}`, noBest: 'No record yet', name: 'Name', player: 'Pilot', ranking: 'Ranking', adsTitle: 'Plays and ad passes', adsPlays: 'Rounds played', adsBrand: 'Brand', adsToday: 'Today', adsWeek: '7 days', adsAll: 'All', adsNote: (today, all) => `${today} passes today, ${all} in all.`, adsOpen: 'Tap a brand for its report.', adSend: 'Send report', adList: 'All brands', adBest: n => `Last 14 days, best day: ${n}`, adDay: (day, n) => `${day}: ${n}`, adSince: (day, plays, n) => `${n} passes in ${plays} rounds played since ${day}.`, adWords: (brand, day, today, week, all) => `${brand} ad report (${day})\nToday ${today}, 7 days ${week}, all ${all}`, adsLoading: 'Loading…', adsFailed: 'Could not load the numbers. Check the connection and open this again.', online: 'All time', weekly: 'This week', thisWeek: 'Week', greet: 'Say hello', champion: (name, found) => `👑 Last week: ${name} ★ ${found}`, crown: 'Best of last week', crownHint: '👑 Win this week, wear the crown!', allTime: 'All', noRanks: 'Be the first this week! It starts anew every Monday.', onDevice: 'Ranking on this device', nameHint: 'Everyone can see it', others: n => `${n} other pilot${n > 1 ? 's' : ''} here`, bots: n => `${n} AI pilot${n > 1 ? 's' : ''} here`, late: 'Someone was faster!', place: (n, last) => n > last ? `No. ${last}+` : `No. ${n}`, close: 'Close', resetBest: 'Clear mine', homeTitle: 'Add to home screen?', homeText: 'It opens like an app.\nYour stars and planes stay.', homeYes: 'Add', homeWay: 'Add to home screen', homeHow: 'Tap the share button, then\n‘Add to Home Screen’.\nStars and planes start anew.', homeOk: 'Got it', resetTitle: 'Clear your rounds?', resetText: 'Clears the rounds saved on this device. The online ranking stays. This cannot be undone.', resetYes: 'Delete', soundOn: 'Turn sound on', soundOff: 'Turn sound off',
       outside: 'Turning back to the islands', paused: 'Paused. Press the gear or Esc to continue', pausedTouch: 'Paused. Tap the gear to continue',
     },
   };
@@ -1301,6 +1349,34 @@ const MODELS = [
     art: g => { ['#ff7d9c', '#ffb35c', '#ffe46b', '#7fe0a0', '#74c4ff', '#b79bff'].forEach((color, i) => { g.fillStyle = color; g.fillRect(0, i * 42, 1024, 42); }); },
     more: () => ({ bits: [[cone(.24, 1.8).rotateX(-.9), '#ffce4a', 0, 1.35, -2.5], ...['#ff7d9c', '#ffb35c', '#ffe46b', '#7fe0a0', '#74c4ff'].map((color, i) => [ball(.34, .6, 1, 1), color, 0, 1.05 - i * .06, .9 + i * .45]), ...pair(s => [[cone(.18, .5).rotateZ(s * -.3), '#fbeeff', s * .5, 1.05, -2], [ball(.15), '#4a2f7a', s * .75, .5, -2.1]])] }) },
 ];
+// Colours and smoke are opened by all the stars of your finished rounds. The first of each is what the plane comes with.
+const PAINTS = [
+  { names: { ko: '원래 색', en: 'Its own' }, need: 0 },
+  { names: { ko: '하늘색', en: 'Sky blue' }, need: 10, paint: '#4fb4f2', trim: '#ffffff' },
+  { names: { ko: '분홍', en: 'Pink' }, need: 30, paint: '#ff86b8', trim: '#fff4f8' },
+  { names: { ko: '라임', en: 'Lime' }, need: 60, paint: '#a4dd35', trim: '#fff6df' },
+  { names: { ko: '주황', en: 'Orange' }, need: 110, paint: '#ff9334', trim: '#3b4470' },
+  { names: { ko: '보라', en: 'Purple' }, need: 160, paint: '#8d66e3', trim: '#f0e8ff' },
+  { names: { ko: '밤하늘', en: 'Night sky' }, need: 250, paint: '#24336f', trim: '#ffdf6e' },
+  { names: { ko: '검정', en: 'Black' }, need: 350, paint: '#22242d', trim: '#e4513f' },
+];
+const SMOKES = [
+  { names: { ko: '원래 연기', en: 'Plain' }, need: 0 }, // white, or in the colour of the brand worn
+  { names: { ko: '분홍', en: 'Pink' }, need: 20, smoke: '#ff6fae' },
+  { names: { ko: '파랑', en: 'Blue' }, need: 45, smoke: '#3f8cff' },
+  { names: { ko: '초록', en: 'Green' }, need: 80, smoke: '#37d67a' },
+  { names: { ko: '노랑', en: 'Yellow' }, need: 130, smoke: '#ffd21f' },
+  { names: { ko: '보라', en: 'Purple' }, need: 200, smoke: '#a566ff' },
+  { names: { ko: '빨강', en: 'Red' }, need: 300, smoke: '#ff4b3e' },
+  { names: { ko: '무지개', en: 'Rainbow' }, need: 500, smoke: 'rainbow' },
+];
+const smokeColor = (smoke, brand, t) => smoke?.smoke === 'rainbow' ? new THREE.Color().setHSL(t % 1, 1, .6) : smoke?.smoke ? new THREE.Color(smoke.smoke) : new THREE.Color(brand?.paint ?? '#fff').lerp(new THREE.Color('#fff'), .35);
+function painted(model, colour) { // one with a pattern on its wings gets the colour on its body too, where it shows
+  if (!colour?.need) return model;
+  model.painted ??= new Map();
+  if (!model.painted.has(colour)) model.painted.set(colour, { ...model, look: null, paint: colour.paint, trim: model.art ? colour.paint : colour.trim, ink: model.ink ?? colour.trim });
+  return model.painted.get(colour);
+}
 const liveries = new Map(); // planes of the same colours share a picture
 function makePlane(paint, wings) {
   const group = new THREE.Group(), bodyMat = gloss(paint), wingMat = gloss(wings);
@@ -1326,9 +1402,9 @@ function makePlane(paint, wings) {
     decals.material = look[1];
   };
   let extras = [];
-  group.become = model => { // another of your own planes; a brand worn at the time stays on
+  group.become = (model, colour) => { // another of your own planes; a brand worn at the time stays on
     group.model = model;
-    own = model;
+    own = painted(model, colour);
     group.remove(...extras);
     const shape = model.shape ??= Object.entries(model.more?.() ?? {}).map(([key, parts]) => [key, solid(parts)]);
     extras = shape.map(([key, geo]) => part(geo, { body: bodyMat, wings: wingMat, bits: productMat }[key]));
@@ -1486,6 +1562,31 @@ function moveRain(dt, reach) { // reach: how close a star is yours, 0 when nobod
   }
 }
 
+// In your first rounds one more star waits close ahead, for you alone, so that nobody ends with nothing. It stops at ten stars and rests in between, which keeps the ranking fair.
+const HELP_ROUNDS = 3, HELP_STARS = 10, HELP_REST = 14, helper = Object.assign(makeStar(), { visible: false, back: 2 }); // seconds after one is caught; back: when the next one comes
+let rounds = location.hash === '#test' ? HELP_ROUNDS : 0; // finished on this device, counted up to HELP_ROUNDS
+try { const kept = localStorage.getItem('rounds'); rounds ||= kept !== null ? Math.floor(Number(kept)) || 0 : localStorage.getItem('total') > 0 ? HELP_ROUNDS : 0; } catch {} // whoever has stars from before this knows how
+function placeHelper() {
+  const pos = plane.position;
+  for (let tries = 0; tries < 12; tries++) {
+    const a = state.yaw + (Math.random() - .5) * .5, d = 150 + Math.random() * 50, x = pos.x - Math.sin(a) * d, z = pos.z - Math.cos(a) * d;
+    if (Math.hypot(x, z) > EDGE - 30) continue;
+    helper.position.set(x, clamp(pos.y + (Math.random() - .5) * 24, groundAt(x, z) + 9, CEILING - 10), z);
+    if ([.25, .5, .75].every(k => { step3.lerpVectors(pos, helper.position, k); return step3.y > groundAt(step3.x, step3.z) + 5; })) return helper.visible = true; // in plain sight, no hill between
+  }
+  helper.back = state.time + 1;
+}
+function moveHelper(dt, reach) {
+  if (!reach || rounds >= HELP_ROUNDS || state.found >= HELP_STARS || state.time >= ROUND - RAIN) return helper.visible = false; // the star rain helps at the end
+  if (!helper.visible) return state.time >= helper.back && placeHelper();
+  helper.rotation.y += dt * 1.6;
+  const away = helper.position.distanceTo(plane.position), caught = away < reach;
+  if (!caught && away < 300 && (away < 40 || step3.subVectors(helper.position, plane.position).dot(forward) > 0)) return;
+  helper.visible = false;
+  helper.back = state.time + (caught ? HELP_REST : 2);
+  if (caught) collect(helper, null);
+}
+
 // Sparks for a found star. They travel with the plane, which would otherwise be past them at once.
 const sparks = (() => {
   const pts = [], v = new THREE.Vector3();
@@ -1499,8 +1600,9 @@ sparks.visible = false;
 scene.add(sparks);
 // A faint, thin trail in the brand's colour, or white, from both wing tips: more of it gets in the way. It is made of short pieces that taper off.
 const PIECES = 400, TRAIL = .8, trail = new THREE.InstancedMesh(new THREE.CylinderGeometry(1, 1, 1, 6, 1, true).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ transparent: true, opacity: .15, depthWrite: false, fog: false }), PIECES);
-trail.frustumCulled = false;
-scene.add(trail);
+const chosen = new THREE.InstancedMesh(trail.geometry, Object.assign(trail.material.clone(), { opacity: .4 }), PIECES); // a smoke earned with stars shows a little more
+trail.frustumCulled = chosen.frustumCulled = false;
+scene.add(trail, chosen);
 const pieces = Array.from({ length: PIECES }, () => ({ age: TRAIL, middle: new THREE.Vector3(), turn: new THREE.Quaternion(), long: 0 }));
 let nextPiece = 0, trailWait = 0;
 function moveTrail(dt, bodies) {
@@ -1516,9 +1618,9 @@ function moveTrail(dt, bodies) {
         const piece = pieces[nextPiece];
         piece.middle.copy(tip).addScaledVector(way, -.5);
         piece.turn.setFromUnitVectors(new THREE.Vector3(0, 0, 1), way.normalize());
-        Object.assign(piece, { age: 0, long });
-        trail.setColorAt(nextPiece, new THREE.Color(body.brand?.paint ?? '#fff').lerp(new THREE.Color('#fff'), .35));
-        trail.instanceColor.needsUpdate = true;
+        Object.assign(piece, { age: 0, long, mesh: body.smoke?.smoke ? chosen : trail });
+        piece.mesh.setColorAt(nextPiece, smokeColor(body.smoke, body.brand, performance.now() / 400));
+        piece.mesh.instanceColor.needsUpdate = true;
         nextPiece = (nextPiece + 1) % PIECES;
       });
       body.tips = tips;
@@ -1527,15 +1629,17 @@ function moveTrail(dt, bodies) {
   const m = new THREE.Matrix4(), size = new THREE.Vector3();
   pieces.forEach((piece, i) => {
     piece.age = Math.min(TRAIL, piece.age + dt);
-    const thick = .07 * (1 - piece.age / TRAIL);
-    trail.setMatrixAt(i, m.compose(piece.middle, piece.turn, size.set(thick, thick, thick && piece.long)));
+    for (const mesh of [trail, chosen]) {
+      const thick = mesh === piece.mesh ? (mesh === trail ? .07 : .1) * (1 - piece.age / TRAIL) : 0;
+      mesh.setMatrixAt(i, m.compose(piece.middle, piece.turn, size.set(thick, thick, thick && piece.long)));
+    }
   });
-  trail.instanceMatrix.needsUpdate = true;
+  trail.instanceMatrix.needsUpdate = chosen.instanceMatrix.needsUpdate = true;
 }
 let sparkAt, sparkAge = 1; // 0 when a star is found, 1 when the sparks are gone
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 // at: where the sparks fly; left out, they travel with the plane.
-function celebrate(text, { color = '#ffd95e', size = 4.5, small = false, hello = null, buzz = 60, at = null } = {}) {
+function celebrate(text, { color = '#ffd95e', size = 4.5, small = false, hello = null, streak = '', buzz = 60, at = null } = {}) {
   sparkAge = 0;
   sparkAt = at?.clone();
   sparks.material.size = size;
@@ -1545,6 +1649,7 @@ function celebrate(text, { color = '#ffd95e', size = 4.5, small = false, hello =
   $('pop').classList.toggle('small', small);
   $('pop').classList.toggle('hello', hello !== null);
   if (hello) $('pop').appendChild(document.createElement('span')).textContent = hello; // who sent it
+  if (streak) Object.assign($('pop').appendChild(document.createElement('span')), { className: 'streak', textContent: streak });
   $('pop').animate([
     { opacity: 0, transform: calm.matches ? 'none' : 'scale(.4)' },
     { opacity: 1, transform: calm.matches ? 'none' : 'scale(1.15)', offset: .15 },
@@ -1638,12 +1743,15 @@ function stampPlace() {
   celebrate(TEXT[lang].newStamp(name, stampCount(), REGIONS.length), { small: true, buzz: [60, 60, 200] });
   [659, 880].forEach((note, i) => tone(note, .3 + i * .12, .5));
 }
+const STREAK = 8; // seconds in which the next star has to follow. For the fun of it: it changes no count, so the ranking stays fair
 function collect(star, no) {
   state.found++;
+  state.streak = state.time - state.starAt < STREAK ? state.streak + 1 : 1;
+  state.starAt = state.time;
   showCount();
-  const step = (state.found - 1) % TOTAL + 1; // the chime climbs, and starts over every seven stars
-  starSound(step);
-  celebrate(`★ ${state.found}`, { buzz: step === TOTAL ? [60, 60, 60, 60, 200] : 60 });
+  const { streak } = state;
+  starSound(Math.min(streak, 7));
+  celebrate(`★ ${state.found}`, { streak: streak > 1 && TEXT[lang].streak(streak), buzz: state.found % TOTAL === 0 ? [60, 60, 60, 60, 200] : 60 });
   if (star.no === no) hideStar(star, no + 1); // straight on to a new place
   stampPlace();
   towardsGoal('stars');
@@ -2258,7 +2366,9 @@ function hearRow(id, row, live) {
     scene.add(flyer.body, flyer.tag);
   }
   const code = at[6] ?? -1, model = MODELS[Math.floor(code / 100)], wears = SKINS[code < 100 ? code : code % 100 - 1] ?? null; // the billboard passed last
-  if (code >= 100 && model && flyer.body.model !== model) flyer.body.become(model);
+  const look = Math.floor(Number(row.hits?.[LOOK])) || 0, colour = PAINTS[Math.floor(look / 10)];
+  flyer.body.smoke = SMOKES[look % 10];
+  if (flyer.body.model !== model && code >= 100 && model || colour && (flyer.colour ?? PAINTS[0]) !== colour) flyer.body.become(code >= 100 && model || flyer.body.model || MODELS[0], flyer.colour = colour);
   if ((flyer.body.brand ?? null) !== wears) flyer.body.wear(wears);
   const hits = Number(row.hits?.[link.id]) || 0, downs = Number(row.downs?.[link.id]) || 0, hello = Number(row.hits?.[HELLO]) || 0, level = LEVELS[row.hits?.[LEVEL]]?.[0] ?? '';
   const onShip = Math.floor(Number(row.hits?.[SHIP_HITS])) || 0;
@@ -2386,7 +2496,7 @@ function moveFlyers(dt) {
   mine.wait = flyers.size ? SEND : SEND_ALONE;
   mine.busy = true;
   putPlane(mine.id, {
-    name: myName(), ...(flagged && { flag: FLAG }), t: { '.sv': 'timestamp' }, score: state.found * 1000 + state.kills, shots: mine.shots, hits: { ...mine.hits, [HELLO]: mine.hello, [LEVEL]: levelAt(total), [SHIP_HITS]: ship.no * 100 + Math.min(99, ship.mine + ship.help) }, downs: mine.downs,
+    name: myName(), ...(flagged && { flag: FLAG }), t: { '.sv': 'timestamp' }, score: state.found * 1000 + state.kills, shots: mine.shots, hits: { ...mine.hits, [HELLO]: mine.hello, [LEVEL]: levelAt(total), [LOOK]: lookCode(), [SHIP_HITS]: ship.no * 100 + Math.min(99, ship.mine + ship.help) }, downs: mine.downs,
     at: [p.x, p.y, p.z].map(n => n.toFixed(1)).concat([wrapAngle(state.yaw), state.pitch, state.roll].map(n => n.toFixed(2)), skyNow() ? [skinCode(), skyNow()] : skinCode() < 0 ? [] : skinCode()).join(),
   }).then(answer => { if (answer.ok || link !== mine) return; if (flagged) flagged = false; else leave(); }, () => { mine.wait = SEND_ALONE; }) // refused: this round is flown alone
     .finally(() => { mine.busy = false; });
@@ -2462,8 +2572,8 @@ function tone(freq, delay, length, endFreq = freq, volume = .3) {
   const t = audio.currentTime + delay;
   voice(bus.effects, 'triangle', freq, t, .01, length, volume).frequency.exponentialRampToValueAtTime(endFreq, t + length);
 }
-function starSound(found) { // one step higher for every star
-  const note = 440 * 2 ** ([0, 2, 4, 7, 9, 12, 14][found - 1] / 12);
+function starSound(streak) { // one step higher for every star in a row, up to seven
+  const note = 440 * 2 ** ([0, 2, 4, 7, 9, 12, 14][streak - 1] / 12);
   tone(note, 0, .5);
   tone(note * 1.5, .09, .6);
 }
@@ -2545,12 +2655,12 @@ function releaseInput() {
   stickId = null;
   $('stick').hidden = true;
 }
-const state = { mode: 'start', yaw: 0, pitch: 0, roll: 0, speed: 45, time: 0, found: 0, fuel: 1, spent: false, ammo: AMMO, health: HEALTH, kills: 0, gun: 0, shield: 0, gift: 0, goal: 0, rain: false }; // goal: steps done of today's challenge; shield and gift: seconds left in which nothing hits, and of what a purple ring gave
+const state = { mode: 'start', yaw: 0, pitch: 0, roll: 0, speed: 45, time: 0, found: 0, streak: 0, starAt: -STREAK, fuel: 1, spent: false, ammo: AMMO, health: HEALTH, kills: 0, gun: 0, shield: 0, gift: 0, goal: 0, rain: false }; // goal: steps done of today's challenge; shield and gift: seconds left in which nothing hits, and of what a purple ring gave
 const forward = new THREE.Vector3(), camGoal = new THREE.Vector3(), look = new THREE.Vector3();
 const clockText = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
 function reset() {
-  Object.assign(state, { yaw: 0, pitch: 0, roll: 0, speed: 45, time: 0, found: 0, fuel: 1, spent: false, ammo: AMMO, health: HEALTH, kills: 0, gun: 0, shield: 0, gift: 0, goal: 0, rain: false });
+  Object.assign(state, { yaw: 0, pitch: 0, roll: 0, speed: 45, time: 0, found: 0, streak: 0, starAt: -STREAK, fuel: 1, spent: false, ammo: AMMO, health: HEALTH, kills: 0, gun: 0, shield: 0, gift: 0, goal: 0, rain: false });
   goal = goalOf(Date.now());
   plane.wear(null);
   for (const board of boards) { board.got = false; board.post.color.set(POST); }
@@ -2558,6 +2668,7 @@ function reset() {
   resetFight();
   hideStars();
   clearDrops();
+  Object.assign(helper, { visible: false, back: 2 });
   Object.assign(ship, { told: false, near: false, before: ship.before + ship.mine + ship.help, mine: 0, help: 0 }); // told to the others under the id of the last round
   placeRings();
   showCount();
@@ -2774,33 +2885,83 @@ function adCount(days, now, key) {
   return row;
 }
 const adTable = (days, now) => BRANDS.map(brand => ({ brand, ...adCount(days, now, adKey(brand)) })).sort((a, b) => b.all - a.all); // the most seen first
-async function openAds() {
-  if (location.hash !== '#ads') return;
+const adPast = (days, now, key) => Array.from({ length: 14 }, (_, i) => adDay(now - (13 - i) * 864e5)).map(day => ({ day, n: Number(days?.[day]?.[key]) || 0 }));
+const dated = (day, year) => new Date(day).toLocaleDateString(lang, { year, month: 'long', day: 'numeric', timeZone: 'UTC' });
+let adDays = null, adListed = false, adMail = []; // the numbers while the window is open; whether the report was opened from the list; what the report sends
+async function openAds() { // #ads: every brand; #ads=blue-pop: the report of one
+  const asked = /^#ads(?:=(.*))?$/.exec(location.hash);
+  if (!asked) return $('ads').close();
   if (!$('ads').open) $('ads').showModal();
+  if (!adDays) {
+    $('ads').className = '';
+    setText('adsTitle', 'adsTitle');
+    $('adsNote').textContent = TEXT[lang].adsLoading;
+    try {
+      const got = await fetch(`${SERVER}/ads.json`); // shortcut: every day at once; ask for a range of days when a year of them is slow to load
+      if (got.ok) adDays = await got.json() ?? {};
+    } catch {}
+    if (!adDays) return void ($('adsNote').textContent = TEXT[lang].adsFailed);
+    return openAds(); // closed or another brand by now
+  }
+  const now = Date.now(), plays = adCount(adDays, now, PLAYS), brand = BRANDS.find(brand => adKey(brand) === asked[1]);
+  $('ads').className = brand ? 'report' : 'list';
+  if (brand) showReport(brand, now, plays.all); else listAds(now, plays);
+  wholeRows();
+  onPixels();
+}
+function listAds(now, plays) {
+  adListed = true;
+  const rows = adTable(adDays, now), sum = key => rows.reduce((n, row) => n + row[key], 0).toLocaleString();
+  setText('adsTitle', 'adsTitle');
+  $('adsNote').textContent = `${TEXT[lang].adsNote(sum('today'), sum('all'))}\n${TEXT[lang].adsOpen}`;
   $('adsRows').replaceChildren();
-  $('adsNote').textContent = TEXT[lang].adsLoading;
-  let rows, plays;
-  try {
-    const got = await fetch(`${SERVER}/ads.json`); // shortcut: every day at once; ask for a range of days when a year of them is slow to load
-    if (got.ok) {
-      const days = await got.json(), now = Date.now();
-      rows = adTable(days, now);
-      plays = adCount(days, now, PLAYS);
-    }
-  } catch {}
-  if (!rows) return void ($('adsNote').textContent = TEXT[lang].adsFailed);
-  const sum = key => rows.reduce((n, row) => n + row[key], 0).toLocaleString();
-  $('adsNote').textContent = TEXT[lang].adsNote(sum('today'), sum('all'));
   const addRow = (name, { today, week, all }) => {
     const line = $('adsRows').insertRow();
-    for (const text of [name, today, week, all]) line.insertCell().textContent = text.toLocaleString();
+    for (const text of [name, today, week, all]) line.insertCell().append(typeof text === 'number' ? text.toLocaleString() : text);
     return line;
   };
-  addRow(`🎮 ${TEXT[lang].adsPlays}`, plays).className = 'plays';
-  for (const row of rows) addRow(`${row.brand.icon} ${row.brand[lang]}`, row);
+  const named = (tag, icon, name) => { // the names start at one line, however wide the picture
+    const at = document.createElement(tag), picture = document.createElement('span');
+    picture.textContent = icon;
+    at.append(picture, name);
+    return at;
+  };
+  addRow(named('b', '🎮', TEXT[lang].adsPlays), plays).className = 'plays';
+  for (const row of rows) {
+    addRow(named('button', row.brand.icon, row.brand[lang]), row).onclick = () => { location.hash = 'ads=' + adKey(row.brand); };
+  }
+  $('adsScroll').scrollTop = 0;
 }
+function showReport(brand, now, plays) {
+  const { today, week, all } = adCount(adDays, now, adKey(brand)), past = adPast(adDays, now, adKey(brand)), best = Math.max(...past.map(({ n }) => n));
+  const since = Object.keys(adDays).filter(day => /^\d{4}-\d\d-\d\d$/.test(day)).sort()[0] ?? adDay(now), name = `${brand.icon} ${brand[lang]}`, words = TEXT[lang];
+  delete $('adsTitle').dataset.t;
+  $('adsTitle').textContent = name;
+  $('adsNote').textContent = words.adSince(dated(since, 'numeric'), plays.toLocaleString(), all.toLocaleString());
+  for (const [id, n] of [['adToday', today], ['adWeek', week], ['adAll', all]]) $(id).textContent = n.toLocaleString();
+  $('adDay').textContent = words.adBest(best.toLocaleString());
+  $('adBars').replaceChildren(...past.map(({ day, n }) => {
+    const line = document.createElement('li'), bar = document.createElement('i'), told = words.adDay(dated(day), n.toLocaleString());
+    if (n) { bar.style.height = Math.round(n / best * 100) + '%'; bar.style.minHeight = '4px'; line.append(bar); }
+    line.setAttribute('aria-label', told);
+    line.onpointerenter = line.onclick = () => {
+      $('adBars').querySelector('.on')?.classList.remove('on');
+      line.classList.add('on');
+      $('adDay').textContent = told;
+    };
+    return line;
+  }));
+  [...$('adEnds').children].forEach((end, i) => { end.textContent = past[i * 13].day.slice(5).split('-').map(Number).join('/'); });
+  setText('adBack', adListed ? 'adList' : 'close'); // a company that opens its link sees only its own
+  adMail = [`${words.adWords(name, dated(adDay(now), 'numeric'), today.toLocaleString(), week.toLocaleString(), all.toLocaleString())}\n${$('adsNote').textContent}`, `${HOME}#ads=${adKey(brand)}`];
+}
+$('adBack').onclick = () => { if (adListed) location.hash = 'ads'; else $('ads').close(); };
 $('adsClose').onclick = () => $('ads').close();
-$('ads').onclose = () => history.replaceState(null, '', location.pathname + location.search); // so that the address opens it again
+$('ads').onclose = () => {
+  adDays = null;
+  adListed = false;
+  if (/^#ads/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search); // so that the address opens it again
+};
 addEventListener('hashchange', openAds);
 function addRank(found, kills) {
   const round = found ? { name: myName(), flag: FLAG, found, kills, plane: MODELS.indexOf(plane.model) || undefined } : null; // none: the first plane
@@ -2817,10 +2978,24 @@ function ask(title, text, yes, action) {
   setText('askTitle', title);
   setText('askText', text);
   setText('askYes', yes);
-  $('askYes').onclick = () => { $('ask').close(); action(); };
+  $('askNo').hidden = !action; // nothing to decide
+  $('askYes').onclick = () => { $('ask').close(); action?.(); };
   $('ask').showModal();
 }
 $('askNo').onclick = () => $('ask').close();
+// Once, to whoever has finished a few rounds on a phone: the game can go on the home screen.
+let install = null; // the browser's own question, from Chrome and Samsung Internet; it does not come once the game is there
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); install = e; });
+function offerHome() {
+  const { standalone, userAgent } = navigator, iPhone = standalone === false && /Safari\//.test(userAgent) && !/KAKAOTALK|NAVER|Instagram|FBA|Line\//i.test(userAgent); // the browsers inside other apps cannot do it
+  if (control !== 'touch' || rounds < HELP_ROUNDS || !install && !iPhone) return;
+  try {
+    if (localStorage.getItem('homeTold')) return;
+    localStorage.setItem('homeTold', 'yes');
+  } catch { return; } // it would come up every time
+  if (install) ask('homeTitle', 'homeText', 'homeYes', () => install.prompt());
+  else ask('homeWay', 'homeHow', 'homeOk');
+}
 $('showRanks').onclick = () => { $('ranks').showModal(); showResult(); $('allRanks').scrollTop = 0; syncRanks(); };
 function showSpan(week) {
   weekly = week;
@@ -2850,7 +3025,15 @@ function wholeRows() { // the ranking window ends after a row, not in the middle
   cards.style.maxHeight = '';
   if (card && cards.scrollHeight > cards.clientHeight) cards.style.maxHeight = Math.ceil(Math.max(1, Math.floor((cards.clientHeight + 10) / card)) * card - 10) + 'px';
   showMore();
+  const table = $('adsScroll'), line = $('adsRows').firstChild?.offsetHeight;
+  table.style.maxHeight = '';
+  if (line && table.scrollHeight > table.clientHeight) table.style.maxHeight = Math.floor(table.clientHeight / line) * line + 'px';
   const page = $('privacyText');
+  for (const list of [table, page]) { // a PC's scrollbar takes room of its own: beside the words, which end where the button does
+    const bar = list.offsetWidth - list.clientWidth;
+    list.style.paddingRight = bar ? '4px' : '';
+    list.style.marginRight = bar ? -4 - bar + 'px' : '';
+  }
   page.style.maxHeight = '';
   if (page.scrollHeight > page.clientHeight) page.style.maxHeight = Math.floor(page.clientHeight / LINE) * LINE + 'px';
 }
@@ -2917,7 +3100,7 @@ function sends(id, message) { // message: gives the words, the place and the sky
   const label = $(id).dataset.t;
   let timer;
   $(id).onclick = async () => {
-    const [text, ...where] = message(), url = linkTo(...where);
+    const [text, place, sky] = message(), url = typeof place === 'string' ? place : linkTo(place, sky);
     if (control === 'touch' && navigator.share) { // a phone lists its own apps
       try { return await navigator.share({ text, url }); }
       catch (error) { if (error.name === 'AbortError') return; } // closed without choosing; anything else: copy instead
@@ -2934,6 +3117,7 @@ const invitation = place => [TEXT[lang][room ? 'inviteFriends' : 'inviteText'](n
 sends('share', () => [brag, REGIONS[region]]);
 sends('invite', () => invitation(REGIONS[region]));
 sends('send', () => invitation(REGIONS[globe.chosen]));
+sends('adSend', () => adMail);
 function showSky() {
   $('everyone').setAttribute('aria-pressed', !room);
   $('friends').setAttribute('aria-pressed', !!room);
@@ -2945,14 +3129,15 @@ $('call').onclick = () => { $('sky').showModal(); showSky(); };
 $('skyClose').onclick = () => $('sky').close();
 showSky(); // a link can bring you here with friends only
 // ---------- Levels: all the stars of finished rounds together. Kept on this device ----------
-const LEVELS = [['🌱', 0], ['🐣', 5], ['🛩️', 20], ['🎖️', 50], ['🦅', 100], ['🛡️', 200], ['🌟', 400]], LEVEL = '-level'; // stars needed; LEVEL: where it travels, see HELLO
+const LEVELS = [['🌱', 0], ['🐣', 5], ['🛩️', 20], ['🎖️', 50], ['🦅', 100], ['🛡️', 200], ['🌟', 400]], LEVEL = '-level', LOOK = '-look'; // stars needed; LEVEL and LOOK: where they travel, see HELLO
 let total = ranks.reduce((sum, row) => sum + row.found, 0), rose = false; // the rounds known from before there were levels; rose: in the last round
 try { const kept = localStorage.getItem('total'); if (kept !== null) total = Math.max(0, Math.floor(Number(kept)) || 0); else localStorage.setItem('total', total); /* now, as the ranking can be cleared */ } catch {}
 const levelAt = stars => LEVELS.findLastIndex(([, need]) => stars >= need);
 const levelName = i => `${LEVELS[i][0]} ${TEXT[lang].levels[i]}`;
 function addStars(n) {
-  const before = levelAt(total);
+  const before = levelAt(total), opened = [...PAINTS, ...SMOKES].filter(look => !has(look));
   total += n;
+  unseen = opened.filter(has).at(-1) ?? unseen;
   rose = levelAt(total) > before;
   try { localStorage.setItem('total', total); } catch {}
   showLevel();
@@ -2967,7 +3152,7 @@ showLevel();
 // ---------- The hangar: planes won so far, by their English names, and the one you fly. Kept on this device ----------
 let planesWon = new Set(), unseen = null; // unseen: the newest one, until the hangar is opened
 try { planesWon = new Set(JSON.parse(localStorage.getItem('planes'))); } catch {}
-const has = model => !model.need || planesWon.has(model.names.en);
+const has = model => typeof model.need === 'number' ? total >= model.need : !model.need || planesWon.has(model.names.en);
 const reached = kind => ({ stamps: stampCount(), days: goalDone() || daily.day === goal.day - 1 ? daily.streak : 0, stars: Math.max(state.found, ...ranks.map(row => row.found)), downs: Math.max(state.kills, ...ranks.map(row => row.kills)) })[kind];
 function winPlanes() { // a plane once won stays, also when the days in a row are over
   for (const model of MODELS) if (!has(model) && reached(model.need[0]) >= model.need[1]) {
@@ -2980,56 +3165,86 @@ function winPlanes() { // a plane once won stays, also when the days in a row ar
 function showUnseen() {
   $('hangarOpen').classList.toggle('new', !!unseen);
   $('newPlane').hidden = !unseen;
-  $('newPlane').textContent = unseen ? TEXT[lang].newPlane(`${unseen.icon} ${unseen.names[lang]}`) : '';
+  $('newPlane').textContent = unseen ? TEXT[lang][unseen.icon ? 'newPlane' : 'newLook'](called(unseen)) : '';
 }
-function takePlane(model) {
-  plane.become(model);
-  try { localStorage.setItem('plane', model.names.en); } catch {}
+const called = ({ icon, names, smoke }) => `${icon ?? (smoke ? '💨' : '🎨')} ${names[lang]}`;
+const worn = { planes: MODELS[0], paints: PAINTS[0], smokes: SMOKES[0] }, LISTS = { planes: MODELS, paints: PAINTS, smokes: SMOKES }, KEPT = { planes: 'plane', paints: 'paint', smokes: 'smoke' };
+let kind = 'planes'; // the list shown in the hangar
+const lookCode = () => PAINTS.indexOf(worn.paints) * 10 + SMOKES.indexOf(worn.smokes);
+function take(kind, one) {
+  worn[kind] = one;
+  plane.become(worn.planes, worn.paints);
+  plane.smoke = worn.smokes;
+  try { localStorage.setItem(KEPT[kind], one.names.en); } catch {}
 }
-plane.become(MODELS[0]);
-try { plane.become(MODELS.find(model => has(model) && model.names.en === localStorage.getItem('plane')) ?? MODELS[0]); } catch {}
-function photograph() { // each plane once, in a corner of the game's own picture, which is drawn anew right after
-  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(30, 1.5, 1, 60), light = new THREE.DirectionalLight('#fff4dd', 3), body = makePlane('#fff', '#fff');
+try { for (const kind in LISTS) worn[kind] = LISTS[kind].find(one => has(one) && one.names.en === localStorage.getItem(KEPT[kind])) ?? LISTS[kind][0]; } catch {}
+plane.become(worn.planes, worn.paints);
+plane.smoke = worn.smokes;
+let stage;
+function photo(model, colour, smoke) { // in a corner of the game's own picture, which is drawn anew right after
   const w = 240, h = 160, ratio = renderer.getPixelRatio();
-  scene.background = new THREE.Color('#6fa9dc');
-  light.position.set(-4, 8, 3);
-  scene.add(body, light, new THREE.AmbientLight('#dfe8ff', 1.6));
-  body.rotation.set(.12, 2.45, .16);
-  camera.position.set(0, 4, 13);
-  camera.lookAt(0, .4, 0);
+  if (!stage) {
+    const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(30, 1.5, 1, 60), light = new THREE.DirectionalLight('#fff4dd', 3), body = makePlane('#fff', '#fff');
+    scene.background = new THREE.Color('#6fa9dc');
+    light.position.set(-4, 8, 3);
+    scene.add(body, light, new THREE.AmbientLight('#dfe8ff', 1.6));
+    camera.position.set(0, 4, 13);
+    camera.lookAt(0, .4, 0);
+    const puffs = Array.from({ length: 16 }, (_, i) => { // both trails, thinner towards their ends
+      const n = i >> 1, puff = new THREE.Mesh(new THREE.CylinderGeometry((8 - n) * .07, (7 - n) * .07, 1.1, 10).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial());
+      puff.position.set(i % 2 ? 4.7 : -4.7, .1, 1.2 + n * 1.1);
+      body.add(puff);
+      return puff;
+    });
+    stage = { scene, camera, body, puffs };
+  }
+  const { scene, camera, body, puffs } = stage;
+  body.position.set(...(smoke ? [-.2, .1, -7] : [0, 0, 0]));
+  body.rotation.set(...(smoke ? [.5, -.75, 0] : [.12, 2.45, .16])); // smoke is seen from behind
+  body.become(model, colour);
+  puffs.forEach((puff, i) => { puff.visible = !!smoke; puff.material.color.copy(smokeColor(smoke, null, (i >> 1) / 8)); });
   renderer.setScissorTest(true);
   renderer.setViewport(0, 0, w, h);
   renderer.setScissor(0, 0, w, h);
-  for (const model of MODELS) {
-    body.become(model);
-    renderer.render(scene, camera);
-    model.photo = Object.assign(document.createElement('canvas'), { width: w, height: h });
-    model.photo.getContext('2d').drawImage(renderer.domElement, 0, renderer.domElement.height - h * ratio, w * ratio, h * ratio, 0, 0, w, h);
-    model.picture = model.photo.toDataURL();
-  }
+  renderer.render(scene, camera);
+  const picture = Object.assign(document.createElement('canvas'), { width: w, height: h });
+  picture.getContext('2d').drawImage(renderer.domElement, 0, renderer.domElement.height - h * ratio, w * ratio, h * ratio, 0, 0, w, h);
   renderer.setScissorTest(false);
   renderer.setViewport(0, 0, innerWidth, innerHeight);
+  return picture;
+}
+function photograph() { // each plane once
+  for (const model of MODELS) model.picture = (model.photo = photo(model)).toDataURL();
 }
 function showModels() {
   if (!MODELS[0].photo) photograph();
-  $('models').replaceChildren(...MODELS.map(model => {
-    const card = document.createElement('button'), note = document.createElement('small'), mine = has(model), rides = plane.model === model;
-    const [kind, n] = model.need ?? [];
-    note.textContent = rides ? TEXT[lang].riding : mine ? TEXT[lang].ride : `🔒 ${TEXT[lang].planeGoals[kind](n)}${n > 1 ? ` (${reached(kind)}/${n})` : ''}`;
+  const words = TEXT[lang], list = LISTS[kind], planes = kind === 'planes';
+  for (const tab of $('kinds').children) tab.setAttribute('aria-pressed', tab.value === kind);
+  $('hangarNote').textContent = words[{ planes: 'hangarNote', paints: 'paintNote', smokes: 'smokeNote' }[kind]];
+  $('models').replaceChildren(...list.map((one, i) => {
+    const card = document.createElement('button'), note = document.createElement('small'), mine = has(one), on = worn[kind] === one;
+    const [goal, n] = planes ? one.need ?? [] : ['all', one.need];
+    note.textContent = on ? words[planes ? 'riding' : 'wearing'] : mine ? words[planes ? 'ride' : 'use'] : `🔒 ${planes ? words.planeGoals[goal](n) : words.lookGoal(n)}${n > 1 ? ` (${planes ? reached(goal) : total}/${n})` : ''}`;
     card.disabled = !mine;
-    card.setAttribute('aria-pressed', rides);
-    card.append(model.photo, model.names[lang], note);
-    card.onclick = () => { takePlane(model); showModels(); $('models').children[MODELS.indexOf(model)].focus(); };
+    card.setAttribute('aria-pressed', on);
+    card.append(planes ? one.photo : photo(worn.planes, kind === 'paints' ? one : worn.paints, kind === 'smokes' && one), one.names[lang], note);
+    card.onclick = () => { take(kind, one); const at = $('models').scrollTop; showModels(); $('models').scrollTop = at; $('models').children[i].focus(); };
     return card;
   }));
 }
-function openHangar() {
+function showKind(next) {
+  kind = next;
   showModels();
+  $('models').scrollTop = 0;
+  fitRanks();
+}
+for (const tab of $('kinds').children) tab.onclick = () => showKind(tab.value);
+function openHangar() {
+  const fresh = Object.keys(LISTS).find(kind => LISTS[kind].includes(unseen)) ?? 'planes'; // what is new comes first
   unseen = null;
   showUnseen();
   $('hangar').showModal();
-  fitRanks();
-  $('models').scrollTop = 0;
+  showKind(fresh);
 }
 $('hangarOpen').onclick = $('newPlane').onclick = openHangar;
 $('hangarClose').onclick = () => $('hangar').close();
@@ -3052,6 +3267,7 @@ function nearly(all, me, isBest) {
     const [kind, n] = model.need;
     near.push({ kind, n: n - { stars: found, downs: kills, stamps: stampCount() }[kind], what: `${model.icon} ${model.names[lang]}` });
   }
+  for (const look of [...PAINTS, ...SMOKES]) if (!has(look)) near.push({ kind: 'stars', n: look.need - total, what: called(look) });
   return near.filter(({ n, what }) => n > 0 && !(isBest && what === TEXT[lang].myBest)).sort((a, b) => a.n - b.n)[0];
 }
 function showResult() {
@@ -3089,7 +3305,7 @@ try { guided ||= !!localStorage.getItem('guided'); } catch {}
 function guide(dt, { turn, climb, fire }) { // what to say now
   const step = GUIDE[guideStep], nearest = list => list.reduce((a, b) => b.position.distanceTo(plane.position) < a.position.distanceTo(plane.position) ? b : a);
   if (step === 'steer' && Math.hypot(turn, climb) > .3 || step === 'shoot' && fire) tried += dt;
-  const goalAhead = state.mode === 'play' && !goalDone(), target = guided ? goalAhead && !wearsGoal() && state.time < 20 ? boards[TURNS] : null : step === 'board' ? nearest(boards) : step === 'star' ? nearest(stars) : null;
+  const goalAhead = state.mode === 'play' && !goalDone(), target = guided ? goalAhead && !wearsGoal() && state.time < 20 ? boards[TURNS] : null : step === 'board' ? nearest(boards) : step === 'star' ? helper.visible ? helper : nearest(stars) : null;
   $('way').toggleAttribute('hidden', !target);
   if (target) pointAt(target.position, $('way'));
   if (guided) return goalAhead && state.time < 6 ? `🎯 ${TEXT[lang].goals[goal.kind](goal.n, goal.brand)}` : '';
@@ -3126,6 +3342,7 @@ function win() {
   resize();
   addStars(state.found); // first: a device from before levels has counted its ranking already
   addRank(state.found, state.kills);
+  if (rounds < HELP_ROUNDS) try { localStorage.setItem('rounds', ++rounds); } catch {}
   winPlanes();
   // Whoever is still shooting or boosting when time runs out must not press a button here.
   $('winPanel').style.pointerEvents = 'none';
@@ -3201,6 +3418,7 @@ function update(dt, input) {
     collect(star, null);
   }
   moveRain(dt, playing && reach);
+  moveHelper(dt, playing && reach);
   for (const ring of rings) {
     if (!ring.visible) {
       if (state.time >= ring.back) ring.visible = true;
@@ -3384,7 +3602,7 @@ function toStart() {
   $('startPanel').focus(); // not the button: a held Enter would take off again
 }
 $('quit').onclick = () => ask('quitTitle', 'quitText', 'quit', toStart);
-$('home').onclick = toStart; // the round is over and ranked, so nothing to ask
+$('home').onclick = () => { toStart(); offerHome(); }; // the round is over and ranked, so nothing to ask
 function placeExtras() { // sound and language go where the settings are: spread out on the start screen, but behind the gear for touch and in a round
   const home = $(state.mode === 'start' && control !== 'touch' ? 'startOptions' : 'settings');
   if ($('extras').parentElement !== home) home.prepend($('extras'));
@@ -3561,6 +3779,7 @@ function selfTest() {
   }
   const check = (ok, what) => { if (!ok) throw new Error('Self-test failed: ' + what); };
   const savedRanks = ranks;
+  const savedLook = { ...worn }, keptLook = ['paint', 'smoke'].map(key => localStorage.getItem(key));
   const savedPlanes = [planesWon, unseen, plane.model, localStorage.getItem('planes'), localStorage.getItem('plane')];
   planesWon = new Set(planesWon);
   const savedDaily = daily, savedGoal = localStorage.getItem('daily'), savedStamps = localStorage.getItem('stamps');
@@ -3638,10 +3857,14 @@ function selfTest() {
     plane.position.copy(stars[i % TOTAL].position);
     update(.001, steer);
     check(state.found === i + 1, 'each star counts once');
-    check((sparks.visible || calm.matches) && $('pop').textContent.includes(i + 1), 'each star is celebrated');
+    check((sparks.visible || calm.matches) && (i ? $('pop').textContent === `★ ${i + 1}${TEXT[lang].streak(i + 1)}` : $('pop').textContent.includes(1)), 'each star is celebrated, and stars in a row');
     check(stars.every(star => star.visible && star.position.distanceTo(plane.position) > PICKUP), 'a found star moves to a new place');
   }
   check(state.mode === 'play', 'the round goes on after seven stars');
+  state.starAt = state.time - STREAK;
+  plane.position.copy(stars[0].position);
+  update(.001, steer);
+  check(state.streak === 1 && state.found === TOTAL + 3 && !$('pop').querySelector('.streak'), 'a late star starts a new row');
   const shipClock = ship.clock, stand = { found: state.found, time: state.time };
   check(!ship.body.visible, 'no airship between two visits');
   for (let no = 0; no < 9; no++) for (let t = 0; t < SHIP_STAY; t += 5) {
@@ -3677,8 +3900,10 @@ function selfTest() {
   state.time = ROUND - RAIN;
   update(.001, steer);
   check(rain.every(({ visible, position: p }) => visible && p.y > groundAt(p.x, p.z) + 5 && Math.hypot(p.x, p.z) < EDGE), 'stars rain at the end of a round');
+  rain[1].position.copy(plane.position).addScaledVector(forward, 200).setY(rain[1].level + 20); // in sight: near the edge it could be behind you, and a new one comes
   const before = state.found, height = rain[1].position.y;
   rain[0].position.copy(plane.position);
+  rain[0].low = rain[0].level = plane.position.y; // not lifted over the hill it was meant for
   update(.05, steer);
   check(state.found === before + 1 && rain[0].visible && rain[0].position.distanceTo(plane.position) > PICKUP && rain[1].position.y <= height, 'they fall, count, and more follow');
   ranks = [];
@@ -3687,13 +3912,56 @@ function selfTest() {
   update(.01, steer);
   check(rain.every(star => !star.visible), 'and stop with the round');
   check(state.mode === 'won' && !$('winPanel').hidden && ranks.length === 1 && ranks[0].found >= TOTAL + 2, 'the round ends in time and is ranked');
-  const lastSky = skyIndex;
+  const lastSky = skyIndex, keptRounds = localStorage.getItem('rounds');
+  check(!helper.visible && rounds === HELP_ROUNDS, 'nobody who has flown gets help');
+  rounds = 0;
+  for (const { ko, en } of REGIONS) {
+    setRegion(REGIONS.findIndex(place => place.en === en));
+    play();
+    alone();
+    state.time = 5;
+    update(.001, steer);
+    for (let i = 0; i < 40 && !helper.visible; i++) update(.05, steer);
+    const p = helper.position, away = p.distanceTo(plane.position);
+    check(helper.visible && away > 60 && away < 210 && p.y > groundAt(p.x, p.z) + 5 && Math.hypot(p.x, p.z) < EDGE && step3.subVectors(p, plane.position).normalize().dot(forward) > .8, en[0] + ': a first round has a star close ahead');
+  }
+  setRegion(0);
+  const had = state.found;
+  helper.position.copy(plane.position);
+  update(.001, steer);
+  check(state.found === had + 1 && !helper.visible && helper.back >= state.time + HELP_REST - 1, 'it counts, and the next one takes a while');
+  Object.assign(state, { found: HELP_STARS, time: helper.back + 1 });
+  for (let i = 0; i < 40; i++) update(.05, steer);
+  check(!helper.visible, 'ten stars are enough help');
+  state.time = ROUND - .01;
+  update(.02, steer); update(.01, steer);
+  check(rounds === 1 && !helper.visible && localStorage.getItem('rounds') === '1', 'a finished round is counted');
+  rounds = HELP_ROUNDS;
+  keptRounds === null ? localStorage.removeItem('rounds') : localStorage.setItem('rounds', keptRounds);
+  ranks = [];
+  setSky(lastSky);
   update(2, steer);
   check(!sparks.visible, 'sparks go out');
   $('gear').click();
   check(!$('settings').hidden && $('gear').offsetWidth > 0 && !paused(), 'settings open on the win screen');
   $('home').click();
   check(state.mode === 'start' && $('winPanel').hidden && $('settings').hidden && !$('startPanel').hidden, 'back to start from the win screen');
+  {
+    const told = localStorage.getItem('homeTold'), was = control, offer = install;
+    let asked = 0;
+    localStorage.removeItem('homeTold');
+    install = null; setControl('touch'); $('home').click();
+    check(!$('ask').open, 'no home screen without a way to it');
+    dispatchEvent(Object.assign(new Event('beforeinstallprompt'), { prompt: () => { asked++; } }));
+    rounds = 0; $('home').click();
+    check(!$('ask').open, 'nor before a few rounds');
+    rounds = HELP_ROUNDS; $('home').click();
+    check($('ask').open && $('askTitle').textContent === TEXT[lang].homeTitle, 'after them the home screen is offered');
+    $('askYes').click(); $('home').click();
+    check(asked === 1 && !$('ask').open, 'once');
+    install = offer; setControl(was);
+    told === null ? localStorage.removeItem('homeTold') : localStorage.setItem('homeTold', told);
+  }
   const startSky = skyIndex;
   play();
   check(startSky !== lastSky && skyIndex === startSky, 'a new sky each round, and taking off keeps it');
@@ -3780,6 +4048,14 @@ function selfTest() {
   check([table[0].brand.en, table[0].today, table[0].week, table[0].all, table[1].brand.en, table[1].week].join() === 'BLUE POP,2,3,43,STAR COLA,9', 'passes add up');
   const played = adCount({ '2026-12-29': { plays: 2, 'blue-pop': 9 }, '2026-12-22': { plays: 40 } }, noon, PLAYS);
   check(played.today === 2 && played.week === 2 && played.all === 42 && !BRANDS.some(brand => adKey(brand) === PLAYS), 'rounds are counted apart from the brands');
+  {
+    const past = adPast({ '2026-12-29': { 'blue-pop': 5 }, '2026-12-16': { 'blue-pop': 2 }, '2026-12-15': { 'blue-pop': 9 } }, noon, 'blue-pop');
+    check(past.length === 14 && past[0].day === '2026-12-16' && past[0].n === 2 && past[13].n === 5 && past[5].n === 0, 'a report shows fourteen days up to today');
+    adDays = { [adDay(Date.now())]: { plays: 4, 'blue-pop': 3 } };
+    showReport(BRANDS.find(brand => adKey(brand) === 'blue-pop'), Date.now(), 4);
+    check($('adToday').textContent === '3' && $('adBars').querySelectorAll('i').length === 1 && adMail[1].endsWith('#ads=blue-pop') && $('adBack').dataset.t === 'close', 'the report of one company');
+    adDays = null;
+  }
   check(new Set(BRANDS.map(adKey)).size === BRANDS.length && BRANDS.every(brand => /^[a-z0-9-]{1,30}$/.test(adKey(brand))), 'every brand has its own key');
   const days = Array.from({ length: 160 }, (_, i) => goalOf(i * 864e5 + 432e5));
   check(new Set(days.map(({ brand }) => brand)).size === BRANDS.length && days.every(({ day, kind, n, brand }, i) => day === days[0].day + i && ['ko', 'en'].every(l => TEXT[l].goals[kind](n, brand))), 'a new challenge every day, and a day for every brand');
@@ -3800,7 +4076,7 @@ function selfTest() {
     const list = $('topRanks'), hidden = $('winPanel').hidden, row = name => ({ name, found: 1, kills: 0 }), rows = [row('가'), row('WWWWWWWWWW'), row('열글자이름비행기왕자')];
     $('winPanel').hidden = false;
     listRanks(list, rows, rows);
-    check([...list.querySelectorAll('.name')].every(name => name.scrollWidth <= name.clientWidth) && new Set([...list.children].map(item => item.offsetHeight).filter(Boolean)).size === 1, 'long names take one line, as high as the others');
+    check([...list.querySelectorAll('.name')].every(name => name.scrollWidth <= name.clientWidth) && new Set([...list.children].map(item => item.offsetHeight).filter(Boolean)).size <= 1, 'long names take one line, as high as the others');
     $('winPanel').hidden = hidden;
     showResult();
   }
@@ -3869,6 +4145,19 @@ function selfTest() {
     plane.wear(BRANDS[2]);
     check(skinCode() === 103 && plane.model === MODELS[1], 'a brand goes on any plane');
     plane.wear(null);
+    total = 25; unseen = null;
+    addStars(5); showUnseen();
+    check(unseen === PAINTS[2] && has(SMOKES[1]) && !has(SMOKES[2]) && $('newPlane').textContent === TEXT[lang].newLook('🎨 ' + PAINTS[2].names[lang]), 'thirty stars open pink');
+    openHangar();
+    check(kind === 'paints' && !unseen && String([...$('models').children].map(card => card.disabled)) === String(PAINTS.map(({ need }) => need > 30)), 'the hangar opens at what is new');
+    $('models').children[2].click();
+    [...$('kinds').children][2].click();
+    $('models').children[1].click();
+    check(plane.model === MODELS[1] && lookCode() === 21 && plane.smoke === SMOKES[1] && localStorage.getItem('paint') === 'Pink', 'a colour and smoke go on any plane');
+    plane.wear(BRANDS[2]); plane.wear(null);
+    check(painted(MODELS[1], PAINTS[2]).look && MODELS[1].paint !== PAINTS[2].paint && painted(MODELS[1], PAINTS[0]) === MODELS[1], 'and are there again after a brand');
+    check([PAINTS, SMOKES].every(list => list.length === MODELS.length && list.length <= 10 && list.every((look, i) => look.names.ko && look.names.en && (!i || look.need > list[i - 1].need))), 'as many colours and smokes as planes, so that the window keeps its size');
+    $('hangar').close();
     ranks = [{ name: 'a', found: 9, kills: 0, plane: 3 }, { name: 'b', found: 8, kills: 0 }, { name: 'c', found: 7, kills: 0, plane: 'x' }];
     $('showRanks').click();
     check(String([...$('allRanks').querySelectorAll('img')].map(({ alt }) => alt)) === String([3, 0, 0].map(i => MODELS[i].names[lang])), 'the ranking shows the plane of each round');
@@ -3877,6 +4166,7 @@ function selfTest() {
     addRank(5, 1);
     check(ranks[0].plane === 1, 'a round keeps its plane');
     {
+      total = 1e6;
       const kept = [planesWon, ranks, state.found, state.kills], row = (name, found, kills) => ({ name, found, kills });
       const say = (found, kills, rows, best = true) => { Object.assign(state, { found, kills }); const next = nearly(rows, 'me', best); return next && next.kind + next.n + next.what; };
       planesWon = new Set(MODELS.slice(1).map(model => model.names.en));
@@ -4109,7 +4399,8 @@ function selfTest() {
   check(Object.keys(TEXT.ko).join() === Object.keys(TEXT.en).join(), 'both languages have every text');
   setRegion(savedRegion);
   [planesWon, unseen] = savedPlanes;
-  plane.become(savedPlanes[2]);
+  for (const kind in savedLook) take(kind, savedLook[kind]);
+  ['paint', 'smoke'].forEach((key, i) => keptLook[i] === null ? localStorage.removeItem(key) : localStorage.setItem(key, keptLook[i]));
   total = 19;
   addStars(0);
   check(levelAt(0) === 0 && levelAt(4) === 0 && levelAt(5) === 1 && levelAt(1e6) === LEVELS.length - 1 && !rose && $('level').textContent.includes(TEXT[lang].toLevel(1, TEXT[lang].levels[2])), 'one star is missing for the next level');
@@ -4139,7 +4430,7 @@ fetch(location.pathname + location.search, { cache: 'no-cache' }).then(({ ok, he
   sessionStorage.setItem('newest', newest);
   location.reload();
 }).catch(() => {}); // opened as a file, or offline
-if (location.hash === '#test') { window.game = { ship, hitShip, shipLeft, SHIP_EVERY, rain, addStars, setTotal: n => { total = n; showLevel(); }, showCrew, MODELS, openHangar, smooth, renderer, REGIONS, setRegion, globe, heightAt, teach: () => { guided = false; guideStep = 0; }, SKINS, boards, bots, hideStar, flyers, link: () => link, rings, foes, bullets, placeFoe, shoot, getHit, setSky, SKIES, sound: () => ({ audio, bus, volume }), state, plane, stars, camera, update, heightAt, render: () => renderer.render(scene, camera) }; selfTest(); }
+if (location.hash === '#test') { window.game = { forgetInstall: () => { install = null; }, take, PAINTS, SMOKES, helper, setRounds: n => { rounds = n; }, ship, hitShip, shipLeft, SHIP_EVERY, rain, addStars, setTotal: n => { total = n; showLevel(); }, showCrew, MODELS, openHangar, smooth, renderer, REGIONS, setRegion, globe, heightAt, teach: () => { guided = false; guideStep = 0; }, SKINS, boards, bots, hideStar, flyers, link: () => link, rings, foes, bullets, placeFoe, shoot, getHit, setSky, SKIES, sound: () => ({ audio, bus, volume }), state, plane, stars, camera, update, heightAt, render: () => renderer.render(scene, camera) }; selfTest(); }
 
 let last = performance.now();
 renderer.setAnimationLoop(now => {
