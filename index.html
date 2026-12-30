@@ -209,7 +209,11 @@
   #spans { flex: 0 0 170px; display: flex; gap: 10px; }
   @media (max-width: 480px) { #spans { flex-basis: 100%; } } /* always under the title, so that they stay in place when it changes */
   #spans button { flex: 1 1 0; height: 38px; padding: 0 8px; font-size: 16px; }
-  #spans [aria-pressed=false] { --top: #4a548f; --low: #38417a; --edge: #20275a; color: var(--cream); }
+  #sky p { display: grid; margin: 16px 0; }
+  #sky p span { grid-area: 1 / 1; } /* both in one place, so that the window keeps its size */
+  #sky:has(#everyone[aria-pressed=true]) p :last-child, #sky:has(#friends[aria-pressed=true]) p :first-child { visibility: hidden; }
+  #sky .pair { margin: 0; }
+  :is(#spans, #sky) [aria-pressed=false] { --top: #4a548f; --low: #38417a; --edge: #20275a; color: var(--cream); }
   .ranks { list-style: none; margin: 0 0 16px; border-radius: 12px; background: rgb(255 243 226 / .07); overflow: hidden; /* one box, as wide as the buttons */ padding: 0; font-variant-numeric: tabular-nums; }
   .ranks li { display: grid; grid-template-columns: 1.8em 1fr 3em 2.9em; gap: 6px; align-items: center; padding: 3px 8px; }
   .ranks li > :nth-child(2) { display: flex; align-items: center; min-width: 0; }
@@ -411,6 +415,13 @@
   <div class="pair"><button id="resetRanks" data-t="resetBest"></button><button id="ranksClose" data-t="close" autofocus></button></div>
 </dialog>
 
+<dialog id="sky" aria-labelledby="skyTitle">
+  <h2 id="skyTitle" data-t="invite"></h2>
+  <div class="pair"><button id="everyone" data-t="everyone" aria-pressed="true"></button><button id="friends" data-t="friends" aria-pressed="false"></button></div>
+  <p id="skyHow" aria-live="polite"><span data-t="withEveryone"></span><span data-t="withFriends"></span></p>
+  <div class="pair"><button id="skyClose" class="quiet" data-t="close"></button><button id="send" data-t="sendLink" autofocus></button></div>
+</dialog>
+
 <dialog id="ads" aria-labelledby="adsTitle">
   <h2 id="adsTitle" data-t="adsTitle"></h2>
   <p id="adsNote" role="status"></p>
@@ -498,7 +509,7 @@
       gives: { dash: '빠르게 날아요', slow: '적이 느려져요', power: '한 발이면 격추!', heal: '체력이 가득 차요', magnet: '별이 끌려와요' }, giftRing: '보라색 고리',
       hangar: '비행기 고르기', hangarTitle: '내 비행기', hangarNote: '모양만 다르고 빠르기와 힘은 모두 같아요.', riding: '타는 중', ride: '눌러서 타기', newPlane: name => `새 비행기 ${name} 열림!`,
       planeGoals: { stamps: n => `도장 ${n}개`, stars: n => `한 판에 별 ${n}개`, downs: n => `한 판에 ${n}대 격추`, days: n => n > 1 ? `오늘의 도전 ${n}일 연속` : '오늘의 도전 성공' },
-      invite: '친구 부르기', inviteText: place => `${place}에서 같이 날자! 링크를 누르면 같은 하늘로 바로 들어와.`, invited: place => `친구가 부른 곳은 ${place}! 같은 하늘을 날며 3분 동안 별을 모아 보세요.`,
+      invite: '친구 부르기', inFriends: '🔒 친구 하늘', everyone: '모두와 함께', friends: '친구끼리만', sendLink: '링크 보내기', withEveryone: '게임을 하는 모두와 같은 하늘을 납니다. 친구는 링크를 눌러 들어옵니다.', withFriends: '링크를 받은 친구만 만나는 하늘입니다. 같은 지역을 골라야 서로 보입니다.', inviteFriends: place => `${place}에서 우리끼리만 날자! 링크를 누르면 친구끼리만 나는 하늘로 들어와.`, invitedFriends: place => `친구가 부른 곳은 ${place}! 링크를 받은 친구끼리만 나는 하늘이에요.`, inviteText: place => `${place}에서 같이 날자! 링크를 누르면 같은 하늘로 바로 들어와.`, invited: place => `친구가 부른 곳은 ${place}! 같은 하늘을 날며 3분 동안 별을 모아 보세요.`,
       share: '친구에게 자랑하기', copied: '복사 완료! 붙여넣기', notCopied: '복사하지 못했어요',
       brag: (found, kills, place) => `나는 3분 동안 별 ${found}개${kills ? `, 격추 ${kills}대` : ''}!${place ? ` 이번 주 랭킹 ${place}위!` : ''} 이길 수 있어?`,
       winTitle: '비행 끝!', again: '다시 비행하기',
@@ -527,7 +538,7 @@
       gives: { dash: 'You fly faster', slow: 'Enemies slow down', power: 'One hit is enough!', heal: 'All hearts are back', magnet: 'Stars come closer' }, giftRing: 'Purple rings',
       hangar: 'Choose a plane', hangarTitle: 'Your planes', hangarNote: 'They only look different: all are equally fast and strong.', riding: 'Flying this', ride: 'Tap to fly', newPlane: name => `New plane: ${name}!`,
       planeGoals: { stamps: n => `${n} stamps`, stars: n => `${n} stars in a round`, downs: n => `${n} shot down in a round`, days: n => n > 1 ? `${n}-day challenge streak` : 'One daily challenge' },
-      invite: 'Call a friend', inviteText: place => `Fly with me! The place is ${place}. The link takes you to the same sky.`, invited: place => `A friend called you to ${place}! Share the sky and collect stars for three minutes.`,
+      invite: 'Call a friend', inFriends: '🔒 Friends', everyone: 'Everyone', friends: 'Friends only', sendLink: 'Send link', withEveryone: 'Fly with everyone in the game. Friends join with the link.', withFriends: 'Only friends with the link are here. Choose the same place to meet.', inviteFriends: place => `Fly with me, just us! The place is ${place}. The link takes you to our own sky.`, invitedFriends: place => `A friend called you to ${place}! Only friends with the link fly in this sky.`, inviteText: place => `Fly with me! The place is ${place}. The link takes you to the same sky.`, invited: place => `A friend called you to ${place}! Share the sky and collect stars for three minutes.`,
       share: 'Challenge a friend', copied: 'Copied! Now paste it', notCopied: 'Could not copy',
       brag: (found, kills, place) => `I got ${found} star${found === 1 ? '' : 's'}${kills ? ` and ${kills} shot down` : ''} in 3 minutes!${place ? ` Number ${place} this week!` : ''} Can you beat me?`,
       winTitle: 'Time is up', again: 'Fly again',
@@ -787,6 +798,12 @@ try { region = Math.max(0, REGIONS.findIndex(({ en }) => en[0] === localStorage.
 const placeKey = ({ en }) => en[0].toLowerCase().replaceAll(' ', '-');
 let invited = REGIONS.findIndex(place => placeKey(place) === new URLSearchParams(location.search).get('at')); // -1 without one, and after the first flight
 if (invited >= 0) region = invited;
+// A sky for friends only: ?sky=k3x9a in the link. Its number and the place travel where the place alone did, so everyone else, older copies too, takes them for planes somewhere else on earth.
+// shortcut: the link is not a lock, as whoever reads the database sees all rows; rooms need a login for that
+const skyOf = text => /^[1-9a-z][0-9a-z]{4}$/.test(text ?? '') ? parseInt(text, 36) : 0;
+let room = invited >= 0 ? skyOf(new URLSearchParams(location.search).get('sky')) : 0, lastRoom = room; // 0: everyone's sky
+const skyNow = () => room * 100 + region;
+const starsAt = () => (room ? REGIONS.length + room % (100 - REGIONS.length) : region) * TOTAL; // the database keeps stars for a hundred skies; the ones no place uses are for friends, and two groups that share one only see a star move now and then
 const heightAt = (x, z) => REGIONS[region].height(x, z, rolling(x, z), 1 - smoothstep(Math.hypot(x, z), 380, 630));
 const groundAt = (x, z) => Math.max(heightAt(x, z), REGIONS[region].solid?.(x, z) ?? 0, 0);
 
@@ -1458,7 +1475,7 @@ function hideStar(star, no) {
 function hideStars() {
   stars.forEach(star => hideStar(star, Math.floor(Math.random() * 1e6)));
 }
-const claim = star => fetch(`${SERVER}/planes/stars/${region * TOTAL + stars.indexOf(star)}.json?print=silent&x-http-method-override=PUT`, { method: 'POST', body: star.no + 1 })
+const claim = star => fetch(`${SERVER}/planes/stars/${starsAt() + stars.indexOf(star)}.json?print=silent&x-http-method-override=PUT`, { method: 'POST', body: star.no + 1 })
   .then(({ ok }) => ok, () => true); // connection lost: the star is yours
 function touchStar(star) {
   const { no } = star, mine = link;
@@ -1983,11 +2000,11 @@ function leave() {
 }
 function hear({ path, data }) { // one change: the whole list first, then a row at a time
   const [, id, i] = path.split('/');
-  if (id === 'stars') return i && Math.floor(i / TOTAL) === region ? hearStar(i % TOTAL, data) : undefined; // seven for each region
+  if (id === 'stars') return i && Math.floor(i / TOTAL) === starsAt() / TOTAL ? hearStar(i % TOTAL, data) : undefined; // seven for each sky
   if (id) return path === '/' + id ? hearRow(id, data, true) : undefined;
   for (const known of [...flyers.keys()]) if (!data?.[known]) dropFlyer(known);
   for (const id in data) if (id !== 'stars') hearRow(id, data[id], false);
-  stars.forEach((_, i) => hearStar(i, data?.stars?.[region * TOTAL + i] ?? 0));
+  stars.forEach((_, i) => hearStar(i, data?.stars?.[starsAt() + i] ?? 0));
   link.shared = true;
 }
 // The brand worn, -1 for none; from the second plane on, its number in the hundreds and one more, so that older copies of the game show a plain plane.
@@ -1999,8 +2016,8 @@ function hearRow(id, row, live) {
   if (id === link.id) return;
   if (!row) return dropFlyer(id);
   const at = String(row.at).split(',').map(Number), { score, shots, t, flag } = row, name = typeof row.name === 'string' && clean(row.name.slice(0, 10)); // anyone could have written this
-  if ((at[7] ?? 0) !== region) return dropFlyer(id); // somewhere else on earth
-  if (at.length < 6 || at.length > 8 || !at.every(n => Math.abs(n) < 1000) || typeof name !== 'string' || !(score >= 0 && score < 1e5) || !(shots >= 0) || !(t > 0)) return;
+  if ((at[7] ?? 0) !== skyNow()) return dropFlyer(id); // somewhere else on earth, or in a sky of friends
+  if (at.length < 6 || at.length > 8 || !at.slice(0, 7).every(n => Math.abs(n) < 1000) || typeof name !== 'string' || !(score >= 0 && score < 1e5) || !(shots >= 0) || !(t > 0)) return;
   let flyer = flyers.get(id);
   const isNew = !flyer;
   if (isNew) {
@@ -2137,7 +2154,7 @@ function moveFlyers(dt) {
   mine.busy = true;
   putPlane(mine.id, {
     name: myName(), ...(flagged && { flag: FLAG }), t: { '.sv': 'timestamp' }, score: state.found * 1000 + state.kills, shots: mine.shots, hits: { ...mine.hits, [HELLO]: mine.hello }, downs: mine.downs,
-    at: [p.x, p.y, p.z].map(n => n.toFixed(1)).concat([wrapAngle(state.yaw), state.pitch, state.roll].map(n => n.toFixed(2)), region ? [skinCode(), region] : skinCode() < 0 ? [] : skinCode()).join(),
+    at: [p.x, p.y, p.z].map(n => n.toFixed(1)).concat([wrapAngle(state.yaw), state.pitch, state.roll].map(n => n.toFixed(2)), skyNow() ? [skinCode(), skyNow()] : skinCode() < 0 ? [] : skinCode()).join(),
   }).then(answer => { if (answer.ok || link !== mine) return; if (flagged) flagged = false; else leave(); }, () => { mine.wait = SEND_ALONE; }) // refused: this round is flown alone
     .finally(() => { mine.busy = false; });
 }
@@ -2319,7 +2336,7 @@ function showCount() {
   const me = myName(), here = [...flyers.values()].filter(flyer => flyer.body.visible);
   const ahead = new Set([...(board ?? ranks), ...here].filter(row => row.name !== me && (row.found > state.found || row.found === state.found && row.kills >= state.kills)).map(row => row.name)).size;
   const ai = bots.filter(bot => bot.here);
-  $('others').textContent = here.length ? TEXT[lang].others(here.length) : ai.length ? TEXT[lang].bots(ai.length) : '';
+  $('others').textContent = here.length ? (room ? '🔒 ' : '') + TEXT[lang].others(here.length) : ai.length ? TEXT[lang].bots(ai.length) : '';
   showCrew(me, here.length ? here : ai);
   $('greet').hidden = !here.length && !ai.length; // nobody to greet
   $('place').textContent = state.found ? TEXT[lang].place(ahead + 1, RANKS) : ''; // no stars, no place
@@ -2585,12 +2602,12 @@ function listRanks(list, rows, all, mine) {
 }
 let brag = ''; // what the share button sends
 const HOME = 'https://woojinri.github.io/find-your-stars/'; // always the public game, also from a file on a PC
-const linkTo = place => `${HOME}?at=${placeKey(place)}`;
-function sends(id, message) { // message: gives the words and the place
+const linkTo = (place, sky) => `${HOME}?at=${placeKey(place)}${sky ? '&sky=' + sky.toString(36) : ''}`;
+function sends(id, message) { // message: gives the words, the place and the sky of friends
   const label = $(id).dataset.t;
   let timer;
   $(id).onclick = async () => {
-    const [text, place] = message(), url = linkTo(place);
+    const [text, ...where] = message(), url = linkTo(...where);
     if (control === 'touch' && navigator.share) { // a phone lists its own apps
       try { return await navigator.share({ text, url }); }
       catch (error) { if (error.name === 'AbortError') return; } // closed without choosing; anything else: copy instead
@@ -2603,10 +2620,20 @@ function sends(id, message) { // message: gives the words and the place
   };
 }
 const nameOf = place => `${place.icon} ${place[lang][0]}`;
-const invitation = place => [TEXT[lang].inviteText(nameOf(place)), place];
+const invitation = place => [TEXT[lang][room ? 'inviteFriends' : 'inviteText'](nameOf(place)), place, room];
 sends('share', () => [brag, REGIONS[region]]);
 sends('invite', () => invitation(REGIONS[region]));
-sends('call', () => invitation(REGIONS[globe.chosen]));
+sends('send', () => invitation(REGIONS[globe.chosen]));
+function showSky() {
+  $('everyone').setAttribute('aria-pressed', !room);
+  $('friends').setAttribute('aria-pressed', !!room);
+  setText('call', room ? 'inFriends' : 'invite');
+}
+$('everyone').onclick = () => { room = 0; showSky(); };
+$('friends').onclick = () => { room = lastRoom ||= 36 ** 4 + Math.floor(Math.random() * 35 * 36 ** 4); showSky(); }; // five letters; the same ones again after a look at the other choice
+$('call').onclick = () => { $('sky').showModal(); showSky(); };
+$('skyClose').onclick = () => $('sky').close();
+showSky(); // a link can bring you here with friends only
 // ---------- The hangar: planes won so far, by their English names, and the one you fly. Kept on this device ----------
 let planesWon = new Set(), unseen = null; // unseen: the newest one, until the hangar is opened
 try { planesWon = new Set(JSON.parse(localStorage.getItem('planes'))); } catch {}
@@ -2678,7 +2705,7 @@ $('hangarClose').onclick = () => $('hangar').close();
 function showInvited() {
   setText('intro', 'intro');
   setText('start', invited < 0 ? 'pick' : 'start');
-  if (invited >= 0) $('intro').textContent = TEXT[lang].invited(nameOf(REGIONS[invited]));
+  if (invited >= 0) $('intro').textContent = TEXT[lang][room ? 'invitedFriends' : 'invited'](nameOf(REGIONS[invited]));
 }
 // What was nearly reached: { kind, n: how many more, what }. The nearest of the next place in the ranking, your own best round and the planes still to win.
 function nearly(all, me, isBest) {
@@ -3485,6 +3512,11 @@ function selfTest() {
     stamps = keptStamps; ranks = keptRanks;
   }
   check(new Set(REGIONS.map(placeKey)).size === REGIONS.length && REGIONS.every(place => /^[a-z-]+$/.test(placeKey(place))), 'every place has its own link');
+  $('friends').click();
+  const ours = linkTo(REGIONS[3], room);
+  check(skyOf(new URL(ours).searchParams.get('sky')) === room && skyNow() > 1000 && starsAt() >= REGIONS.length * TOTAL && starsAt() < 100 * TOTAL && $('call').textContent === TEXT[lang].inFriends, 'friends get a sky of their own');
+  $('everyone').click();
+  check(!linkTo(REGIONS[3], room).includes('sky') && skyNow() === region && starsAt() === region * TOTAL && skyOf('00000') === 0 && skyOf(null) === 0, 'and everyone shares the other one');
   invited = 7;
   showInvited();
   check($('intro').textContent.includes(REGIONS[7][lang][0]) && $('start').textContent === TEXT[lang].start, 'the start screen tells where a friend is');
