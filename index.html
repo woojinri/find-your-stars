@@ -1968,7 +1968,7 @@ function skinCode() {
 function hearRow(id, row, live) {
   if (id === link.id) return;
   if (!row) return dropFlyer(id);
-  const at = String(row.at).split(',').map(Number), { name, score, shots, t, flag } = row; // anyone could have written this
+  const at = String(row.at).split(',').map(Number), { score, shots, t, flag } = row, name = typeof row.name === 'string' && clean(row.name.slice(0, 10)); // anyone could have written this
   if ((at[7] ?? 0) !== region) return dropFlyer(id); // somewhere else on earth
   if (at.length < 6 || at.length > 8 || !at.every(n => Math.abs(n) < 1000) || typeof name !== 'string' || !(score >= 0 && score < 1e5) || !(shots >= 0) || !(t > 0)) return;
   let flyer = flyers.get(id);
@@ -2306,14 +2306,30 @@ const ROUNDS = 500, WEEK_ROUNDS = 2000;
 let board = null, boardAll = null, syncs = 0; // the best of everyone this week and ever, null while out of reach
 let weekly = true; // which of the two the ranking window shows
 let ranks = [];
-const myName = () => $('name').value.trim() || TEXT[lang].player;
+// Rude words in a name turn into stars, wherever a name comes in: typed here, from the ranking, from others in the sky.
+// shortcut: a list of Korean and English words, and the game of a cheat can still send any name; a server of our own is needed to keep them out of the database.
+const RUDE = (() => {
+  const between = '[^가-힣ㄱ-ㅣa-z]*', looks = { a: '[a4@]', e: '[e3]', i: '[i1!|]', l: '[l1|]', o: '[o0]', s: '[s5$]', t: '[t7]', u: '[uv*]' };
+  const spelled = (word, gap) => [...word].map(letter => (looks[letter] ?? letter) + '+').join(gap);
+  const korean = [ // what follows (?! or (?<! are harmless words: 다시 발사, 시발점, 아저씨, 질병 신고, 건강 간식
+    '(?<!다_)[시쉬씌ㅅ]_이*_[발빨팔벌ㅂ](?!_(?:[점사표전행견신산송매차급각목소리]|자국))', '(?<![저가])[씨ㅆ]_이*_[발빨팔벌ㅂ]', '[ㅅㅆ]_ㅣ_ㅂ',
+    '[병븅]_신(?!_[고청체약])', '(?<![ㄱ-ㅎ])(?:ㅂ_ㅅ|ㅄ|ㅈ_ㄹ|ㄱ_ㅅ_ㄲ)(?![ㄱ-ㅎ])', '지_랄', '[좆좃썅]', '씹(?![어는기던고을히었다으자지])', '개_[새섀색쉐]_[끼키기]', '존_[나내]',
+    '[섹쎅]_[스쓰]', '포_르_노', '(?<![가-힣])(?:자_지|보_지|자_위|야_동)(?![가-힣])', '창_[녀년]', '미_친_[년놈]', '쌍_[년놈]', '호_로_[새자]_[끼식]', '후_레_자_식', '니_[애에]_미', '느_금', '니_미_럴', '[엠엄]_창', '강_간(?!_[식호편])', '성_폭_행',
+    '쪽_바_리', '짱_깨', '깜_둥_이', '한_남_충', '김_치_녀', '맘_충',
+  ].map(word => word.replaceAll('_', between));
+  const inside = ['fuck', 'nigger', 'nigga', 'faggot', 'bitch', 'asshole', 'motherf', 'dickhead', 'blowjob', 'hitler'].map(word => spelled(word, '[^a-z0-9가-힣]*'));
+  const alone = ['fuk', 'fck', 'shit', 'shitty', 'bullshit', 'shithead', 'cunt', 'ass', 'cock', 'dick', 'pussy', 'whore', 'slut', 'penis', 'vagina', 'porn', 'sex', 'rape', 'rapist', 'cum', 'tits', 'boobs', 'fag', 'nazi', 'retard', 'bastard'].map(word => spelled(word, '[^a-z0-9가-힣\\s]*')); // inside others they are harmless: class, grape, Yoshita
+  return new RegExp([...korean, ...inside, `(?<![a-z])(?:${alone.join('|')})(?![a-z])`].join('|'), 'giu');
+})();
+const clean = name => name.normalize('NFC').replace(RUDE, found => /[a-z가-힣ㄱ-ㅎ]/i.test(found) ? found.replace(/\S/gu, '*') : found); // 455 is a number, not a word
+const myName = () => clean($('name').value.trim()) || TEXT[lang].player;
 function bestEach(rows) { // rows come best first, so the first of a name is its best
   const seen = new Set();
   return rows.filter(({ name }) => !seen.has(name) && seen.add(name));
 }
 try {
   const saved = JSON.parse(localStorage.getItem('ranks'));
-  if (Array.isArray(saved)) ranks = bestEach(saved.filter(row => typeof row?.name === 'string' && row.found >= 0 && row.kills >= 0)).map(row => ({ flag: FLAG, ...row })); // rounds from before the flags were flown here too
+  if (Array.isArray(saved)) ranks = bestEach(saved.filter(row => typeof row?.name === 'string' && row.found >= 0 && row.kills >= 0).map(row => ({ flag: FLAG, ...row, name: clean(row.name) }))); // rounds from before the flags were flown here too
 } catch {}
 function saveRanks() {
   try { localStorage.setItem('ranks', JSON.stringify(ranks)); } catch {}
@@ -2331,7 +2347,7 @@ async function syncRanks(round) { // sends the round, if any, then fetches the r
   const turn = ++syncs, url = `${SERVER}/ranks.json`;
   const get = async query => {
     const got = await fetch(`${url}?${query}`);
-    return got.ok ? bestEach(Object.entries(await got.json() ?? {}).map(([key, { name, score, flag, plane }]) => ({ key, name, score, flag, plane, found: Math.floor(score / 1000), kills: score % 1000 })).sort((a, b) => b.score - a.score || (a.key < b.key ? -1 : 1))) : null;
+    return got.ok ? bestEach(Object.entries(await got.json() ?? {}).map(([key, { name, score, flag, plane }]) => ({ key, name, score, flag, plane, found: Math.floor(score / 1000), kills: score % 1000 })).sort((a, b) => b.score - a.score || (a.key < b.key ? -1 : 1))).map(row => ({ ...row, name: clean(row.name) })) : null;
   };
   let next = null, nextAll = null;
   try {
@@ -2403,6 +2419,7 @@ function addRank(found, kills) {
   syncRanks(round);
 }
 $('name').oninput = () => { try { localStorage.setItem('name', $('name').value); } catch {} };
+$('name').onchange = () => { $('name').value = clean($('name').value); $('name').oninput(); }; // shows at once what others would see
 try { $('name').value = localStorage.getItem('name') ?? ''; } catch {}
 // Our own question box: confirm() is blocked where the game is hosted.
 function ask(title, text, yes, action) {
@@ -3234,6 +3251,17 @@ function selfTest() {
   update(.05, { ...steer, turn: 1 });
   const box = $('gauges').getBoundingClientRect(), under = plane.position.clone().project(camera);
   check(Math.abs(box.left + box.width / 2 - (under.x + 1) / 2 * innerWidth) < 3 && box.top > (1 - under.y) / 2 * innerHeight, 'fuel, ammo and health stay under your plane');
+  {
+    const rude = ['시발', '씨1발', '시 발', 'ㅅㅂ', '개새끼왕', '병신', 'FUCK', 'f.u.c.k', 'Fuuuck', 'sh1t', 'a55', '니애미', '씨발'.normalize('NFD'), 'sex69'];
+    const fine = ['다시발사', '다시 발사', '시발점', '아저씨발', '질병신고', '건강간식', '혼자지만', '보지마', '자지마', '슈발리에', 'Class', 'Yoshitaka', 'Grapes', 'Essex', 'peacock', 'Fukuoka', '455', 'Pilot455', 'Supaporn', '감자튀김이맛있는집추', '발사장치', '막살자', '새끼고양이', '시바견', "Let's go"];
+    check(rude.every(name => clean(name).includes('*') && clean(name).length <= 10), 'rude words are hidden: ' + rude.filter(name => !clean(name).includes('*')));
+    check(fine.every(name => clean(name) === name), 'harmless names stay: ' + fine.filter(name => clean(name) !== name));
+    check(clean('멋진시발왕') === '멋진**왕', 'only the rude part');
+    const typed = $('name').value;
+    $('name').value = '시발';
+    check(myName() === '**', 'a rude name is never sent');
+    $('name').value = typed;
+  }
   check(nameCell({ name: 'a', flag: 'KR' }).textContent === '🇰🇷a' && ['<b>', 'kr', 5, undefined].every(flag => nameCell({ name: 'a', flag }).textContent === 'a'), 'a flag in front of the name, and nothing for a broken one');
   check(/^[A-Z]{2}$/.test(FLAG) && $('crew').querySelector('.me .flag')?.textContent !== '', 'your own flag is known');
   const wide = ['fuel', 'ammo', 'hearts'].map(id => $(id).getBoundingClientRect()).map(({ left, right }) => [left, right].map(Math.round).join());
