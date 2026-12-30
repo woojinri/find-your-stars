@@ -209,7 +209,7 @@
   #spans { flex: 0 0 170px; display: flex; gap: 10px; }
   @media (max-width: 480px) { #spans { flex-basis: 100%; } } /* always under the title, so that they stay in place when it changes */
   #spans button { flex: 1 1 0; height: 38px; padding: 0 8px; font-size: 16px; }
-  #sky p { display: grid; margin: 16px 0; }
+  #sky p { display: grid; margin: 16px 0; font-size: 16px; line-height: 24px; white-space: pre-line; }
   #sky p span { grid-area: 1 / 1; } /* both in one place, so that the window keeps its size */
   #sky:has(#everyone[aria-pressed=true]) p :last-child, #sky:has(#friends[aria-pressed=true]) p :first-child { visibility: hidden; }
   #sky .pair { margin: 0; }
@@ -226,11 +226,18 @@
   @media (max-width: 359px) { #best { font-size: 14px; white-space: nowrap; } #allRanks img, #crew .flag { display: none; } #pop.hello span { font-size: 17px; } }
   .ranks li > :nth-child(n+3) { white-space: nowrap; }
   .ranks li > :nth-child(4) { opacity: .8; }
-  :is(#ranks, #ads, #hangar)[open] { display: flex; flex-direction: column; box-sizing: border-box; max-height: calc(var(--screen) - 40px); } /* the title and buttons stay, the list scrolls */
-  #allRanks, #adsScroll, #models { min-height: 0; overflow-y: auto; }
+  :is(#ranks, #ads, #hangar, #privacy)[open] { display: flex; flex-direction: column; box-sizing: border-box; max-height: calc(var(--screen) - 40px); } /* the title and buttons stay, the list scrolls */
+  #allRanks, #adsScroll, #models, #privacyText { min-height: 0; overflow-y: auto; }
+  #privacyText { margin: 0 -10px 16px 0; padding-right: 10px; font-size: 16px; line-height: 24px; } /* everything in steps of one line, see wholeRows() */
+  #privacyText h3 { margin: 24px 0 0; font-size: 16px; line-height: 24px; color: var(--star); }
+  #privacyText h3:first-child { margin-top: 0; }
+  #privacyText p { margin: 0; }
+  @media (max-height: 340px) { #settings button { height: 43px; } } /* so that nothing has to scroll on the smallest phones */
+  #settings #privacyOpen { width: 100%; margin-top: 10px; }
+  [data-mode=play] #privacyOpen { display: none; }
   #allRanks { scroll-snap-type: y mandatory; }
   #allRanks li { scroll-snap-align: start; } /* with wholeRows(): no row is ever cut in half */
-  #allRanks, #adsScroll { scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / .35) transparent; }
+  #allRanks, #adsScroll, #privacyText { scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / .35) transparent; }
   .ranks .me { background: rgb(255 217 94 / .22); }
   #clock.low { color: #ff9d86; }
   /* One box with its label inside, as tall and wide as the buttons. */
@@ -375,6 +382,7 @@
 </head>
 <body data-mode="start">
 <div id="bar">
+  <button id="privacyOpen" class="quiet" data-t="privacy"></button>
   <button id="full" data-label="full" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="open" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="close" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button>
   <button id="gear" data-label="settings" aria-expanded="false" aria-controls="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="9" stroke-dasharray="3.534"/></svg></button>
 </div>
@@ -420,6 +428,12 @@
   <div class="pair"><button id="everyone" data-t="everyone" aria-pressed="true"></button><button id="friends" data-t="friends" aria-pressed="false"></button></div>
   <p id="skyHow" aria-live="polite"><span data-t="withEveryone"></span><span data-t="withFriends"></span></p>
   <div class="pair"><button id="skyClose" class="quiet" data-t="close"></button><button id="send" data-t="sendLink" autofocus></button></div>
+</dialog>
+
+<dialog id="privacy" aria-labelledby="privacyTitle">
+  <h2 id="privacyTitle" data-t="privacy"></h2>
+  <div id="privacyText" tabindex="0"></div>
+  <button id="privacyClose" data-t="close" autofocus></button>
 </dialog>
 
 <dialog id="ads" aria-labelledby="adsTitle">
@@ -509,7 +523,17 @@
       gives: { dash: '빠르게 날아요', slow: '적이 느려져요', power: '한 발이면 격추!', heal: '체력이 가득 차요', magnet: '별이 끌려와요' }, giftRing: '보라색 고리',
       hangar: '비행기 고르기', hangarTitle: '내 비행기', hangarNote: '모양만 다르고 빠르기와 힘은 모두 같아요.', riding: '타는 중', ride: '눌러서 타기', newPlane: name => `새 비행기 ${name} 열림!`,
       planeGoals: { stamps: n => `도장 ${n}개`, stars: n => `한 판에 별 ${n}개`, downs: n => `한 판에 ${n}대 격추`, days: n => n > 1 ? `오늘의 도전 ${n}일 연속` : '오늘의 도전 성공' },
-      invite: '친구 부르기', inFriends: '🔒 친구 하늘', everyone: '모두와 함께', friends: '친구끼리만', sendLink: '링크 보내기', withEveryone: '게임을 하는 모두와 같은 하늘을 납니다. 친구는 링크를 눌러 들어옵니다.', withFriends: '링크를 받은 친구만 만나는 하늘입니다. 같은 지역을 골라야 서로 보입니다.', inviteFriends: place => `${place}에서 우리끼리만 날자! 링크를 누르면 친구끼리만 나는 하늘로 들어와.`, invitedFriends: place => `친구가 부른 곳은 ${place}! 링크를 받은 친구끼리만 나는 하늘이에요.`, inviteText: place => `${place}에서 같이 날자! 링크를 누르면 같은 하늘로 바로 들어와.`, invited: place => `친구가 부른 곳은 ${place}! 같은 하늘을 날며 3분 동안 별을 모아 보세요.`,
+      privacy: '개인정보 안내', privacyText: [ // keep true: whatever the game starts to keep or send belongs here
+        ['묻지 않는 것', '회원 가입이 없습니다. 전화번호, 이메일, 위치, 사진을 묻지 않습니다. 쿠키와 광고 추적 도구도 쓰지 않습니다.'],
+        ['랭킹에 올라가는 것', '별을 모은 판이 끝나면 이름, 국기, 별과 격추 수, 비행기, 시각이 저장됩니다. 누구나 볼 수 있으니 진짜 이름 대신 별명을 써 주세요. 국기는 기기의 시간대와 언어로 정합니다.'],
+        ['함께 날 때 보내는 것', '이름, 국기, 점수, 비행기 위치와 인사를 보내고, 비행이 끝나면 지웁니다. 친구끼리만 나는 하늘도 완전한 비밀은 아닙니다.'],
+        ['숫자만 세는 것', '플레이한 판과 광고판을 지난 횟수를 셉니다. 누가 했는지는 저장하지 않습니다.'],
+        ['이 기기에만 남는 것', '이름, 설정, 최고 기록, 도장, 비행기입니다. 브라우저에서 이 사이트의 데이터를 지우면 사라집니다.'],
+        ['기록 지우기', '랭킹의 내 기록 지우기는 이 기기의 기록만 지웁니다. 온라인 랭킹에 올라간 기록은 남습니다.'],
+        ['게임이 쓰는 서비스', '게임은 GitHub와 jsDelivr에서 불러오고, 랭킹과 함께 날기는 Google Firebase(싱가포르)를 씁니다. 접속하면 인터넷 주소(IP)가 이 회사들에 전해집니다.'],
+        ['바뀐 날', '2026년 12월 30일'],
+      ],
+      invite: '친구 부르기', inFriends: '🔒 친구 하늘', everyone: '모두와 함께', friends: '친구끼리만', sendLink: '링크 보내기', withEveryone: '게임을 하는 모두와 날아요.\n친구는 링크로 들어와요.', withFriends: '링크를 받은 친구만 만나요.\n같은 지역을 골라 주세요.', inviteFriends: place => `${place}에서 우리끼리만 날자! 링크를 누르면 친구끼리만 나는 하늘로 들어와.`, invitedFriends: place => `친구가 부른 곳은 ${place}! 링크를 받은 친구끼리만 나는 하늘이에요.`, inviteText: place => `${place}에서 같이 날자! 링크를 누르면 같은 하늘로 바로 들어와.`, invited: place => `친구가 부른 곳은 ${place}! 같은 하늘을 날며 3분 동안 별을 모아 보세요.`,
       share: '친구에게 자랑하기', copied: '복사 완료! 붙여넣기', notCopied: '복사하지 못했어요',
       brag: (found, kills, place) => `나는 3분 동안 별 ${found}개${kills ? `, 격추 ${kills}대` : ''}!${place ? ` 이번 주 랭킹 ${place}위!` : ''} 이길 수 있어?`,
       winTitle: '비행 끝!', again: '다시 비행하기',
@@ -538,7 +562,17 @@
       gives: { dash: 'You fly faster', slow: 'Enemies slow down', power: 'One hit is enough!', heal: 'All hearts are back', magnet: 'Stars come closer' }, giftRing: 'Purple rings',
       hangar: 'Choose a plane', hangarTitle: 'Your planes', hangarNote: 'They only look different: all are equally fast and strong.', riding: 'Flying this', ride: 'Tap to fly', newPlane: name => `New plane: ${name}!`,
       planeGoals: { stamps: n => `${n} stamps`, stars: n => `${n} stars in a round`, downs: n => `${n} shot down in a round`, days: n => n > 1 ? `${n}-day challenge streak` : 'One daily challenge' },
-      invite: 'Call a friend', inFriends: '🔒 Friends', everyone: 'Everyone', friends: 'Friends only', sendLink: 'Send link', withEveryone: 'Fly with everyone in the game. Friends join with the link.', withFriends: 'Only friends with the link are here. Choose the same place to meet.', inviteFriends: place => `Fly with me, just us! The place is ${place}. The link takes you to our own sky.`, invitedFriends: place => `A friend called you to ${place}! Only friends with the link fly in this sky.`, inviteText: place => `Fly with me! The place is ${place}. The link takes you to the same sky.`, invited: place => `A friend called you to ${place}! Share the sky and collect stars for three minutes.`,
+      privacy: 'Privacy', privacyText: [
+        ['What we never ask', 'There is no account. The game does not ask for your phone number, email, location or photos. It uses no cookies and no advertising trackers.'],
+        ['What goes in the ranking', 'After a round with a star, your name, flag, stars, planes shot down, your plane and the time are saved. Anyone can see them, so use a nickname, not your real name. The flag comes from the time zone and language of your device.'],
+        ['What is sent in flight', 'Your name, flag, score, position and greetings are sent, and removed when the flight ends. A sky for friends only is not fully secret either.'],
+        ['What is only counted', 'Rounds played and billboards passed. Who did it is not saved.'],
+        ['What stays on this device', 'Your name, settings, best rounds, stamps and planes. They are gone when you clear the data of this site in your browser.'],
+        ['Clearing records', 'Clear mine in the ranking clears the records on this device only. Rounds in the online ranking stay there.'],
+        ['Services the game uses', 'The game loads from GitHub and jsDelivr. The ranking and flying together use Google Firebase (Singapore). These companies receive your internet address (IP) when you connect.'],
+        ['Last changed', '30 December 2026'],
+      ],
+      invite: 'Call a friend', inFriends: '🔒 Friends', everyone: 'Everyone', friends: 'Friends only', sendLink: 'Send link', withEveryone: 'Fly with everyone in the game.\nFriends join with the link.', withFriends: 'Only friends with the link.\nChoose the same place to meet.', inviteFriends: place => `Fly with me, just us! The place is ${place}. The link takes you to our own sky.`, invitedFriends: place => `A friend called you to ${place}! Only friends with the link fly in this sky.`, inviteText: place => `Fly with me! The place is ${place}. The link takes you to the same sky.`, invited: place => `A friend called you to ${place}! Share the sky and collect stars for three minutes.`,
       share: 'Challenge a friend', copied: 'Copied! Now paste it', notCopied: 'Could not copy',
       brag: (found, kills, place) => `I got ${found} star${found === 1 ? '' : 's'}${kills ? ` and ${kills} shot down` : ''} in 3 minutes!${place ? ` Number ${place} this week!` : ''} Can you beat me?`,
       winTitle: 'Time is up', again: 'Fly again',
@@ -2559,7 +2593,21 @@ function wholeRows() { // the ranking window ends after a row, not in the middle
   const list = $('allRanks'), row = list.firstChild?.offsetHeight;
   list.style.maxHeight = '';
   if (row && list.scrollHeight > list.clientHeight) list.style.maxHeight = Math.floor(list.clientHeight / row) * row + 'px';
+  const page = $('privacyText');
+  page.style.maxHeight = '';
+  if (page.scrollHeight > page.clientHeight) page.style.maxHeight = Math.floor(page.clientHeight / LINE) * LINE + 'px';
 }
+const LINE = 24;
+$('privacyText').onscrollend = e => { // stops at a whole line
+  const { scrollTop: at, scrollHeight, clientHeight } = e.target, to = Math.round(at / LINE) * LINE;
+  if (Math.abs(to - at) > .5 && to <= scrollHeight - clientHeight) e.target.scrollTo({ top: to, behavior: 'smooth' });
+};
+$('privacyOpen').onclick = () => {
+  $('privacyText').replaceChildren(...TEXT[lang].privacyText.flatMap(part => part.map((words, i) => Object.assign(document.createElement(i ? 'p' : 'h3'), { textContent: words }))));
+  $('privacy').showModal();
+  $('privacyText').scrollTop = 0;
+};
+$('privacyClose').onclick = () => $('privacy').close()
 function fitRanks() {
   wholeRows();
   fitNames($('allRanks')); fitNames($('topRanks')); fitNames($('champion')); fitNames($('crew'));
@@ -3049,6 +3097,8 @@ $('home').onclick = toStart; // the round is over and ranked, so nothing to ask
 function placeExtras() { // sound and language go where the settings are: spread out on the start screen, but behind the gear for touch and in a round
   const home = $(state.mode === 'start' && control !== 'touch' ? 'startOptions' : 'settings');
   if ($('extras').parentElement !== home) home.prepend($('extras'));
+  if (home === $('settings')) { if ($('privacyOpen').parentElement !== home) home.append($('privacyOpen')); }
+  else $('bar').prepend($('privacyOpen')); // that screen has no gear
 }
 // Some phones report a mouse as their main pointer, so a phone is also known by its name.
 setControl(matchMedia('(pointer: coarse)').matches || /Android|iPhone|iPad/.test(navigator.userAgent) ? 'touch' : 'mouse');
@@ -3511,6 +3561,7 @@ function selfTest() {
     check(MODELS.length <= 10 && MODELS.every((model, i) => ['ko', 'en'].every(l => model.names[l] && (!i || TEXT[l].planeGoals[model.need[0]](model.need[1])))), 'every plane has a name and a goal');
     stamps = keptStamps; ranks = keptRanks;
   }
+  check(TEXT.ko.privacyText.length === TEXT.en.privacyText.length && [...TEXT.ko.privacyText, ...TEXT.en.privacyText].every(part => part.length === 2 && part.every(Boolean)), 'the same privacy notice in both languages');
   check(new Set(REGIONS.map(placeKey)).size === REGIONS.length && REGIONS.every(place => /^[a-z-]+$/.test(placeKey(place))), 'every place has its own link');
   $('friends').click();
   const ours = linkTo(REGIONS[3], room);
