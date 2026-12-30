@@ -35,7 +35,7 @@
   [hidden] { display: none !important; }
 
   .hud { pointer-events: none; position: fixed; background: rgb(18 24 58 / .72); border-radius: 12px; padding: 10px 16px; font-variant-numeric: tabular-nums; }
-  #tally { top: 20px; left: 20px; width: 200px; }
+  #tally { top: 20px; left: 20px; width: 260px; }
   #score { display: flex; justify-content: space-between; align-items: center; height: 28px; white-space: nowrap; } /* the tally is as tall as the clock and the buttons beside it */
   #goal { font-size: 14px; }
   #todayRow { padding: 6px 16px; border-radius: 12px; background: rgb(255 217 94 / .16); font-size: 16px; }
@@ -49,8 +49,9 @@
   #others:empty { display: none; }
   #crew { list-style: none; margin: 2px -8px 0; padding: 0; font-size: 14px; line-height: 20px; }
   #crew:empty { display: none; }
-  #crew li { display: grid; grid-template-columns: 1fr 2.6em 2.9em; gap: 6px; padding: 0 8px; border-radius: 6px; white-space: nowrap; }
-  #crew li > :first-child { overflow: hidden; text-overflow: ellipsis; }
+  #crew li { display: grid; grid-template-columns: 1fr 3.1em 2.9em; gap: 6px; padding: 0 8px; border-radius: 6px; white-space: nowrap; }
+  #crew li > :first-child { display: flex; align-items: center; min-width: 0; }
+  #crew .name { flex: 1; min-width: 0; } /* fitNames() makes a long one smaller */
   #crew .me { background: rgb(255 217 94 / .22); color: var(--star); font-weight: 600; }
   #bar { position: fixed; z-index: 1; top: 20px; right: 20px; display: flex; gap: 10px; }
   #gear { width: 48px; padding: 0 12px; }
@@ -98,7 +99,8 @@
   #hint:empty { display: none; }
   #warn { bottom: 84px; left: 0; right: 0; margin-inline: auto; width: max-content; max-width: calc(100vw - 40px); font-weight: 600; background: rgb(190 32 32 / .88); }
   #hurt.warn { opacity: .3; animation: alarm .5s ease-in-out infinite alternate; }
-  #settings:not([hidden]) ~ #hud :is(#warn, #hurt, #threat, #way, #gauges) { display: none; }
+  @media (max-width: 500px) { #settings:not([hidden]) ~ #hud #score { height: 36px !important; } } /* the list is hidden then, so alone it is as tall as the clock */
+  #settings:not([hidden]) ~ #hud :is(#warn, #hurt, #threat, #way, #gauges, #greet) { display: none; }
   #threat, #way { position: fixed; left: -18px; top: -18px; width: 36px; height: 36px; pointer-events: none; fill: #ff4a3d; stroke: var(--cream); stroke-width: 2; stroke-linejoin: round; }
   @keyframes alarm { from { opacity: .1; } to { opacity: .5; } }
   @media (prefers-reduced-motion: reduce) { #hurt.warn { animation: none; } }
@@ -109,6 +111,17 @@
   #knob { position: absolute; left: 34px; top: 34px; width: 48px; height: 48px; border-radius: 50%; background: rgb(255 243 226 / .75); }
   #pop { position: fixed; top: 24%; left: 0; right: 0; text-align: center; font-size: 76px; font-weight: 600; line-height: 1; color: var(--star); text-shadow: 0 2px 12px var(--ink), 0 0 3px var(--ink); opacity: 0; pointer-events: none; }
   #pop.small { font-size: 46px; }
+  #pop.hello { top: 78px; width: max-content; margin-inline: auto; font-size: 56px; line-height: 80px; } /* the greeting, and who sent it under it */
+  #pop.hello span { display: block; font-size: 20px; line-height: 26px; white-space: nowrap; }
+  #greet { position: fixed; top: 78px; right: 20px; display: flex; gap: 10px; }
+  #greet button { position: relative; width: 48px; padding: 0; font-size: 22px; line-height: 1; opacity: .9; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; --top: #4a548f; --low: #38417a; --edge: #20275a; color: var(--cream); }
+  #greet button:disabled { opacity: .4; }
+  #greet:not(.open) .hello, #greet.open #greetOpen { display: none; }
+  [data-control=mouse] #greet .hello { display: block; } /* room enough for all three, each with its key */
+  [data-control=mouse] #greetOpen { display: none; }
+  [data-control=mouse] .hello::after { content: attr(data-key); position: absolute; right: 5px; bottom: 4px; font-size: 12px; font-weight: 600; line-height: 12px; }
+  @media (min-width: 501px) and (min-height: 501px) { #pop.hello { top: 136px; } }
+  @media (max-height: 340px) { #greet { right: 118px; } #pop.hello { top: 128px; font-size: 40px; line-height: 46px; } #pop.hello span { font-size: 17px; line-height: 22px; } } /* beside the fire button, which reaches up here */
 
   #gauges { position: fixed; left: -66px; top: 0; width: 132px; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 0 8px; padding: 4px 8px; border-radius: 8px; background: rgb(18 24 58 / .45); font-size: 12px; line-height: 15px; pointer-events: none; } /* under your plane, see followPlane() */
   .bar { height: 6px; border-radius: 4px; background: rgb(255 243 226 / .25); overflow: hidden; }
@@ -206,7 +219,7 @@
   #ranks { width: min(470px, calc(100vw - 40px)); }
   @media (max-width: 480px) { #ranks { padding: 16px; } #allRanks img { width: 27px; height: 18px; margin-right: 4px; } }
   @media (max-width: 480px), (max-height: 500px) { .ranks li { grid-template-columns: 24px 1fr 43px 40px; column-gap: 4px; font-size: 14px; } .ranks .name { font-size: 16px; line-height: 24px; } } /* room for the names */
-  @media (max-width: 359px) { #allRanks img { display: none; } }
+  @media (max-width: 359px) { #best { font-size: 14px; white-space: nowrap; } #allRanks img, #crew .flag { display: none; } #pop.hello span { font-size: 17px; } }
   .ranks li > :nth-child(n+3) { white-space: nowrap; }
   .ranks li > :nth-child(4) { opacity: .8; }
   :is(#ranks, #ads, #hangar)[open] { display: flex; flex-direction: column; box-sizing: border-box; max-height: calc(var(--screen) - 40px); } /* the title and buttons stay, the list scrolls */
@@ -257,6 +270,8 @@
     #clock { padding-inline: 12px; }
     #warn { text-align: center; text-wrap: balance; }
     #pop { top: 268px; }
+    #pop.hello { top: 136px; }
+    #greet { flex-direction: column; } /* a row would reach the tally */
     #crew { font-size: 13px; line-height: 17px; }
     #settings:not([hidden]) ~ #hud :is(#others, #crew) { display: none; }
     .options.hud { left: 20px; width: auto; }
@@ -264,7 +279,7 @@
     [data-mode=play] .options.hud { top: 78px; max-height: calc(var(--screen) - 98px); }
   }
   @media (max-width: 500px), (max-height: 500px) { /* a phone: little room, so everything covers as little of the sky as it can */
-    [data-mode=play] #tally { width: min(176px, calc(100vw - 166px)); padding: 6px 8px; font-size: 15px; background: rgb(18 24 58 / .35); }
+    [data-mode=play] #tally { width: min(200px, calc(100vw - 166px)); padding: 6px 8px; font-size: 15px; background: rgb(18 24 58 / .35); }
     #tally:has(#crew:empty) #score { height: 36px; } /* alone it is as tall as the clock */
     #others { display: none; }
     #crew { margin-top: 2px; font-size: 12px; line-height: 16px; }
@@ -377,6 +392,7 @@
     <span data-t="ammo"></span><div id="ammo" class="bar ammo"><i></i></div>
     <span data-t="health"></span><span id="hearts" role="img"><i></i><i></i><i></i><i></i><i></i></span>
   </div>
+  <div id="greet" hidden><button id="greetOpen" data-label="greet" aria-expanded="false">💬</button><button class="hello" data-key="1">👋</button><button class="hello" data-key="2">😆</button><button class="hello" data-key="3">👍</button></div>
   <div id="pop" aria-hidden="true"></div>
   <div id="hurt"></div>
   <button id="fire" data-t="fireButton"></button>
@@ -491,7 +507,7 @@
       count: found => `별 ${found}개`,
       more: (kind, n, what) => `${{ stars: `별 ${n}개`, downs: `${n}대`, stamps: `도장 ${n}개` }[kind]}${n < 6 ? '만' : ''} 더 ${{ stars: '모았으면', downs: '격추했으면', stamps: '받으면' }[kind]} ${what}!`, nextPlace: n => `${n}위`, myBest: '내 최고 기록',
       result: (found, place) => `별 ${found}개를 모았습니다.${place ? ` 랭킹 ${place}위입니다.` : ''}`,
-      best: found => `최고 별 ${found}개`, noBest: '기록 없음', name: '이름', player: '조종사', ranking: '랭킹 보기', adsTitle: '플레이와 광고 숫자', adsPlays: '플레이한 판', adsBrand: '브랜드', adsToday: '오늘', adsWeek: '7일', adsAll: '전체', adsNote: (today, all) => `광고판을 지난 횟수: 오늘 ${today}번, 지금까지 ${all}번 (한국 날짜)`, adsLoading: '불러오는 중…', adsFailed: '숫자를 불러오지 못했습니다. 인터넷을 확인하고 다시 열어 주세요.', online: '전체 랭킹', weekly: '이번 주 랭킹', thisWeek: '이번 주', champion: (name, found) => `👑 지난주 1등: ${name} ★ ${found}`, crown: '지난주 1등', crownHint: '👑 이번 주 1등은 다음 주에 왕관!', allTime: '전체', noRanks: '이번 주 첫 기록의 주인공이 되어 보세요! 월요일마다 새로 시작합니다.', onDevice: '이 기기의 랭킹', nameHint: '모두에게 보입니다', others: n => `함께 나는 사람 ${n}명`, bots: n => `AI 비행사 ${n}명`, late: '한발 늦었어요!', place: (n, last) => n > last ? `${last}위 밖` : `${n}위`, close: '닫기', resetBest: '내 기록 지우기', resetTitle: '내 기록을 지울까요?', resetText: '이 기기에 저장된 기록만 지웁니다. 온라인 랭킹은 그대로입니다. 되돌릴 수 없습니다.', resetYes: '지우기', soundOn: '소리 켜기', soundOff: '소리 끄기',
+      best: found => `최고 별 ${found}개`, noBest: '기록 없음', name: '이름', player: '조종사', ranking: '랭킹 보기', adsTitle: '플레이와 광고 숫자', adsPlays: '플레이한 판', adsBrand: '브랜드', adsToday: '오늘', adsWeek: '7일', adsAll: '전체', adsNote: (today, all) => `광고판을 지난 횟수: 오늘 ${today}번, 지금까지 ${all}번 (한국 날짜)`, adsLoading: '불러오는 중…', adsFailed: '숫자를 불러오지 못했습니다. 인터넷을 확인하고 다시 열어 주세요.', online: '전체 랭킹', weekly: '이번 주 랭킹', thisWeek: '이번 주', greet: '인사 보내기', champion: (name, found) => `👑 지난주 1등: ${name} ★ ${found}`, crown: '지난주 1등', crownHint: '👑 이번 주 1등은 다음 주에 왕관!', allTime: '전체', noRanks: '이번 주 첫 기록의 주인공이 되어 보세요! 월요일마다 새로 시작합니다.', onDevice: '이 기기의 랭킹', nameHint: '모두에게 보입니다', others: n => `함께 나는 사람 ${n}명`, bots: n => `AI 비행사 ${n}명`, late: '한발 늦었어요!', place: (n, last) => n > last ? `${last}위 밖` : `${n}위`, close: '닫기', resetBest: '내 기록 지우기', resetTitle: '내 기록을 지울까요?', resetText: '이 기기에 저장된 기록만 지웁니다. 온라인 랭킹은 그대로입니다. 되돌릴 수 없습니다.', resetYes: '지우기', soundOn: '소리 켜기', soundOff: '소리 끄기',
       outside: '섬 쪽으로 돌아가는 중', paused: '잠시 멈춤. 톱니바퀴나 Esc를 누르면 이어집니다', pausedTouch: '잠시 멈춤. 톱니바퀴를 누르면 이어집니다',
     },
     en: {
@@ -520,7 +536,7 @@
       count: found => `${found} star${found === 1 ? '' : 's'}`,
       more: (kind, n, what) => `${n < 6 ? 'Only ' : ''}${n} more ${{ stars: 'star', downs: 'plane', stamps: 'stamp' }[kind]}${n === 1 ? '' : 's'}${kind === 'downs' ? ' shot down' : ''} for ${what}!`, nextPlace: n => `place ${n}`, myBest: 'your best',
       result: (found, place) => `You collected ${found} star${found === 1 ? '' : 's'}.${place ? ` That is number ${place} in the ranking.` : ''}`,
-      best: found => `Best: ${found} star${found === 1 ? '' : 's'}`, noBest: 'No record yet', name: 'Name', player: 'Pilot', ranking: 'Ranking', adsTitle: 'Plays and billboard passes', adsPlays: 'Rounds played', adsBrand: 'Brand', adsToday: 'Today', adsWeek: '7 days', adsAll: 'All', adsNote: (today, all) => `Billboard passes: ${today} today, ${all} so far (Korean dates)`, adsLoading: 'Loading…', adsFailed: 'Could not load the numbers. Check the connection and open this again.', online: 'All time', weekly: 'This week', thisWeek: 'Week', champion: (name, found) => `👑 Last week: ${name} ★ ${found}`, crown: 'Best of last week', crownHint: '👑 Win this week, wear the crown!', allTime: 'All', noRanks: 'Be the first this week! It starts anew every Monday.', onDevice: 'Ranking on this device', nameHint: 'Everyone can see it', others: n => `${n} other pilot${n > 1 ? 's' : ''} here`, bots: n => `${n} AI pilot${n > 1 ? 's' : ''} here`, late: 'Someone was faster!', place: (n, last) => n > last ? `No. ${last}+` : `No. ${n}`, close: 'Close', resetBest: 'Clear mine', resetTitle: 'Clear your rounds?', resetText: 'Clears the rounds saved on this device. The online ranking stays. This cannot be undone.', resetYes: 'Delete', soundOn: 'Turn sound on', soundOff: 'Turn sound off',
+      best: found => `Best: ${found} star${found === 1 ? '' : 's'}`, noBest: 'No record yet', name: 'Name', player: 'Pilot', ranking: 'Ranking', adsTitle: 'Plays and billboard passes', adsPlays: 'Rounds played', adsBrand: 'Brand', adsToday: 'Today', adsWeek: '7 days', adsAll: 'All', adsNote: (today, all) => `Billboard passes: ${today} today, ${all} so far (Korean dates)`, adsLoading: 'Loading…', adsFailed: 'Could not load the numbers. Check the connection and open this again.', online: 'All time', weekly: 'This week', thisWeek: 'Week', greet: 'Say hello', champion: (name, found) => `👑 Last week: ${name} ★ ${found}`, crown: 'Best of last week', crownHint: '👑 Win this week, wear the crown!', allTime: 'All', noRanks: 'Be the first this week! It starts anew every Monday.', onDevice: 'Ranking on this device', nameHint: 'Everyone can see it', others: n => `${n} other pilot${n > 1 ? 's' : ''} here`, bots: n => `${n} AI pilot${n > 1 ? 's' : ''} here`, late: 'Someone was faster!', place: (n, last) => n > last ? `No. ${last}+` : `No. ${n}`, close: 'Close', resetBest: 'Clear mine', resetTitle: 'Clear your rounds?', resetText: 'Clears the rounds saved on this device. The online ranking stays. This cannot be undone.', resetYes: 'Delete', soundOn: 'Turn sound on', soundOff: 'Turn sound off',
       outside: 'Turning back to the islands', paused: 'Paused. Press the gear or Esc to continue', pausedTouch: 'Paused. Tap the gear to continue',
     },
   };
@@ -1368,7 +1384,7 @@ function moveTrail(dt, bodies) {
 let sparkAt, sparkAge = 1; // 0 when a star is found, 1 when the sparks are gone
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 // at: where the sparks fly; left out, they travel with the plane.
-function celebrate(text, { color = '#ffd95e', size = 4.5, small = false, buzz = 60, at = null } = {}) {
+function celebrate(text, { color = '#ffd95e', size = 4.5, small = false, hello = null, buzz = 60, at = null } = {}) {
   sparkAge = 0;
   sparkAt = at?.clone();
   sparks.material.size = size;
@@ -1376,6 +1392,8 @@ function celebrate(text, { color = '#ffd95e', size = 4.5, small = false, buzz = 
   $('pop').textContent = text;
   $('pop').style.color = small ? color : '';
   $('pop').classList.toggle('small', small);
+  $('pop').classList.toggle('hello', hello !== null);
+  if (hello) $('pop').appendChild(document.createElement('span')).textContent = hello; // who sent it
   $('pop').animate([
     { opacity: 0, transform: calm.matches ? 'none' : 'scale(.4)' },
     { opacity: 1, transform: calm.matches ? 'none' : 'scale(1.15)', offset: .15 },
@@ -1879,6 +1897,10 @@ function moveBots(dt, playing) {
     for (const bot of bots) { bot.body.visible = bot.tag.visible = bot.aims = bot.here = false; bot.back = state.time + 5; }
     return showCount();
   }
+  if (helloBack && (helloBack.wait -= dt) <= 0) {
+    if (helloBack.bot.body.visible) greeted(helloBack.bot, helloBack.hello);
+    helloBack = null;
+  }
   for (const bot of bots) {
     const { body } = bot, at = body.position;
     if (!body.visible) {
@@ -1944,7 +1966,7 @@ const putPlane = (id, row) => fetch(`${SERVER}/planes/${id}.json?print=silent&x-
 function join() {
   leave();
   if (!SERVER) return;
-  const mine = link = { id: Math.random().toString(36).slice(2, 12), stream: new EventSource(`${SERVER}/planes.json`), wait: 0, busy: false, shots: 0, hits: {}, downs: {} };
+  const mine = link = { id: Math.random().toString(36).slice(2, 12), stream: new EventSource(`${SERVER}/planes.json`), wait: 0, busy: false, shots: 0, hits: {}, downs: {}, hello: 0 };
   const listen = type => mine.stream.addEventListener(type, e => { if (link === mine) hear(JSON.parse(e.data)); });
   listen('put');
   listen('patch');
@@ -1990,7 +2012,7 @@ function hearRow(id, row, live) {
   const code = at[6] ?? -1, model = MODELS[Math.floor(code / 100)], wears = SKINS[code < 100 ? code : code % 100 - 1] ?? null; // the billboard passed last
   if (code >= 100 && model && flyer.body.model !== model) flyer.body.become(model);
   if ((flyer.body.brand ?? null) !== wears) flyer.body.wear(wears);
-  const hits = Number(row.hits?.[link.id]) || 0, downs = Number(row.downs?.[link.id]) || 0;
+  const hits = Number(row.hits?.[link.id]) || 0, downs = Number(row.downs?.[link.id]) || 0, hello = Number(row.hits?.[HELLO]) || 0;
   if (!isNew && hits > flyer.hits && state.shield <= 0) getHit(id);
   if (!isNew && downs > flyer.downs) shotOneDown(flyer.body.position);
   if (!isNew && shots > flyer.shots) flyer.burst = Math.min(3, shots - flyer.shots);
@@ -2010,7 +2032,46 @@ function hearRow(id, row, live) {
     writeFlyer(flyer);
   }
   if (changed || appears) showCount();
+  if (!isNew && awake && hello > flyer.hello) greeted(flyer, HELLOS[hello % HELLOS.length]);
+  flyer.hello = hello;
 }
+// A greeting to everyone in the same sky. It travels among the hits, under a name no player can have, as the database takes nothing else: how many were sent, times three, plus which one.
+const HELLOS = ['👋', '😆', '👍'], HELLO = '-hello', HELLO_REST = 3; // seconds until the next one
+let helloShut, helloBack = null; // an AI pilot about to answer: { bot, hello, wait }
+function greeted({ name, body, tag }, hello) {
+  if (performance.now() < (body.quiet ?? 0)) return; // whoever sends them faster than the game lets you
+  body.quiet = performance.now() + HELLO_REST * 800;
+  celebrate(hello, { hello: `${bots.some(bot => bot.tag === tag) ? '🤖 ' : ''}${name}`, size: 2.2, buzz: 40, at: body.position });
+  tone(660, 0, .12, 660, .15);
+  tone(880, .12, .2, 880, .15);
+}
+function openHello(open) {
+  clearTimeout(helloShut);
+  $('greet').classList.toggle('open', open);
+  $('greetOpen').setAttribute('aria-expanded', open);
+  if (open) helloShut = setTimeout(openHello, 4000, false);
+}
+function sendHello(i) {
+  if ($('greet').hidden || $('greetOpen').disabled || state.mode !== 'play' || paused()) return;
+  openHello(false);
+  const rest = resting => { for (const button of $('greet').children) button.disabled = resting; };
+  rest(true);
+  setTimeout(rest, HELLO_REST * 1000, false);
+  celebrate(HELLOS[i], { hello: '', size: 2.2, buzz: 30 });
+  if (link) {
+    link.hello = Math.floor(link.hello / HELLOS.length + 1) * HELLOS.length + i;
+    link.wait = 0;
+  }
+  const near = bots.filter(bot => bot.here && bot.body.visible).sort((a, b) => a.body.position.distanceTo(plane.position) - b.body.position.distanceTo(plane.position))[0];
+  if (near) helloBack = { bot: near, hello: HELLOS[Math.random() < .5 ? i : Math.floor(Math.random() * HELLOS.length)], wait: 1.2 + Math.random() };
+}
+[...$('greet').children].forEach((button, i) => { // pressed at once: with a thumb already steering, phones report no click
+  const press = () => i ? sendHello(i - 1) : openHello(true);
+  button.addEventListener('pointerdown', press);
+  button.addEventListener('mousedown', e => e.preventDefault()); // keeps no focus, so a stray Space greets nobody
+  button.onclick = e => { if (!e.detail) press(); }; // the keyboard
+  button.tabIndex = -1; // Tab and Space are not for flying
+});
 function dropFlyer(id) {
   const flyer = flyers.get(id);
   if (!flyer) return;
@@ -2075,7 +2136,7 @@ function moveFlyers(dt) {
   mine.wait = flyers.size ? SEND : SEND_ALONE;
   mine.busy = true;
   putPlane(mine.id, {
-    name: myName(), ...(flagged && { flag: FLAG }), t: { '.sv': 'timestamp' }, score: state.found * 1000 + state.kills, shots: mine.shots, hits: mine.hits, downs: mine.downs,
+    name: myName(), ...(flagged && { flag: FLAG }), t: { '.sv': 'timestamp' }, score: state.found * 1000 + state.kills, shots: mine.shots, hits: { ...mine.hits, [HELLO]: mine.hello }, downs: mine.downs,
     at: [p.x, p.y, p.z].map(n => n.toFixed(1)).concat([wrapAngle(state.yaw), state.pitch, state.roll].map(n => n.toFixed(2)), region ? [skinCode(), region] : skinCode() < 0 ? [] : skinCode()).join(),
   }).then(answer => { if (answer.ok || link !== mine) return; if (flagged) flagged = false; else leave(); }, () => { mine.wait = SEND_ALONE; }) // refused: this round is flown alone
     .finally(() => { mine.busy = false; });
@@ -2260,6 +2321,7 @@ function showCount() {
   const ai = bots.filter(bot => bot.here);
   $('others').textContent = here.length ? TEXT[lang].others(here.length) : ai.length ? TEXT[lang].bots(ai.length) : '';
   showCrew(me, here.length ? here : ai);
+  $('greet').hidden = !here.length && !ai.length; // nobody to greet
   $('place').textContent = state.found ? TEXT[lang].place(ahead + 1, RANKS) : ''; // no stars, no place
 }
 function crewRows() { // as many as fit under the stars
@@ -2310,6 +2372,7 @@ function showCrew(name, others) { // everyone in the sky, in the order of the ra
     }));
     return item;
   }));
+  fitNames($('crew'));
 }
 // The best round of each name on this device: { name, found, kills }, best first.
 const RANKS = 100, REFRESH = 20; // rows kept and shown; seconds between looks at the online ranking in flight
@@ -2482,7 +2545,7 @@ function wholeRows() { // the ranking window ends after a row, not in the middle
 }
 function fitRanks() {
   wholeRows();
-  fitNames($('allRanks')); fitNames($('topRanks')); fitNames($('champion'));
+  fitNames($('allRanks')); fitNames($('topRanks')); fitNames($('champion')); fitNames($('crew'));
   onPixels();
 }
 function onPixels() { // the middle of the screen can be half a pixel off, which blurs edges: windows move to a whole one
@@ -2850,6 +2913,7 @@ addEventListener('keydown', e => {
   if ($('ask').open) return; // Esc only closes the question
   if (e.code === 'Escape' && state.mode === 'play' && !e.repeat) $('gear').click();
   if (e.code === 'Escape' && state.mode === 'globe') toStart();
+  if (/^(Digit|Numpad)[123]$/.test(e.code) && state.mode === 'play' && !e.repeat) sendHello(e.code.at(-1) - 1);
 });
 addEventListener('blur', releaseInput);
 addEventListener('mousemove', e => {
@@ -3513,7 +3577,7 @@ function selfTest() {
   // Flying together, with made-up messages.
   play();
   const row = (t, more) => ({ name: 'friend', at: '0,150,0,0,0,0', score: 3002, shots: 0, t, ...more });
-  link = { id: 'mine', stream: { close() {} }, wait: Infinity, busy: false, shots: 0, hits: {}, downs: {} };
+  link = { id: 'mine', stream: { close() {} }, wait: Infinity, busy: false, shots: 0, hits: {}, downs: {}, hello: 0 };
   hear({ path: '/', data: { a: row(1000, { hits: { mine: 4 }, downs: { mine: 2 } }), mine: row(1000), bad: row(1000, { at: '1,2,x' }) } });
   const friend = flyers.get('a');
   check(link.shared && stars.every(star => star.no === 0), 'everyone starts from the same stars');
@@ -3534,6 +3598,13 @@ function selfTest() {
   placeBot(bot);
   moveBots(.01, true);
   check(!bot.body.visible && $('others').textContent === TEXT[lang].others(1), 'AI pilots make way for a player');
+  check(!$('greet').hidden && !$('greetOpen').disabled, 'someone to greet');
+  tell(1300, { hits: { mine: 4, [HELLO]: 5 } });
+  check($('pop').textContent === '👍friend' && state.health === HEALTH, 'a greeting shows who sent it, and does no harm');
+  dispatchEvent(new KeyboardEvent('keydown', { code: 'Digit2' }));
+  check(link.hello === 4 && $('pop').textContent.startsWith('😆') && $('greetOpen').disabled, 'a greeting goes out');
+  sendHello(0);
+  check(link.hello === 4, 'and not again at once');
   foes.forEach(foe => { foe.aims = false; });
   state.shield = 0;
   plane.position.set(0, 150, 200);
@@ -3642,7 +3713,7 @@ fetch(location.pathname + location.search, { cache: 'no-cache' }).then(({ ok, he
   sessionStorage.setItem('newest', newest);
   location.reload();
 }).catch(() => {}); // opened as a file, or offline
-if (location.hash === '#test') { window.game = { MODELS, openHangar, smooth, renderer, REGIONS, setRegion, globe, heightAt, teach: () => { guided = false; guideStep = 0; }, SKINS, boards, bots, hideStar, flyers, link: () => link, rings, foes, bullets, placeFoe, shoot, getHit, setSky, SKIES, sound: () => ({ audio, bus, volume }), state, plane, stars, camera, update, heightAt, render: () => renderer.render(scene, camera) }; selfTest(); }
+if (location.hash === '#test') { window.game = { showCrew, MODELS, openHangar, smooth, renderer, REGIONS, setRegion, globe, heightAt, teach: () => { guided = false; guideStep = 0; }, SKINS, boards, bots, hideStar, flyers, link: () => link, rings, foes, bullets, placeFoe, shoot, getHit, setSky, SKIES, sound: () => ({ audio, bus, volume }), state, plane, stars, camera, update, heightAt, render: () => renderer.render(scene, camera) }; selfTest(); }
 
 let last = performance.now();
 renderer.setAnimationLoop(now => {
