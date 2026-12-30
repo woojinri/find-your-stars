@@ -2711,6 +2711,7 @@ function showLevel() {
   $('level').lastChild.textContent = rose ? words.levelUp : next ? words.toLevel(next[1] - total, words.levels[i + 1]) : words.topLevel(total);
   $('level').classList.toggle('up', rose);
 }
+showLevel();
 // ---------- The hangar: planes won so far, by their English names, and the one you fly. Kept on this device ----------
 let planesWon = new Set(), unseen = null; // unseen: the newest one, until the hangar is opened
 try { planesWon = new Set(JSON.parse(localStorage.getItem('planes'))); } catch {}
@@ -3305,6 +3306,7 @@ function selfTest() {
   planesWon = new Set(planesWon);
   const savedDaily = daily, savedGoal = localStorage.getItem('daily'), savedStamps = localStorage.getItem('stamps');
   daily = { day: goal.day, streak: 1 }; // done already, to stay out of the other checks
+  check($('best').firstChild.textContent === levelName(levelAt(total)) && $('level').textContent, 'the level shows from the very first moment');
   const savedRegion = region, savedTotal = total, keptTotal = localStorage.getItem('total');
   setRegion(0);
   botsIn = Infinity; // they would take stars and shots from the other checks
