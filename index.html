@@ -74,24 +74,26 @@
   #hangar { width: min(720px, calc(100vw - 40px)); }
   #hangar p { margin: 0 0 16px; font-size: 15px; line-height: 22px; }
   @media (max-width: 480px) { #hangar p { white-space: pre-line; } } /* two lines for each list, so that the window keeps its size */
-  #models { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); grid-auto-rows: 1fr; gap: 10px; margin: 0 0 16px; scrollbar-width: none; scroll-snap-type: y mandatory; } /* cards line up with the title and the button; #moreModels says that there is more */
+  #models { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); grid-auto-rows: var(--row, 160px); gap: 10px; margin: 0 0 16px; scrollbar-width: none; scroll-snap-type: y mandatory; } /* half of the next row shows that there is more, see fitCards() */
   #models button { scroll-snap-align: start; }
   #hangarTop { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 10px; margin: 0 0 10px; }
   #kinds { flex: 1 0 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
   #kinds button { height: 38px; padding: 0 8px; font-size: 16px; }
   #hangarTop h2 { margin: 0; }
-  #moreModels { font-size: 14px; line-height: 32px; font-weight: 600; color: var(--star); white-space: nowrap; }
   @media (min-width: 600px) { #models { grid-template-columns: repeat(4, 1fr); } }
   #models button { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; height: auto; white-space: normal; word-break: keep-all; padding: 6px 6px 10px; font-size: 16px; line-height: 22px; --top: #4a548f; --low: #38417a; --edge: #20275a; color: var(--cream); }
-  #models canvas { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; margin-bottom: 6px; border-radius: 8px; }
-  @media (max-height: 500px) { /* one whole row has to fit */
+  #models canvas { display: block; width: 100%; height: 0; flex: 1; object-fit: contain; background: #6fa9dc; margin-bottom: 6px; border-radius: 8px; }
+  @media (max-height: 500px) { /* one row and a half have to fit: the picture stands beside the words */
     #hangar p, #hangarTop h2 { display: none; }
-    #kinds { flex: 0 0 calc(75% - 2.5px); order: -1; } /* over three of the four cards */
-    #models canvas { aspect-ratio: auto; height: clamp(28px, calc(var(--screen) - 292px), 100px); object-fit: contain; background: #6fa9dc; }
+    #models { grid-template-columns: repeat(2, 1fr); }
+    #models button { display: grid; grid-template: 1fr 1fr / 80px 1fr; align-items: end; gap: 0 6px; padding: 0 6px; } /* the name in the upper half, which is all that shows of the next row */
+    #models canvas { grid-row: 1 / 3; align-self: stretch; height: auto; min-height: 0; margin: 6px 0; }
   }
-  @media (max-height: 340px) { #kinds button { height: 32px; } #models canvas { height: clamp(28px, calc(var(--screen) - 286px), 100px); } }
+  @media (max-height: 500px) and (min-width: 740px) { #models { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-height: 340px) { #kinds button { height: 32px; } }
   #models small { min-height: 38px; line-height: 19px; /* two lines, so that all cards are as tall */ display: block; font-size: 14px; font-weight: 400; }
-  @media (max-height: 340px) { #models small { font-size: 12px; } } /* a third line would make the card taller than the list */
+  @media (max-height: 500px) { #models small { align-self: start; min-height: 0; padding-top: 3px; line-height: 16px; } }
+  @media (max-height: 340px) { #models small { font-size: 12px; line-height: 15px; } }
   #models [aria-pressed=true] { outline: 3px solid var(--star); outline-offset: -3px; }
   #models button:focus-visible { outline: 3px solid var(--cream); outline-offset: -3px; } /* inside, as the list would cut it off */
   #models [aria-pressed=true] small { color: var(--star); }
@@ -137,7 +139,7 @@
   [data-control=mouse] #greetOpen { display: none; }
   [data-control=mouse] .hello::after { content: attr(data-key); position: absolute; right: 5px; bottom: 4px; font-size: 12px; font-weight: 600; line-height: 12px; }
   @media (min-width: 501px) and (min-height: 501px) { #pop.hello { top: 136px; } }
-  @media (max-height: 340px) { #greet { right: 118px; } #pop.hello { top: 128px; font-size: 40px; line-height: 46px; } #pop.hello span { font-size: 17px; line-height: 22px; } } /* beside the fire button, which reaches up here */
+  @media (max-height: 340px) { #greet { right: 118px; } #pop.hello { top: 128px; font-size: 28px; line-height: 32px; } #pop.hello span { font-size: 17px; line-height: 22px; } } /* beside the fire button, which reaches up here */
 
   #word { position: absolute; top: calc(100% + 6px); left: 50%; translate: -50% 0; font-size: 20px; font-weight: 600; line-height: 24px; white-space: nowrap; color: var(--cream); text-shadow: 0 0 4px var(--ink), 0 0 4px var(--ink), 0 2px 6px var(--ink); opacity: 0; } /* what your animal says */
   @media (max-height: 500px) { #word { top: 50%; right: calc(100% + 8px); left: auto; translate: 0 -50%; } } /* beside, as the hint is just below */
@@ -184,7 +186,7 @@
   .options output { width: 3em; line-height: 28px; text-align: right; font-variant-numeric: tabular-nums; }
   .options.hud { --label: 5.4em; z-index: 1; width: 300px; max-height: calc(var(--screen) - 98px); overflow: auto; pointer-events: auto; top: 78px; right: 20px; margin: 0; padding: 16px; }
   :lang(en) .options.hud { --label: 131px; } /* the sliders start where the second button does */
-  @media (max-height: 500px) and (min-width: 501px) and (max-width: 700px) { #todayRow { min-height: 48px; display: grid; align-content: center; } :is(#todayRow, #today) { font-size: 13px; line-height: 16px; } } /* three lines take no more room than two */
+  @media (max-height: 500px) and (min-width: 501px) and (max-width: 700px), (max-height: 359px) and (min-width: 501px) { #todayRow { min-height: 48px; display: grid; align-content: center; } :is(#todayRow, #today) { font-size: 13px; line-height: 16px; } } /* three lines take no more room than two */
   .options.hud label { gap: 8px; }
   .options.hud output { width: 46px; } /* the rest is for the slider */
   @media (max-width: 359px) { :lang(en) .options.hud { --label: 121px; } :lang(en) .options.hud label { font-size: 16px; } :lang(en) .options.hud output { width: 41px; } }
@@ -502,6 +504,25 @@
     #told { font-size: 14px; line-height: 18px; }
   }
   button:disabled { opacity: .6; cursor: default; }
+  @media (max-height: 340px) and (min-width: 501px) { /* a phone on its side with the browser's bar in view */
+    h1 { font-size: 24px; line-height: 28px; }
+    #startPanel { padding-block: 12px; }
+    #start { bottom: -12px; }
+  }
+  @media (max-height: 319px) and (min-width: 501px) {
+    #startPanel, #winPanel, #settings { padding-block: 10px; }
+    #start { bottom: -10px; }
+    #settings button { height: 41px; }
+    #todayRow { padding-block: 3px; }
+    :is(#todayRow, #today) { font-size: 12px; line-height: 14px; }
+    #told { font-size: 13px; line-height: 15px; }
+    #topRanks li:nth-child(n+4):not(.me) { display: none; }
+    #pop.hello { font-size: 24px; line-height: 28px; }
+    #pop.hello span { line-height: 20px; }
+    #pickPanel { padding-block: 8px; }
+    #picker { row-gap: 2px; }
+    dialog { padding-block: 16px; }
+  }
 </style>
 </head>
 <body data-mode="start">
@@ -580,7 +601,7 @@
 </dialog>
 
 <dialog id="hangar" aria-labelledby="hangarTitle">
-  <div id="hangarTop"><h2 id="hangarTitle" data-t="hangarTitle"></h2><span id="moreModels"></span><div id="kinds"><button value="planes" data-t="planes"></button><button value="paints" data-t="paints"></button><button value="smokes" data-t="smokes"></button></div></div>
+  <div id="hangarTop"><h2 id="hangarTitle" data-t="hangarTitle"></h2><div id="kinds"><button value="planes" data-t="planes"></button><button value="paints" data-t="paints"></button><button value="smokes" data-t="smokes"></button></div></div>
   <p id="hangarNote"></p>
   <div id="models"></div>
   <button id="hangarClose" data-t="close" autofocus></button>
@@ -657,7 +678,7 @@
       pauseMouse: 'Esc', pauseTouch: '톱니바퀴',
       loading: '불러오는 중…', start: '이륙하기', pick: '지역 고르기', pickTitle: '어디에서 날까요?', stamps: (n, all) => n < all ? `도장 ${n}/${all}` : '🌍 세계 일주 완성!', stampHow: '별을 하나 모으면 도장을 받아요', stampOnly: '✓ 도장', troveHides: '🎁 보물이 숨어 있어요', troveAway: m => `🎁 보물까지 ${m}m`, troveFound: (name, n) => `${name} 발견!\n모은 별 +${n}`, newStamp: (place, n, all) => n < all ? `✓ ${place} 도장! ${n}/${all}` : '🌍 세계 일주 완성!', nextPlace: '다음 지역', lastPlace: '이전 지역',
       gives: { dash: '빠르게 날아요', slow: '적이 느려져요', power: '한 발이면 격추!', heal: '체력이 가득 차요', magnet: '별이 끌려와요' }, giftRing: '보라색 고리', ship: '비행선!', shipHint: '함께 쏘면 별이 떨어져요', shipDown: n => `별 ${n}개!`, rain: '별비!', rainHint: '별이 쏟아져요', streak: n => `${n}연속!`,
-      hangar: '비행기 고르기', hangarTitle: '내 비행기', moreCards: '더 있어요', hangarNote: '모양만 달라요.\n빠르기와 힘은 모두 같아요.', riding: '타는 중', ride: '눌러서 타기', newPlane: name => `새 비행기 ${name} 열림!`, planes: '비행기', paints: '색', smokes: '연기', paintNote: '모은 별로 열려요.\n광고판을 지나면 광고 옷을 입어요.', smokeNote: '모은 별로 열려요.\n광고 옷을 입어도 그대로 나와요.', wearing: '쓰는 중', use: '눌러서 쓰기', lookGoal: n => `모은 별 ${n}개`, newLook: name => `새로 열림: ${name}!`,
+      hangar: '비행기 고르기', hangarTitle: '내 비행기', hangarNote: '모양만 달라요.\n빠르기와 힘은 모두 같아요.', riding: '타는 중', ride: '눌러서 타기', newPlane: name => `새 비행기 ${name} 열림!`, planes: '비행기', paints: '색', smokes: '연기', paintNote: '모은 별로 열려요.\n광고판을 지나면 광고 옷을 입어요.', smokeNote: '모은 별로 열려요.\n광고 옷을 입어도 그대로 나와요.', wearing: '쓰는 중', use: '눌러서 쓰기', lookGoal: n => `모은 별 ${n}개`, newLook: name => `새로 열림: ${name}!`,
       planeGoals: { stamps: n => `도장 ${n}개`, stars: n => `한 판에 별 ${n}개`, downs: n => `한 판에 ${n}대 격추`, days: n => n > 1 ? `오늘의 도전 ${n}일 연속` : '오늘의 도전 성공' },
       privacy: '개인정보 안내', privacyText: [ // keep true: whatever the game starts to keep or send belongs here
         ['묻지 않는 것', '회원 가입이 없습니다. 전화번호, 이메일, 위치, 사진을 묻지 않습니다. 쿠키와 광고 추적 도구도 쓰지 않습니다.'],
@@ -699,7 +720,7 @@
       pauseMouse: 'Esc', pauseTouch: 'Gear button',
       loading: 'Loading…', start: 'Take off', pick: 'Choose a place', pickTitle: 'Where to?', stamps: (n, all) => n < all ? `Stamps ${n}/${all}` : '🌍 All around the world!', stampHow: 'Collect one star here for its stamp', stampOnly: '✓ Stamp', troveHides: '🎁 Treasure hidden', troveAway: m => `🎁 Treasure ${m} m away`, troveFound: (name, n) => `${name}!\n+${n} stars in all`, newStamp: (place, n, all) => n < all ? `✓ ${place} stamp! ${n}/${all}` : '🌍 All around the world!', nextPlace: 'Next place', lastPlace: 'Previous place',
       gives: { dash: 'You fly faster', slow: 'Enemies slow down', power: 'One hit is enough!', heal: 'All hearts are back', magnet: 'Stars come closer' }, giftRing: 'Purple rings', ship: 'Airship!', shipHint: 'Shoot it together for stars', shipDown: n => `${n} stars!`, rain: 'Star rain!', rainHint: 'Catch the falling stars', streak: n => `${n} in a row!`,
-      hangar: 'Pick a plane', hangarTitle: 'Your planes', moreCards: 'More', hangarNote: 'They only look different.\nAll are equally fast and strong.', riding: 'Flying this', ride: 'Tap to fly', newPlane: name => `New plane: ${name}!`, planes: 'Planes', paints: 'Colours', smokes: 'Smoke', paintNote: 'Opened by all your stars.\nBillboards dress you in brands.', smokeNote: 'Opened by all your stars.\nIt stays when you wear a brand.', wearing: 'In use', use: 'Tap to use', lookGoal: n => `${n} stars in all`, newLook: name => `New: ${name}!`,
+      hangar: 'Pick a plane', hangarTitle: 'Your planes', hangarNote: 'They only look different.\nAll are equally fast and strong.', riding: 'Flying this', ride: 'Tap to fly', newPlane: name => `New plane: ${name}!`, planes: 'Planes', paints: 'Colours', smokes: 'Smoke', paintNote: 'Opened by all your stars.\nBillboards dress you in brands.', smokeNote: 'Opened by all your stars.\nIt stays when you wear a brand.', wearing: 'In use', use: 'Tap to use', lookGoal: n => `${n} stars in all`, newLook: name => `New: ${name}!`,
       planeGoals: { stamps: n => `${n} stamps`, stars: n => `${n} stars in a round`, downs: n => `${n} shot down in a round`, days: n => n > 1 ? `${n}-day streak` : 'One daily challenge' },
       privacy: 'Privacy', privacyText: [
         ['What we never ask', 'There is no account. The game does not ask for your phone number, email, location or photos. It uses no cookies and no advertising trackers.'],
@@ -4157,11 +4178,7 @@ function wholeRows() { // the ranking window ends after a row, not in the middle
   const list = $('allRanks'), row = list.firstChild?.offsetHeight;
   list.style.maxHeight = '';
   if (row && list.scrollHeight > list.clientHeight) list.style.maxHeight = Math.floor(list.clientHeight / row) * row + 'px';
-  const cards = $('models'), card = cards.firstChild?.getBoundingClientRect().height + 10; // with the gap under it
-  cards.style.maxHeight = '';
-  const most = Math.ceil(PAINTS.length / getComputedStyle(cards).gridTemplateColumns.split(' ').length), fit = Math.floor((cards.clientHeight + 10) / card); // never more rows than there are colours, so that every list is as high
-  if (card && (cards.scrollHeight > cards.clientHeight || fit > most)) cards.style.maxHeight = Math.ceil(clamp(fit, 1, most) * card - 10) + 'px';
-  showMore();
+  fitCards();
   const table = $('adsScroll'), line = $('adsRows').firstChild?.offsetHeight;
   table.style.maxHeight = '';
   if (line && table.scrollHeight > table.clientHeight) table.style.maxHeight = Math.floor(table.clientHeight / line) * line + 'px';
@@ -4175,11 +4192,18 @@ function wholeRows() { // the ranking window ends after a row, not in the middle
   if (page.scrollHeight > page.clientHeight) page.style.maxHeight = Math.floor(page.clientHeight / LINE) * LINE + 'px';
 }
 const LINE = 24;
-function showMore() { // which way the other planes are
-  const { scrollTop, scrollHeight, clientHeight } = $('models'), rest = scrollHeight - clientHeight;
-  $('moreModels').textContent = rest > 2 ? `${scrollTop < rest - 2 ? '▼' : '▲'} ${TEXT[lang].moreCards}` : '';
+function fitCards() { // whole rows and half of the next one, which shows that there is more; every list is as high
+  const cards = $('models'), card = cards.firstChild;
+  if (!card?.offsetHeight) return;
+  cards.style.height = '9999px'; // as much as the window lets it have
+  const room = cards.clientHeight, low = innerHeight <= 500, photo = card.firstChild, words = card.offsetHeight - photo.offsetHeight, columns = getComputedStyle(cards).gridTemplateColumns.split(' ').length;
+  const [least, best] = low ? [72, 80] : [.7, 1].map(size => words + photo.offsetWidth / 1.5 * size), most = Math.ceil(PAINTS.length / columns), rows = Math.ceil(cards.children.length / columns);
+  const whole = clamp(Math.floor((room - least / 2) / (least + 10)), 1, most), high = row => whole * (row + 10) + row / 2, filled = row => (high(row) + 10) / most - 10;
+  let row = Math.floor(Math.min(best, (room - whole * 10) / (whole + .5)) / 2) * 2;
+  if (whole === most) while (filled(row) % 1) row -= 2; // the short lists fill the same height with whole rows
+  cards.style.height = high(row) + 'px';
+  cards.style.setProperty('--row', (rows <= whole ? filled(row) : row) + 'px');
 }
-$('models').onscroll = showMore;
 $('privacyText').onscrollend = e => { // stops at a whole line
   const { scrollTop: at, scrollHeight, clientHeight } = e.target, to = Math.round(at / LINE) * LINE;
   if (Math.abs(to - at) > .5 && to <= scrollHeight - clientHeight) e.target.scrollTo({ top: to, behavior: 'smooth' });
