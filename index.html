@@ -170,14 +170,18 @@
   .options label { gap: 12px; }
   .options span, [data-control]:not([data-control=touch]) dt { flex: none; width: var(--label); } /* one column edge down the whole panel */
   .options input[type=range] { flex: 1; min-width: 0; }
-  .options output { width: 3em; text-align: right; font-variant-numeric: tabular-nums; }
+  .options output { width: 3em; line-height: 28px; text-align: right; font-variant-numeric: tabular-nums; }
   .options.hud { --label: 5.4em; z-index: 1; width: 300px; max-height: calc(var(--screen) - 98px); overflow: auto; pointer-events: auto; top: 78px; right: 20px; margin: 0; padding: 16px; }
-  :lang(en) .options.hud { --label: 137px; }
+  :lang(en) .options.hud { --label: 131px; } /* the sliders start where the second button does */
+  .options.hud label { gap: 8px; }
+  .options.hud output { width: 46px; } /* the rest is for the slider */
+  @media (max-width: 359px) { :lang(en) .options.hud { --label: 121px; } :lang(en) .options.hud label { font-size: 16px; } :lang(en) .options.hud output { width: 41px; } }
   [data-control=touch] .options input { height: 34px; } /* easier to hit with a finger */
   body:not([data-control=touch]) :is(#boost, #fire) { display: none; }
   dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; margin: 0 0 16px; }
   [data-control=touch] dl { grid-template-columns: 1fr 1fr; column-gap: 10px; } /* the columns of the buttons above */
-  @media (max-width: 359px) { dl { font-size: 16px; } #startPanel > :is(h1, p, dl) { margin-bottom: 12px; } }
+  @media (max-width: 359px) { #startPanel > :is(h1, p) { margin-bottom: 12px; } }
+  @media (max-width: 500px) and (max-height: 660px) { dl { display: none; } } /* a short phone: the first round explains the controls */
   dt { color: var(--star); }
   dd { margin: 0; }
   /* A soft, thick key: lit from above, with a darker lower edge. Yellow is for the main step, navy for the rest. */
@@ -259,6 +263,7 @@
   #nameRow:focus-within { box-shadow: inset 0 0 0 2px var(--star); }
   #nameRow span { color: var(--star); }
   #name { flex: 1; min-width: 0; width: auto; height: 100%; font: inherit; font-weight: 600; color: var(--cream); background: none; border: 0; padding: 0; outline: none; }
+  @media (max-width: 359px), (max-width: 600px) and (max-height: 500px) { #nameRow { gap: 8px; } #nameRow span { font-size: 14px; } #name { font-size: 16px; } } /* ten letters fit; under 16px an iPhone zooms in */
   #name::placeholder { color: inherit; opacity: .7; }
   /* Take off stays in reach if the panel scrolls. */
   [data-control=touch] #startPanel .options { display: none; }
@@ -328,13 +333,23 @@
     #winPanel { --gap: 20px; padding-block: 16px; }
     #topRanks { font-size: 16px; }
   }
+  @media (min-width: 501px) and (min-height: 593px) and (max-height: 640px) { /* as high as the window allows */
+    body:not([data-control=touch]) #startPanel { top: 20px; display: flex; flex-direction: column; }
+    body:not([data-control=touch]) #startPanel > * { flex: none; }
+    body:not([data-control=touch]) #startPanel h1 { font-size: 30px; line-height: 36px; }
+    body:not([data-control=touch]) #startPanel dl { flex: 1; row-gap: 0; align-content: space-between; }
+  }
+  @media (min-width: 501px) and (min-height: 501px) and (max-height: 620px) { #winPanel h1 { font-size: 30px; line-height: 36px; } #winPanel #winTop { margin-bottom: 14px; } #winPanel #level { font-size: 12px; line-height: 14px; } #winPanel #level b { font-size: 16px; line-height: 20px; } }
+  @media (min-width: 501px) and (min-height: 501px) and (max-height: 597px) { #topRanks li:nth-child(n+3):not(.me) { display: none; } }
+  @media (min-width: 501px) and (min-height: 501px) and (max-height: 535px) { #topRanks li:not(.me) { display: none; } }
+  @media (min-width: 501px) and (min-height: 501px) and (max-height: 592px) { body:not([data-control=touch]) dl { display: none; } } /* the first round explains the controls */
   @media (max-height: 500px) and (min-width: 501px) { /* a phone held sideways, not an upright one whose keyboard is open: one row of buttons on top, boost under the right thumb */
     #boost { bottom: 24px; }
     #warn { bottom: 8px; padding-block: 4px; } /* leaves room for the arrow */
     #fire { bottom: 124px; }
     #pop { font-size: 48px; }
     #pop.small { font-size: 34px; }
-    #settings:not([hidden]) ~ #hud #hint { left: 20px; right: auto; max-width: calc(100vw - 350px); }
+    #settings:not([hidden]) ~ #hud #hint { left: 20px; right: auto; bottom: 20px; max-width: calc(100vw - 350px); }
     h1 { font-size: 30px; line-height: 36px; margin-bottom: 8px; }
     #winPanel { --gap: 20px; left: 20px; width: calc(100vw - 40px); max-height: calc(var(--screen) - 98px); padding: 15px 24px;
       display: grid; grid-template: auto 1fr auto auto / repeat(2, minmax(0, 1fr)); column-gap: 32px; }
@@ -349,15 +364,25 @@
     #winPanel #newPlane { grid-area: 4 / 2; align-self: end; } /* beside the last buttons, as there is no height to spare */
     #topRanks:has(+ #newPlane:not([hidden])) { grid-row-end: span 2; }
     [data-control=touch] #settings input { height: 28px; }
-    [data-control=touch] #startPanel { --gap: 20px; left: 20px; width: calc(100vw - 40px); max-height: calc(var(--screen) - 98px); padding: 16px 24px;
+    #startPanel { --gap: 20px; left: 20px; width: calc(100vw - 40px); max-height: calc(var(--screen) - 98px); padding: 16px 24px;
       display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; align-items: center; }
-    [data-control=touch] #intro { display: none; } /* the challenge says enough where there is no room for both */
-    [data-control=touch] #startPanel > * { grid-column: 1; margin-block: 0 10px; }
+    #intro { display: none; } /* the challenge says enough where there is no room for both */
+    #startPanel > * { grid-column: 1; margin-block: 0 10px; }
+    body:not([data-control=touch]) dl { display: none; } /* the sound in its place; the first round explains the controls */
+    #startPanel .options { grid-area: 1 / 2 / span 3; align-self: stretch; display: grid; grid-template-rows: auto 37px 36px 37px; }
+    #startPanel .options::before { content: ''; grid-area: 2 / 1 / span 3; border-radius: 12px; background: rgb(255 243 226 / .07); } /* from the top of the challenge to the bottom of the name */
+    #startPanel .options label { grid-column: 1; margin: 0 16px; min-height: 0; }
+    #startPanel .options label:nth-of-type(1) { grid-row: 2; }
+    #startPanel .options label:nth-of-type(2) { grid-row: 3; }
+    #startPanel .options label:nth-of-type(3) { grid-row: 4; }
+    #startPanel #extras { grid-area: 1 / 1; }
+    #startPanel #extras button { height: 40px; padding-block: 0; }
+    body:not([data-control=touch]) #startPanel h1 { line-height: 40px; } /* as high as the buttons beside it */
     [data-control=touch] #startPanel dl { grid-area: 2 / 2 / span 2; align-self: stretch; align-content: space-evenly; gap: 0 12px; grid-template-columns: auto 1fr; padding: 0 16px; border-radius: 12px; background: rgb(255 243 226 / .07); font-size: 16px; line-height: 24px; white-space: nowrap; } /* a box from the top of the challenge to the bottom of the name */
-    #nameRow, #showRanks, #winPanel button, [data-control=touch] #start { height: 40px; }
+    #nameRow, #showRanks, #winPanel button, #start { height: 40px; }
     #winPanel li { padding-block: 0; }
-    [data-control=touch] #startPanel > :is(.best, #start) { margin-bottom: 0; }
-    [data-control=touch] #start { grid-area: 4 / 2; bottom: -16px; }
+    #startPanel > :is(.best, #start) { margin-bottom: 0; }
+    #start { grid-area: 4 / 2; bottom: -16px; }
   }
   @media (max-height: 500px) and (min-width: 501px) and (max-width: 700px) {
     #startPanel, #winPanel { font-size: 16px; }
@@ -366,8 +391,11 @@
     #winPanel { padding: 12px 16px; column-gap: 20px; }
     h1 { font-size: 24px; line-height: 28px; }
     #level b { margin: 0; } /* no taller than the title */
-    [data-control=touch] #startPanel { padding: 12px 16px; column-gap: 20px; }
-    [data-control=touch] #start { bottom: -12px; }
+    #startPanel { padding: 12px 16px; column-gap: 20px; }
+    #startPanel .options { --label: 108px; font-size: 14px; } /* room for the sliders */
+    #startPanel .options label { gap: 8px; margin: 0 12px; }
+    #startPanel .options output { width: 36px; }
+    #start { bottom: -12px; }
   }
   @media (max-height: 500px) and (min-width: 501px) and (max-width: 600px) { [data-control=touch] #startPanel dl { padding: 0 12px; column-gap: 8px; font-size: 14px; } }
   /* The globe: pins over the picture, and a card with the chosen place under it, or beside it on a phone held sideways. */
@@ -383,15 +411,30 @@
   #pickPanel h2 { margin: 0 0 10px; font-size: 16px; font-weight: 600; color: var(--star); }
   #picker { display: grid; grid-template-columns: 48px 1fr 48px; gap: 10px; align-items: center; margin-bottom: 10px; }
   #picker button { padding: 0; }
-  #placeName { margin: 0; line-height: 20px; }
+  #placeName { display: contents; } /* the name between the arrows, the words under all three: one line each, so that the card never changes its height */
   #local { margin: 0; color: #d9c0ff; }
   #stamp { margin: 0 0 10px; }
   #local, #stamp { font-size: 15px; line-height: 22px; }
   #stamp.done { color: #7fe3a3; }
-  #placeName b { display: block; font-size: 22px; line-height: 30px; }
-  #placeName span { font-size: 15px; opacity: .85; }
+  #placeName b { font-size: 22px; line-height: 30px; white-space: nowrap; }
+  #placeName span { grid-area: 2 / 1 / auto / span 3; font-size: 15px; line-height: 20px; white-space: nowrap; opacity: .85; }
+  #nextPlace { grid-area: 1 / 3; }
+  @media (max-width: 700px) { #placeName b { font-size: 20px; } }
+  @media (max-width: 359px) { #picker { grid-template-columns: 40px 1fr 40px; } #placeName b { font-size: 17px; } #placeName span, #local { font-size: 14px; } }
   @media (max-height: 500px) and (min-width: 501px) { #stamp { display: none; } #local { margin-bottom: 10px; } } /* no room for both; the pins show the stamps too */
   @media (max-height: 500px) and (min-width: 501px) { #pickPanel { left: auto; right: 20px; width: min(340px, calc(100vw - 320px)); padding: 14px 16px 16px; } }
+  @media (max-height: 500px) and (min-width: 501px) and (max-width: 621px) { #pickPanel { width: calc(100vw - 290px); } #pickPanel .pair { grid-template-columns: 1fr 1fr; } #pickPanel .pair button { padding: 0; font-size: 15px; } #hangarOpen.new::after { right: 3px; top: 3px; } }
+  @media (max-height: 389px) and (min-width: 501px) { #pickPanel h2 { line-height: 20px; } #pickPanel button { height: 40px; } } /* the card ends under the gear */
+  @media (max-height: 357px) and (min-width: 501px) {
+    #pickPanel { padding: 14px 16px; }
+    #pickPanel h2 { display: none; }
+    #picker { grid-template-columns: 40px 1fr 40px; row-gap: 6px; }
+    #placeName b { font-size: 17px; }
+    #placeName span { font-size: 14px; line-height: 18px; }
+    #local { font-size: 14px; line-height: 20px; white-space: nowrap; }
+    #winPanel #winTop { margin-bottom: 2px; }
+    #told { font-size: 14px; line-height: 18px; }
+  }
   button:disabled { opacity: .6; cursor: default; }
 </style>
 </head>
@@ -3004,7 +3047,7 @@ function nearly(all, me, isBest) {
     const n = toPass(ahead.at(-1));
     near.push({ kind: 'stars', n, what: TEXT[lang].nextPlace(1 + ahead.filter(row => toPass(row) > n).length) });
   }
-  if (own) near.push({ kind: 'stars', n: toPass(own), what: TEXT[lang].myBest });
+  if (own && (own.found !== found || own.kills !== kills)) near.push({ kind: 'stars', n: toPass(own), what: TEXT[lang].myBest });
   for (const model of MODELS) if (!has(model) && model.need[0] !== 'days') {
     const [kind, n] = model.need;
     near.push({ kind, n: n - { stars: found, downs: kills, stamps: stampCount() }[kind], what: `${model.icon} ${model.names[lang]}` });
@@ -3844,6 +3887,7 @@ function selfTest() {
       check(say(21, 0, rows) === undefined, 'nothing is left for the first');
       ranks = [row('me', 10, 2)];
       check(say(8, 0, rows, false) === 'stars3' + TEXT[lang].myBest, 'your own best comes first');
+      check(say(10, 2, [row('me', 11, 3)], false) === undefined, 'the best round of this device is not told as missed, whatever the ranking holds under the same name');
       planesWon.delete('Shark');
       check(say(8, 2, rows, false).startsWith('downs1🦈'), 'a plane nearly won is told');
       [planesWon, ranks, state.found, state.kills] = kept;
