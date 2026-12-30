@@ -535,7 +535,7 @@
       turnTouch: '좌우로 끌기', climbTouch: '위아래로 끌기', boostTouch: '가속 버튼',
       pauseMouse: 'Esc', pauseTouch: '톱니바퀴',
       loading: '불러오는 중…', start: '이륙하기', pick: '지역 고르기', pickTitle: '어디에서 날까요?', stamps: (n, all) => n < all ? `도장 ${n}/${all}` : '🌍 세계 일주 완성!', stamped: '✓ 도장을 받은 곳', stampHow: '별을 하나 모으면 도장을 받아요', newStamp: (place, n, all) => n < all ? `✓ ${place} 도장! ${n}/${all}` : '🌍 세계 일주 완성!', nextPlace: '다음 지역', lastPlace: '이전 지역',
-      gives: { dash: '빠르게 날아요', slow: '적이 느려져요', power: '한 발이면 격추!', heal: '체력이 가득 차요', magnet: '별이 끌려와요' }, giftRing: '보라색 고리', rain: '별비!', rainHint: '별이 쏟아져요',
+      gives: { dash: '빠르게 날아요', slow: '적이 느려져요', power: '한 발이면 격추!', heal: '체력이 가득 차요', magnet: '별이 끌려와요' }, giftRing: '보라색 고리', ship: '비행선!', shipHint: '함께 쏘면 별이 떨어져요', shipDown: n => `별 ${n}개!`, rain: '별비!', rainHint: '별이 쏟아져요',
       hangar: '비행기 고르기', hangarTitle: '내 비행기', moreCards: '더 있어요', hangarNote: '모양만 다르고 빠르기와 힘은 모두 같아요.', riding: '타는 중', ride: '눌러서 타기', newPlane: name => `새 비행기 ${name} 열림!`,
       planeGoals: { stamps: n => `도장 ${n}개`, stars: n => `한 판에 별 ${n}개`, downs: n => `한 판에 ${n}대 격추`, days: n => n > 1 ? `오늘의 도전 ${n}일 연속` : '오늘의 도전 성공' },
       privacy: '개인정보 안내', privacyText: [ // keep true: whatever the game starts to keep or send belongs here
@@ -575,7 +575,7 @@
       turnTouch: 'Drag left, right', climbTouch: 'Drag up, down', boostTouch: 'Boost button',
       pauseMouse: 'Esc', pauseTouch: 'Gear button',
       loading: 'Loading…', start: 'Take off', pick: 'Choose a place', pickTitle: 'Where to?', stamps: (n, all) => n < all ? `Stamps ${n}/${all}` : '🌍 All around the world!', stamped: '✓ Stamp collected', stampHow: 'Collect one star here for its stamp', newStamp: (place, n, all) => n < all ? `✓ ${place} stamp! ${n}/${all}` : '🌍 All around the world!', nextPlace: 'Next place', lastPlace: 'Previous place',
-      gives: { dash: 'You fly faster', slow: 'Enemies slow down', power: 'One hit is enough!', heal: 'All hearts are back', magnet: 'Stars come closer' }, giftRing: 'Purple rings', rain: 'Star rain!', rainHint: 'Catch the falling stars',
+      gives: { dash: 'You fly faster', slow: 'Enemies slow down', power: 'One hit is enough!', heal: 'All hearts are back', magnet: 'Stars come closer' }, giftRing: 'Purple rings', ship: 'Airship!', shipHint: 'Shoot it together for stars', shipDown: n => `${n} stars!`, rain: 'Star rain!', rainHint: 'Catch the falling stars',
       hangar: 'Pick a plane', hangarTitle: 'Your planes', moreCards: 'More', hangarNote: 'They only look different: all are equally fast and strong.', riding: 'Flying this', ride: 'Tap to fly', newPlane: name => `New plane: ${name}!`,
       planeGoals: { stamps: n => `${n} stamps`, stars: n => `${n} stars in a round`, downs: n => `${n} shot down in a round`, days: n => n > 1 ? `${n}-day streak` : 'One daily challenge' },
       privacy: 'Privacy', privacyText: [
@@ -1359,7 +1359,7 @@ function advertise(board, brand, daily = false) {
   g.fillStyle = trim;
   g.fillRect(0, 208, 512, 48);
   g.fillStyle = paint;
-  write(26, daily ? '★ 오늘의 브랜드  Brand of the day ★' : '지나가면 변신!  Fly by to wear it', 256, 233, 490);
+  write(26, board.line ?? (daily ? '★ 오늘의 브랜드  Brand of the day ★' : '지나가면 변신!  Fly by to wear it'), 256, 233, 490);
   g.restore();
   map.needsUpdate = true;
 }
@@ -1392,7 +1392,7 @@ const makeStar = () => {
 };
 const stars = Array.from({ length: TOTAL }, makeStar);
 // A plane you shoot down leaves a star where it was, for you alone and only for a while.
-const DROP = 10, drops = Array.from({ length: 4 }, makeStar); // seconds; more than you can win at once
+const DROP = 10, drops = Array.from({ length: 8 }, makeStar); // seconds; more than you can win at once
 function dropStar({ x, y, z }) {
   const star = drops.reduce((a, b) => a.until <= b.until ? a : b), k = Math.min(1, (EDGE - 20) / Math.hypot(x, z)); // the oldest one; never outside, where the plane turns back
   x *= k; z *= k;
@@ -1404,7 +1404,7 @@ const clearDrops = () => drops.forEach(star => Object.assign(star, { visible: fa
 clearDrops();
 
 // The last seconds of a round: stars fall ahead of the plane, for you alone, as everyone's round ends at another moment.
-const RAIN = 30, FALL = 45, rain = Array.from({ length: 8 }, () => { // seconds; metres a second
+const RAIN = 30, FALL = 45, rain = Array.from({ length: 5 }, () => { // seconds; metres a second
   const star = makeStar(), tail = glowSprite('#ffe9a8', 1);
   tail.scale.set(5, 46, 1);
   tail.position.y = 20;
@@ -1413,9 +1413,9 @@ const RAIN = 30, FALL = 45, rain = Array.from({ length: 8 }, () => { // seconds;
   return star;
 });
 function dropRain(star) { // it falls to about the plane's height, then sinks slowly, so that you can see it fall and still catch it
-  const pos = plane.position, a = state.yaw + (Math.random() - .5) * 1.6, d = 200 + Math.random() * 170;
+  const pos = plane.position, a = state.yaw + (Math.random() - .5) * .7, d = 200 + Math.random() * 170;
   let x = pos.x - Math.sin(a) * d, z = pos.z - Math.cos(a) * d;
-  const k = Math.min(1, (EDGE - 20) / Math.hypot(x, z));
+  const k = Math.min(1, (EDGE - 30 - Math.random() * 120) / Math.hypot(x, z)); // not all in one row along the edge
   x *= k; z *= k;
   star.low = groundAt(x, z) + 9;
   star.level = Math.max(star.low, Math.min(pos.y, CEILING - 20) + (Math.random() - .5) * 40);
@@ -1775,7 +1775,7 @@ function shoot(from, direction, speed, hostile, harmless = false, brand = null) 
 let aimedAt = null; // the plane in the player's sight
 function shootAhead(dt, fire) {
   let target = null, closest = 320;
-  for (const foe of [...foes, ...bots, ...flyers.values()]) {
+  for (const foe of [...foes, ...bots, ...flyers.values(), ...(shipUp() ? [ship] : [])]) {
     const d = foe.body.position.distanceTo(plane.position);
     if (foe.body.visible && d < closest && step3.subVectors(foe.body.position, plane.position).angleTo(forward) < .22) { closest = d; target = foe; }
   }
@@ -1887,7 +1887,8 @@ function moveBullets(dt, playing) {
       const foe = [...foes, ...bots].find(({ body }) => body.visible && hits(body.position, 7));
       if (foe) { bullet.visible = false; hitFoe(foe); continue; }
       const flyer = [...flyers.values()].find(({ body }) => body.visible && hits(body.position, 7));
-      if (flyer) { bullet.visible = false; hitFlyer(flyer); }
+      if (flyer) { bullet.visible = false; hitFlyer(flyer); continue; }
+      if (shipUp() && [-20, 0, 20].some(k => hits(step3.copy(ship.body.position).addScaledVector(headingOf(ship), k), SHIP_R + 1))) { bullet.visible = false; hitShip(); }
     }
   }
 }
@@ -1931,6 +1932,99 @@ function getHit(by) { // by: the id of the player who shot, if it was one; true 
 function toRunway() {
   plane.position.set((Math.random() - .5) * 120, 75, 600); // apart from others who take off at the same moment
   camera.position.set(plane.position.x, 82, 620);
+}
+
+// ---------- The airship: a big advertisement that everyone in the sky shoots down together ----------
+// The clock says when it comes and where it is, so everyone sees the same. Each game tells the others how often it has hit it (see SHIP_HITS); together they bring it down, and whoever helped gets stars.
+const SHIP_EVERY = 110, SHIP_STAY = 70, SHIP_HEALTH = 80, SHIP_STARS = 3, SHIP_R = 14, SHIP_L = 36, SHIP_WAY = 280; // seconds: together one round, so each round sees a whole visit; hits, two loads of bullets and at most 99, as one player can tell no more; metres
+const SHIP_HITS = '-ship'; // travels among the hits, like HELLO: which airship times a hundred, plus the hits
+const ship = (() => {
+  const body = new THREE.Group(), hull = gloss('#fff'), fin = gloss('#fff'), picture = canvas(1024, 512);
+  const face = new THREE.MeshStandardMaterial({ map: picture.map, emissive: '#fff', emissiveMap: picture.map, emissiveIntensity: .6, roughness: .6 });
+  const part = (geo, mat, x, y, z, turn = 0, lean = 0) => { const mesh = new THREE.Mesh(geo, mat); mesh.position.set(x, y, z); mesh.rotation.set(0, turn, lean); body.add(mesh); return mesh; };
+  part(new THREE.SphereGeometry(1, 40, 24), hull, 0, 0, 0).scale.set(SHIP_R, SHIP_R, SHIP_L);
+  for (const side of [1, -1]) { // the picture lies on the curve of the hull
+    const geo = new THREE.PlaneGeometry(36, 18, 24, 12).rotateY(side * Math.PI / 2), at = geo.attributes.position;
+    for (let i = 0; i < at.count; i++) at.setX(i, side * (SHIP_R * Math.sqrt(1 - (at.getZ(i) / SHIP_L) ** 2 - (at.getY(i) / SHIP_R) ** 2) + .4));
+    geo.computeVertexNormals();
+    part(geo, face, 0, 0, 0);
+  }
+  for (const k of [0, 1, 2, 3]) part(slab(13, 12, 1.2, 1), fin, Math.sin(k * Math.PI / 2) * 11, Math.cos(k * Math.PI / 2) * 11, SHIP_L - 6, Math.PI / 2).rotation.set(0, Math.PI / 2, -k * Math.PI / 2, 'ZYX');
+  part(slab(15, 5, 6, 1), fin, 0, -SHIP_R - 1, -2, Math.PI / 2);
+  const product = part(new THREE.BufferGeometry(), hull, 0, SHIP_R + 7, 0);
+  product.scale.setScalar(4.5);
+  const bar = (color, order) => { // keeps its size at any distance
+    const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ color, depthTest: false, fog: false, sizeAttenuation: false }));
+    sprite.renderOrder = order;
+    scene.add(sprite);
+    return sprite;
+  };
+  body.rotation.order = 'YXZ';
+  scene.add(body);
+  Object.assign(body, { picture, product, brand: null, line: '함께 쏘면 별이!  Shoot it together for stars' });
+  return { body, hull, fin, back: bar('#12183a', 5), life: bar('#7df0b0', 6), yaw: 0, pitch: 0, speed: SHIP_WAY * .05, key: '', before: 0, mine: 0, help: 0, by: {}, clock: location.hash === '#test' ? (SHIP_EVERY - 5) * 1000 : null }; // clock: a time that stands still, for the tests
+})();
+const shipLeft = () => Math.max(0, SHIP_HEALTH - ship.before - ship.mine - ship.help - Object.values(ship.by).reduce((a, b) => a + b, 0));
+const shipUp = () => ship.body.visible && !ship.gone;
+function moveShip(dt, playing) {
+  const now = (ship.clock ?? Date.now()) / 1000, no = Math.floor(now / SHIP_EVERY), phase = now - no * SHIP_EVERY, key = no + ':' + skyNow(), { body } = ship, at = body.position;
+  if (ship.key !== key) {
+    Object.assign(ship, { key, no: no % 90 + 1, before: 0, mine: 0, help: 0, by: {}, gone: false, fall: 0, told: false, seen: 0, near: false });
+    const brand = BRANDS[(no * 7 + region * 3) % BRANDS.length];
+    if (body.brand !== brand) advertise(body, brand);
+    ship.hull.color.set(brand.paint);
+    ship.fin.color.set(brand.trim);
+  }
+  if (!ship.gone && !shipLeft()) {
+    ship.gone = true;
+    if (!body.visible || state.time < 3 && !ship.mine) ship.fall = 60; // over before you came
+    else if (playing && ship.mine) winShip();
+  }
+  if (ship.gone) ship.fall += dt;
+  const a = hash(no, region) * Math.PI * 2 + phase * .05, high = t => 170 * Math.max(0, 1 - t / 6) ** 2; // comes down out of the sky and goes back up
+  at.set(Math.sin(a) * SHIP_WAY, 165 + Math.sin(phase * .5) * 3 + high(phase) + high(SHIP_STAY - phase) - 9 * ship.fall ** 2, Math.cos(a) * SHIP_WAY);
+  ship.yaw = Math.atan2(-Math.cos(a), Math.sin(a));
+  body.rotation.set(-Math.min(.5, ship.fall * .2), ship.yaw, 0);
+  body.product.rotation.y = now / 1.4 % (Math.PI * 2);
+  body.visible = phase < SHIP_STAY && at.y > groundAt(at.x, at.z) - 30;
+  const part = shipLeft() / SHIP_HEALTH, wide = .16, up = shipUp() && playing;
+  ship.back.visible = ship.life.visible = up;
+  ship.back.scale.set(wide + .008, .02, 1);
+  ship.life.scale.set(Math.max(.001, wide * part), .012, 1);
+  ship.life.center.x = .5 / Math.max(.001, part); // empties from the right
+  ship.life.material.color.set(part > .35 ? '#7df0b0' : '#ff8f7a');
+  for (const sprite of [ship.back, ship.life]) sprite.position.copy(at).y += SHIP_R + 20;
+  if (!up) return;
+  ship.seen += dt;
+  if (!ship.told && guided && state.time > 11 && phase < SHIP_STAY - 12) {
+    Object.assign(ship, { told: true, seen: 0 });
+    celebrate(`🎈 ${TEXT[lang].ship}`, { size: 2.2, small: true, buzz: 60 });
+    [392, 523, 659].forEach((note, i) => tone(note, i * .14, .5));
+  }
+  if (!ship.near && at.distanceTo(plane.position) < PASS * 2.5) { ship.near = true; countOne(adKey(body.brand)); } // as near to its side as to a billboard
+  keepOut(plane.position) && bumpSound();
+}
+function keepOut(pos) { // nobody flies through it: they slide along its side
+  if (!shipUp()) return false;
+  const { x, y, z } = step3.subVectors(pos, ship.body.position), s = Math.sin(ship.yaw), c = Math.cos(ship.yaw), across = x * c - z * s, along = x * s + z * c;
+  const inside = Math.hypot(across / SHIP_R, y / SHIP_R, along / SHIP_L) / 1.25;
+  if (inside >= 1 || !inside) return false;
+  pos.copy(ship.body.position).addScaledVector(step3, 1 / inside);
+  return true;
+}
+function hitShip() {
+  if (!shipUp()) return;
+  if (!ship.mine) for (const bot of bots) if (!bot.prey) bot.mood = Math.random() * 3; // the AI pilots come to help
+  ship.mine = Math.min(99, ship.mine + (gifted('power') ? 3 : 1));
+  tone(520, 0, .07, 380, .2);
+}
+function winShip() {
+  const { position: at, brand } = ship.body;
+  for (let i = 0; i < SHIP_STARS; i++) dropStar(near.randomDirection().multiplyScalar(20).add(at).multiply(step3.set(.8, 1, .8))); // close together, and on the inner side of the island
+  tone(160, 0, 1, 40, .6);
+  [523, 659, 784, 1047].forEach((note, i) => tone(note, .2 + i * .12, .5));
+  celebrate(`🎈 ${TEXT[lang].shipDown(SHIP_STARS)}`, { small: true, buzz: [60, 60, 200], at });
+  for (let i = 0; i < 9; i++) shoot(at, new THREE.Vector3().randomDirection(), 45, false, true, brand);
 }
 
 // ---------- AI pilots ----------
@@ -2017,12 +2111,13 @@ function moveBots(dt, playing) {
     bot.gun -= dt;
     bot.mood -= dt;
     bot.rest -= dt;
-    const fair = prey => prey.visible && (prey !== plane || guided && state.shield < 2);
+    const fair = prey => prey.visible && (prey !== ship.body || shipUp()) && (prey !== plane || guided && state.shield < 2);
     if (bot.prey && (bot.mood <= 0 || !fair(bot.prey))) Object.assign(bot, { prey: null, mood: 12 + Math.random() * 15 }); // back to the stars for a while
     else if (!bot.prey && bot.mood <= 0) {
       const near = [plane, ...foes.map(foe => foe.body)].filter(prey => fair(prey) && prey.position.distanceTo(at) < 260 && !bots.some(other => other.prey === prey));
       bot.prey = near.sort((a, b) => a.position.distanceTo(at) - b.position.distanceTo(at))[0] ?? null;
-      bot.mood = bot.prey ? 8 : 3;
+      if (shipUp() && ship.mine && Math.random() < .8) bot.prey = ship.body;
+      bot.mood = bot.prey === ship.body ? 20 : bot.prey ? 8 : 3;
     }
     if (!bot.star?.visible || bot.star.no !== bot.no) { // the closest star that no other bot is after
       bot.star = stars.filter(star => star.visible && !bots.some(other => other !== bot && other.star === star))
@@ -2041,6 +2136,7 @@ function moveBots(dt, playing) {
     bot.pitch = lerp(bot.pitch, dodging ? bot.lift : clamp(Math.atan2(step3.y, Math.hypot(step3.x, step3.z)), -.6, .6), 1 - Math.exp(-2.5 * dt));
     at.addScaledVector(headingOf(bot), bot.speed * dt);
     at.y = Math.max(at.y, groundAt(at.x, at.z) + 8);
+    keepOut(at);
     body.rotation.set(bot.pitch, bot.yaw, bot.roll);
     body.prop.rotation.z += dt * 30;
     bot.tag.position.copy(at).y += 9;
@@ -2053,7 +2149,8 @@ function moveBots(dt, playing) {
     else {
       shoot(at, step3.normalize(), 300, false, true, bot.body.brand);
       const foe = foes.find(({ body }) => body === bot.prey);
-      if (Math.random() < .5 && --foe.health <= 0) { foe.body.visible = false; foe.back = state.time + 12; bot.kills++; showCount(); }
+      if (!foe) ship.help += Math.random() < .5;
+      else if (Math.random() < .5 && --foe.health <= 0) { foe.body.visible = false; foe.back = state.time + 12; bot.kills++; showCount(); }
     }
     if (at.distanceTo(plane.position) < 300) tone(420, 0, .1, 180, .05);
   }
@@ -2119,6 +2216,8 @@ function hearRow(id, row, live) {
   if (code >= 100 && model && flyer.body.model !== model) flyer.body.become(model);
   if ((flyer.body.brand ?? null) !== wears) flyer.body.wear(wears);
   const hits = Number(row.hits?.[link.id]) || 0, downs = Number(row.downs?.[link.id]) || 0, hello = Number(row.hits?.[HELLO]) || 0, level = LEVELS[row.hits?.[LEVEL]]?.[0] ?? '';
+  const onShip = Math.floor(Number(row.hits?.[SHIP_HITS])) || 0;
+  if (Math.floor(onShip / 100) === ship.no) ship.by[id] = Math.max(ship.by[id] ?? 0, onShip % 100); // kept when they leave
   if (!isNew && hits > flyer.hits && state.shield <= 0) getHit(id);
   if (!isNew && downs > flyer.downs) shotOneDown(flyer.body.position);
   if (!isNew && shots > flyer.shots) flyer.burst = Math.min(3, shots - flyer.shots);
@@ -2242,7 +2341,7 @@ function moveFlyers(dt) {
   mine.wait = flyers.size ? SEND : SEND_ALONE;
   mine.busy = true;
   putPlane(mine.id, {
-    name: myName(), ...(flagged && { flag: FLAG }), t: { '.sv': 'timestamp' }, score: state.found * 1000 + state.kills, shots: mine.shots, hits: { ...mine.hits, [HELLO]: mine.hello, [LEVEL]: levelAt(total) }, downs: mine.downs,
+    name: myName(), ...(flagged && { flag: FLAG }), t: { '.sv': 'timestamp' }, score: state.found * 1000 + state.kills, shots: mine.shots, hits: { ...mine.hits, [HELLO]: mine.hello, [LEVEL]: levelAt(total), [SHIP_HITS]: ship.no * 100 + Math.min(99, ship.mine + ship.help) }, downs: mine.downs,
     at: [p.x, p.y, p.z].map(n => n.toFixed(1)).concat([wrapAngle(state.yaw), state.pitch, state.roll].map(n => n.toFixed(2)), skyNow() ? [skinCode(), skyNow()] : skinCode() < 0 ? [] : skinCode()).join(),
   }).then(answer => { if (answer.ok || link !== mine) return; if (flagged) flagged = false; else leave(); }, () => { mine.wait = SEND_ALONE; }) // refused: this round is flown alone
     .finally(() => { mine.busy = false; });
@@ -2414,6 +2513,7 @@ function reset() {
   resetFight();
   hideStars();
   clearDrops();
+  Object.assign(ship, { told: false, near: false, before: ship.before + ship.mine + ship.help, mine: 0, help: 0 }); // told to the others under the id of the last round
   placeRings();
   showCount();
   sparkAge = 1;
@@ -3041,6 +3141,7 @@ function update(dt, input) {
   }
   if (playing) shootAhead(dt, input.fire);
   moveFoes(gifted('slow') ? dt * .3 : dt, playing);
+  moveShip(dt, playing);
   moveBots(dt, playing);
   if (playing) { moveFlyers(dt); warn(dt); }
   moveBullets(dt, playing);
@@ -3069,8 +3170,10 @@ function update(dt, input) {
   const lesson = guide(dt, input), urgent = outside ? TEXT[lang].outside : state.spent ? TEXT[lang].empty : dry ? TEXT[lang].noAmmo : '';
   const here = LOCAL[region], gift = state.gift > 0 ? `${here.icon} ${TEXT[lang].gives[here.gives]} ${Math.ceil(state.gift)}` : guided && state.time < 11 ? `${here.icon} ${TEXT[lang].giftRing}: ${TEXT[lang].gives[here.gives]}` : '';
   const falls = state.rain && state.time < ROUND - RAIN + 5 ? `🌠 ${TEXT[lang].rainHint}` : '';
-  $('hint').textContent = urgent || falls || lesson || gift;
-  $('hint').classList.toggle('guide', !urgent && !!(falls || lesson || gift));
+  const flies = guided && shipUp() && ship.told && ship.seen < 6 ? `🎈 ${TEXT[lang].shipHint}` : '';
+  if (flies) { $('way').toggleAttribute('hidden', false); pointAt(ship.body.position, $('way')); }
+  $('hint').textContent = urgent || falls || lesson || flies || gift;
+  $('hint').classList.toggle('guide', !urgent && !!(falls || lesson || flies || gift));
 }
 
 addEventListener('keydown', e => {
@@ -3440,6 +3543,37 @@ function selfTest() {
     check(stars.every(star => star.visible && star.position.distanceTo(plane.position) > PICKUP), 'a found star moves to a new place');
   }
   check(state.mode === 'play', 'the round goes on after seven stars');
+  const shipClock = ship.clock, stand = { found: state.found, time: state.time };
+  check(!ship.body.visible, 'no airship between two visits');
+  for (let no = 0; no < 9; no++) for (let t = 0; t < SHIP_STAY; t += 5) {
+    ship.clock = (no * SHIP_EVERY + t) * 1000;
+    moveShip(0, true);
+    const { x, y, z } = ship.body.position;
+    check(ship.body.visible && Math.hypot(x, z) < EDGE && y - SHIP_R - 5 > groundAt(x, z), 'the airship keeps clear of the hills');
+  }
+  ship.clock = (9 * SHIP_EVERY + 20) * 1000;
+  clearDrops();
+  moveShip(0, true);
+  bullets.forEach(bullet => { bullet.visible = false; });
+  const beside = new THREE.Vector3(Math.cos(ship.yaw), 0, -Math.sin(ship.yaw)), inward = beside.clone().negate();
+  shoot(near.copy(ship.body.position).addScaledVector(beside, 60).clone(), inward, 300, false);
+  for (let i = 0; i < 20; i++) moveBullets(.016, true);
+  check(ship.mine === 1 && shipLeft() === SHIP_HEALTH - 1, 'a bullet hits the airship once');
+  const inside = ship.body.position.clone().addScaledVector(beside, 3);
+  check(keepOut(inside) && inside.distanceTo(ship.body.position) > SHIP_R && !keepOut(inside.addScaledVector(beside, 9)), 'nobody flies through it');
+  ship.by.friend = SHIP_HEALTH - 2;
+  moveShip(.01, true);
+  check(shipUp() && !drops.some(star => star.until), 'one hit is missing');
+  hitShip();
+  moveShip(.01, true);
+  check(ship.gone && drops.filter(star => star.until > state.time).length === SHIP_STARS && drops.every(({ until, position: p }) => !until || Math.hypot(p.x, p.z) < EDGE && p.y > groundAt(p.x, p.z) + 5), 'together it comes down, with stars for whoever helped');
+  for (let i = 0; i < 100; i++) moveShip(.1, true);
+  check(!ship.body.visible, 'and is gone');
+  ship.clock = shipClock;
+  moveShip(0, true);
+  clearDrops();
+  bullets.forEach(bullet => { bullet.visible = false; });
+  Object.assign(state, stand);
   check(rain.every(star => !star.visible), 'no star rain before its time');
   state.time = ROUND - RAIN;
   update(.001, steer);
@@ -3905,7 +4039,7 @@ fetch(location.pathname + location.search, { cache: 'no-cache' }).then(({ ok, he
   sessionStorage.setItem('newest', newest);
   location.reload();
 }).catch(() => {}); // opened as a file, or offline
-if (location.hash === '#test') { window.game = { rain, addStars, setTotal: n => { total = n; showLevel(); }, showCrew, MODELS, openHangar, smooth, renderer, REGIONS, setRegion, globe, heightAt, teach: () => { guided = false; guideStep = 0; }, SKINS, boards, bots, hideStar, flyers, link: () => link, rings, foes, bullets, placeFoe, shoot, getHit, setSky, SKIES, sound: () => ({ audio, bus, volume }), state, plane, stars, camera, update, heightAt, render: () => renderer.render(scene, camera) }; selfTest(); }
+if (location.hash === '#test') { window.game = { ship, hitShip, shipLeft, SHIP_EVERY, rain, addStars, setTotal: n => { total = n; showLevel(); }, showCrew, MODELS, openHangar, smooth, renderer, REGIONS, setRegion, globe, heightAt, teach: () => { guided = false; guideStep = 0; }, SKINS, boards, bots, hideStar, flyers, link: () => link, rings, foes, bullets, placeFoe, shoot, getHit, setSky, SKIES, sound: () => ({ audio, bus, volume }), state, plane, stars, camera, update, heightAt, render: () => renderer.render(scene, camera) }; selfTest(); }
 
 let last = performance.now();
 renderer.setAnimationLoop(now => {
