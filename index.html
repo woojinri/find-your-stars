@@ -3956,7 +3956,7 @@ document.addEventListener('visibilitychange', syncAudio);
 addEventListener('pointerup', syncAudio); // a phone call stops the sound without hiding the page
 
 function voice(out, type, freq, t, attack, length, volume) {
-  const osc = audio.createOscillator(), gain = audio.createGain();
+  const osc = out.context.createOscillator(), gain = out.context.createGain();
   osc.type = type;
   osc.frequency.setValueAtTime(freq, t);
   gain.gain.setValueAtTime(0, t);
@@ -4184,25 +4184,77 @@ function engineSound() {
   engineGain.gain.setTargetAtTime(state.mode === 'play' && !paused() || audio.currentTime < previewEnd ? .16 : 0, audio.currentTime, .15);
   engine(plane.model, state.speed);
 }
-// Music: four slow chords in A major with a wandering melody, so it never repeats exactly.
-// Star chimes use the same scale and always fit on top.
+// Music: twenty merry tunes. Every round has the next one, which plays until the round after; neighbours are as different as can be. All keys hold the notes of the star chimes (A, B, C#, E, F#), so those always fit on top.
+// A tune: tonic (half tones from A3), minor or not, beats a minute, how it is accompanied, the sound of the melody, how loud, and three parts, A, B and C.
+// A part: four bars, each the step of its chord and then its melody in eighths. 1 to 7 are the steps of the scale, 8 to b go on above, a dot lets the note before ring.
 const semitone = n => 220 * 2 ** (n / 12); // n counts from A3
-const CHORDS = [[-12, 0, 4, 11], [-15, -3, 4, 9], [-19, -3, 2, 6], [-17, -1, 4, 9]]; // A, F#m, D, E; bass note first
-const SCALE = [12, 14, 16, 19, 21, 24, 26, 28];
-const BAR = 5;
-let nextBar = 0, bar = 0, step = 3;
+const STEPS = [[0, 2, 4, 5, 7, 9, 11], [0, 2, 3, 5, 7, 8, 10]]; // major, minor
+const TUNES = [
+  { name: 'Cotton candy', key: 12, bpm: 126, play: 'oompah', lead: 'triangle', loud: 1.43, a: '1:3.5.8.5. 6:3.1.3... 4:4.6.8.6. 5:5.......', b: '4:6.6.8.6. 1:5.5.3... 2:4.4.6.4. 5:5.2.5...', c: '6:8.6.8.a. 4:b.a.8.6. 2:9.6.4.6. 5:7.5.7.9.' },
+  { name: 'Rock rocket', key: 9, minor: true, bpm: 144, play: 'rock', lead: 'square', loud: 0.95, a: '1:1.1.3.1. 7:7.4.2.4. 6:6.8.6.3. 5:5...7...', b: '3:5.7.a.7. 7:9.7.4.2. 4:8.6.4.6. 5:5.7.9...', c: '6:8.8.a.8. 7:9.9.b.9. 1:a.8.5.8. 1:8.5.3.1.' },
+  { name: 'Festival', key: 12, bpm: 140, play: 'samba', lead: 'triangle', loud: 1.16, a: '1:8.8.5.35 4:6.6.4.46 5:7.7.5.57 1:8...5...', b: '6:a.a.8.6. 2:9.9.6.4. 5:7.7.9.7. 1:8.5.8...', c: '4:b.b.8.6. 1:a.a.8.5. 4:8.8.6.8. 5:9.7.9...' },
+  { name: 'Disco star', key: 7, bpm: 124, play: 'disco', lead: 'sawtooth', loud: 1.31, a: '1:5.5.3.5. 6:6.5.3.1. 4:4.6.8.6. 5:7...5...', b: '4:8...6.8. 5:9...7.9. 3:7.7.5.3. 6:6.8.6...', c: '2:6.6.4.6. 5:7.7.5.7. 1:8.8.5.8. 1:a.8.5...' },
+  { name: 'Shooting stars', key: 9, minor: true, bpm: 132, play: 'harp', lead: 'bell', loud: 0.95, a: '1:5...3.1. 6:8...6... 3:7.5.3... 7:2.4.7...', b: '4:8.6.4... 1:5.3.1... 6:6.8.a... 5:9.7.5...', c: '4:4.6.8.6. 1:5.8.a.8. 4:b.a.8.6. 5:9...7...' },
+  { name: 'Polka pony', key: 5, bpm: 150, play: 'polka', lead: 'triangle', loud: 1.15, a: '1:5.3.5.8. 1:a.8.5.3. 5:5.4.2.4. 1:3.5.8...', b: '5:7.7.9.7. 1:8.8.a.8. 5:7.9.7.5. 1:5.3.1...', c: '4:6.6.8.6. 1:5.5.8.5. 2:4.6.9.6. 5:7.5.7...' },
+  { name: 'Level up', key: 7, bpm: 150, play: 'chip', lead: 'square', loud: 1.24, a: '6:6.8.a.8. 4:6.8.b.a. 1:5.8.a.8. 5:9.7.5.7.', b: '4:b.a.8.6. 5:9.b.9.7. 3:a.7.5.7. 6:8...6...', c: '1:8.5.8.a. 5:9.7.9.b. 6:a.8.a.8. 4:b.8.6.4.' },
+  { name: 'Funky fox', key: 4, minor: true, bpm: 118, play: 'funk', lead: 'square', loud: 1.26, a: '1:1..35.3. 4:4..68.6. 1:5..31.3. 7:2.4.7...', b: '6:8.6.3.6. 7:9.7.4.7. 1:8.5.3.5. 1:1.3.5...', c: '4:b.8.6.8. 3:a.7.5.7. 4:8.6.4.6. 5:7.5.7...' },
+  { name: 'Explorer', key: 7, bpm: 138, play: 'drive', lead: 'triangle', loud: 1.01, a: '1:1.2.3.5. 5:5...2... 6:3.5.6.8. 4:6...4...', b: '4:8.8.6.8. 5:9.9.7.9. 6:a.9.8.6. 5:7...5...', c: '1:5.3.5.8. 4:6.4.6.8. 2:9.8.6.4. 5:5.7.9...' },
+  { name: 'Carousel', key: 5, bpm: 200, play: 'carousel', lead: 'bell', loud: 0.86, a: '1:5.3.5. 4:6.4.6. 5:7.5.7. 1:8.....', b: '6:8.a.8. 3:7.a.7. 2:6.9.6. 5:5.7.9.', c: '4:b.a.8. 1:a.8.5. 2:9.8.6. 5:7.5...' },
+  { name: 'Sunny ska', key: 12, bpm: 148, play: 'ska', lead: 'sawtooth', loud: 1.29, a: '1:3.3.5.3. 4:6..54.6. 5:5.7.5.2. 1:3.1.3...', b: '6:8..76.8. 3:7..65.7. 4:6..54.6. 5:5.5.7...', c: '4:8.6.4.6. 5:9.7.5.7. 4:8.8.6.8. 5:7.9.7...' },
+  { name: 'Robot dance', key: 4, minor: true, bpm: 132, play: 'techno', lead: 'sawtooth', loud: 1.22, a: '1:1.1.5.1. 6:1.1.6.1. 3:3.3.7.3. 7:2.2.7.2.', b: '4:8.6.8.4. 1:8.5.8.3. 6:8.6.a.6. 7:9.7.b.7.', c: '1:5.3.1.3. 6:6.3.1.3. 4:6.4.1.4. 5:7.5.2.5.' },
+  { name: 'Toy march', key: 5, bpm: 124, play: 'march', lead: 'square', loud: 1.33, a: '1:1.1.3.5. 1:8.5.3... 4:6.6.8.6. 5:5.......', b: '4:6.8.6.4. 1:5.8.5.3. 2:4.3.2.4. 5:5.5.5...', c: '6:8.a.8.6. 3:7.5.3.5. 4:6.4.6.8. 5:9.7.5...' },
+  { name: 'Surf wave', key: 2, minor: true, bpm: 156, play: 'surf', lead: 'triangle', loud: 0.97, a: '1:8.765.5. 4:6.544.6. 7:7.654.7. 1:5.3.1...', b: '6:8.8.a.8. 3:7.7.a.7. 4:6.6.8.6. 5:5.7.9...', c: '1:1.3.5.8. 7:2.4.7.9. 6:3.6.8.a. 5:9.7.5...' },
+  { name: 'Jungle drums', key: 7, bpm: 136, play: 'jungle', lead: 'bell', loud: 0.87, a: '1:1.3.5.5. 1:5.6.5.3. 4:6.6.4.6. 5:5.5.7...', b: '4:8.6.8.6. 1:8.5.8.5. 4:b.8.b.8. 5:9.7.9...', c: '2:4.4.6.9. 3:5.5.7.a. 4:6.6.8.b. 5:7.7.9...' },
+  { name: 'Big band', key: 5, bpm: 160, swing: true, play: 'swing', lead: 'sawtooth', loud: 1.33, a: '1:3.55.6.5 6:6.88.6.3 2:4.66.9.6 5:5.77.5.2', b: '4:8.86.4.6 1:8.85.3.5 2:9.96.4.6 5:7.79.7..', c: '3:7.75.3.5 6:8.86.3.6 2:6.64.2.4 5:5.57.9..' },
+  { name: 'Racing stars', key: 7, bpm: 160, play: 'race', lead: 'triangle', loud: 1.13, a: '4:8...6.8. 5:9...7.9. 3:7...5.7. 6:8.6.8.a.', b: '4:6.8.b.8. 5:7.9.7.9. 1:8.a.8.5. 1:a.8.a...', c: '6:3.6.8.6. 3:5.7.a.7. 4:6.8.b.8. 5:9.9.9...' },
+  { name: 'Duck walk', key: 5, bpm: 120, swing: true, play: 'oompah', lead: 'square', loud: 1.7, a: '1:5.65.3.1 4:4.64.1.4 5:5.72.5.7 1:8.5.3...', b: '2:4.46.4.2 5:5.57.5.2 3:7.75.3.5 6:6.8.6...', c: '4:6.68.6.4 1:5.58.5.3 4:6.68.8.a 5:9.97.5..' },
+  { name: 'Fireworks', key: 2, minor: true, bpm: 128, play: 'latin', lead: 'bell', loud: 0.91, a: '1:5..31.3. 5:5..72.4. 6:6..31.3. 7:7..42.4.', b: '4:8..64.6. 1:8..53.5. 5:9..75.7. 1:8.5.8...', c: '6:a..86.8. 3:a..75.7. 4:b..86.8. 5:9.7.9...' },
+  { name: 'Cowboy hop', key: 12, bpm: 138, play: 'country', lead: 'triangle', loud: 1.44, a: '1:5.6.8.8. 1:a.9.8.5. 4:6.8.6.4. 5:5...7...', b: '1:8.9.a.8. 4:b.a.8.6. 1:a.8.5.3. 5:9.8.7.5.', c: '4:6.6.8.8. 1:5.5.8.8. 2:6.6.9.9. 5:7.7.9...' },
+];
+// In eighths: bass (1 the root, 5 the fifth, 8 the octave), short chords (x) or a harp that plays the chord note by note, drums (k deep, s snare, h hat).
+const BANDS = {
+  oompah: { bass: '1...5...', chords: '..x...x.', drums: 'k.h.k.h.' }, march: { bass: '1.5.1.5.', chords: '..x...x.', drums: 'k.s.k.ss' }, rock: { bass: '11111111', chords: 'x.....x.', drums: 'k.s.kks.' },
+  samba: { bass: '1..15..1', chords: '.xx.x.x.', drums: 'khhkshhs' }, disco: { bass: '1.8.1.8.', chords: '..x..x..', drums: 'khshkhsh' }, harp: { bass: '1.......', harp: true, drums: 'k.h.s.h.' },
+  polka: { bass: '1.5.1.5.', chords: '.x.x.x.x', drums: 'k.s.k.s.' }, chip: { bass: '1.1.5.5.', harp: true, drums: 'k.h.s.h.' }, funk: { bass: '1..1.8.1', chords: '..x..x..', drums: 'khshhksh' },
+  drive: { bass: '1.111.11', chords: 'x..x..x.', drums: 'k.s.k.s.' }, carousel: { bass: '1.....', chords: '..x.x.', drums: 'k.h.h.' }, ska: { bass: '1.5.8.5.', chords: '.x.x.x.x', drums: 'k.s.k.s.' },
+  techno: { bass: '.1.1.1.8', harp: true, drums: 'khhhkhhh' }, surf: { bass: '1.115.55', chords: 'x...x...', drums: 'k.sk.ks.' }, jungle: { bass: '1..1..1.', chords: '......x.', drums: 'kkhkkhks' },
+  swing: { bass: '1.5.8.5.', chords: '...x...x', drums: 'k.hhs.hh' }, race: { bass: '.1.8.1.8', chords: 'x..x..x.', drums: 'khshkhsh' }, latin: { bass: '1..5..1.', chords: '..xx..x.', drums: 'k.hsk.hh' },
+  country: { bass: '1...5...', chords: '..x...x.', drums: 'khshkhss' },
+};
+const DRUMS = { k: ['sine', 140, 52, .13, .3], s: ['air', 2600, 1700, .09, .3], h: ['air', 8000, 7000, .035, .2] };
+const stepAbove = (tune, n) => tune.key + STEPS[+!!tune.minor].at(n % 7) + 12 * Math.floor(n / 7); // n counts from 0, the tonic
+const FORM = 'aabaacabca'; // then one bar of rest on the tonic
+const barsOf = tune => [...FORM].flatMap(part => tune[part].split(' ')).concat('1:8' + '.'.repeat(BANDS[tune.play].bass.length - 1));
+function playBar(tune, bar, out, far, t) { // returns how long the bar is
+  const { bass, chords, harp, drums } = BANDS[tune.play], [root, melody] = bar.split(':'), eighth = 30 / tune.bpm, long = eighth * bass.length, { loud } = tune;
+  const at = i => t + (i + (tune.swing && i % 2 ? .3 : 0)) * eighth, low = n => (n + 60) % 12, ground = stepAbove(tune, root - 1), chord = [0, 2, 4].map(k => low(stepAbove(tune, root - 1 + k)) - 3).sort((a, b) => a - b);
+  [...bass].forEach((is, i) => { if (is !== '.') voice(out, 'triangle', semitone(low(ground + (is === '5' ? 7 : 0) + 5) - 17 + (is === '8' ? 12 : 0)), at(i), .02, tune.play === 'harp' ? long : eighth * 2.2, .2 * loud); });
+  if (harp) for (let i = 0; i < bass.length; i++) voice(out, 'triangle', semitone([...chord, chord[0] + 12][[0, 1, 2, 3, 2, 1, 2, 1][i]]), at(i), .01, eighth * 2.5, .06 * loud);
+  [...chords ?? ''].forEach((is, i) => { if (is === 'x') for (const n of chord) voice(out, 'triangle', semitone(n), at(i), .01, eighth * 1.3, .055 * loud); });
+  [...drums].forEach((is, i) => { if (DRUMS[is]) notes(out.context, out, at(i), [DRUMS[is]], .5 * loud); });
+  [...melody].forEach((is, i) => {
+    if (is === '.') return;
+    const held = melody.slice(i + 1).match(/^\.*/)[0].length + 1, freq = semitone(stepAbove(tune, parseInt(is, 16) - 1)), bell = tune.lead === 'bell', ring = bell ? 1.6 : Math.max(.25, held * eighth * 1.1);
+    for (const to of [out, far]) if (to) voice(to, bell ? 'sine' : tune.lead, freq, at(i), .012, ring, ({ square: .035, sawtooth: .045 }[tune.lead] ?? .12) * loud);
+    if (bell) voice(out, 'sine', freq * 4, at(i), .005, .35, .02 * loud);
+  });
+  return long;
+}
+let nextBar = 0, bars = [], tune = null, early = false; // early: begun on the map, before the first round, which keeps it
+function nextTune() { // the device remembers where it was, so that it goes on there next time
+  let n = 0;
+  try { n = Number(localStorage.getItem('tune')) || 0; } catch {}
+  tune = TUNES[n % TUNES.length] ?? TUNES[0];
+  bars = barsOf(tune);
+  try { localStorage.setItem('tune', (TUNES.indexOf(tune) + 1) % TUNES.length); } catch {}
+}
 function playMusic() {
   if (audio?.state !== 'running') return;
   if (volume.music === 0 || nextBar > audio.currentTime + .5) return;
-  const start = Math.max(nextBar, audio.currentTime + .05), [bass, ...chord] = CHORDS[bar++ % CHORDS.length];
-  nextBar = start + BAR;
-  voice(bus.music, 'sine', semitone(bass), start, .4, BAR + 1, .2);
-  for (const n of chord) for (const detune of [.998, 1.002]) voice(bus.music, 'triangle', semitone(n) * detune, start, 1.8, BAR + 2.5, .055);
-  for (let i = 0; i < 8; i++) {
-    if (Math.random() > .5) continue;
-    step = clamp(step + Math.floor(Math.random() * 5) - 2, 0, SCALE.length - 1);
-    for (const out of [bus.music, echo]) voice(out, 'sine', semitone(SCALE[step]), start + i * BAR / 8, .02, 1.4, .1);
-  }
+  if (!tune) { nextTune(); early = true; }
+  if (!bars.length) bars = barsOf(tune); // from the beginning
+  const start = Math.max(nextBar, audio.currentTime + .05);
+  nextBar = start + playBar(tune, bars.shift(), bus.music, tune.lead === 'bell' && echo, start);
 }
 const volumeSliders = document.querySelectorAll('.volume');
 function showSound() {
@@ -5116,6 +5168,8 @@ function play() {
   reset();
   releaseInput();
   state.mode = 'play';
+  if (!early) nextTune();
+  early = false;
   ticket = takeTicket(ticket).catch(() => null);
   checkName();
   countOne(PLAYS);
@@ -5953,6 +6007,9 @@ function selfTest() {
   }
   check(MODELS.every(({ names }) => SHOTS[names.en]?.every(([, from, to, long, volume, delay = 0]) => from > 0 && to > 0 && volume <= .5 && delay + long <= .14)) && new Set(MODELS.map(model => JSON.stringify(engineOf(model)))).size === MODELS.length, 'every plane shoots and flies with a sound of its own, over before the next shot');
   { const n = glitter.next; sprinkle(plane.position, 5); moveGlitter(.01); check(calm.matches || glitter.visible && (glitter.next - n + GLITTER) % GLITTER === 5, 'glitter shows'); for (let i = 0; i < 30; i++) moveGlitter(.1); check(!glitter.visible, 'and goes out'); }
+  check(TUNES.length === 20 && TUNES.every(one => { const { bass, drums, chords = bass } = BANDS[one.play]; return ['a', 'b', 'c'].every(part => one[part].split(' ').length === 4 && one[part].split(' ').every(bar => /^[1-7]:[1-9ab][.1-9ab]+$/.test(bar) && [bar.slice(2), drums, chords].every(({ length }) => length === bass.length))); }), 'every tune is whole');
+  check(TUNES.every(one => [0, 2, 4, 7, 9].every(n => STEPS[+!!one.minor].some(step => (step + one.key - n) % 12 === 0))), 'the star chimes fit every tune');
+  { const kept = [tune, bars, localStorage.getItem('tune')], heard = []; localStorage.setItem('tune', 18); for (let i = 0; i < 22; i++) { nextTune(); heard.push(TUNES.indexOf(tune)); } check(heard.every((n, i) => n === (18 + i) % 20), 'the tunes come in turn, also after a break'); localStorage.setItem('tune', 'x'); nextTune(); check(tune === TUNES[0], 'and begin again when the number is broken'); [tune, bars] = kept; if (kept[2] === null) localStorage.removeItem('tune'); else localStorage.setItem('tune', kept[2]); }
   check(CRIES.length === MODELS.length && CRIES.every(([word, volume, ...notes]) => word.ko && word.en && volume > 0 && notes.every(([t, long, , mouth]) => t + long < 1.3 && [...mouth].every(vowel => VOWELS[vowel]))), 'every animal has a voice, and a short one');
   check(['ko', 'en'].every(l => /18.*3.*5/.test(TEXT[l].brag(18, 3, 5)) && !/0/.test(TEXT[l].brag(18, 0, 0))), 'the words for a friend tell stars, planes and place, but no zeros');
   {
