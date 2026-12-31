@@ -51,6 +51,23 @@
   #place { font-size: 14px; font-weight: 600; color: var(--star); }
   #others { margin-top: 6px; font-size: 14px; font-weight: 600; color: #8fdcff; }
   #others:empty { display: none; }
+  .sides { --red: #ff8f9c; --blue: #7cc0ff; display: grid; grid-template-columns: minmax(max-content, 1fr) minmax(16px, 76px) minmax(max-content, 1fr); align-items: center; gap: 8px; margin: 2px 0; font-size: 14px; line-height: 20px; white-space: nowrap; } /* the two teams, yours on the left */
+  .sides b { font-weight: 600; color: var(--red); }
+  .sides b:last-child { text-align: right; }
+  .sides span { height: 8px; border-radius: 4px; overflow: hidden; background: var(--red); }
+  .sides i { display: block; height: 100%; background: var(--red); transform-origin: left; }
+  .sides:not(.blue) :is(b:last-child, span), .sides.blue :is(b:first-child, i) { color: var(--blue); background-color: var(--blue); }
+  .sides b { background: none !important; }
+  .sides:has(+ #crew:empty) { display: none; }
+  #sidesEnd { grid-template-columns: max-content 1fr max-content; margin: 0 0 16px; }
+  @media (min-width: 501px) and (max-height: 620px) { /* little room: only the numbers, at the right end of the line over the ranking */
+    #sidesEnd#sidesEnd { display: flex; justify-content: flex-end; gap: 12px; height: 24px; line-height: 24px; margin: 0 0 -24px; }
+    #sidesEnd span { display: none; }
+  }
+  @media (min-width: 501px) and (max-height: 500px) { #winPanel #sidesEnd#sidesEnd { grid-area: 1 / 2; align-self: end; margin: 0 0 4px; } }
+  @media (max-width: 680px) and (max-height: 500px) { #sidesEnd#sidesEnd { display: none; } } /* no room at all: the title says who won */
+  #crew .red:not(.me) .name { color: #ffc0c8; }
+  #crew .blue:not(.me) .name { color: #b5dcff; }
   #crew { list-style: none; margin: 2px -8px 4px; padding: 0; font-size: 14px; line-height: 20px; }
   #crew:empty { display: none; }
   #crew li { display: grid; grid-template-columns: 1fr 3.1em 2.9em; gap: 6px; padding: 0 8px; border-radius: 6px; white-space: nowrap; }
@@ -386,7 +403,7 @@
     #pop.hello { top: 142px; }
     #greet { flex-direction: column; } /* a row would reach the tally */
     #crew { font-size: 13px; line-height: 17px; }
-    #settings:not([hidden]) ~ #hud :is(#others, #crew) { display: none; }
+    #settings:not([hidden]) ~ #hud :is(#others, #sides, #crew) { display: none; }
     .options.hud { left: 20px; width: auto; }
     #settings:not([hidden]) ~ #hud #hint { left: 20px; right: 20px; width: auto; } /* as wide as the settings above it */
     [data-mode=play] .options.hud { top: 78px; max-height: calc(var(--screen) - 98px); }
@@ -396,6 +413,7 @@
     #tally:has(#crew:empty) #score { height: 36px; } /* alone it is as tall as the clock */
     #others { display: none; }
     #crew { margin-block: 2px 3px; font-size: 12px; line-height: 16px; }
+    #sides { margin: 0; font-size: 12px; line-height: 16px; }
     #tally:not(:has(#crew:empty)) #score { height: 22px; } /* as much room above the words as under the list */
     #crew li { padding: 0 4px; gap: 4px; }
     #feed { top: calc(100% + 6px); font-size: 12px; line-height: 16px; }
@@ -632,6 +650,7 @@
   <div id="tally" class="hud">
     <div id="score"><span id="count" aria-live="polite"></span><span id="goal" role="img"></span><span id="place"></span></div>
     <div id="others"></div>
+    <div id="sides" class="sides"><b></b><span><i></i></span><b></b></div>
     <ol id="crew"></ol>
     <ul id="feed" aria-live="polite"></ul>
   </div>
@@ -745,6 +764,7 @@
 <section id="winPanel" class="panel" tabindex="-1" aria-labelledby="winTitle" hidden>
   <div id="winTop"><h1 id="winTitle" data-t="winTitle"></h1><p id="level"><b></b><span></span></p></div>
   <div id="told"><p id="result"></p><p id="next"></p></div>
+  <div id="sidesEnd" class="sides"><b></b><span><i></i></span><b></b></div>
   <p id="board"></p>
   <ol class="ranks" id="topRanks"></ol>
   <button id="newPlane" hidden></button>
@@ -757,7 +777,7 @@
   const TEXT = {
     ko: {
       title: '나의 별을 찾아서',
-      newYear: '🎉 새해 복 많이 받으세요! 불꽃놀이 아래에서 3분 동안 별을 모아 주세요.', newYearCard: '🎉 새해 복 많이 받으세요!', intro: '3분 동안 별을 최대한 많이 모아 주세요. 친구들도 별을 찾아요!',
+      newYear: '🎉 새해 복 많이 받으세요! 불꽃놀이 아래에서 3분 동안 별을 모아 주세요.', newYearCard: '🎉 새해 복 많이 받으세요!', intro: '빨강 팀과 파랑 팀이 겨뤄요! 3분 동안 별을 더 많이 모은 팀이 이겨요.',
       turn: '좌우 회전',
       climb: '상승, 하강',
       boost: '가속, 연료 사용', ammo: '총알', health: '체력', fire: '총알 발사', fireButton: '발사', fireMouse: '왼쪽 버튼', fireTouch: '발사 버튼', reloaded: '총알 가득!', locked: name => name ? `⚠ ${name}님이 조준 중!` : '⚠ 누가 조준 중! 피하세요', noAmmo: '분홍색 고리를 지나면 총알이 찹니다', downed: brand => brand ? `${brand.hit} 명중!` : '명중!', shotDown: '다시 출발! −10초', enemy: '친구 비행기', wanted: n => `현상금 ★${n}`, kills: n => ` 비행기 ${n}대를 맞혔습니다.`, fuel: '연료', refuelled: '연료 가득!', wear: (brand, n, all) => `${brand.ko} 장착! ${n}/${all}`, gold: '황금 비행기 완성!',
@@ -786,7 +806,7 @@
       invite: '친구 부르기', inFriends: '🔒 친구 하늘', everyone: '모두와 함께', friends: '친구끼리만', sendLink: '링크 보내기', withEveryone: '게임을 하는 모두와 날아요.\n친구는 링크로 들어와요.', withFriends: '링크를 받은 친구만 만나요.\n같은 지역을 골라 주세요.', inviteFriends: place => `${place}에서 우리끼리만 날자! 링크를 누르면 친구끼리만 나는 하늘로 들어와.`, invitedFriends: place => `친구가 부른 곳은 ${place}! 링크를 받은 친구끼리만 나는 하늘이에요.`, inviteText: place => `${place}에서 같이 날자! 링크를 누르면 같은 하늘로 바로 들어와.`, invited: place => `친구가 부른 곳은 ${place}! 같은 하늘을 날며 3분 동안 별을 모아 보세요.`,
       share: '친구에게 자랑하기', card: '자랑 사진', photoSend: '사진 보내기', photoCopy: '사진 복사', photoSave: '사진 저장', photoSaved: '저장했어요!', photoAlt: '내 비행기와 별 개수가 담긴 사진', cardDare: '3분 동안 이만큼! 이길 수 있어?', cardKills: n => `명중 ${n}대`, cardPlace: n => `이번 주 ${n}위`, copied: '복사했어요!', notCopied: '복사 실패',
       brag: (found, kills, place) => `나는 3분 동안 별 ${found}개${kills ? `, 명중 ${kills}대` : ''}!${place ? ` 이번 주 랭킹 ${place}위!` : ''} 이길 수 있어?`,
-      winTitle: '비행 끝!', again: '다시 비행하기',
+      winTitle: '비행 끝!', sides: ['빨강 팀!', '파랑 팀!'], us: n => `우리 ${n}`, them: n => `${n} 상대`, ends: ['비겼어요', '승리!', '아쉬워요'], again: '다시 비행하기',
       noLibrary: '3D 라이브러리를 내려받지 못했습니다. 인터넷 연결을 확인한 뒤 페이지를 새로고침해 주세요.',
       noWebgl: '이 브라우저에서 3D 그래픽을 시작하지 못했습니다. 하드웨어 가속을 켜거나 다른 브라우저를 사용해 주세요.',
       count: found => `별 ${found}개`,
@@ -798,7 +818,7 @@
     },
     en: {
       title: 'Find your stars',
-      newYear: '🎉 Happy New Year! Collect stars under the fireworks for three minutes.', newYearCard: '🎉 Happy New Year!', intro: 'Collect as many stars as you can in three minutes. Your friends want them too!',
+      newYear: '🎉 Happy New Year! Collect stars under the fireworks for three minutes.', newYearCard: '🎉 Happy New Year!', intro: 'Red team against blue team! Collect the most stars in three minutes.',
       turn: 'Turn',
       climb: 'Climb and dive',
       boost: 'Boost, uses fuel', ammo: 'Ammo', health: 'Health', fire: 'Shoot', fireButton: 'Fire', fireMouse: 'Left button', fireTouch: 'Fire button', reloaded: 'Reloaded!', locked: name => name ? `⚠ ${name} is aiming at you!` : '⚠ Look out! Turn away', noAmmo: 'Fly through a pink ring to reload', downed: brand => brand ? `Got one with ${brand.product}!` : 'Got one!', shotDown: 'Try again! −10 s', enemy: 'Buddy', wanted: n => `bounty ★${n}`, kills: n => ` You tagged ${n} plane${n > 1 ? 's' : ''}.`, fuel: 'Fuel', refuelled: 'Full tank!', wear: (brand, n, all) => `${brand.en}! ${n}/${all}`, gold: 'Golden plane!',
@@ -827,7 +847,7 @@
       invite: 'Call a friend', inFriends: '🔒 Friends', everyone: 'Everyone', friends: 'Friends only', sendLink: 'Send link', withEveryone: 'Fly with everyone in the game.\nFriends join with the link.', withFriends: 'Only friends with the link.\nChoose the same place to meet.', inviteFriends: place => `Fly with me, just us! The place is ${place}. The link takes you to our own sky.`, invitedFriends: place => `A friend called you to ${place}! Only friends with the link fly in this sky.`, inviteText: place => `Fly with me! The place is ${place}. The link takes you to the same sky.`, invited: place => `A friend called you to ${place}! Share the sky and collect stars for three minutes.`,
       share: 'Challenge a friend', card: 'Your picture', photoSend: 'Send picture', photoCopy: 'Copy picture', photoSave: 'Save picture', photoSaved: 'Saved!', photoAlt: 'A picture of your plane and your stars', cardDare: 'All in 3 minutes! Can you beat me?', cardKills: n => `tagged ${n}`, cardPlace: n => `No. ${n} this week`, copied: 'Copied!', notCopied: 'Not copied',
       brag: (found, kills, place) => `I got ${found} star${found === 1 ? '' : 's'}${kills ? ` and tagged ${kills}` : ''} in 3 minutes!${place ? ` Number ${place} this week!` : ''} Can you beat me?`,
-      winTitle: 'Time is up', again: 'Fly again',
+      winTitle: 'Time is up', sides: ['Red team!', 'Blue team!'], us: n => `Us ${n}`, them: n => `${n} Them`, ends: ['A draw!', 'We won!', 'So close!'], again: 'Fly again',
       noLibrary: 'The 3D library could not be downloaded. Check your internet connection, then reload the page.',
       noWebgl: 'This browser could not start 3D graphics. Turn on hardware acceleration or try another browser.',
       count: found => `${found} star${found === 1 ? '' : 's'}`,
@@ -3706,7 +3726,7 @@ function tinted(bullet, { model }) { if (bullet && bullet.velocity.length() > 20
 let aimedAt = null; // the plane in the player's sight
 function shootAhead(dt, fire) {
   let target = null, closest = 320;
-  for (const foe of [...bots, ...flyers.values(), ...(shipUp() ? [ship] : [])]) {
+  for (const foe of [...[...bots, ...flyers.values()].filter(foeOf), ...(shipUp() ? [ship] : [])]) {
     const d = foe.body.position.distanceTo(plane.position);
     if (foe.body.visible && d < closest && step3.subVectors(foe.body.position, plane.position).angleTo(forward) < .22) { closest = d; target = foe; }
   }
@@ -3731,7 +3751,7 @@ function shootAhead(dt, fire) {
 let alarm = 0, beep = 0, locked = 0, threat = null; // seconds the warning stays on, until the next beep, and since the lock began; who aims
 function warn(dt) {
   // Other players' games lock on in the same way as shootAhead does here, so their place and heading tell.
-  const aiming = state.shield < 2 ? [...flyers.values()].filter(({ body, yaw, pitch }) => body.visible && body.position.distanceTo(plane.position) < 320
+  const aiming = state.shield < 2 ? [...flyers.values()].filter(foeOf).filter(({ body, yaw, pitch }) => body.visible && body.position.distanceTo(plane.position) < 320
     && step3.subVectors(plane.position, body.position).angleTo(headingOf({ yaw, pitch })) < .22) : [];
   aiming.push(...bots.filter(foe => foe.body.visible && foe.aims));
   if (aiming.length) {
@@ -3784,12 +3804,39 @@ function moveBullets(dt, playing) {
         if (getHit()) bullet.by ? scored(bullet.by, myName(), worth, true) : tellDown(TEXT[lang].enemy, myName(), worth, true);
       }
     } else {
-      const foe = bots.find(({ body }) => body.visible && hits(body.position, 7));
+      const foe = bots.find(one => foeOf(one) && one.body.visible && hits(one.body.position, 7)); // through your own team
       if (foe) { bullet.visible = false; hitFoe(foe); continue; }
-      const flyer = [...flyers.values()].find(({ body }) => body.visible && hits(body.position, 7));
+      const flyer = [...flyers.values()].find(one => foeOf(one) && one.body.visible && hits(one.body.position, 7));
       if (flyer) { bullet.visible = false; hitFlyer(flyer); continue; }
       if (shipUp() && [-20, 0, 20].some(k => hits(step3.copy(ship.body.position).addScaledVector(headingOf(ship), k), SHIP_R + 1))) { bullet.visible = false; hitShip(); }
     }
+  }
+}
+// ---------- Two teams: whoever flies in this sky is red (0) or blue (1), people and AI pilots, and never shoots at its own ----------
+// Every round of three minutes is a match of its own: what the others collect from its beginning to its end counts.
+const TEAM = '-team', TEAM_TINT = ['#ffc0c8', '#b5dcff']; // TEAM travels among the hits, like HELLO, plus one; an older copy of the game does not send it, so its id tells
+const sideOf = id => id.charCodeAt(id.length - 1) % 2, foeOf = one => one.team !== state.team;
+let gathered = [0, 0]; // stars of the others in this round, for each team
+const teamStars = team => gathered[team] + (team === state.team ? state.found : 0);
+function members() { // of each team
+  const count = [0, 0];
+  for (const { team } of [state, ...[...flyers.values()].filter(({ body }) => body.visible), ...bots.filter(bot => bot.here)]) count[team]++;
+  return count;
+}
+function pickSide(rows, id) { // the team with fewer people
+  const newest = Math.max(0, ...rows.map(([, row]) => row.t || 0)), count = [0, 0];
+  for (const [other, row] of rows) if (row.t > newest - FORGOTTEN * 1000) count[teamIn(other, row)]++;
+  return count[0] === count[1] ? sideOf(id) : +(count[1] < count[0]);
+}
+const teamIn = (id, row) => [1, 2].includes(row.hits?.[TEAM]) ? row.hits[TEAM] - 1 : sideOf(id);
+function showSides() {
+  const ours = teamStars(state.team), theirs = teamStars(1 - state.team), all = ours + theirs;
+  for (const id of ['sides', 'sidesEnd']) {
+    const [us, bar, them] = $(id).children;
+    $(id).classList.toggle('blue', state.team === 1);
+    us.textContent = TEXT[lang].us(ours);
+    them.textContent = TEXT[lang].them(theirs);
+    bar.firstChild.style.transform = `scaleX(${all ? clamp(ours / all, .06, .94) : .5})`;
   }
 }
 // ---------- Wanted: whoever shoots down many without being shot down burns brighter and brighter, and is worth more stars ----------
@@ -3993,7 +4040,8 @@ function resetBots() {
   });
 }
 function placeBot(bot) { // comes in from the edge, like a player who takes off
-  const a = Math.random() * Math.PI * 2;
+  const a = Math.random() * Math.PI * 2, count = members();
+  if (!bot.here || count[bot.team] > count[1 - bot.team] + 1) bot.team = +(count[1] < count[0]); // keeps the teams equal
   bot.body.position.set(Math.sin(a) * 600, 90, Math.cos(a) * 600);
   Object.assign(bot, { yaw: a, pitch: 0, roll: 0, health: FOE_HEALTH, gun: 0, star: null, prey: null, rest: 0, speed: BOT_SPEED, felt: FOE_HEALTH, notice: 1, dodge: 0, breath: 0, shield: 0, spree: 0, mood: 10 + Math.random() * 15 });
   bot.body.tier = 0;
@@ -4004,12 +4052,15 @@ function placeBot(bot) { // comes in from the edge, like a player who takes off
   bot.body.visible = bot.tag.visible = bot.here = true; // here: also while shot down for a moment
   showCount();
 }
+// The team behind hurries, from 0 to 1, and the other takes it easy: so a match stays close, whoever plays.
+const hurry = ({ team }) => clamp((teamStars(1 - team) - teamStars(team)) / 8, 0, 1);
 function takeStar(bot, star) {
   bot.found++;
+  gathered[bot.team]++;
   bot.body.hop = 1;
   writeFlyer(bot);
   showCount();
-  bot.rest = lerp(6, 2.5, bot.skill) + Math.random() * lerp(8, 5, bot.skill); // cruises for a while, or it would outdo every human
+  bot.rest = (lerp(6, 2.5, bot.skill) + Math.random() * lerp(8, 5, bot.skill)) * (hurry(bot) ? 1 - hurry(bot) : 1.3); // cruises for a while, or it would outdo every human
   randomSpot(bot.wander);
   rain.includes(star) ? dropRain(star) : hideStar(star, star.no + 1);
 }
@@ -4039,7 +4090,11 @@ const CENTRE = new THREE.Vector3(0, 100, 0); // whoever chased another one off t
 function moveBots(dt, playing) {
   const here = bots.filter(bot => bot.here), free = playing ? Math.min(smooth.fewer ? 6 : CROWD, CROWD - 1 - [...flyers.values()].filter(({ body }) => body.visible).length) : 0;
   if (here.length > free) { // for everyone who comes one AI pilot goes, the farthest first
-    here.sort((a, b) => b.body.position.distanceTo(plane.position) - a.body.position.distanceTo(plane.position)).splice(0, here.length - free).forEach(sendHome);
+    here.sort((a, b) => b.body.position.distanceTo(plane.position) - a.body.position.distanceTo(plane.position));
+    while (here.length > free) {
+      const count = members(), one = here.findIndex(bot => count[bot.team] > count[1 - bot.team]); // of the bigger team
+      here.splice(Math.max(0, one), 1).forEach(sendHome);
+    }
     showCount();
   }
   if (!playing) return;
@@ -4062,8 +4117,9 @@ function moveBots(dt, playing) {
     const fair = prey => prey.visible && (prey !== ship.body || shipUp()) && (prey !== plane || guided && state.shield < 2);
     if (bot.prey && (bot.mood <= 0 || !fair(bot.prey))) Object.assign(bot, { prey: null, mood: (12 + Math.random() * 15) * lerp(1, .65, bot.skill) }); // back to the stars for a while
     else if (!bot.prey && bot.mood <= 0) {
-      const near = [plane, ...bots.map(other => other.body)].filter(prey => prey !== body && fair(prey) && prey.position.distanceTo(at) < 260 + prey.tier * 60 && bots.filter(other => other.prey === prey).length < (prey === plane ? CHASERS : 1));
+      const near = [{ body: plane, team: state.team }, ...bots].filter(({ team }) => team !== bot.team).map(({ body }) => body).filter(prey => prey !== body && fair(prey) && prey.position.distanceTo(at) < 260 + prey.tier * 60 && bots.filter(other => other.prey === prey).length < (prey === plane ? CHASERS : 1));
       bot.prey = near.sort((a, b) => a.position.distanceTo(at) - a.tier * 80 - b.position.distanceTo(at) + b.tier * 80)[0] ?? null; // the wanted ones first
+      if (Math.random() < hurry(bot) * .7) bot.prey = null; // stars first
       if (shipUp() && ship.mine && Math.random() < .8) bot.prey = ship.body;
       bot.mood = bot.prey === ship.body ? 20 : bot.prey ? 8 : 3;
     }
@@ -4080,7 +4136,7 @@ function moveBots(dt, playing) {
     watchOut(bot, dt);
     const dodging = bot.dodge > 0 && Math.hypot(at.x, at.z) < EDGE - 80;
     const turn = dodging ? bot.side : distance < 110 && Math.abs(off) > .9 ? 0 : clamp(off * 2, -1, 1); // too close to turn in: fly on and come back, or it would circle forever
-    bot.speed = lerp(bot.speed, dodging ? 78 : distance > 150 && (bot.prey || bot.rest <= 0) ? lerp(BOT_SPEED, BOT_CHASE, bot.skill) : BOT_SPEED, 1 - Math.exp(-2 * dt));
+    bot.speed = lerp(bot.speed, dodging ? 78 : distance > 150 && (bot.prey || bot.rest <= 0) ? lerp(BOT_SPEED, BOT_CHASE, bot.skill) + (bot.prey ? 0 : 30 * hurry(bot)) : BOT_SPEED, 1 - Math.exp(-2 * dt));
     bot.yaw += turn * (dodging ? 1.15 : .9) * dt; // as sharp as the player can turn
     bot.roll = lerp(bot.roll, turn * .8, 1 - Math.exp(-4 * dt));
     bot.pitch = lerp(bot.pitch, dodging ? bot.lift : clamp(Math.atan2(step3.y, Math.hypot(step3.x, step3.z)), -.6, .6), 1 - Math.exp(-2.5 * dt));
@@ -4090,7 +4146,7 @@ function moveBots(dt, playing) {
     body.rotation.set(bot.pitch, bot.yaw, bot.roll);
     body.run(dt);
     bot.tag.position.copy(at).y += 9;
-    if (!bot.prey && bot.rest <= 0 && bot.star && at.distanceTo(bot.star.position) < PICKUP) takeStar(bot, bot.star);
+    if (!bot.prey && bot.rest <= 0 && bot.star && at.distanceTo(bot.star.position) < PICKUP * (1 + hurry(bot))) takeStar(bot, bot.star);
     const angle = bot.prey ? step3.angleTo(headingOf(bot)) : 9;
     bot.aims = bot.prey === plane && distance < 215 && angle < .35;
     if (distance > 200 || angle > .3 || bot.gun > 0) continue;
@@ -4129,6 +4185,7 @@ function join() {
   if (!SERVER) return;
   const mine = link = { id: Math.random().toString(36).slice(2, 12), stream: null, path: '', rows: {}, told: null, wait: 0, busy: false, shots: 0, hits: {}, downs: {}, hello: 0 };
   seats.add(link.id);
+  state.team = sideOf(link.id); // until the others are known
   findHall().catch(() => 0).then(hall => {
     if (link !== mine) return;
     mine.path = `skies/${skyNow()}/${hall}`;
@@ -4173,7 +4230,9 @@ function hear({ path, data }, part) { // one change: the whole list first, then 
   for (const known of [...flyers.keys()]) if (!data?.[known]) dropFlyer(known);
   for (const id in data) if (id !== 'stars') hearRow(id, data[id], false);
   stars.slice(0, SHARED).forEach((_, i) => hearStar(i, data?.stars?.[i] ?? 0));
-  link.shared = true;
+  if (!link.sided && state.found === 0) state.team = pickSide(Object.entries(data ?? {}).filter(([id, row]) => id !== 'stars' && row && !seats.has(id)), link.id);
+  link.sided = link.shared = true;
+  showCount();
 }
 // The brand worn, -1 for none; from the second plane on, its number in the hundreds and one more, so that older copies of the game show a plain plane.
 function skinCode() {
@@ -4200,9 +4259,11 @@ function hearRow(id, row, live) {
   if (flyer.body.model !== model && code >= 100 && model || colour && (flyer.colour ?? PAINTS[0]) !== colour) flyer.body.become(code >= 100 && model || flyer.body.model || MODELS[0], flyer.colour = colour);
   if ((flyer.body.brand ?? null) !== wears) flyer.body.wear(wears);
   const hits = Number(row.hits?.[link.id]) || 0, downs = Number(row.downs?.[link.id]) || 0, hello = Number(row.hits?.[HELLO]) || 0, level = LEVELS[row.hits?.[LEVEL]]?.[0] ?? '';
+  const team = teamIn(id, row), moved = flyer.team !== team;
+  flyer.team = team;
   const onShip = Math.floor(Number(row.hits?.[SHIP_HITS])) || 0;
   if (Math.floor(onShip / 100) === ship.no) ship.by[id] = Math.max(ship.by[id] ?? 0, onShip % 100); // kept when they leave
-  if (!isNew && hits > flyer.hits && state.shield <= 0) getHit(id);
+  if (!isNew && hits > flyer.hits && state.shield <= 0 && foeOf(flyer)) getHit(id);
   const fire = Math.floor(Number(row.hits?.[FIRE])) || 0, spree = Math.floor(fire / 10), worth = bounty(flyer.spree ?? 0); // what it was worth until now
   flyer.body.bubble = fire % 10 === 1;
   if (!isNew && downs > flyer.downs) shotOneDown(flyer.body.position, name, worth);
@@ -4224,15 +4285,15 @@ function hearRow(id, row, live) {
   if (!isNew && spree > (flyer.spree ?? 0)) rises(name, spree);
   flyer.spree = spree;
   flyer.body.tier = tierOf(spree);
-  if (changed || burns) {
+  if (changed || burns || moved) {
     const more = score % 1000 - (flyer.kills ?? 0);
     if (!isNew && more > (flyer.told ?? 0)) tellDown(name, TEXT[lang].enemy); // not one of us, so an enemy plane of its own
     if (more > 0) flyer.told = 0;
-    if (Math.floor(score / 1000) > flyer.found) flyer.body.hop = 1;
+    if (Math.floor(score / 1000) > flyer.found) { flyer.body.hop = 1; gathered[team] += Math.min(10, Math.floor(score / 1000) - flyer.found); } // no more at once, whatever a cheat sends
     Object.assign(flyer, { level, name: name.slice(0, 10), flag, score, found: Math.floor(score / 1000), kills: score % 1000 });
     writeFlyer(flyer);
   }
-  if (changed || appears) showCount();
+  if (changed || appears || moved) showCount();
   if (!isNew && awake && hello > flyer.hello) greeted(flyer, HELLOS[hello % HELLOS.length]);
   flyer.hello = hello;
 }
@@ -4286,7 +4347,7 @@ function dropFlyer(id) {
   flyer.tag.material.dispose();
   showCount();
 }
-const writeFlyer = flyer => flyer.tag.write(`${'🔥'.repeat(flyer.body.tier)}${crowned(flyer.name) ? '👑 ' : flyer.level ? flyer.level + ' ' : ''}${flyer.name}  ★ ${flyer.found}`);
+const writeFlyer = flyer => { flyer.tag.colour = TEAM_TINT[flyer.team]; flyer.tag.write(`${'🔥'.repeat(flyer.body.tier)}${crowned(flyer.name) ? '👑 ' : flyer.level ? flyer.level + ' ' : ''}${flyer.name}  ★ ${flyer.found}`); };
 function makeTag() { // a name that keeps its size at any distance and shows through hills, so that players find each other
   const c = document.createElement('canvas');
   c.width = 512; c.height = 64;
@@ -4301,7 +4362,7 @@ function makeTag() { // a name that keeps its size at any distance and shows thr
     tag.wide = Math.min(508, g.measureText(text).width + 8) / 512; // of the picture
     g.lineWidth = 8; g.lineJoin = 'round';
     g.strokeStyle = 'rgb(18 24 58 / .85)'; g.strokeText(text, 256, 34, 500);
-    g.fillStyle = '#ffffff'; g.fillText(text, 256, 34, 500);
+    g.fillStyle = tag.colour ?? '#ffffff'; g.fillText(text, 256, 34, 500);
     map.needsUpdate = true;
   };
   return tag;
@@ -4356,7 +4417,7 @@ function moveFlyers(dt) {
   mine.wait = flyers.size ? SEND.find(([far]) => nearest <= far)[1] : SEND_ALONE;
   mine.busy = true;
   const row = {
-    name: myName(), ...(flagged && { flag: FLAG }), t: { '.sv': 'timestamp' }, score: state.found * 1000 + state.kills, shots: mine.shots, hits: { ...mine.hits, [HELLO]: mine.hello, [LEVEL]: levelAt(total), [LOOK]: lookCode(), [FIRE]: Math.min(state.spree, 99) * 10 + plane.bubble, [SHIP_HITS]: ship.no * 100 + Math.min(99, ship.mine + ship.help) }, downs: mine.downs,
+    name: myName(), ...(flagged && { flag: FLAG }), t: { '.sv': 'timestamp' }, score: state.found * 1000 + state.kills, shots: mine.shots, hits: { ...mine.hits, [HELLO]: mine.hello, [LEVEL]: levelAt(total), [LOOK]: lookCode(), [TEAM]: state.team + 1, [FIRE]: Math.min(state.spree, 99) * 10 + plane.bubble, [SHIP_HITS]: ship.no * 100 + Math.min(99, ship.mine + ship.help) }, downs: mine.downs,
     at: [p.x, p.y, p.z].map(n => n.toFixed(1)).concat([wrapAngle(state.yaw), state.pitch, state.roll].map(n => n.toFixed(2)), skinCode(), Math.round(state.speed)).join(),
   }, { told } = mine, now = performance.now(), news = Object.fromEntries(Object.entries(row).filter(([key, value]) => key === 't' ? now - mine.told?.now > SEND_TIME * 1000 : JSON.stringify(value) !== JSON.stringify(told?.row[key])));
   putPlane(mine.path, mine.id, told ? news : row, told ? 'PATCH' : 'PUT').then(answer => {
@@ -5071,12 +5132,13 @@ function releaseInput() {
   stickId = null;
   $('stick').hidden = true;
 }
-const state = { mode: 'start', yaw: 0, pitch: 0, roll: 0, speed: 45, time: 0, found: 0, streak: 0, starAt: -STREAK, fuel: 1, spent: false, ammo: AMMO, health: HEALTH, kills: 0, spree: 0, gun: 0, shield: 0, gift: 0, goal: 0, rain: false }; // goal: steps done of today's challenge; shield and gift: seconds left in which nothing hits, and of what a purple ring gave
+const state = { mode: 'start', team: 0, cheered: false, yaw: 0, pitch: 0, roll: 0, speed: 45, time: 0, found: 0, streak: 0, starAt: -STREAK, fuel: 1, spent: false, ammo: AMMO, health: HEALTH, kills: 0, spree: 0, gun: 0, shield: 0, gift: 0, goal: 0, rain: false }; // goal: steps done of today's challenge; shield and gift: seconds left in which nothing hits, and of what a purple ring gave
 const forward = new THREE.Vector3(), camGoal = new THREE.Vector3(), look = new THREE.Vector3();
 const clockText = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
 function reset() {
-  Object.assign(state, { yaw: 0, pitch: 0, roll: 0, speed: 45, time: 0, found: 0, streak: 0, starAt: -STREAK, fuel: 1, spent: false, ammo: AMMO, health: HEALTH, kills: 0, spree: 0, gun: 0, shield: 0, gift: 0, goal: 0, rain: false, ping: 0, level: stepAt(total) }); // level: a treasure can raise it before the round ends
+  gathered = [0, 0];
+  Object.assign(state, { team: Math.random() < .5 ? 0 : 1, cheered: false, yaw: 0, pitch: 0, roll: 0, speed: 45, time: 0, found: 0, streak: 0, starAt: -STREAK, fuel: 1, spent: false, ammo: AMMO, health: HEALTH, kills: 0, spree: 0, gun: 0, shield: 0, gift: 0, goal: 0, rain: false, ping: 0, level: stepAt(total) }); // level: a treasure can raise it before the round ends
   goal = goalOf(Date.now());
   plane.wear(null);
   for (const board of boards) { board.got = false; board.post.color.set(POST); }
@@ -5098,13 +5160,14 @@ function showCount() {
   const ahead = new Set([...(board ?? ranks), ...here].filter(row => row.name !== me && (row.found > state.found || row.found === state.found && row.kills >= state.kills)).map(row => row.name)).size;
   const ai = bots.filter(bot => bot.here);
   $('others').textContent = here.length ? (room ? '🔒 ' : '') + TEXT[lang].others(here.length) : ''; // people only
+  showSides();
   showCrew(me, [...here, ...ai]);
   $('greet').hidden = !here.length && !ai.length; // nobody to greet
   $('place').textContent = state.found ? TEXT[lang].place(ahead + 1, RANKS) : ''; // no stars, no place
 }
 function crewRows() { // as many as fit under the stars
-  if (innerHeight <= 500 || innerWidth <= 500) return 3; // a phone: the sky matters more
-  return Math.max(4, Math.floor((innerHeight / 2 - 122) / 20));
+  if (innerHeight <= 500 || innerWidth <= 500) return 2; // a phone: the sky matters more
+  return Math.max(4, Math.floor((innerHeight / 2 - 146) / 20));
 }
 // The country, from the time zone set on the device: nothing is asked for or looked up.
 const FLAG = (() => {
@@ -5135,12 +5198,13 @@ function nameCell({ name, flag, tag }) { // the flag in front of the name
   return cell;
 }
 function showCrew(name, others) { // everyone in the sky, in the order of the ranking, and always your own row
-  const mine = { name, flag: FLAG, found: state.found, kills: state.kills, spree: state.spree }, most = crewRows();
+  const mine = { name, flag: FLAG, found: state.found, kills: state.kills, spree: state.spree, team: state.team }, most = crewRows();
   const rows = others.length ? [mine, ...others].sort((a, b) => b.found - a.found || b.kills - a.kills) : [];
   if (rows.indexOf(mine) >= most) rows[most - 1] = mine;
   $('crew').replaceChildren(...rows.slice(0, most).map(row => {
     const item = document.createElement('li');
     item.classList.toggle('me', row === mine);
+    if (row.team >= 0) item.classList.add(['red', 'blue'][row.team]);
     item.append(nameCell(row), ...['★ ' + row.found, (tierOf(row.spree ?? 0) ? '🔥 ' : '💥 ') + row.kills].map(text => {
       const cell = document.createElement('span');
       cell.textContent = text;
@@ -5881,6 +5945,9 @@ function showResult() {
   const best = ranks[0]?.found ?? 0;
   $('best').lastChild.textContent = best ? TEXT[lang].best(best) : TEXT[lang].noBest;
   const all = board ?? ranks, me = myName(), mine = all.find(row => row.name === me);
+  const lead = teamStars(state.team) - teamStars(1 - state.team);
+  $('winTitle').textContent = state.mode === 'won' ? TEXT[lang].ends[lead ? lead > 0 ? 1 : 2 : 0] : TEXT[lang].winTitle;
+  showSides();
   $('board').textContent = TEXT[lang][board ? 'weekly' : 'onDevice'];
   const shown = weekly ? board : boardAll, listed = shown ?? ranks;
   $('ranksTitle').textContent = TEXT[lang][!shown ? 'onDevice' : weekly ? 'weekly' : 'online'];
@@ -6017,6 +6084,10 @@ function update(dt, input) {
   if (pos.y < floor) { pos.y = floor; state.pitch = Math.max(state.pitch, .35); if (playing) bumpSound(); } // bounce, never crash
   plane.rotation.set(state.pitch, state.yaw, state.roll);
   breeze.value = (breeze.value + dt) % 628;
+  if (playing && state.time > 1.5 && !state.cheered) { // by then it is known who else is here
+    state.cheered = true;
+    celebrate(TEXT[lang].sides[state.team], { color: TEAM_TINT[state.team], small: true });
+  }
   plane.lookBack = playing && state.time > .3 && state.time < 2.2; // says hello before the flight
   plane.run(dt);
   shadow.position.set(pos.x, floor - 2.5, pos.z);
@@ -7022,7 +7093,7 @@ function selfTest() {
   const found = bots.map(bot => bot.found).sort((a, b) => b - a).slice(0, crewRows() - 1);
   check(crew().join() === [...found, 0].join() && $('crew').querySelectorAll('.me').length === 1, 'the stars of everyone in the sky, most first');
   showCrew('me', Array.from({ length: 60 }, (_, i) => ({ name: 'x', found: 9, kills: i })));
-  check(crew().length === crewRows() && $('crew').lastChild.className === 'me' && $('crew').firstChild.textContent === 'x★ 9💥 59', 'your own row is always shown, and planes shot down decide a tie');
+  check(crew().length === crewRows() && $('crew').lastChild.classList.contains('me') && $('crew').firstChild.textContent === 'x★ 9💥 59', 'your own row is always shown, and planes shot down decide a tie');
   Object.assign(state, { health: 1, shield: 0 });
   Object.assign(shoot(near.copy(plane.position).add({ x: 0, y: 0, z: 5 }), step3.set(0, 0, -1), 150, true), { by: bots[1] });
   const downs = bots[1].kills;
@@ -7039,6 +7110,7 @@ function selfTest() {
   const [bot] = bots;
   plane.position.set(0, 200, 500);
   placeBot(bot);
+  bot.team = 1 - state.team;
   bot.body.position.set(0, 200, 620);
   Object.assign(bot, { yaw: 0, breath: 9, pitch: 0, prey: null, mood: 0, gun: 0 });
   state.shield = 0;
@@ -7085,6 +7157,7 @@ function selfTest() {
   link = { id: 'mine', stream: { close() {} }, path: 'skies/0/0', rows: {}, told: null, wait: Infinity, busy: false, shots: 0, hits: {}, downs: {}, hello: 0 };
   hear({ path: '/', data: { a: row(1000, { hits: { mine: 4 }, downs: { mine: 2 } }), mine: row(1000), bad: row(1000, { at: '1,2,x' }) } });
   const friend = flyers.get('a');
+  state.team = 1 - friend.team;
   check(link.shared && stars.slice(0, SHARED).every(star => star.no === 0), 'everyone starts from the same stars');
   const spot = stars[2].position.clone();
   hear({ path: `/stars/${TOTAL + 2}`, data: 1 });
@@ -7108,7 +7181,7 @@ function selfTest() {
   check(friend.body.visible && $('others').textContent === TEXT[lang].others(1) && $('crew').textContent.includes('friend★ 3💥 2'), 'a plane shows once it moves');
   placeBot(bot);
   moveBots(.01, true);
-  check(bot.body.visible && $('others').textContent === TEXT[lang].others(1) && $('crew').children.length === 3, 'an AI pilot flies on beside a player, and only people are counted');
+  check(bot.body.visible && $('others').textContent === TEXT[lang].others(1) && $('crew').children.length === Math.min(3, crewRows()), 'an AI pilot flies on beside a player, and only people are counted');
   sendHome(bot);
   bot.back = Infinity;
   showCount();
@@ -7161,6 +7234,23 @@ function selfTest() {
   check(link.hits.a === 1, 'a bullet hits another player');
   for (let i = 0; i < SILENT + 1; i++) moveFlyers(1);
   check(!friend.body.visible && !$('others').textContent && !$('crew').children.length, 'a silent plane is hidden');
+  { // two teams
+    const now = 1e12, mate = (id, team, t = now) => [id, { t, hits: { [TEAM]: team + 1 } }];
+    check(pickSide([], 'xa') === sideOf('xa') && pickSide([mate('x', 1)], 'xa') === 0 && pickSide([mate('x', 0), mate('y', 0), mate('z', 1)], 'xa') === 1, 'you join the team with fewer people');
+    check(pickSide([mate('x', 0), mate('y', 1), mate('z', 1, now - 6e4)], 'xb') === sideOf('xb'), 'whoever is long gone does not count');
+    check(teamIn('xa', { hits: { [TEAM]: 7 } }) === sideOf('xa') && teamIn('xa', {}) === 1, 'an older game has a team as well');
+    const at = [...gathered];
+    tell(2600, { score: 5004, hits: { mine: 7, [TEAM]: state.team + 1 }, downs: { mine: 4 } });
+    check(friend.team === state.team && gathered[state.team] === at[state.team] + 2 && teamStars(state.team) === gathered[state.team] + state.found, 'the stars of a friend count for the team');
+    shoot(near.copy(friend.body.position).add({ x: 0, y: 0, z: 30 }), step3.set(0, 0, -1), 300, false);
+    moveBullets(.2, true);
+    check(link.hits.a === 1, 'a bullet flies through your own team');
+    const { health } = state;
+    state.shield = 0;
+    tell(2700, { score: 5004, hits: { mine: 9, [TEAM]: state.team + 1 }, downs: { mine: 4 } });
+    check(state.health === health, 'and your own team does not hurt you');
+    bullets.forEach(bullet => { bullet.visible = false; });
+  }
   hear({ path: '/a', data: null });
   check(!flyers.size, 'a player leaves');
   link = null;
