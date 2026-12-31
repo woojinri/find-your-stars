@@ -87,6 +87,9 @@
   #hangarTop h2 { margin: 0; }
   @media (min-width: 600px) { #models { grid-template-columns: repeat(4, 1fr); } }
   #models button { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; height: auto; white-space: normal; word-break: keep-all; padding: 6px 6px 10px; font-size: 16px; line-height: 22px; --top: #4a548f; --low: #38417a; --edge: #20275a; color: var(--cream); }
+  #models button { position: relative; }
+  #models button::before { content: attr(data-level); position: absolute; left: 10px; top: 10px; z-index: 1; padding: 0 7px; border-radius: 8px; background: var(--badge); color: #14183a; font-size: 13px; line-height: 20px; font-weight: 700; }
+  #models .blue { --badge: #a8dcff; } #models .green { --badge: #a9ecb4; } #models .red { --badge: #ffb3a6; } #models .gold { --badge: #ffd95e; }
   #models canvas { display: block; width: 100%; height: 0; flex: 1; object-fit: contain; background: #6fa9dc; margin-bottom: 6px; border-radius: 8px; }
   @media (max-height: 500px) { /* one row and a half have to fit: the picture stands beside the words */
     #hangar p, #hangarTop h2 { display: none; }
@@ -97,8 +100,10 @@
   @media (max-height: 500px) and (min-width: 740px) { #models { grid-template-columns: repeat(3, 1fr); } }
   @media (max-height: 340px) { #kinds button { height: 32px; } }
   #models small { min-height: 38px; line-height: 19px; /* two lines, so that all cards are as tall */ display: block; font-size: 14px; font-weight: 400; }
+  @media (max-height: 500px) { #models button::before { left: 6px; top: 6px; padding: 0 5px; border-radius: 8px 0; font-size: 11px; line-height: 16px; } } /* in the corner of the small picture, clear of the face */
   @media (max-height: 500px) { #models small { align-self: start; min-height: 0; padding-top: 3px; line-height: 16px; } }
   @media (max-height: 340px) { #models small { font-size: 12px; line-height: 15px; } }
+  @media (max-width: 340px) { #models small { font-size: 12px; } } /* room for four digits beside the lock */
   #models [aria-pressed=true] { outline: 3px solid var(--star); outline-offset: -3px; }
   #models button:focus-visible { outline: 3px solid var(--cream); outline-offset: -3px; } /* inside, as the list would cut it off */
   #models [aria-pressed=true] small { color: var(--star); }
@@ -144,6 +149,7 @@
   [data-control=mouse] #greetOpen { display: none; }
   [data-control=mouse] .hello::after { content: attr(data-key); position: absolute; right: 5px; bottom: 4px; font-size: 12px; font-weight: 600; line-height: 12px; }
   @media (min-width: 501px) and (min-height: 501px) { #pop.hello { top: 136px; } }
+  @media (min-width: 501px) and (max-width: 900px) and (min-height: 341px) { #pop.hello span { font-size: 16px; } } /* clear of the list beside it */
   @media (max-height: 340px) { #greet { right: 118px; } #pop.hello { top: 134px; font-size: 28px; line-height: 32px; } #pop.hello span { font-size: 17px; line-height: 22px; } } /* beside the fire button, which reaches up here */
 
   #word { position: absolute; top: calc(100% + 6px); left: 50%; translate: -50% 0; font-size: 20px; font-weight: 600; line-height: 24px; white-space: nowrap; color: var(--cream); text-shadow: 0 0 4px var(--ink), 0 0 4px var(--ink), 0 2px 6px var(--ink); opacity: 0; } /* what your animal says */
@@ -686,8 +692,7 @@
       pauseMouse: 'Esc', pauseTouch: '톱니바퀴',
       loading: '불러오는 중…', start: '이륙하기', pick: '지역 고르기', pickTitle: '어디에서 날까요?', stamps: (n, all) => n < all ? `도장 ${n}/${all}` : '🌍 세계 일주 완성!', stampHow: '별을 하나 모으면 도장을 받아요', stampOnly: '✓ 도장', troveHides: '🎁 보물이 숨어 있어요', troveAway: m => `🎁 보물까지 ${m}m`, troveFound: (name, n) => `${name} 발견!\n모은 별 +${n}`, newStamp: (place, n, all) => n < all ? `✓ ${place} 도장! ${n}/${all}` : '🌍 세계 일주 완성!', nextPlace: '다음 지역', lastPlace: '이전 지역',
       gives: { dash: '빠르게 날아요', triple: '세 발씩 쏴요', power: '한 발이면 격추!', shield: '방패가 막아 줘요', magnet: '별이 끌려와요' }, giftRing: '보라색 고리', ship: '비행선!', shipHint: '함께 쏘면 별이 떨어져요', shipDown: n => `별 ${n}개!`, rain: '별비!', rainHint: '별이 쏟아져요', streak: n => `${n}연속!`,
-      hangar: '비행기 고르기', hangarTitle: '내 비행기', hangarNote: '모양만 달라요.\n빠르기와 힘은 모두 같아요.', riding: '타는 중', ride: '눌러서 타기', newPlane: name => `새 비행기 ${name}!`, planes: '비행기', paints: '색', smokes: '연기', paintNote: '모은 별로 열려요.\n광고판을 지나면 광고 옷을 입어요.', smokeNote: '모은 별로 열려요.\n광고 옷을 입어도 그대로 나와요.', wearing: '쓰는 중', use: '눌러서 쓰기', lookGoal: n => `모은 별 ${n}개`, newLook: name => `새로 열림: ${name}!`,
-      planeGoals: { stamps: n => `도장 ${n}개`, stars: n => `한 판에 별 ${n}개`, downs: n => `한 판에 ${n}대 격추`, days: n => n > 1 ? `오늘의 도전 ${n}일 연속` : '오늘의 도전 성공' },
+      hangar: '비행기 고르기', hangarTitle: '내 비행기', hangarNote: '진짜 비행기의 힘 순서로 모아요.\n게임 속 힘은 모두 같아요.', riding: '타는 중', ride: '눌러서 타기', newPlane: name => `새 비행기 ${name}!`, planes: '비행기', paints: '색', smokes: '연기', paintNote: '레벨이 오르면 열려요.\n광고판을 지나면 광고 옷을 입어요.', smokeNote: '레벨이 오르면 열려요.\n광고 옷을 입어도 그대로 나와요.', wearing: '쓰는 중', use: '눌러서 쓰기', newLook: name => `새로 열림: ${name}!`,
       privacy: '개인정보 안내', privacyText: [ // keep true: whatever the game starts to keep or send belongs here
         ['묻지 않는 것', '회원 가입이 없습니다. 전화번호, 이메일, 위치, 사진을 묻지 않습니다. 쿠키와 광고 추적 도구도 쓰지 않습니다.'],
         ['랭킹에 올라가는 것', '별을 모은 판이 끝나면 이름, 국기, 별과 격추 수, 비행기, 시각이 저장됩니다. 누구나 볼 수 있으니 진짜 이름 대신 별명을 써 주세요. 국기는 기기의 시간대와 언어로 정합니다.'],
@@ -707,9 +712,9 @@
       noLibrary: '3D 라이브러리를 내려받지 못했습니다. 인터넷 연결을 확인한 뒤 페이지를 새로고침해 주세요.',
       noWebgl: '이 브라우저에서 3D 그래픽을 시작하지 못했습니다. 하드웨어 가속을 켜거나 다른 브라우저를 사용해 주세요.',
       count: found => `별 ${found}개`,
-      more: (kind, n, what) => `${{ stars: `별 ${n}개`, downs: `${n}대`, stamps: `도장 ${n}개` }[kind]}${n < 6 ? '만' : ''} 더 ${{ stars: '모았으면', downs: '격추했으면', stamps: '받으면' }[kind]} ${what}!`, nextPlace: n => `${n}위`, myBest: '내 최고 기록',
+      more: (kind, n, what) => `별 ${n}개${n < 6 ? '만' : ''} 더 ${kind === 'all' ? '모으면' : '모았으면'} ${what}!`, nextPlace: n => `${n}위`, myBest: '내 최고 기록',
       result: (found, place) => `별 ${found}개를 모았습니다.${place ? ` 랭킹 ${place}위입니다.` : ''}`,
-      levels: ['훈련생', '새내기', '파일럿', '베테랑', '에이스', '대장', '전설'], toLevel: (n, level) => `${level}까지 ★ ${n}`, levelUp: '계급이 올랐어요!', topLevel: total => `모은 별 ★ ${total}`,
+      levels: ['훈련생', '새내기', '파일럿', '베테랑', '에이스', '대장', '전설'], toLevel: (n, level) => `${level}까지 ★ ${n}`, levelUp: '레벨이 올랐어요!', topLevel: total => `모은 별 ★ ${total}`,
       best: found => `최고 별 ${found}개`, noBest: '기록 없음', name: '이름', player: '조종사', ranking: '랭킹 보기', adsTitle: '플레이와 광고 숫자', adsPlays: '플레이한 판', adsBrand: '브랜드', adsToday: '오늘', adsWeek: '7일', adsAll: '전체', adsNote: (today, all) => `오늘 ${today}번, 전체 ${all}번 지나갔어요.`, adsOpen: '브랜드를 누르면 보고서가 열려요.', adSend: '보고서 보내기', adList: '목록으로', adBest: n => `최근 14일, 최고 ${n}번`, adDay: (day, n) => `${day}: ${n}번`, adSince: (day, plays, n) => `${day}부터 ${plays}판에서 ${n}번 지나갔어요.`, adWords: (brand, day, today, week, all) => `${brand} 광고 보고서 (${day})\n오늘 ${today}번, 7일 ${week}번, 전체 ${all}번`, adsLoading: '불러오는 중…', adsFailed: '숫자를 불러오지 못했습니다. 인터넷을 확인하고 다시 열어 주세요.', online: '전체 랭킹', weekly: '이번 주 랭킹', thisWeek: '이번 주', greet: '인사 보내기', champion: (name, found) => `👑 지난주 1등: ${name} ★ ${found}`, crown: '지난주 1등', crownHint: '👑 이번 주 1등은 다음 주에 왕관!', allTime: '전체', noRanks: '이번 주 첫 기록의 주인공이 되어 보세요! 월요일마다 새로 시작합니다.', onDevice: '이 기기의 랭킹', nameHint: '모두에게 보입니다', dice: '다른 이름 뽑기', nameTaken: '이미 있는 이름이에요', nameNow: name => `새 이름은 ‘${name}’\n언제든 바꿀 수 있습니다.`, nameOk: '좋아요', others: n => `함께 나는 사람 ${n}명`, late: '한발 늦었어요!', place: (n, last) => n > last ? `${last}위 밖` : `${n}위`, close: '닫기', resetBest: '내 기록 지우기', homeTitle: '홈 화면에 둘까요?', homeText: '앱처럼 바로 열려요.\n별과 비행기는 그대로예요.', homeYes: '추가하기', homeWay: '홈 화면에 두는 방법', homeHow: '공유 버튼을 누르고\n‘홈 화면에 추가’를 고르세요.\n별과 비행기는 새로 시작돼요.', homeOk: '알겠어요', resetTitle: '내 기록을 지울까요?', resetText: '이 기기에 저장된 기록만 지웁니다. 온라인 랭킹은 그대로입니다. 되돌릴 수 없습니다.', resetYes: '지우기', soundOn: '소리 켜기', soundOff: '소리 끄기',
       outside: '섬 쪽으로 돌아가는 중', paused: '잠시 멈춤. 톱니바퀴나 Esc를 누르면 이어집니다', pausedTouch: '잠시 멈춤. 톱니바퀴를 누르면 이어집니다',
     },
@@ -728,8 +733,7 @@
       pauseMouse: 'Esc', pauseTouch: 'Gear button',
       loading: 'Loading…', start: 'Take off', pick: 'Choose a place', pickTitle: 'Where to?', stamps: (n, all) => n < all ? `Stamps ${n}/${all}` : '🌍 All around the world!', stampHow: 'Collect one star here for its stamp', stampOnly: '✓ Stamp', troveHides: '🎁 Treasure hidden', troveAway: m => `🎁 Treasure ${m} m away`, troveFound: (name, n) => `${name}!\n+${n} stars in all`, newStamp: (place, n, all) => n < all ? `✓ ${place} stamp! ${n}/${all}` : '🌍 All around the world!', nextPlace: 'Next place', lastPlace: 'Previous place',
       gives: { dash: 'You fly faster', triple: 'Three shots at once', power: 'One hit is enough!', shield: 'A shield guards you', magnet: 'Stars come closer' }, giftRing: 'Purple rings', ship: 'Airship!', shipHint: 'Shoot it together for stars', shipDown: n => `${n} stars!`, rain: 'Star rain!', rainHint: 'Catch the falling stars', streak: n => `${n} in a row!`,
-      hangar: 'Pick a plane', hangarTitle: 'Your planes', hangarNote: 'They only look different.\nAll are equally fast and strong.', riding: 'Flying this', ride: 'Tap to fly', newPlane: name => `New plane: ${name}!`, planes: 'Planes', paints: 'Colours', smokes: 'Smoke', paintNote: 'Opened by all your stars.\nBillboards dress you in brands.', smokeNote: 'Opened by all your stars.\nIt stays when you wear a brand.', wearing: 'In use', use: 'Tap to use', lookGoal: n => `${n} stars in all`, newLook: name => `New: ${name}!`,
-      planeGoals: { stamps: n => `${n} stamps`, stars: n => `${n} stars in a round`, downs: n => `${n} shot down in a round`, days: n => n > 1 ? `${n}-day streak` : 'One daily challenge' },
+      hangar: 'Pick a plane', hangarTitle: 'Your planes', hangarNote: 'Collect them by real strength.\nIn the game all are equal.', riding: 'Flying this', ride: 'Tap to fly', newPlane: name => `New plane: ${name}!`, planes: 'Planes', paints: 'Colours', smokes: 'Smoke', paintNote: 'Opened as your level rises.\nBillboards dress you in brands.', smokeNote: 'Opened as your level rises.\nIt stays when you wear a brand.', wearing: 'In use', use: 'Tap to use', newLook: name => `New: ${name}!`,
       privacy: 'Privacy', privacyText: [
         ['What we never ask', 'There is no account. The game does not ask for your phone number, email, location or photos. It uses no cookies and no advertising trackers.'],
         ['What goes in the ranking', 'After a round with a star, your name, flag, stars, planes shot down, your plane and the time are saved. Anyone can see them, so use a nickname, not your real name. The flag comes from the time zone and language of your device.'],
@@ -749,7 +753,7 @@
       noLibrary: 'The 3D library could not be downloaded. Check your internet connection, then reload the page.',
       noWebgl: 'This browser could not start 3D graphics. Turn on hardware acceleration or try another browser.',
       count: found => `${found} star${found === 1 ? '' : 's'}`,
-      more: (kind, n, what) => `${n < 6 ? 'Only ' : ''}${n} more ${{ stars: 'star', downs: 'plane', stamps: 'stamp' }[kind]}${n === 1 ? '' : 's'}${kind === 'downs' ? ' shot down' : ''} for ${what}!`, nextPlace: n => `place ${n}`, myBest: 'your best',
+      more: (kind, n, what) => `${n < 6 ? 'Only ' : ''}${n} more star${n === 1 ? '' : 's'} for ${what}!`, nextPlace: n => `place ${n}`, myBest: 'your best',
       result: (found, place) => `You collected ${found} star${found === 1 ? '' : 's'}.${place ? ` That is number ${place} in the ranking.` : ''}`,
       levels: ['Trainee', 'Rookie', 'Aviator', 'Veteran', 'Ace', 'Captain', 'Legend'], toLevel: (n, level) => `★ ${n} to ${level}`, levelUp: 'You moved up!', topLevel: total => `★ ${total} in all`,
       best: found => `Best: ${found} star${found === 1 ? '' : 's'}`, noBest: 'No record yet', name: 'Name', player: 'Pilot', ranking: 'Ranking', adsTitle: 'Plays and ad passes', adsPlays: 'Rounds played', adsBrand: 'Brand', adsToday: 'Today', adsWeek: '7 days', adsAll: 'All', adsNote: (today, all) => `${today} passes today, ${all} in all.`, adsOpen: 'Tap a brand for its report.', adSend: 'Send report', adList: 'All brands', adBest: n => `Last 14 days, best day: ${n}`, adDay: (day, n) => `${day}: ${n}`, adSince: (day, plays, n) => `${n} passes in ${plays} rounds played since ${day}.`, adWords: (brand, day, today, week, all) => `${brand} ad report (${day})\nToday ${today}, 7 days ${week}, all ${all}`, adsLoading: 'Loading…', adsFailed: 'Could not load the numbers. Check the connection and open this again.', online: 'All time', weekly: 'This week', thisWeek: 'Week', greet: 'Say hello', champion: (name, found) => `👑 Last week: ${name} ★ ${found}`, crown: 'Best of last week', crownHint: '👑 Win this week, wear the crown!', allTime: 'All', noRanks: 'Be the first this week! It starts anew every Monday.', onDevice: 'Ranking on this device', nameHint: 'Everyone can see it', dice: 'Another name', nameTaken: 'This name is taken', nameNow: name => `New: ‘${name}’.\nYou can change it any time.`, nameOk: 'OK', others: n => `${n} other pilot${n > 1 ? 's' : ''} here`, late: 'Someone was faster!', place: (n, last) => n > last ? `No. ${last}+` : `No. ${n}`, close: 'Close', resetBest: 'Clear mine', homeTitle: 'Add to home screen?', homeText: 'It opens like an app.\nYour stars and planes stay.', homeYes: 'Add', homeWay: 'Add to home screen', homeHow: 'Tap the share button, then\n‘Add to Home Screen’.\nStars and planes start anew.', homeOk: 'Got it', resetTitle: 'Clear your rounds?', resetText: 'Clears the rounds saved on this device. The online ranking stays. This cannot be undone.', resetYes: 'Delete', soundOn: 'Turn sound on', soundOff: 'Turn sound off',
@@ -2041,6 +2045,12 @@ function dress(brand) {
     }
   }
   pattern?.(g);
+  if (!ko) { // flaps and rivets
+    g.save(); g.globalAlpha = .2; g.strokeStyle = g.fillStyle = '#20243f'; g.lineWidth = 3;
+    for (const x of [150, 662]) g.strokeRect(x, 186, 212, 80);
+    for (let x = 60; x < 1000; x += 40) for (const y of [16, 172]) { g.beginPath(); g.arc(x, y, 3, 0, 7); g.fill(); }
+    g.restore();
+  }
   if (icon) {
     g.fillStyle = ink; g.fillRect(768, 256, 256, 256);
     if (banner || emblem) put(g, banner || emblem, 896, 384, 176, 176); else write(170, icon, 896, 396);
@@ -2074,6 +2084,7 @@ function wing(span, lead, trail, y = .1, tip = .8) {
   return { part: [outline(.2, ...xs.map(x => [x, -at(x)[1]]), ...xs.toReversed().map(x => [x, -at(x)[0]])).rotateX(-Math.PI / 2), '#fff', 0, y, 0], faces: [face(true), face(false)] };
 }
 // The frames: every plane has one, so that no two kinds fly alike to the eye. All have the same hull, which carries the face of the animal, but for the saucer.
+// spots: where its propellers, rotors or flames are; size: how large; far: how much smaller it stands in the hangar, to fit its card.
 const frames = {}, frameOf = kind => frames[kind] ??= (() => {
   const hull = [[.02, -2.72], [.6, -2.7], [.84, -2.5], [.93, -1.9], [.95, -1], [.88, .3], [.68, 1.6], [.42, 2.8], [.2, 3.5], [.01, 3.6]];
   const wide = z => { const i = hull.findIndex(([, at]) => at >= z), [r0, z0] = hull[i - 1], [r1, z1] = hull[i]; return lerp(r0, r1, (z - z0) / (z1 - z0)); };
@@ -2082,14 +2093,30 @@ const frames = {}, frameOf = kind => frames[kind] ??= (() => {
   const white = '#fff', dark = '#20243f', steel = '#c9d0dc', both = part => [-1, 1].flatMap(part), along = geo => geo.rotateX(Math.PI / 2);
   const blade = i => slab(.3, 1.6, .07, .14).rotateY(.5).translate(0, .85, 0).rotateZ(i * Math.PI * 2 / 3);
   const fin = (k = 1) => curved(.13, [2.15, .3], [2.75, 1.5], [3.1, 1.95], [3.65, 1.95], [3.75, 1.2], [3.65, .1]).rotateY(-Math.PI / 2).scale(1, k, 1);
-  const body = [[lathe(...hull).rotateX(Math.PI / 2), white, 0, 0, 0], [push(rounded(3.7, 1.1, .5), .12, .04).rotateX(-Math.PI / 2), white, 0, .15, 3]];
+  const trunk = [[lathe(...hull).rotateX(Math.PI / 2), white, 0, 0, 0]], body = [...trunk, [push(rounded(3.7, 1.1, .5), .12, .04).rotateX(-Math.PI / 2), white, 0, .15, 3]];
+  const snout = [ball(.7, 1, 1, .75), white, 0, 0, -2.62], spear = [cone(.62, 2.5).rotateX(-Math.PI / 2), white, 0, 0, -3.9]; // the front of those without a propeller there
   const straight = [push(rounded(9.6, 2, .8), .2).rotateX(-Math.PI / 2), white, 0, .1, -.6], cowl = [along(cyl(.98, .98, .5)), white, 0, 0, -1.95], tail = [fin(), white, 0, 0, 0];
   const straightFaces = [[flatWing().rotateX(-Math.PI / 2), 0, 0, .215, -.6], [flatWing().rotateX(Math.PI / 2), 0, 0, -.015, -.6]];
   const names = [[side(Math.PI / 2), 0, 0, 0, 0], [side(Math.PI * 1.5), 0, 0, 0, 0]], icons = both(s => [[icon(.5).rotateY(s * Math.PI / 2), 0, s * .08, 1.15, 3.2]]);
   const hub = [along(cyl(.7, .7, .06)), dark, 0, 0, -2.72], pipes = both(s => [[along(cyl(.1, .1, .9)), steel, s * .62, -.62, -1.6]]), lights = (x, z, y = .1) => [[ball(.12), '#ff3b3b', -x, y, z], [ball(.12), '#3bff7a', x, y, z]];
+  // One engine under or on a wing, its small propeller, a jet's flame (hot or blue), and the rotor of a helicopter; each may be there several times, see spots.
+  const engine = (x, y, z, k = 1) => [lathe([.01, -.95], [.34, -.9], [.44, -.4], [.36, .6], [.01, 1.4]).rotateX(Math.PI / 2).scale(k, k, k), white, x, y, z];
+  const pod = (x, y, z) => [[along(cyl(.46, .36, 1.5)), white, x, y, z], [ring(.45, .07), steel, x, y, z - .75], [along(cyl(.4, .4, .04)), dark, x, y, z - .72], [cone(.26, .5).rotateX(Math.PI / 2), steel, x, y, z + .95]];
+  const flame = (outer = '#ff8a1c', inner = '#fff0a0') => solid([[cone(.3, 1.5).rotateX(Math.PI / 2), outer, 0, 0, .7], [cone(.17, .85).rotateX(Math.PI / 2), inner, 0, 0, .46]]);
+  const rotor = (n = 4) => ({ prop: solid([[cyl(.26, .3, .3), dark, 0, 0, 0], ...Array.from({ length: n }, (_, i) => [slab(.34, 3.5, .06, .12).translate(0, 1.95, 0).rotateX(Math.PI / 2).rotateY(i * Math.PI * 2 / n), i % 2 ? dark : '#f4f6fb', 0, .08, 0])]), axis: 'y', disc: new THREE.CircleGeometry(3.7, 40).rotateX(-Math.PI / 2).translate(0, .08, 0) });
+  const nozzle = (x, y, z, k = 1) => [[along(cyl(.34 * k, .42 * k, .8 * k)), steel, x, y, z], [along(cyl(.3 * k, .3 * k, .04)), dark, x, y, z + .4 * k]];
+  const missile = (x, y, z) => [[along(cyl(.13, .13, 1.7, 12)), '#f4f6fb', x, y, z], [cone(.13, .4).rotateX(-Math.PI / 2), '#e4513f', x, y, z - 1.05]];
   const wheels = both(s => [[slab(.12, 1.2, .3, .05).rotateZ(s * .45), steel, s, -.65, -.9], [cyl(.38, .38, .24).rotateZ(Math.PI / 2), '#17181d', s * 1.25, -1.35, -.9]]), spats = both(s => [[ball(.36, .7, .9, 1.7), white, s * 1.25, -1.15, -.9]]);
-  const seat = [ring(.55, .05), steel, 0, .72, -.35];
-  const prop = { prop: solid([[cyl(.02, .34, .6).rotateX(-Math.PI / 2), steel, 0, 0, -.2], ...[0, 1, 2].map(i => [blade(i), dark, 0, 0, 0])]), axis: 'z', at: [0, 0, -2.85], disc: new THREE.CircleGeometry(1.7, 32).translate(0, 0, -.05) };
+  const seat = [ring(.55, .05), steel, 0, .72, -.35], seams = [-1.45, 2.2].map(z => [new THREE.TorusGeometry(wide(z), .022, 5, 32), '#6d7690', 0, 0, z]); // where the hull is put together
+  const prop = { prop: solid([[cyl(.02, .34, .6).rotateX(-Math.PI / 2), steel, 0, 0, -.2], ...[0, 1, 2].map(i => [blade(i), dark, 0, 0, 0])]), axis: 'z', spots: [[0, 0, -2.85]], disc: new THREE.CircleGeometry(1.7, 32).translate(0, 0, -.05) };
+  const chopper = (blades = 4) => { // the rotor turns above the head, a small one at the end of the tail
+    const stub = wing(7, () => -1.15, () => .75, -.05, .7);
+    return { ...rotor(blades), spots: [[0, 4, 1.5]], far: .8, tip: [3.4, -.05, .5],
+      wings: [stub.part, cowl, [along(cyl(.2, .4, 3.2)), white, 0, .28, 4], [curved(.13, [5, .2], [5.35, 1.2], [5.8, 1.7], [6.2, 1.6], [6, .7], [5.6, .05]).rotateY(-Math.PI / 2), white, 0, 0, 0], [slab(.5, 1.9, 1, .2).rotateX(.12), white, 0, 1.4, 1.62]],
+      bits: [...lights(3.45, -.2, -.05), [cyl(.13, .13, 1.9, 12), steel, 0, 3, 1.5], [cyl(.12, .12, .3, 10).rotateZ(Math.PI / 2), steel, .2, .75, 5.75], ...[0, 1].map(i => [slab(.16, 1.7, .05, .07).rotateY(Math.PI / 2).rotateX(i * Math.PI / 2 + .5), dark, .34, .75, 5.75]),
+        ...both(s => [[along(cyl(.09, .09, 4.4, 10)), steel, s * 1.05, -1.5, -.5], [ball(.09), steel, s * 1.05, -1.5, -2.7], [ball(.09), steel, s * 1.05, -1.5, 1.7], ...[-1.5, .5].map(z => [cyl(.07, .07, .95, 8).rotateZ(s * .35), steel, s * .88, -1.08, z])])],
+      decals: [...stub.faces, ...names] };
+  };
   const made = {
     prop: () => ({ ...prop, tip: [4.7, .1, .4], wings: [straight, cowl, tail, ...spats], bits: [seat, hub, ...wheels, ...pipes, ...lights(4.75, -.6)], decals: [...straightFaces, ...names, ...icons] }),
     biplane: () => ({ ...prop, tip: [4.7, .1, .4], wings: [straight, [push(rounded(8, 1.6, .75), .18).rotateX(-Math.PI / 2), white, 0, -.98, -.7], cowl, tail],
@@ -2098,18 +2125,108 @@ const frames = {}, frameOf = kind => frames[kind] ??= (() => {
       bits: [seat, hub, ...pipes, ...lights(4.75, -.6), ...both(s => [-1.5, .3].map(z => [cyl(.07, .07, 1.35, 8).rotateZ(s * .62), steel, s * 1.2, -.85, z])), [cyl(.06, .06, 3.3, 8).rotateZ(Math.PI / 2), steel, 0, -1.5, -1.5], [cyl(.06, .06, 3.3, 8).rotateZ(Math.PI / 2), steel, 0, -1.5, .3]], decals: [...straightFaces, ...names, ...icons] }),
     jet: () => { // two engines instead of a propeller: the flames flicker
       const swept = wing(8.6, x => -2.1 + x * .62, x => 1.15 + x * .13, 0, .35);
-      return { prop: solid(both(s => [[cone(.3, 1.5).rotateX(Math.PI / 2), '#ff8a1c', s * .78, 0, .7], [cone(.17, .85).rotateX(Math.PI / 2), '#fff0a0', s * .78, 0, .46]])), axis: null, at: [0, -.05, 3.55], tip: [4.2, 0, 1.6],
+      return { prop: flame(), axis: null, spots: both(s => [[s * .78, -.05, 3.55]]), body: [...body, snout], tip: [4.2, 0, 1.6],
         wings: [swept.part, ...both(s => [[fin(.9).rotateZ(s * -.32), white, s * .85, .1, .1], [slab(.62, .8, 2.6, .2), white, s * 1.02, -.18, -.35]])],
         bits: [...lights(4.2, 1, 0), ...both(s => [[slab(.44, .6, .06, .15), dark, s * 1.02, -.18, -1.67], [along(cyl(.36, .42, 1.9)), steel, s * .78, -.05, 2.6], [along(cyl(.3, .3, .04)), dark, s * .78, -.05, 3.57], [along(cyl(.13, .13, 1.7, 12)), '#f4f6fb', s * 3.1, -.32, .5], [cone(.13, .4).rotateX(-Math.PI / 2), '#e4513f', s * 3.1, -.32, -.55]])],
         decals: [...swept.faces, ...names, ...both(s => [[icon(.42).rotateY(s * Math.PI / 2).rotateZ(s * -.32), 0, s * 1.27, 1.02, 3.3]])] };
     },
-    heli: () => { // the rotor turns above the head, a small one at the end of the tail
-      const stub = wing(7, () => -1.15, () => .75, -.05, .7);
-      return { prop: solid([[cyl(.26, .3, .3), dark, 0, 0, 0], ...[0, 1, 2, 3].map(i => [slab(.34, 3.5, .06, .12).translate(0, 1.95, 0).rotateX(Math.PI / 2).rotateY(i * Math.PI / 2), i % 2 ? dark : '#f4f6fb', 0, .08, 0])]), axis: 'y', at: [0, 3.5, 1.5], disc: new THREE.CircleGeometry(3.7, 40).rotateX(-Math.PI / 2).translate(0, .08, 0), tip: [3.4, -.05, .5],
-        wings: [stub.part, cowl, [along(cyl(.2, .4, 3.2)), white, 0, .28, 4], [curved(.13, [5, .2], [5.35, 1.2], [5.8, 1.7], [6.2, 1.6], [6, .7], [5.6, .05]).rotateY(-Math.PI / 2), white, 0, 0, 0], [slab(.5, 1.9, 1, .2).rotateX(.12), white, 0, 1.4, 1.62]],
-        bits: [...lights(3.45, -.2, -.05), [cyl(.13, .13, 1.4, 12), steel, 0, 2.75, 1.5], [cyl(.12, .12, .3, 10).rotateZ(Math.PI / 2), steel, .2, .75, 5.75], ...[0, 1].map(i => [slab(.16, 1.7, .05, .07).rotateY(Math.PI / 2).rotateX(i * Math.PI / 2 + .5), dark, .34, .75, 5.75]),
-          ...both(s => [[along(cyl(.09, .09, 4.4, 10)), steel, s * 1.05, -1.5, -.5], [ball(.09), steel, s * 1.05, -1.5, -2.7], [ball(.09), steel, s * 1.05, -1.5, 1.7], ...[-1.5, .5].map(z => [cyl(.07, .07, .95, 8).rotateZ(s * .35), steel, s * .88, -1.08, z])])],
-        decals: [...stub.faces, ...names] };
+    glider: () => { // no engine at all, but very long wings
+      const long = wing(12.4, x => -1 + x * .07, x => .55 - x * .05, .1, .5);
+      return { prop: solid([seat]), axis: null, spots: [], far: 0.8, tip: [6.1, .1, .3], body: [...trunk, snout, [push(rounded(3.6, .9, .4), .12, .04).rotateX(-Math.PI / 2), white, 0, 2, 3.4]], wings: [long.part, tail, ...both(s => [[slab(.12, .75, .8, .05).rotateZ(s * -.25), white, s * 6.15, .45, -.2]])],
+        bits: [seat, [cyl(.34, .34, .2).rotateZ(Math.PI / 2), '#17181d', 0, -.85, -.6], ...lights(6.2, -.6)], decals: [...long.faces, ...names, ...icons] };
+    },
+    paper: () => { // folded out of a sheet of paper
+      const sheet = wing(8.6, x => -3.7 + x * 1.42, x => 2.55 - x * .04, .12, .05), fold = (color, x, y) => [outline(.1, [-3.6, 0], [2.6, -1.25], [2.6, 0]).rotateY(-Math.PI / 2), color, x, y, 0];
+      return { prop: solid([seat]), axis: null, spots: [], tip: [4.1, .1, 2.5], body: [fold(white, 0, 0)], wings: [sheet.part, ...both(s => [[outline(.08, [-2.4, 0], [2.6, .8], [2.6, 0]).rotateY(-Math.PI / 2).rotateZ(s * -.45), white, s * .62, .2, 0]])], bits: [[slab(.07, .05, 6, .02), '#b9c8de', 0, .25, -.5]], decals: sheet.faces };
+    },
+    stunt: () => { // short and strong, with plates at the wing tips
+      const short = wing(8.4, x => -1.55 + x * .1, x => .75 - x * .1, .1, .3);
+      return { ...prop, size: 1.08, far: 0.96, tip: [4.2, .1, .4], wings: [short.part, [along(cyl(1.04, 1, .8)), white, 0, 0, -2], tail, ...spats, ...both(s => [[slab(.12, 1.1, 1.5, .05), white, s * 4.2, .2, -.45]])], bits: [seat, hub, ...wheels, ...pipes], decals: [...short.faces, ...names, ...icons] };
+    },
+    drone: () => { // four small rotors on arms, each in a ring
+      const stub = wing(5.2, () => -.75, () => .75, 0, .5), corners = [[-1, -2.3], [1, -2.3], [-1, 2.1], [1, 2.1]].map(([x, z]) => [x * 3, .62, z]);
+      return { ...rotor(2), size: .4, spots: corners, far: 0.84, tip: [3, .5, 2.5], body: [...trunk, snout], wings: [stub.part, ...corners.map(([x, , z]) => [slab(.34, 3.3, .22, .1).rotateX(Math.PI / 2).rotateY(Math.atan2(x, z)), white, x / 2, .1, z / 2]), ...corners.map(([x, , z]) => [ring(1.62, .1).rotateX(Math.PI / 2), white, x, .5, z])],
+        bits: [seat, ...corners.flatMap(([x, , z], i) => [[cyl(.24, .28, .6), dark, x, .3, z], [ball(.12), i % 2 ? '#3bff7a' : '#ff3b3b', x, -.05, z]]), ...both(s => [[slab(.12, .9, .3, .05).rotateZ(s * .35), steel, s * .85, -.95, .2], [along(cyl(.08, .08, 2.6, 10)), dark, s * 1.02, -1.4, .2]])], decals: [...stub.faces, ...names] };
+    },
+    boat: () => ({ ...prop, size: .66, spots: [[-2.35, .85, -2], [2.35, .85, -2]], far: 0.94, tip: [4.7, .1, .4], body: [...body, snout, [lathe([.01, -2.75], [.5, -2.3], [.82, -1], [.7, .9], [.01, 3.1]).rotateX(Math.PI / 2).scale(1, .85, 1), white, 0, -.62, 0]], // a hull to float on
+      wings: [straight, tail, ...both(s => [engine(s * 2.35, .85, -.95), [slab(.24, .7, 1.1, .08), white, s * 2.35, .45, -.7], [ball(.34, .8, .8, 2.3), white, s * 4.1, -.75, -.6]])], bits: [seat, ...both(s => [[cyl(.06, .06, .8, 8), steel, s * 4.1, -.35, -.6]]), ...lights(4.75, -.6)], decals: [...straightFaces, ...names, ...icons] }),
+    airliner: () => { // a row of windows and an engine under each wing
+      const swept = wing(11.4, x => -1.75 + x * .5, x => .95 + x * .17, -.12, .4);
+      return { prop: solid(Array.from({ length: 8 }, (_, i) => [slab(.12, .36, .04, .03).translate(0, .2, 0).rotateZ(i * Math.PI / 4), steel, 0, 0, 0])), axis: 'z', spots: both(s => [[s * 2.5, -.78, -1.85]]), far: 0.86, tip: [5.6, -.1, 1.6], body: [...body, snout], wings: [swept.part, [fin(1.12), white, 0, 0, 0], ...both(s => [...pod(s * 2.5, -.78, -1).filter(([, color]) => color === white), [slab(.14, .5, 1, .05), white, s * 2.5, -.35, -.7], [slab(.1, .8, .7, .05).rotateZ(s * -.3), white, s * 5.72, .28, 1.35]])],
+        bits: [...both(s => [...pod(s * 2.5, -.78, -1).filter(([, color]) => color !== white), ...Array.from({ length: 5 }, (_, i) => [bead(.115, .5, 1, .8), '#1d3a66', s * (wide(.1 + i * .5) * .9 + .02), wide(.1 + i * .5) * .43, .1 + i * .5])]), ...lights(5.75, 1.5, 0)], decals: [...swept.faces, ...names, ...icons] };
+    },
+    cargo: () => { // round and strong, on four propellers
+      const long = wing(12, x => -1.7 + x * .08, x => .75 - x * .06, .15, .4), at = [2, 4].flatMap(x => [[-x, .1, -2.55], [x, .1, -2.55]]);
+      return { ...prop, size: .56, spots: at, far: 0.8, tip: [5.9, .15, .4], body: [...trunk, snout, [ball(1.2, 1, .78, 2.1), white, 0, -.45, .1], [push(rounded(4.4, 1.1, .5), .12, .04).rotateX(-Math.PI / 2), white, 0, 2.15, 3.5]], wings: [long.part, [fin(1.18), white, 0, 0, 0], ...at.map(([x, y]) => engine(x, y, -1.6, .95))],
+        bits: [seat, ...both(s => [-.5, .5].map(z => [cyl(.34, .34, .26).rotateZ(Math.PI / 2), '#17181d', s * 1.05, -1.25, z])), ...lights(6, -.5, .15)], decals: [...long.faces, ...names, ...icons] };
+    },
+    supersonic: () => { // a needle for a nose, and one curved wing
+      const curve = wing(8, x => -2.1 + x * 1.55 - x * x * .13, x => 2.75 - x * .05, -.12, .2);
+      return { prop: flame(), axis: null, size: .8, spots: [1.35, 2].flatMap(x => [[-x, -.42, 2.95], [x, -.42, 2.95]]), tip: [3.9, -.1, 2.5], body: [...trunk, spear], wings: [curve.part, [fin(1.05), white, 0, 0, 0]], bits: [seat, [bead(.1), dark, 0, 0, -5.15], ...both(s => [[slab(1.35, .5, 2.2, .1), '#8d96a8', s * 1.68, -.42, 1.75], [slab(1.15, .34, .06, .08), dark, s * 1.68, -.42, .64]]), ...lights(3.9, 2, 0)], decals: [...curve.faces, ...names, ...icons] };
+    },
+    heli: () => chopper(),
+    gunship: () => { // a helicopter with rockets under its wings and a gun at the chin
+      const made = chopper(5);
+      return { ...made, bits: [...made.bits, ...both(s => [2.1, 3].flatMap(x => [[along(cyl(.33, .33, 1.7, 16)), '#59627a', s * x, -.5, -.3], [cone(.33, .35).rotateX(Math.PI / 2), '#59627a', s * x, -.5, .72], ...[0, 1, 2, 3, 4].map(i => [along(cyl(.07, .07, .05, 8)), i % 2 ? '#ffd24a' : dark, s * x + Math.sin(i * 1.257) * .18, -.5 + Math.cos(i * 1.257) * .18, -1.16])])), [ball(.3), dark, 0, -1, -1.9], [along(cyl(.08, .08, 1.3, 10)), steel, 0, -1.05, -2.6]] };
+    },
+    tilt: () => { // big rotors at the wing tips: half a helicopter
+      const broad = wing(8, () => -1, () => .8, .3, .1);
+      return { ...rotor(3), size: .62, spots: both(s => [[s * 4.05, 1.85, -.1]]), far: 0.74, tip: [4, .2, .9], body: [...trunk, snout, [push(rounded(4, 1.1, .4), .12, .04).rotateX(-Math.PI / 2), white, 0, .3, 3]], wings: [broad.part, ...both(s => [[slab(.14, 1.6, 1.2, .06).rotateX(-.15), white, s * 2, .85, 3.1], [lathe([.36, -1], [.52, -.7], [.5, .6], [.3, 1.25]), white, s * 4.05, .5, -.1], [slab(.6, .7, 3, .25), white, s * .95, -.45, .2]])],
+        bits: [seat, ...both(s => [[cyl(.14, .14, .5, 12), steel, s * 4.05, 1.75, -.1], [cyl(.3, .34, .1), dark, s * 4.05, -.5, -.1], [cyl(.3, .3, .24).rotateZ(Math.PI / 2), '#17181d', s * 1, -1.05, .4]])], decals: [...broad.faces, ...names] };
+    },
+    radar: () => { // a dish on its back that sees far; low, to leave the pilot in view
+      const long = wing(10.4, x => -1.55 + x * .06, x => .75 - x * .06, .05, .5);
+      return { ...prop, size: .72, spots: both(s => [[s * 2.5, .05, -2.6]]), far: 0.92, tip: [5.1, .1, .3], body: [...body, snout], wings: [long.part, ...both(s => [engine(s * 2.5, .05, -1.55, 1.05), [slab(.13, 1.3, 1, .06), white, s * 1.8, .7, 3.05]]), [lathe([.01, -.24], [1.3, -.2], [1.95, 0], [1.3, .2], [.01, .28]), white, 0, 1.5, 2.55], [slab(.3, 1, .9, .1), white, 0, .95, 2.5]],
+        bits: [seat, [ring(1.94, .06).rotateX(Math.PI / 2), '#ff7a3d', 0, 1.5, 2.55], [slab(.5, 3.5, .05, .02).rotateX(Math.PI / 2), '#59627a', 0, 1.72, 2.55], ...lights(5.2, -.5)], decals: [...long.faces, ...names] };
+    },
+    triplane: () => ({ ...prop, tip: [4.7, .1, .4], wings: [straight, ...[[-.72, 8.6], [-1.54, 7.6]].map(([y, w]) => [push(rounded(w, 1.4, .65), .18).rotateX(-Math.PI / 2), white, 0, y, -.7]), cowl, tail],
+      bits: [seat, hub, ...both(s => [[slab(.12, .7, .3, .05), steel, s, -1.8, -.8], [cyl(.4, .4, .24).rotateZ(Math.PI / 2), '#17181d', s * 1.05, -2.15, -.8], [cyl(.07, .07, 1.6, 8), steel, s * 3.2, -.72, -.95], [cyl(.07, .07, 1.6, 8), steel, s * 3.2, -.72, -.4], [along(cyl(.08, .08, 1.3, 10)), dark, s * .32, 1, -2]]), ...lights(4.75, -.6)], decals: [...straightFaces, ...names, ...icons] }),
+    warbird: () => { // rounded wings, four blades and guns in the wings
+      const oval = wing(10.4, () => -1.7, () => .85, 0, 5.2);
+      return { ...prop, prop: solid([[cyl(.02, .42, .9).rotateX(-Math.PI / 2), '#e4513f', 0, 0, -.25], ...[0, 1, 2, 3].map(i => [slab(.3, 1.6, .07, .14).rotateY(.5).translate(0, .85, 0).rotateZ(i * Math.PI / 2), dark, 0, 0, 0]), ...[0, 1, 2, 3].map(i => [slab(.3, .22, .09, .06).rotateY(.5).translate(0, 1.58, 0).rotateZ(i * Math.PI / 2), '#ffd24a', 0, 0, 0])]), tip: [4.9, 0, 0], wings: [oval.part, cowl, tail],
+        bits: [hub, seat, ...both(s => [...[1.9, 2.35].map(x => [along(cyl(.07, .09, 1.1, 10)), steel, s * x, 0, -1.95]), ...[-1.55, -1.25, -.95].map(z => [ball(.12, .7, .8, 1.3), '#4d5468', s * .92, .22, z]), [slab(.8, .34, 1.2, .1), '#59627a', s * 1.8, -.25, .1]]), ...lights(5.1, -.4, 0)], decals: [...oval.faces, ...names, ...icons] };
+    },
+    bomber: () => { // four engines, two fins and round windows for the gunners
+      const long = wing(12.4, x => -1.75 + x * .13, x => .95 - x * .08, 0, .8), at = [2, 4].flatMap(x => [[-x, .02, -2.6], [x, .02, -2.6]]);
+      return { ...prop, size: .56, spots: at, far: 0.78, tip: [6.1, 0, .2], body: [...trunk, snout, [push(rounded(4.6, 1.2, .5), .12, .04).rotateX(-Math.PI / 2), white, 0, .2, 3.1]], wings: [long.part, ...at.map(([x, y]) => engine(x, y, -1.65, .95)), ...both(s => [[curved(.14, [2.3, -.6], [2.5, 1.1], [3, 1.5], [3.6, 1.2], [3.75, 0], [3.5, -.6]).rotateY(-Math.PI / 2), white, s * 2.25, .3, 0]])],
+        bits: [seat, [ball(.45), '#9fd4f2', 0, .7, 1.95], [along(cyl(.05, .05, .9, 8)), dark, 0, .85, 2.6], [ball(.42), '#9fd4f2', 0, -.85, .7], [ball(.4), '#9fd4f2', 0, 0, 3.6], ...both(s => [[icon(.45).rotateY(s * Math.PI / 2), 0, s * 2.34, .75, 3.05]]), ...lights(6.2, -.4, 0)], decals: [...long.faces, ...names] };
+    },
+    attacker: () => { // straight wings full of rockets, and two large engines high at the back
+      const broad = wing(10.8, x => -1.25 + x * .05, x => .85 - x * .03, -.2, .4);
+      return { prop: flame(), axis: null, size: .8, spots: both(s => [[s * 1.5, 1, 3.3]]), tip: [5.3, -.2, .5], body: [...trunk, snout, [push(rounded(4.4, 1.2, .3), .14, .04).rotateX(-Math.PI / 2), white, 0, .1, 3.2]], wings: [broad.part, ...both(s => [[along(cyl(.62, .5, 2)), white, s * 1.5, 1, 2.1], [slab(.9, .24, .9, .08), white, s * .85, .75, 2.1], [slab(.14, 1.5, 1.2, .06), white, s * 2.2, .55, 3.2]])],
+        bits: [seat, ...both(s => [[ring(.6, .08), steel, s * 1.5, 1, 1.1], [along(cyl(.54, .54, .05)), dark, s * 1.5, 1, 1.12], ...nozzle(s * 1.5, 1, 3.05, 1.05), ...[2, 2.9, 3.8].flatMap(x => missile(s * x, -.55, -.2))]), [along(cyl(.24, .24, .6, 16)), dark, 0, -.35, -3.1], ...[0, 1, 2, 3].map(i => [along(cyl(.06, .06, .7, 8)), steel, Math.sin(i * 1.57) * .13, -.35 + Math.cos(i * 1.57) * .13, -3.4]), ...lights(5.4, -.2, -.2)], decals: [...broad.faces, ...names] };
+    },
+    delta: () => { // a triangle with small wings in front
+      const big = wing(8.6, x => -1.35 + x * .95, x => 2.95 - x * .05, -.1, .1);
+      return { prop: flame(), axis: null, size: 1.75, spots: [[0, 0, 3.75]], tip: [4.2, -.1, 2.8], body: [...trunk, snout], wings: [big.part, [fin(1.15), white, 0, 0, .1], ...both(s => [[outline(.12, [0, 0], [1.5, -1.05], [1.5, -1.35], [0, -1]).scale(s, 1, 1).rotateX(-Math.PI / 2), white, s * .85, .42, -1.65], [slab(.5, .85, 2.3, .2), white, s * .95, -.2, .1]])],
+        bits: [seat, ...both(s => [[slab(.36, .65, .06, .15), dark, s * .95, -.2, -1.07], ...missile(s * 2.6, -.42, 1.1), ...missile(s * 3.7, -.35, 1.9)]), ...nozzle(0, 0, 3.4, 1.6), ...lights(4.25, 2.8, -.1)], decals: [...big.faces, ...names, ...icons] };
+    },
+    swing: () => { // wings that fold: a broad root, a slim outer part, two upright fins
+      const slim = wing(11.6, x => x < 1.9 ? -2 + x * .75 : -.575 + (x - 1.9) * .42, x => 1.25 + x * .2, 0, .35);
+      return { prop: flame(), axis: null, size: 1.15, spots: both(s => [[s * .85, -.1, 3.75]]), far: 0.88, tip: [5.6, 0, 2], body: [...trunk, snout], wings: [slim.part, ...both(s => [[fin(.95).rotateZ(s * -.08), white, s * 1, 0, .1], [slab(.75, .85, 4, .2), white, s * 1.05, -.18, .6], [outline(.12, [0, 0], [1.7, -1.1], [1.7, -1.7], [0, -1.5]).scale(s, 1, 1).rotateX(-Math.PI / 2), white, s * 1.2, .05, 2.4]])],
+        bits: [seat, ...both(s => [[slab(.55, .65, .06, .15), dark, s * 1.05, -.18, -1.42], ...nozzle(s * .85, -.1, 3.4, 1.15), ...missile(s * 2.2, -.4, .3)]), ...lights(5.7, 1.7, 0)], decals: [...slim.faces, ...names, ...both(s => [[icon(.42).rotateY(s * Math.PI / 2).rotateZ(s * -.08), 0, s * 1.22, 1.1, 3.25]])] };
+    },
+    stealth: () => { // all edges at the same angles, nothing hangs outside
+      const cut = wing(8.8, x => -1.5 + x * .82, x => 2.7 - x * .15, 0, .05);
+      return { prop: flame('#8f7bff', '#e4f0ff'), axis: null, size: 1.05, spots: both(s => [[s * .7, 0, 3.75]]), tip: [4.3, 0, 2.1], body: [...trunk, [outline(.5, [.9, 1.2], [1.5, -.6], [1.2, -3.5], [-1.2, -3.5], [-1.5, -.6], [-.9, 1.2]).rotateX(-Math.PI / 2), white, 0, -.12, 0]],
+        wings: [cut.part, ...both(s => [[outline(.14, [1.75, 0], [2.75, 1.9], [3.35, 1.9], [3.7, .3], [3.5, 0]).rotateY(-Math.PI / 2).rotateZ(s * -.55), white, s * 1.15, .1, 0], [outline(.12, [0, 0], [1.6, -1.1], [1.6, -1.5], [0, -1.5]).scale(s, 1, 1).rotateX(-Math.PI / 2), white, s * 1.1, 0, 2.7]])],
+        bits: [seat, ...both(s => [[outline(.7, [-.3, -.35], [.3, -.35], [.42, .35], [-.42, .35]).scale(s, 1, 1), dark, s * 1.28, -.12, -.95], [slab(.8, .4, .7, .06), '#59627a', s * .7, 0, 3.4]]), ...lights(4.35, 2.05, 0)], decals: [...cut.faces, ...names] };
+    },
+    flyingwing: () => { // nothing but a wing
+      const all = wing(13, x => -1.95 + x * .62, x => 1.75 + x * .1 + .75 * Math.abs((x + 1.3) % 2.6 / 1.3 - 1), 0, .1);
+      return { prop: flame('#8f7bff', '#e4f0ff'), axis: null, size: .8, spots: both(s => [[s * 1.75, .28, 2.05]]), far: 0.76, tip: [6.3, 0, 2.3], body: [[lathe([.02, -2.72], [.6, -2.7], [.84, -2.5], [.93, -1.9], [.95, -1], [.85, .3], [.5, 1.5], [.01, 2.2]).rotateX(Math.PI / 2), white, 0, 0, 0], snout], wings: [all.part, ...both(s => [[ball(.72, 1, .55, 1.9), white, s * 1.75, .22, .6]])],
+        bits: [seat, ...both(s => [[slab(.8, .22, .1, .08), dark, s * 1.75, .42, -.42], [slab(.85, .2, .5, .06), '#59627a', s * 1.75, .28, 1.85]]), ...lights(6.4, 2.2, 0)], decals: all.faces };
+    },
+    blackbird: () => { // the fastest there ever was: long, flat, with an engine in each wing
+      const late = wing(8, x => .1 + x * .5, x => 2.95 - x * .1, 0, .2);
+      return { prop: flame('#5b8cff', '#ffffff'), axis: null, size: 1.7, spots: both(s => [[s * 2.6, 0, 3.7]]), tip: [3.9, 0, 2.7], body: [...trunk, spear, [outline(.14, [0, 4.6], [.75, 3], [1.25, 1.5], [1.35, -1], [-1.35, -1], [-1.25, 1.5], [-.75, 3]).rotateX(-Math.PI / 2), white, 0, 0, 0]],
+        wings: [late.part, ...both(s => [[along(cyl(.55, .62, 3.6)), white, s * 2.6, 0, 1.6], [outline(.13, [2, 0], [2.7, 1.5], [3.4, 1.5], [3.5, 0]).rotateY(-Math.PI / 2).rotateZ(s * .22), white, s * 2.6, .5, 0]])],
+        bits: [seat, ...both(s => [[ring(.55, .07), steel, s * 2.6, 0, -.2], [cone(.4, 1.1).rotateX(-Math.PI / 2), '#59627a', s * 2.6, 0, -.6], ...nozzle(s * 2.6, 0, 3.4, 1.35)]), ...lights(3.95, 2.4, 0)], decals: [...late.faces, ...names] };
+    },
+    shuttle: () => { // up to space, with a rocket on each side
+      const small = wing(7.6, x => -.6 + x * .82, x => 2.85 - x * .05, -.45, .3);
+      return { prop: flame(), axis: null, size: 1.2, spots: [[-.5, -.1, 3.75], [.5, -.1, 3.75], [0, .65, 3.75], [-1.75, -.75, 3.15], [1.75, -.75, 3.15]], tip: [3.7, -.4, 2.7], body: [[lathe([.01, -3.3], [.4, -3.15], [.72, -2.7], [.93, -1.9], [.98, -1], [.98, 2.6], [.85, 3.3]).rotateX(Math.PI / 2), white, 0, 0, 0]], wings: [small.part, [fin(1.25), white, 0, .35, -.1], ...both(s => [[ball(.42, 1, .9, 2.2), white, s * .72, .72, 2.7]])],
+        bits: [seat, [ball(.9, .98, .42, 3.4), '#262a3a', 0, -.66, .2], ...both(s => [[along(cyl(.46, .46, 4.6)), '#f4f6fb', s * 1.75, -.75, .4], [cone(.46, 1.1).rotateX(-Math.PI / 2), '#ff7a3d', s * 1.75, -.75, -2.45], [ring(.46, .06), '#ff7a3d', s * 1.75, -.75, -.9], [ring(.46, .06), '#ff7a3d', s * 1.75, -.75, 1.6], [cyl(.38, .5, .5).rotateX(-Math.PI / 2), steel, s * 1.75, -.75, 2.85]]), ...[[-.5, -.1], [.5, -.1], [0, .65]].map(([x, y]) => [cyl(.26, .4, .55).rotateX(-Math.PI / 2), steel, x, y, 3.5])], decals: [...small.faces, ...names, ...both(s => [[icon(.5).rotateY(s * Math.PI / 2), 0, s * .08, 1.8, 3.1]])] };
     },
     bird: () => { // long wings with feathers at the back
       const long = wing(10.4, x => -1.75 + .045 * x * x, x => .55 + .3 * Math.abs(Math.sin(x * Math.PI / 1.3)) - .008 * x * x, .1, 1.1);
@@ -2125,20 +2242,21 @@ const frames = {}, frameOf = kind => frames[kind] ??= (() => {
       }
       top.computeVertexNormals();
       top.pictured = true;
-      return { prop: solid(Array.from({ length: 12 }, (_, i) => [ball(.2), RAINBOW[i % 6], Math.sin(i * Math.PI / 6) * 3.95, 0, Math.cos(i * Math.PI / 6) * 3.95])), axis: 'y', at: [0, -.12, 0], tip: [4.1, 0, .8],
+      return { prop: solid(Array.from({ length: 12 }, (_, i) => [ball(.2), RAINBOW[i % 6], Math.sin(i * Math.PI / 6) * 3.95, 0, Math.cos(i * Math.PI / 6) * 3.95])), axis: 'y', spots: [[0, -.12, 0]], tip: [4.1, 0, .8],
         body: [[lathe([.01, -1.35], [1, -1.25], [1.7, -.85], [1.9, -.5]), white, 0, 0, 0]],
         wings: [[lathe([.01, -.72], [1.9, -.62], [3.6, -.3], [R, -.02], ...rise.toReversed()), white, 0, 0, 0]],
         bits: [[lathe([.01, -1.5], [.5, -1.45], [.62, -1.28]), '#9ff5ff', 0, 0, 0]], decals: [[top, 0, 0, 0, 0]] };
     },
   }[kind]();
-  return { ...made, body: solid(made.body ?? body), wings: solid(made.wings), bits: solid(made.bits), decals: solid(made.decals), glass: solid([[ball(.62, .85, .85, 1.45), '#16264a', 0, .78, -.1]]) };
+  return { size: 1, far: 1, ...made, body: solid(made.body ?? body), wings: solid(made.wings), bits: solid(kind === 'ufo' || kind === 'paper' || kind === 'flyingwing' || kind === 'shuttle' ? made.bits : [...made.bits, ...seams]), decals: solid(made.decals), glass: solid([[ball(.62, .85, .85, 1.45), '#16264a', 0, .78, -.1]]) };
 })();
 const discMat = new THREE.MeshBasicMaterial({ color: '#dfe6f5', transparent: true, opacity: .13, depthWrite: false, side: THREE.DoubleSide });
 // Your own planes: the first is there from the start, the others are won. paint: wings, trim: body; more: parts in the colour of the body, of the wings, and in their own.
 // To add one, put it at the end: its number is sent to other players, up to 49.
 const pair = part => [-1, 1].flatMap(part);
 const bead = (radius, x = 1, y = 1, z = 1) => new THREE.SphereGeometry(radius, 10, 8).scale(x, y, z), band = (radius, tube) => new THREE.TorusGeometry(radius, tube, 6, 24); // small ones, of fewer corners
-const NOSE = color => [ball(.36, 1.15, .85, .8), color, 0, 0, -3.3], eyes = () => pair(s => [[bead(.2), '#ffffff', s * .62, .52, -2.2], [bead(.13), '#231a18', s * .68, .56, -2.32]]);
+const NOSE = (color, z = -3.3) => [ball(.36, 1.15, .85, .8), color, 0, 0, z];
+const eyes = () => pair(s => [[bead(.25), '#ffffff', s * .62, .52, -2.17], [bead(.17), '#231a18', s * .68, .56, -2.32], [bead(.055), '#ffffff', s * .7 - .05, .65, -2.45], [bead(.2, 1.1, .7, .5), '#ff9bb0', s * .84, .08, -2.3]]); // large ones with a light in them, and pink cheeks
 const TEETH = s => [.35, .6, .85, 1.1].map(a => [cone(.12, .34).rotateX(Math.PI), '#ffffff', s * Math.cos(a) * .92, -Math.sin(a) * .92, -2.38]);
 const MUZZLE = (color, nose) => [[ball(.36, 1.1, .75, 1), color, 0, .84, -.66], [bead(.13, 1.2, .9, 1), nose, 0, .98, -1]];
 const EARS4 = (color, tip) => pair(s => [[cyl(0, .36, .75, 4).rotateZ(s * -.3), color, s * .56, 1.95, 0], [cyl(0, .2, .42, 4).rotateZ(s * -.3), tip, s * .6, 2.13, 0]]);
@@ -2146,132 +2264,170 @@ const ROUNDEARS = (color, inner, r, x = .64, y = 1.8) => pair(s => [[ball(r, 1, 
 const FLIPPERS = color => pair(s => [[ball(.6, .24, 1, .5).rotateZ(s * .9), color, s * .92, .5, .1]]);
 // The animal in the seat, on its own so that it can lean and hop: head at 1.05, looking to -Z. Seen mostly from behind, so ears and cap are large.
 const rider = (fur, cap, ...parts) => () => [
-  [ball(.55, 1, 1.05, .9), fur, 0, .1, 0], [ball(.78, 1.04, .96, 1), fur, 0, 1.05, 0], ...pair(s => [[bead(.2), fur, s * .5, .3, -.55]]),
-  [dome(.84, .92).rotateX(.3), cap, 0, 1.17, .02], [band(.8, .07).rotateX(Math.PI / 2 + .3), '#3a2a22', 0, 1.2, .02], // a cap with the strap of the goggles
-  ...pair(s => [[cyl(.25, .25, .16, 16).rotateX(Math.PI / 2 - .3), '#3a2a22', s * .29, 1.5, -.72], [cyl(.18, .18, .18, 16).rotateX(Math.PI / 2 - .3), '#9fe0ff', s * .29, 1.505, -.74], [bead(.12, .8, 1.15, .7), '#231a18', s * .3, 1.08, -.72], [bead(.04), '#ffffff', s * .3 - .04, 1.13, -.81]]),
+  [ball(.55, 1, 1.05, .9), fur, 0, .1, 0], [new THREE.SphereGeometry(.78, 32, 22).scale(1.06, .95, 1), fur, 0, 1.05, 0], ...pair(s => [[bead(.2), fur, s * .5, .3, -.55]]),
+  [new THREE.SphereGeometry(.85, 32, 12, 0, Math.PI * 2, 0, Math.PI / 2).scale(1.02, .92, 1).rotateX(.3), cap, 0, 1.17, .02], [new THREE.TorusGeometry(.82, .07, 8, 32).rotateX(Math.PI / 2 + .3), '#3a2a22', 0, 1.2, .02], // a cap with the strap of the goggles
+  [starGeo.clone().scale(.1, .1, .03).rotateX(-.42), '#ffd84a', 0, 1.56, .79], // a golden star on the back of the cap: it is what you see most
+  ...pair(s => [[cyl(.26, .26, .16, 20).rotateX(Math.PI / 2 - .3), '#3a2a22', s * .3, 1.5, -.72], [cyl(.19, .19, .18, 20).rotateX(Math.PI / 2 - .3), '#9fe0ff', s * .3, 1.505, -.74], [bead(.05, 1, 1, .4), '#ffffff', s * .3 - .07, 1.57, -.86],
+    [new THREE.SphereGeometry(.155, 16, 12).scale(.82, 1.15, .6), '#231a18', s * .31, 1.07, -.7], [bead(.055), '#ffffff', s * .31 - .045, 1.145, -.79], [bead(.028), '#ffffff', s * .31 + .05, 1.02, -.8], [bead(.13, 1.15, .65, .5), '#ff9bb0', s * .53, .85, -.57]]),
   [band(.5, .17).rotateX(Math.PI / 2), cap, 0, .5, 0], ...pair(s => [[slab(.3, .1, 1.2, .04).rotateX(.12).rotateY(s * .25), cap, s * .28, .5, 1]]), ...parts];
 const RIM = [[band(.66, .1).rotateX(Math.PI / 2).scale(1, 1, 1.25), '#3a2a22', 0, .86, .1], [slab(1.1, .5, .07, .2).rotateX(-.5), '#bfe6ff', 0, 1.02, -1.35]]; // the open seat and its little window
-const HAT = solid([...[0, 1, 2, 3].map(i => [cyl(.36 - i * .09 - .09, .36 - i * .09, .22, 14), i % 2 ? '#ffe066' : '#ff5c8a', 0, i * .22, 0]), [bead(.15), '#ffffff', 0, .9, 0], [band(.36, .05).rotateX(Math.PI / 2), '#ffffff', 0, -.1, 0]]).scale(1.1, 1.1, 1.1).rotateX(.42).translate(0, 2.2, .4); // for New Year
+const HAT = solid([...[0, 1, 2, 3].map(i => [cyl(.36 - i * .09 - .09, .36 - i * .09, .22, 14), i % 2 ? '#ffe066' : '#ff5c8a', 0, i * .22, 0]), [bead(.15), '#ffffff', 0, .9, 0], [band(.36, .05).rotateX(Math.PI / 2), '#ffffff', 0, -.1, 0]]).scale(1.1, 1.1, 1.1).rotateX(.42).translate(0, 2.46, .45); // for New Year
 const MODELS = [
-  { names: { ko: '강아지', en: 'Dog' }, icon: '🐶', paint: '#fff0da', trim: '#e2a158', ink: '#8f5a2c',
+  { names: { ko: '강아지', en: 'Dog' }, level: 1, frame: 'prop', type: { ko: '경비행기', en: 'Light plane' }, icon: '🐶', paint: '#fff0da', trim: '#e2a158', ink: '#8f5a2c',
     art: g => { for (const [x, y, r] of [[226, 82, 52], [330, 176, 44], [412, 62, 32]]) for (const at of [x, 1024 - x]) { g.beginPath(); g.ellipse(at, y, r * 1.1, r, 0, 0, 7); g.fill(); } },
     more: () => ({ body: [[cyl(.16, .24, 1.3).rotateX(.8), '#fff', 0, .45, 3.95], [ball(.2), '#fff', 0, .9, 4.42]],
       bits: [...RIM, ...pair(s => [[ball(.62, .3, 1.15, .75).rotateZ(s * .3), '#8f5a2c', s * 1.02, .2, -1.75], [ball(.2), '#ffffff', s * .62, .52, -2.2], [ball(.13), '#231a18', s * .68, .56, -2.32]]), [ball(.36, 1.15, .85, .8), '#2b2020', 0, 0, -3.3]] }),
     rider: rider('#e2a158', '#e4513f', [ball(.38, 1.1, .8, 1), '#fff0da', 0, .85, -.66], [ball(.14, 1.2, .9, 1), '#231a18', 0, 1, -1.02], [slab(.2, .3, .08, .09).rotateX(.2), '#ff7f93', 0, .6, -.94],
       ...pair(s => [[ball(.5, .32, 1.15, .7).rotateZ(s * .35), '#8f5a2c', s * .93, .92, .05]])) },
-  { names: { ko: '토끼', en: 'Rabbit' }, frame: 'biplane', need: ['stamps', 3], icon: '🐰', paint: '#ffb9cb', trim: '#fff6f2',
+  { names: { ko: '토끼', en: 'Rabbit' }, level: 4, frame: 'biplane', type: { ko: '복엽기', en: 'Biplane' }, icon: '🐰', paint: '#ffb9cb', trim: '#fff6f2',
     more: () => ({ body: [[ball(.62), '#fff', 0, .25, 3.85], ...pair(s => [[ball(.8, .36, 1.3, .28).rotateX(.45).rotateZ(s * -1.05), '#fff', s * 1.45, .98, -1.75]])],
       bits: [...RIM, ...pair(s => [[ball(.62, .3, 1.3, .2).rotateX(.45).rotateZ(s * -1.05), '#ff9db6', s * 1.45, 1.01, -1.86], [ball(.17), '#231a18', s * .66, .5, -2.25], [ball(.2, 1, .7, .6), '#ff9db6', s * .82, .1, -2.3],
         [lathe([.02, -1.5], [.2, -.9], [.36, .3], [.38, .75], [.2, .95], [.02, 1]).rotateX(Math.PI / 2), '#ff8a2b', s * 2.5, -.42, -.4], ...[-.35, 0, .35].map(a => [cone(.1, .8).rotateX(Math.PI / 2).rotateY(a), '#4fb748', s * 2.5 + Math.sin(a) * .35, -.42, .85])]), [ball(.26, 1.2, .85, .8), '#ff7f9c', 0, 0, -3.3]] }), // a carrot under each wing
     rider: rider('#ffffff', '#3f8fe0', [ball(.13, 1.2, .8, 1), '#ff7f9c', 0, .92, -.8], [slab(.2, .2, .06, .03), '#fffbe8', 0, .68, -.76],
       ...pair(s => [[ball(.2, 1.1, .8, .8), '#fff', s * .15, .82, -.68], [ball(.8, .32, 1.15, .24).rotateX(.9).rotateZ(s * -.22), '#ffffff', s * .5, 2.02, .66], [ball(.62, .26, 1.1, .16).rotateX(.9).rotateZ(s * -.22), '#ff9db6', s * .5, 2.09, .59]])) },
-  { names: { ko: '꿀벌', en: 'Bee' }, frame: 'biplane', need: ['stars', 10], icon: '🐝', paint: '#ffc62e', trim: '#ffc62e', ink: '#2a2118',
+  { names: { ko: '꿀벌', en: 'Bee' }, level: 7, frame: 'drone', type: { ko: '드론', en: 'Drone' }, icon: '🐝', paint: '#ffc62e', trim: '#ffc62e', ink: '#2a2118',
     art: g => { for (let x = 190; x < 860; x += 120) g.fillRect(x, 0, 44, 250); },
     more: () => ({ bits: [...RIM, ...[[-1.2, .93], [1.5, .69]].map(([z, r]) => [band(r, .1), '#2a2118', 0, 0, z]), ...eyes(), ...pair(s => [[cyl(.05, .05, 1).rotateZ(s * -.4), '#2a2118', s * .55, 1.25, -2], [bead(.17), '#2a2118', s * .75, 1.75, -2]]), [cone(.2, .9).rotateX(Math.PI / 2), '#2a2118', 0, 0, 3.9]] }),
     rider: rider('#ffc62e', '#3a2c20', ...pair(s => [[cyl(.05, .05, .6, 8).rotateZ(s * -.4), '#2a2118', s * .42, 2.1, -.1], [bead(.14), '#ffc62e', s * .55, 2.42, -.1], [bead(.14, 1.2, .7, .6), '#ff9b6b', s * .52, .82, -.6],
       [ball(.62, .5, 1, .12).rotateY(s * .3).rotateZ(s * -.6), '#eaf6ff', s * .72, .75, .6]]), [band(.57, .09).rotateX(Math.PI / 2), '#2a2118', 0, .12, 0]) },
-  { names: { ko: '상어', en: 'Shark' }, frame: 'jet', need: ['downs', 3], icon: '🦈', paint: '#4c7696', trim: '#7fa6c0', ink: '#dcebf4',
+  { names: { ko: '상어', en: 'Shark' }, level: 20, frame: 'jet', type: { ko: '제트 전투기', en: 'Jet fighter' }, icon: '🦈', paint: '#4c7696', trim: '#7fa6c0', ink: '#dcebf4',
     more: () => ({ bits: [...RIM, ...pair(s => [[ball(.27), '#ffffff', s * .72, .5, -2.05], [bead(.14), '#14202c', s * .9, .54, -2.2], ...TEETH(s)])] }),
     rider: rider('#7fa6c0', '#e4513f', [ball(.5, 1.1, .7, .75), '#eef6fb', 0, .75, -.42], ...[-.24, -.08, .08, .24].map(x => [cyl(.07, 0, .16, 6), '#ffffff', x, .68, -.78 + Math.abs(x) * .2]), [slab(.66, .06, .05, .02), '#3a2430', 0, .77, -.8],
       [curved(.12, [0, 0], [.35, .62], [.75, .8], [.62, .35], [.72, 0]).rotateY(-Math.PI / 2), '#7fa6c0', 0, 1.9, -.2], ...FLIPPERS('#7fa6c0')) },
-  { names: { ko: '고양이', en: 'Cat' }, need: ['days', 1], icon: '🐱', paint: '#fff1dc', trim: '#f29a4b', ink: '#f29a4b',
+  { names: { ko: '고양이', en: 'Cat' }, level: 6, frame: 'stunt', type: { ko: '곡예비행기', en: 'Stunt plane' }, icon: '🐱', paint: '#fff1dc', trim: '#f29a4b', ink: '#f29a4b',
     art: g => { for (const x of [220, 300, 700, 780]) g.fillRect(x, 0, 26, 150); },
     more: () => ({ body: [...pair(s => [[cyl(0, .42, .85, 4).rotateZ(s * -.25), '#fff', s * .58, 1.15, -2]]), [cyl(.13, .2, 1.8).rotateX(.7), '#fff', 0, .8, 4]], bits: [...RIM, ...pair(s => [[cyl(0, .22, .5, 4).rotateZ(s * -.25), '#ff9fb0', s * .6, 1.12, -2.2], [bead(.2), '#2c3a2a', s * .62, .55, -2.3], ...[-.12, .12].map(y => [slab(1, .04, .04, .01).rotateZ(s * y * 1.5), '#ffffff', s * 1.2, y - .05, -2.35])])] }),
     rider: rider('#f29a4b', '#2fa39a', ...MUZZLE('#fff6ea', '#ff7f93'), ...EARS4('#f29a4b', '#ff9fb0'), ...pair(s => [-.1, .1].map(y => [slab(.6, .03, .03, .01).rotateZ(s * y * 2), '#ffffff', s * .7, .8 + y, -.72]))) },
-  { names: { ko: '여우', en: 'Fox' }, frame: 'biplane', need: ['stamps', 9], icon: '🦊', paint: '#f27b35', trim: '#f27b35', ink: '#fff3e4',
+  { names: { ko: '여우', en: 'Fox' }, level: 16, frame: 'warbird', type: { ko: '프로펠러 전투기', en: 'Old fighter' }, icon: '🦊', paint: '#f27b35', trim: '#f27b35', ink: '#fff3e4',
     more: () => ({ body: [...pair(s => [[cyl(0, .46, 1, 4).rotateZ(s * -.25), '#fff', s * .6, 1.15, -1.95]]), [ball(.6, .85, .85, 1.9), '#fff', 0, .3, 4.3]],
       bits: [...RIM, ...eyes(), [ball(.46, .82, .82, 1.4), '#fff3e4', 0, .3, 5.12], ...pair(s => [[cyl(0, .22, .48, 4).rotateZ(s * -.25), '#3a2a26', s * .67, 1.44, -1.97], [ball(.42, .5, .9, .75), '#fff3e4', s * .76, -.14, -2.44]]), NOSE('#2b2020')] }),
     rider: rider('#f27b35', '#2f8f5b', ...MUZZLE('#fff3e4', '#231a18'), ...EARS4('#f27b35', '#3a2a26'), ...pair(s => [[bead(.32), '#fff3e4', s * .44, .8, -.46]])) },
-  { names: { ko: '불새', en: 'Firebird' }, frame: 'bird', need: ['days', 3], icon: '🔥', paint: '#ff8a1c', trim: '#d3222f', ink: '#ffe066', glow: '#3a0c00',
+  { names: { ko: '불새', en: 'Firebird' }, level: 29, frame: 'bird', type: { ko: '전설의 불새', en: 'Fire legend' }, icon: '🔥', paint: '#ff8a1c', trim: '#d3222f', ink: '#ffe066', glow: '#3a0c00',
     art: g => { for (let x = 150; x < 900; x += 90) { g.beginPath(); g.moveTo(x, 250); g.lineTo(x + 45, 60); g.lineTo(x + 90, 250); g.fill(); } },
     more: () => ({ wings: [...pair(s => [[slab(.16, 1.5, 1.5, .06).rotateZ(s * -.35), '#fff', s * 4.95, .75, -.4]]), ...[-.5, 0, .5].map(a => [slab(.5, .12, 2, .05).rotateY(a), '#fff', Math.sin(a) * 1.6, .1, 4.4])], bits: [...RIM, ...eyes(), [cone(.34, 1).rotateX(-Math.PI / 2), '#ffb02e', 0, 0, -3.55]] }),
     rider: rider('#ff6a2a', '#a81f2d', [cone(.2, .5).rotateX(-Math.PI / 2), '#ffd23f', 0, .86, -.98], ...[-.5, 0, .5].map(a => [cone(.17, .75 - Math.abs(a) * .3).rotateX(.35).rotateZ(-a), '#ffe066', a * .55, 2.15 - Math.abs(a) * .2, .1]), ...FLIPPERS('#ffb02e')) },
-  { names: { ko: '유니콘', en: 'Unicorn' }, frame: 'bird', need: ['stamps', 15], icon: '🦄', paint: '#ffffff', trim: '#fbeeff', ink: '#c79bff',
+  { names: { ko: '유니콘', en: 'Unicorn' }, level: 28, frame: 'bird', type: { ko: '전설의 유니콘', en: 'Rainbow legend' }, icon: '🦄', paint: '#ffffff', trim: '#fbeeff', ink: '#c79bff',
     art: g => { RAINBOW.forEach((color, i) => { g.fillStyle = color; g.fillRect(0, i * 42, 1024, 42); }); },
     more: () => ({ bits: [...RIM, [cone(.24, 1.8).rotateX(-.9), '#ffce4a', 0, 1.35, -2.5], ...pair(s => [[cone(.18, .5).rotateZ(s * -.3), '#fbeeff', s * .5, 1.05, -2], [bead(.2), '#ffffff', s * .64, .52, -2.2], [bead(.14), '#5b3a94', s * .71, .56, -2.32]]), ...RAINBOW.map((color, i) => [slab(.16, .16, 1.8, .06).rotateX(.35).rotateY((i - 2.5) * .13), color, (i - 2.5) * .24, .35, 4.3])] }),
     rider: rider('#ffffff', '#9a6be0', [ball(.42, 1, .75, .9), '#ffdbe9', 0, .8, -.6], ...pair(s => [[bead(.05), '#c0708f', s * .14, .84, -.97], [cone(.17, .55).rotateZ(s * -.3), '#ffffff', s * .52, 1.95, 0]]), [cone(.15, .85).rotateX(-.35), '#ffce4a', 0, 2.2, -.35],
       ...RAINBOW.map((color, i) => [bead(.24), color, 0, 1.72 - i * .24, .62 + Math.sin(i / 5 * Math.PI) * .22])) },
-  { names: { ko: '펭귄', en: 'Penguin' }, frame: 'seaplane', need: ['stamps', 6], icon: '🐧', paint: '#3a5590', trim: '#3a5590', ink: '#f4f8ff',
+  { names: { ko: '펭귄', en: 'Penguin' }, level: 5, frame: 'seaplane', type: { ko: '수상비행기', en: 'Seaplane' }, icon: '🐧', paint: '#3a5590', trim: '#3a5590', ink: '#f4f8ff',
     more: () => ({ bits: [...RIM, [ball(1, .68, .6, 2.3), '#ffffff', 0, -.56, -.2], ...pair(s => [[ball(.32), '#ffffff', s * .74, .42, -2.05], [ball(.17), '#1c2233', s * .95, .48, -2.24],
       ...[-.4, 0, .4].map(a => [ball(.3, .45, .3, 1.4).rotateY(a), '#ff9a2b', s * .55 + Math.sin(a) * .3, -.35, 3.5])]), [cone(.36, 1).rotateX(-Math.PI / 2), '#ff9a2b', 0, 0, -3.55]] }),
     rider: rider('#3a5590', '#ff7a3d', [cone(.2, .5).rotateX(-Math.PI / 2), '#ffb02e', 0, .86, -.98], [ball(.45, .9, 1, .6), '#ffffff', 0, .2, -.3],
       ...pair(s => [[ball(.42, .85, 1, .62), '#ffffff', s * .27, .98, -.5], [ball(.6, .24, 1, .5).rotateZ(s * .9), '#3a5590', s * .92, .5, .1]])) },
-  { names: { ko: '돌고래', en: 'Dolphin' }, frame: 'seaplane', need: ['stamps', 12], icon: '🐬', paint: '#5cb6ea', trim: '#5cb6ea', ink: '#eefaff',
+  { names: { ko: '돌고래', en: 'Dolphin' }, level: 8, frame: 'boat', type: { ko: '비행정', en: 'Flying boat' }, icon: '🐬', paint: '#5cb6ea', trim: '#5cb6ea', ink: '#eefaff',
     art: g => { for (let x = 178; x < 850; x += 56) { g.beginPath(); g.ellipse(x + 28, 214, 28, 40, 0, Math.PI, 0); g.fill(); } g.fillRect(178, 213, 672, 28); },
     more: () => ({ body: [[ball(.36, 1.05, .62, 1.7), '#fff', 0, 0, -3.45]], bits: [...RIM, [ball(1, .68, .6, 2.3), '#f4fbff', 0, -.56, -.2], ...eyes()] }),
     rider: rider('#5cb6ea', '#ffc928', [ball(.34, .95, .62, 1.5), '#5cb6ea', 0, .84, -.92], [ball(.3, .9, .4, 1.4), '#f4fbff', 0, .74, -.92], [ball(.45, .9, 1, .6), '#f4fbff', 0, .2, -.3],
       [curved(.12, [0, 0], [.35, .5], [.75, .62], [.6, .25], [.7, 0]).rotateY(-Math.PI / 2), '#5cb6ea', 0, 1.92, -.2], ...FLIPPERS('#5cb6ea')) },
-  { names: { ko: '판다', en: 'Panda' }, frame: 'heli', need: ['stamps', 18], icon: '🐼', paint: '#353842', trim: '#ffffff', ink: '#ffffff',
+  { names: { ko: '판다', en: 'Panda' }, level: 12, frame: 'heli', type: { ko: '구조 헬기', en: 'Rescue heli' }, icon: '🐼', paint: '#353842', trim: '#ffffff', ink: '#ffffff',
     more: () => ({ bits: [...RIM, ...pair(s => [[ball(.46, 1, 1, .6), '#353842', s * .78, .85, -1.7], [ball(.34, .6, 1.15, 1), '#353842', s * .72, .36, -2.05], [bead(.13), '#ffffff', s * .92, .42, -2.24], [bead(.08), '#14161c', s * 1, .43, -2.32],
-        [cyl(.2, .2, 2.6, 12).rotateX(Math.PI / 2), '#7cc653', s * 2.5, -.42, -.4], ...[-1.65, -.8, 0, .85].map(z => [band(.2, .05), '#4f9a34', s * 2.5, -.42, z]), ...[-.5, .5].map(a => [bead(.4, .3, .12, 1).rotateY(a), '#4fb748', s * 2.5 + Math.sin(a) * .4, -.42, 1.15])]), NOSE('#2b2020')] }), // bamboo under each wing
+        [cyl(.2, .2, 2.6, 12).rotateX(Math.PI / 2), '#7cc653', s * 2.5, -.42, -.4], ...[-1.65, -.8, 0, .85].map(z => [band(.2, .05), '#4f9a34', s * 2.5, -.42, z]), ...[-.5, .5].map(a => [bead(.4, .3, .12, 1).rotateY(a), '#4fb748', s * 2.5 + Math.sin(a) * .4, -.42, 1.15])]), NOSE('#2b2020', -2.95)] }), // bamboo under each wing
     rider: rider('#ffffff', '#3fae5a', [ball(.34, 1.1, .75, .9), '#ffffff', 0, .82, -.64], [bead(.13, 1.2, .9, 1), '#231a18', 0, .95, -.95], ...pair(s => [[bead(.31), '#353842', s * .66, 1.78, .1], [bead(.24, .85, 1.15, .5).rotateZ(s * .3), '#353842', s * .32, 1.05, -.66], [bead(.05), '#ffffff', s * .3, 1.12, -.82], [bead(.24), '#353842', s * .5, .32, -.52]])) },
-  { names: { ko: '부엉이', en: 'Owl' }, frame: 'bird', need: ['stamps', 21], icon: '🦉', paint: '#c98f55', trim: '#93623a', ink: '#6f4526',
+  { names: { ko: '부엉이', en: 'Owl' }, level: 14, frame: 'radar', type: { ko: '조기경보기', en: 'Radar plane' }, icon: '🦉', paint: '#c98f55', trim: '#93623a', ink: '#6f4526',
     art: g => { for (const [y, from] of [[52, 178], [112, 206], [172, 178]]) for (let x = from; x < 830; x += 56) { g.beginPath(); g.arc(x + 28, y, 23, 0, Math.PI); g.fill(); } },
     more: () => ({ body: pair(s => [[cone(.26, .8).rotateZ(s * -.5), '#fff', s * .66, 1.1, -1.95]]), bits: [...RIM, ...pair(s => [[ball(.44, .55, 1, 1), '#fff0d2', s * .78, .36, -2.1], [bead(.25), '#ffc928', s * .9, .39, -2.28], [bead(.15), '#1f1712', s * 1.03, .4, -2.4]]), [cone(.32, .9).rotateX(-Math.PI / 2), '#ffb02e', 0, 0, -3.5]] }),
     rider: rider('#93623a', '#3a6fd0', ...pair(s => [[ball(.36, 1, 1, .4), '#fff0d2', s * .3, 1.04, -.64], [bead(.2, 1, 1, .5), '#ffc928', s * .3, 1.06, -.74], [bead(.12, 1, 1, .6), '#1f1712', s * .3, 1.07, -.81], [cone(.2, .6).rotateZ(s * -.5), '#93623a', s * .66, 1.9, .05]]), [cone(.13, .36).rotateX(-2.3), '#ffb02e', 0, .82, -.86], [ball(.45, .9, 1, .6), '#fff0d2', 0, .2, -.3], ...FLIPPERS('#93623a')) },
-  { names: { ko: '거북이', en: 'Turtle' }, frame: 'seaplane', need: ['stamps', 24], icon: '🐢', paint: '#3f9150', trim: '#a3dc72', ink: '#2c6a3a',
+  { names: { ko: '거북이', en: 'Turtle' }, level: 19, frame: 'attacker', type: { ko: '공격기', en: 'Attack jet' }, icon: '🐢', paint: '#3f9150', trim: '#a3dc72', ink: '#2c6a3a',
     art: g => { for (const [y, from] of [[44, 196], [122, 235], [200, 196]]) for (let x = from; x < 845; x += 78) { g.beginPath(); for (let i = 0; i < 6; i++) g.lineTo(x + Math.sin(i * Math.PI / 3) * 34, y + Math.cos(i * Math.PI / 3) * 34); g.fill(); } },
     more: () => ({ wings: [[ball(.95, 1.12, .8, 1.35), '#fff', 0, .22, 2.05]], bits: [...RIM, [band(.95, .13).rotateX(Math.PI / 2).scale(1.12, 1, 1.35), '#f4e3a4', 0, .22, 2.05], ...eyes(), ...pair(s => [[bead(.22, 1, .7, .6), '#ff9b8a', s * .82, .08, -2.3]])] }),
     rider: rider('#a3dc72', '#ff8f33', ...pair(s => [[bead(.15, 1.2, .7, .6), '#ff9b8a', s * .5, .84, -.6], [bead(.04), '#4d7a34', s * .08, .95, -.8]]), [ball(.62, 1, 1, .5), '#3f9150', 0, .3, .42], [band(.62, .09), '#f4e3a4', 0, .3, .42]) },
-  { names: { ko: '호랑이', en: 'Tiger' }, frame: 'jet', need: ['stamps', 27], icon: '🐯', paint: '#f7a13a', trim: '#f7a13a', ink: '#2b211c',
+  { names: { ko: '호랑이', en: 'Tiger' }, level: 22, frame: 'swing', type: { ko: '가변익 전투기', en: 'Swing-wing jet' }, icon: '🐯', paint: '#f7a13a', trim: '#f7a13a', ink: '#2b211c',
     art: g => { for (let x = 180; x < 840; x += 74) for (const [y, to] of [[0, 104], [241, 137]]) { g.beginPath(); g.moveTo(x, y); g.lineTo(x + 15, to); g.lineTo(x + 30, y); g.fill(); } },
     more: () => ({ body: [...pair(s => [[ball(.38, 1, 1, .5), '#fff', s * .68, 1, -1.8]]), [cyl(.14, .19, 1.4).rotateX(.7), '#fff', 0, .7, 3.95]],
       bits: [...RIM, ...eyes(), [cyl(.16, .15, .45).rotateX(.7), '#2b211c', 0, 1.36, 4.52], ...[[-1.15, .94], [1.3, .75], [1.9, .62]].map(([z, r]) => [band(r, .07), '#2b211c', 0, 0, z]), ...pair(s => [[bead(.22, 1, 1, .5), '#fff3e4', s * .68, 1, -1.96], [ball(.42, .5, .9, .75), '#fff3e4', s * .76, -.14, -2.44]]), NOSE('#ff7f93')] }),
     rider: rider('#f7a13a', '#3b4aa0', ...MUZZLE('#fff3e4', '#ff7f93'), ...ROUNDEARS('#f7a13a', '#fff3e4', .28), ...[-.95, -.5, 0, .5, .95].map(a => [bead(.3, .2, .85, .24).rotateY(a), '#2b211c', Math.sin(a) * .76, .84, Math.cos(a) * .72])) },
-  { names: { ko: '코알라', en: 'Koala' }, need: ['stamps', 30], icon: '🐨', paint: '#c3cbd8', trim: '#9da7b8', ink: '#6f7a90',
+  { names: { ko: '코알라', en: 'Koala' }, level: 3, frame: 'glider', type: { ko: '글라이더', en: 'Glider' }, icon: '🐨', paint: '#c3cbd8', trim: '#9da7b8', ink: '#6f7a90',
     more: () => ({ body: pair(s => [[ball(.72, 1, .95, .5), '#fff', s * 1.12, .92, -1.65]]), bits: [...RIM, ...eyes(), ...pair(s => [[ball(.48, 1, .95, .4), '#ffd3dc', s * 1.14, .92, -1.87]]), [ball(.38, .85, 1.2, .8), '#2b2a33', 0, 0, -3.3], [ball(.42), '#f2f5fa', 0, .2, 3.75]] }),
     rider: rider('#9da7b8', '#ff6f9f', [ball(.2, .85, 1.35, .8), '#2b2a33', 0, .95, -.82], ...ROUNDEARS('#9da7b8', '#ffd3dc', .48, .96, 1.36), [ball(.45, .9, 1, .6), '#f2f5fa', 0, .2, -.3]) },
-  { names: { ko: '사자', en: 'Lion' }, frame: 'biplane', need: ['stamps', 33], icon: '🦁', paint: '#ffe2a6', trim: '#f2b04a', ink: '#a8561f',
+  { names: { ko: '사자', en: 'Lion' }, level: 15, frame: 'triplane', type: { ko: '삼엽 전투기', en: 'Triplane' }, icon: '🦁', paint: '#ffe2a6', trim: '#f2b04a', ink: '#a8561f',
     more: () => ({ body: [[cyl(.1, .15, 1.5).rotateX(.8), '#fff', 0, .6, 4]], bits: [...RIM, ...eyes(), [ball(.32, .8, .8, 1.2).rotateX(-.75), '#a8561f', 0, 1.2, 4.62],
       ...Array.from({ length: 14 }, (_, i) => { const a = (i + .5) / 14 * Math.PI * 2; return [bead(.36, 1, 1, .8), i % 2 ? '#a8561f' : '#c56d2b', Math.sin(a) * 1.1, Math.cos(a) * 1.1, -1.72]; }), ...pair(s => [[ball(.42, .5, .9, .75), '#fff3e4', s * .76, -.14, -2.44]]), NOSE('#2b2020')] }),
     rider: rider('#f2b04a', '#d8433a', ...MUZZLE('#fff3e4', '#231a18'), ...Array.from({ length: 13 }, (_, i) => { const a = (i - 6) / 6 * 2.2 + Math.PI; return [bead(.3), i % 2 ? '#a8561f' : '#c56d2b', Math.sin(a) * .88, 1 + Math.cos(a) * .72, .12]; }), ...[-.6, 0, .6].map(a => [bead(.34), '#a8561f', Math.sin(a) * .7, .78, Math.cos(a) * .66]), ...ROUNDEARS('#f2b04a', '#fff3e4', .24)) },
-  { names: { ko: '용', en: 'Dragon' }, frame: 'bird', need: ['stamps', 36], icon: '🐉', paint: '#8a4fd0', trim: '#3dbb6c', ink: '#ffd84a',
+  { names: { ko: '용', en: 'Dragon' }, level: 30, frame: 'bird', type: { ko: '전설의 용', en: 'Dragon legend' }, icon: '🐉', paint: '#8a4fd0', trim: '#3dbb6c', ink: '#ffd84a',
     art: g => { for (const x of [330, 694]) for (const to of [150, 270, 390, 510]) { const at = x < 512 ? to - 10 : 1034 - to; g.beginPath(); g.moveTo(x < 512 ? 500 : 524, 12); g.lineTo(at, 241); g.lineTo(at + 14, 241); g.fill(); } },
     more: () => ({ wings: pair(s => [1.7, 2.9, 4.05].map(x => [cone(.6, 1).scale(1, 1, .16).rotateX(Math.PI / 2), '#fff', s * x, .1, .75])),
       bits: [...RIM, ...eyes(), ...[1.25, 1.75].map(z => [cone(.2, .6).rotateX(.35), '#ffd84a', 0, .95 - (z - 1.25) * .3, z]), [cyl(.12, .2, 1).rotateX(1.2), '#3dbb6c', 0, .15, 3.95], [cone(.5, .8).scale(1, 1, .3).rotateX(1.2), '#ffd84a', 0, .42, 4.7],
         ...pair(s => [[cone(.16, .95).rotateX(.8).rotateZ(s * -.2), '#fff0c8', s * .5, 1.12, -1.75], ...TEETH(s)])] }),
     rider: rider('#3dbb6c', '#ff7a3d', [ball(.42, 1.05, .7, 1), '#7fdc9a', 0, .82, -.66], ...pair(s => [[bead(.06), '#1d5a34', s * .15, .96, -1.02], [cone(.13, .7).rotateX(.5).rotateZ(s * -.25), '#fff0c8', s * .42, 2.1, .15], [cone(.5, .95).scale(1, 1, .2).rotateZ(s * -1.1), '#8a4fd0', s * .95, .6, .5]]), ...[0, 1].map(i => [cone(.15, .42).rotateX(1.2), '#ffd84a', 0, .98 - i * .36, .9])) },
-  { names: { ko: '개구리', en: 'Frog' }, frame: 'heli', need: ['downs', 5], icon: '🐸', paint: '#ffd24a', trim: '#6cc644', ink: '#2f7d32',
+  { names: { ko: '개구리', en: 'Frog' }, level: 18, frame: 'gunship', type: { ko: '공격 헬기', en: 'Attack heli' }, icon: '🐸', paint: '#ffd24a', trim: '#6cc644', ink: '#2f7d32',
     more: () => ({ body: pair(s => [[ball(.5), '#fff', s * .6, .85, -1.75]]), bits: [...RIM, ...pair(s => [[bead(.34), '#ffffff', s * .68, .98, -2.03], [bead(.2), '#1d2a1a', s * .74, 1.02, -2.24], [bead(.2, 1, .7, .5), '#ff9b8a', s * .8, .1, -2.4]]), [ball(.95, .9, .55, 1.9), '#e6f7c8', 0, -.5, -.5], [curved(.06, [-.5, .05], [0, -.22], [.5, .05], [0, -.12]), '#2f7d32', 0, -.02, -2.76], ...pair(s => [[bead(.06), '#2f7d32', s * .14, .3, -2.73]])] }),
     rider: rider('#6cc644', '#ff7a3d', ...pair(s => [[ball(.3), '#6cc644', s * .46, 1.72, -.2], [bead(.22), '#ffffff', s * .47, 1.76, -.38], [bead(.13), '#1d2a1a', s * .47, 1.78, -.54], [bead(.14, 1.1, .7, .5), '#ff9b8a', s * .5, .82, -.62]]), [slab(.6, .06, .05, .02), '#2f7d32', 0, .78, -.77], [ball(.45, .9, 1, .6), '#e6f7c8', 0, .2, -.3]) },
-  { names: { ko: '독수리', en: 'Eagle' }, frame: 'jet', need: ['downs', 8], icon: '🦅', paint: '#3b4a6b', trim: '#6b4a34', ink: '#ffd24a',
+  { names: { ko: '독수리', en: 'Eagle' }, level: 23, frame: 'stealth', type: { ko: '스텔스 전투기', en: 'Stealth fighter' }, icon: '🦅', paint: '#3b4a6b', trim: '#6b4a34', ink: '#ffd24a',
     more: () => ({ bits: [...RIM, [lathe([.01, -2.78], [.62, -2.76], [.87, -2.5], [.965, -1.9], [.98, -1.35]).rotateX(Math.PI / 2), '#fbf7ee', 0, 0, 0], ...pair(s => [[bead(.2), '#ffd24a', s * .66, .52, -2.2], [bead(.12), '#1c1712', s * .72, .55, -2.32], [slab(.5, .12, .16, .05).rotateZ(s * .35), '#6b4a34', s * .64, .76, -2.24]]), [cone(.4, 1).rotateX(-Math.PI / 2), '#ffb02e', 0, 0, -3.2]] }),
     rider: rider('#fbf7ee', '#c9302c', [cone(.2, .55).rotateX(-Math.PI / 2 - .3), '#ffb02e', 0, .86, -.96], ...pair(s => [[slab(.34, .09, .1, .04).rotateZ(s * .35), '#6b4a34', s * .3, 1.27, -.74], [ball(.6, .24, 1, .5).rotateZ(s * .9), '#6b4a34', s * .92, .5, .1]]), [ball(.57, 1, 1.02, .92), '#6b4a34', 0, 0, .02]) },
-  { names: { ko: '햄스터', en: 'Hamster' }, frame: 'ufo', need: ['stars', 25], icon: '🐹', paint: '#9d8cff', trim: '#ffe9c7', ink: '#fff2a8',
+  { names: { ko: '햄스터', en: 'Hamster' }, level: 27, frame: 'ufo', type: { ko: 'UFO', en: 'UFO' }, icon: '🐹', paint: '#9d8cff', trim: '#ffe9c7', ink: '#fff2a8',
     more: () => ({ bits: [...RIM, ...pair(s => [[ball(.42, 1, 1, .5), '#f0b469', s * 1.25, 1, -1.9], [bead(.26, 1, 1, .4), '#ffc2c9', s * 1.25, 1, -2.09], [bead(.24), '#231a18', s * .72, .56, -2.95], [bead(.07), '#ffffff', s * .72 - .08, .68, -3.12], [bead(.34, 1.1, .7, .6), '#ff9b8a', s * 1.5, .32, -3.1]]), [bead(.18, 1.2, .8, 1), '#ff7f93', 0, .34, -3.5]] }),
     rider: rider('#f0b469', '#4a8fe0', ...ROUNDEARS('#f0b469', '#ffc2c9', .3), ...pair(s => [[bead(.36, 1, .85, .9), '#fff6e8', s * .34, .76, -.5]]), [bead(.1, 1.2, .9, 1), '#ff7f93', 0, .94, -.8], [slab(.16, .16, .05, .02), '#fffbe8', 0, .68, -.8], [ball(.45, .9, 1, .6), '#fff6e8', 0, .2, -.3]) },
+  { names: { ko: '오리', en: 'Duck' }, level: 2, frame: 'paper', type: { ko: '종이비행기', en: 'Paper plane' }, icon: '🦆', paint: '#ffffff', trim: '#f3f8ff', ink: '#8fc1f5',
+    art: g => { g.globalAlpha = .75; for (let y = 28; y < 240; y += 30) g.fillRect(178, y, 672, 5); g.fillStyle = '#ff8fa3'; for (const x of [250, 770]) g.fillRect(x, 0, 6, 241); g.globalAlpha = 1; }, // lines as in an exercise book
+    more: () => ({ bits: pair(s => [[bead(.24, 1, .7, 1), '#ffffff', s * .52, .3, -1.6], [bead(.17, 1, .7, 1), '#231a18', s * .54, .37, -1.72], [bead(.05), '#ffffff', s * .54 - .05, .48, -1.8], [bead(.2, 1.1, .4, .8), '#ff9bb0', s * .78, .27, -1.2]]) }),
+    rider: rider('#ffd93b', '#4a8fe0', [ball(.32, 1.25, .36, 1.05), '#ff9a2b', 0, .9, -.88], [ball(.26, 1.1, .26, .9), '#f07f1c', 0, .8, -.82], ...[-.35, 0, .35].map(a => [cone(.1, .42).rotateX(.5).rotateZ(-a), '#ffd93b', a * .35, 2.05, .1]), ...FLIPPERS('#ffc928'), [ball(.26, 1, .7, 1.2).rotateX(.5), '#ffd93b', 0, 0, .55]) },
+  { names: { ko: '돼지', en: 'Pig' }, level: 9, frame: 'airliner', type: { ko: '여객기', en: 'Airliner' }, icon: '🐷', paint: '#fff3f6', trim: '#ffa9c1', ink: '#ff6f9a',
+    more: () => ({ body: pair(s => [[cone(.36, .75).rotateX(-.5).rotateZ(s * -.35), '#fff', s * .6, 1.05, -1.9]]), bits: [...RIM, ...eyes(), [lying(cyl(.42, .46, .4)), '#ff7fa4', 0, -.02, -3.15], ...pair(s => [[bead(.09, 1, 1.3, .5), '#b8466c', s * .15, 0, -3.36]]), [ring(.2, .06), '#ff7fa4', 0, .45, 3.75]] }),
+    rider: rider('#ffb3c8', '#5b8def', [lying(cyl(.27, .3, .3, 20)), '#ff86a8', 0, .9, -.84], ...pair(s => [[bead(.06, 1, 1.3, .5), '#b8466c', s * .1, .91, -1], [cone(.24, .5).rotateX(-.6).rotateZ(s * -.4), '#ff9ab6', s * .52, 1.88, -.05]]), [ring(.16, .05), '#ff86a8', 0, .1, .55]) },
+  { names: { ko: '코끼리', en: 'Elephant' }, level: 10, frame: 'cargo', type: { ko: '수송기', en: 'Cargo plane' }, icon: '🐘', paint: '#8fa6cf', trim: '#a9bbdc', ink: '#ffffff',
+    more: () => ({ body: pair(s => [[ball(.85, 1, 1.05, .22).rotateY(s * .35), '#fff', s * 1.35, .85, -1.7]]), bits: [...RIM, ...eyes(), ...pair(s => [[ball(.6, 1, 1.05, .2).rotateY(s * .35), '#ffc2d2', s * 1.33, .85, -1.82], [cone(.12, .6).rotateX(-1.9), '#fffbe8', s * .42, -.5, -3]]), ...[0, 1, 2, 3, 4, 5].map(i => [ball(.3 - i * .025), '#93a8cf', 0, -.1 - Math.sin(i * .45) * .55, -3.1 - i * .22])] }),
+    rider: rider('#a9bbdc', '#ff8f4a', ...pair(s => [[ball(.62, 1, 1.05, .22).rotateY(s * -.3), '#a9bbdc', s * 1.12, 1.2, .1], [ball(.44, 1, 1.05, .2).rotateY(s * -.3), '#ffc2d2', s * 1.12, 1.2, .02]]), ...[0, 1, 2, 3, 4].map(i => [ball(.19 - i * .018), '#9aaed3', 0, .86 - Math.sin(i * .6) * .26, -.82 - i * .13])) },
+  { names: { ko: '다람쥐', en: 'Squirrel' }, level: 11, frame: 'supersonic', type: { ko: '초음속 여객기', en: 'Supersonic jet' }, icon: '🐿️', paint: '#fff6e6', trim: '#d98647', ink: '#d98647',
+    more: () => ({ body: pair(s => [[cone(.27, .7).rotateZ(s * -.2), '#fff', s * .52, 1.12, -1.9]]), bits: [...RIM, ...eyes(), ...pair(s => [[ball(.42, .5, .9, .75), '#fff3e4', s * .76, -.14, -2.44]])] }),
+    rider: rider('#d98647', '#3fa37a', ...MUZZLE('#fff3e4', '#4a2a1c'), [slab(.17, .17, .05, .02), '#fffbe8', 0, .64, -.92], ...pair(s => [[cone(.17, .55).rotateZ(s * -.15), '#d98647', s * .48, 1.98, 0], [cone(.09, .3).rotateZ(s * -.15), '#7a4322', s * .52, 2.22, 0]]),
+      ...[[-.1, .7, .4], [.2, 1, .5], [.55, 1.16, .5]].map(([y, z, r]) => [ball(r), y > .3 ? '#e9a15f' : '#c97436', 0, y, z])) },
+  { names: { ko: '너구리', en: 'Raccoon' }, level: 13, frame: 'tilt', type: { ko: '틸트로터', en: 'Tiltrotor' }, icon: '🦝', paint: '#6f7d92', trim: '#a7b1c2', ink: '#f4f8ff',
+    more: () => ({ body: pair(s => [[ball(.36, 1, 1, .5), '#fff', s * .66, .95, -1.8]]), bits: [...RIM, ...pair(s => [[ball(.42, .62, .85, 1), '#353b4a', s * .72, .4, -2.05]]), ...eyes(), NOSE('#231a18'), ...[0, 1, 2, 3].map(i => [ball(.42 - i * .05, 1, 1, .75), i % 2 ? '#353b4a' : '#c3cbd8', 0, .25 + i * .12, 3.65 + i * .42])] }),
+    rider: rider('#a7b1c2', '#e2574c', ...pair(s => [[bead(.3, 1.05, .8, .5).rotateZ(s * -.35), '#353b4a', s * .36, 1.05, -.6], [new THREE.SphereGeometry(.15, 16, 12).scale(.82, 1.15, .6), '#0f1118', s * .31, 1.07, -.76], [bead(.06), '#ffffff', s * .31 - .045, 1.15, -.85]]), [ball(.3, 1.1, .75, 1), '#f4f8ff', 0, .82, -.7], [bead(.12, 1.2, .9, 1), '#231a18', 0, .95, -.98], ...ROUNDEARS('#a7b1c2', '#353b4a', .28)) },
+  { names: { ko: '곰', en: 'Bear' }, level: 17, frame: 'bomber', type: { ko: '폭격기', en: 'Bomber' }, icon: '🐻', paint: '#8ea35c', trim: '#b57a46', ink: '#fff2cf',
+    more: () => ({ body: pair(s => [[ball(.42, 1, 1, .5), '#fff', s * .7, .98, -1.75]]), bits: [...RIM, ...eyes(), ...pair(s => [[bead(.25, 1, 1, .4), '#f2d2a4', s * .7, .98, -1.95]]), [ball(.5, 1.1, .8, .7), '#f2d2a4', 0, -.12, -2.95], NOSE('#2b2020')] }),
+    rider: rider('#b57a46', '#4f6fbf', ...MUZZLE('#f2d2a4', '#231a18'), ...ROUNDEARS('#b57a46', '#f2d2a4', .32), [ball(.45, .9, 1, .6), '#f2d2a4', 0, .2, -.3]) },
+  { names: { ko: '늑대', en: 'Wolf' }, level: 21, frame: 'delta', type: { ko: '삼각날개 전투기', en: 'Delta fighter' }, icon: '🐺', paint: '#5d7196', trim: '#93a4bf', ink: '#eef4fc',
+    more: () => ({ body: pair(s => [[cyl(0, .42, .95, 4).rotateZ(s * -.2), '#fff', s * .58, 1.15, -1.95]]), bits: [...RIM, ...eyes(), ...pair(s => [[cyl(0, .22, .5, 4).rotateZ(s * -.2), '#46536e', s * .61, 1.3, -2.1], [ball(.44, .5, .9, .8), '#eef4fc', s * .72, -.16, -2.44]]), NOSE('#231a18')] }),
+    rider: rider('#93a4bf', '#d8433a', ...MUZZLE('#eef4fc', '#231a18'), ...EARS4('#93a4bf', '#46536e'), ...pair(s => [[bead(.32), '#eef4fc', s * .44, .8, -.46], [cone(.05, .16).rotateX(Math.PI), '#ffffff', s * .14, .66, -.88]])) },
+  { names: { ko: '박쥐', en: 'Bat' }, level: 24, frame: 'flyingwing', type: { ko: '스텔스 폭격기', en: 'Stealth bomber' }, icon: '🦇', paint: '#40366b', trim: '#6a5a9c', ink: '#ffd45e',
+    art: g => { for (const [x, y, k] of [[236, 60, 30], [318, 170, 20], [404, 70, 16], [620, 70, 16], [706, 170, 20], [788, 60, 30]]) { g.beginPath(); g.arc(x, y, k, 0, 7); g.fill(); g.fillStyle = '#40366b'; g.beginPath(); g.arc(x + k * .5, y - k * .25, k * .85, 0, 7); g.fill(); g.fillStyle = '#ffd45e'; } }, // moons
+    more: () => ({ body: pair(s => [[cone(.5, 1.25).scale(1, 1, .4).rotateZ(s * -.35), '#fff', s * .72, 1.2, -1.75]]), bits: [...RIM, ...eyes(), ...pair(s => [[cone(.28, .8).scale(1, 1, .3).rotateZ(s * -.35), '#ff9bc0', s * .74, 1.15, -1.92], [cone(.1, .34).rotateX(Math.PI), '#ffffff', s * .3, -.42, -2.95]])] }),
+    rider: rider('#7a69b0', '#ffb52e', ...pair(s => [[cone(.42, 1.05).scale(1, 1, .4).rotateZ(s * -.4), '#7a69b0', s * .72, 1.98, .05], [cone(.24, .7).scale(1, 1, .3).rotateZ(s * -.4), '#ff9bc0', s * .72, 1.94, -.1], [cone(.05, .17).rotateX(Math.PI), '#ffffff', s * .13, .74, -.78], [cone(.55, 1.05).scale(1, 1, .16).rotateZ(s * -1.15), '#54467f', s * .98, .5, .35]]), [bead(.1, 1.2, .8, 1), '#3a2d5c', 0, .95, -.8]) },
+  { names: { ko: '치타', en: 'Cheetah' }, level: 25, frame: 'blackbird', type: { ko: '초고속 정찰기', en: 'Fastest jet' }, icon: '🐆', paint: '#2d3040', trim: '#f6c25a', ink: '#f6c25a',
+    art: g => { for (let i = 0; i < 34; i++) { const x = 190 + hash(i, 3) * 644, y = 14 + hash(i, 8) * 210; g.beginPath(); g.ellipse(x, y, 13 + hash(i, 5) * 9, 10 + hash(i, 6) * 6, hash(i, 7) * 3, 0, 7); g.fill(); } },
+    more: () => ({ body: pair(s => [[ball(.36, 1, 1, .5), '#fff', s * .66, .98, -1.8]]), bits: [...RIM, ...eyes(), ...Array.from({ length: 16 }, (_, i) => { const a = i * 2.4, z = -1.5 + i * .23, r = lerp(.93, .6, i / 15); return [bead(.13, 1, 1, 1.2), '#4a3420', Math.sin(a) * r, Math.cos(a) * r * (Math.cos(a) > .6 ? -1 : 1), z]; })] }),
+    rider: rider('#f6c25a', '#2f3346', ...MUZZLE('#fff6e4', '#231a18'), ...ROUNDEARS('#f6c25a', '#4a3420', .27), ...pair(s => [[bead(.05, .8, 3, .7).rotateZ(s * .2), '#3a2616', s * .24, .84, -.8], ...[[.72, .95, .1], [.66, .75, .35], [.78, 1.1, -.12]].map(([x, y, z]) => [bead(.08), '#4a3420', s * x, y, z])])) },
+  { names: { ko: '원숭이', en: 'Monkey' }, level: 26, frame: 'shuttle', type: { ko: '우주왕복선', en: 'Space shuttle' }, icon: '🐵', paint: '#ffffff', trim: '#f4f6fb', ink: '#3f6fd8',
+    more: () => ({ bits: [...RIM, ...eyes(), [bead(.13), '#231a18', 0, .1, -3.28]] }),
+    rider: rider('#9a6038', '#f4f6fb', ...pair(s => [[ball(.3, .95, 1.1, .4), '#f7cfa2', s * .24, 1.02, -.56], [new THREE.SphereGeometry(.15, 16, 12).scale(.82, 1.15, .6), '#231a18', s * .29, 1.07, -.72], [bead(.055), '#ffffff', s * .29 - .045, 1.145, -.81], [ball(.32, .6, 1, 1), '#9a6038', s * .88, 1.08, .02], [bead(.2, .6, 1, 1), '#f7cfa2', s * .97, 1.08, -.08]]), [ball(.36, 1.2, .72, .85), '#f7cfa2', 0, .78, -.6], [bead(.07, 1.3, .8, 1), '#6b3f22', 0, .92, -.88], [cyl(.05, .05, .9, 8).rotateX(1), '#9a6038', 0, 0, .75]) },
 ];
-// In the hangar the stamps go first, from few to many.
-const HANGAR = [...MODELS].sort((a, b) => [a, b].map(({ need: [kind, n] = ['stamps', 0] }) => kind === 'stamps' ? n : 99).reduce((x, y) => x - y));
-// Colours and smoke are opened by all the stars of your finished rounds. The first of each is what the plane comes with.
+const HANGAR = [...MODELS].sort((a, b) => a.level - b.level);
+// One ladder for everything: all the stars you ever found give your level, 1 to 30, and every level opens a plane, in the order of what such planes can do in the real world, and often a colour or a smoke too.
+// The first of each is what the plane comes with. was: the stars that opened it before there were levels; what was open then stays open.
+const starsFor = level => level < 2 ? 0 : Math.round((3.5 * (level - 1) + 1.65 * (level - 1) ** 2) / 5) * 5; // 5, 15, 25 … 1490: about one round for the first ones, five for the last
 const PAINTS = [
-  { names: { ko: '원래 색', en: 'Its own' }, need: 0 },
-  { names: { ko: '하늘색', en: 'Sky blue' }, need: 10, paint: '#4fb4f2', trim: '#ffffff' },
-  { names: { ko: '분홍', en: 'Pink' }, need: 30, paint: '#ff86b8', trim: '#fff4f8' },
-  { names: { ko: '라임', en: 'Lime' }, need: 60, paint: '#a4dd35', trim: '#fff6df' },
-  { names: { ko: '주황', en: 'Orange' }, need: 110, paint: '#ff9334', trim: '#3b4470' },
-  { names: { ko: '보라', en: 'Purple' }, need: 160, paint: '#8d66e3', trim: '#f0e8ff' },
-  { names: { ko: '밤하늘', en: 'Night sky' }, need: 250, paint: '#24336f', trim: '#ffdf6e' },
-  { names: { ko: '검정', en: 'Black' }, need: 350, paint: '#22242d', trim: '#e4513f' },
-  { names: { ko: '빨강', en: 'Red' }, need: 450, paint: '#e0342f', trim: '#fff3e2' },
-  { names: { ko: '민트', en: 'Mint' }, need: 550, paint: '#58d6b8', trim: '#fdf3ff' },
-  { names: { ko: '은색', en: 'Silver' }, need: 700, paint: '#c4ccd8', trim: '#8f9bb0', metal: true },
-  { names: { ko: '오로라', en: 'Aurora' }, need: 900, paint: '#21c7a8', trim: '#8b4df0', glow: '#1b2a6e' },
+  { names: { ko: '원래 색', en: 'Its own' }, level: 1 },
+  { names: { ko: '하늘색', en: 'Sky blue' }, level: 3, was: 10, paint: '#4fb4f2', trim: '#ffffff' },
+  { names: { ko: '분홍', en: 'Pink' }, level: 5, was: 30, paint: '#ff86b8', trim: '#fff4f8' },
+  { names: { ko: '라임', en: 'Lime' }, level: 7, was: 60, paint: '#a4dd35', trim: '#fff6df' },
+  { names: { ko: '주황', en: 'Orange' }, level: 10, was: 110, paint: '#ff9334', trim: '#3b4470' },
+  { names: { ko: '보라', en: 'Purple' }, level: 12, was: 160, paint: '#8d66e3', trim: '#f0e8ff' },
+  { names: { ko: '밤하늘', en: 'Night sky' }, level: 15, was: 250, paint: '#24336f', trim: '#ffdf6e' },
+  { names: { ko: '검정', en: 'Black' }, level: 17, was: 350, paint: '#22242d', trim: '#e4513f' },
+  { names: { ko: '빨강', en: 'Red' }, level: 20, was: 450, paint: '#e0342f', trim: '#fff3e2' },
+  { names: { ko: '민트', en: 'Mint' }, level: 22, was: 550, paint: '#58d6b8', trim: '#fdf3ff' },
+  { names: { ko: '은색', en: 'Silver' }, level: 25, was: 700, paint: '#c4ccd8', trim: '#8f9bb0', metal: true },
+  { names: { ko: '오로라', en: 'Aurora' }, level: 28, was: 900, paint: '#21c7a8', trim: '#8b4df0', glow: '#1b2a6e' },
 ];
 const SMOKES = [
-  { names: { ko: '원래 연기', en: 'Plain' }, need: 0 }, // white, or in the colour of the brand worn
-  { names: { ko: '분홍', en: 'Pink' }, need: 20, smoke: '#ff6fae' },
-  { names: { ko: '파랑', en: 'Blue' }, need: 45, smoke: '#3f8cff' },
-  { names: { ko: '초록', en: 'Green' }, need: 80, smoke: '#37d67a' },
-  { names: { ko: '노랑', en: 'Yellow' }, need: 130, smoke: '#ffd21f' },
-  { names: { ko: '보라', en: 'Purple' }, need: 200, smoke: '#a566ff' },
-  { names: { ko: '빨강', en: 'Red' }, need: 300, smoke: '#ff4b3e' },
-  { names: { ko: '무지개', en: 'Rainbow' }, need: 500, smoke: 'rainbow' },
-  { names: { ko: '주황', en: 'Orange' }, need: 600, smoke: '#ff9a2e' },
-  { names: { ko: '솜사탕', en: 'Candy' }, need: 700, smoke: ['#ff8ec7', '#ffffff', '#8fd8ff'] }, // several: one after the other
-  { names: { ko: '은하수', en: 'Galaxy' }, need: 820, smoke: ['#5a6bff', '#b04dff', '#ff7ae0', '#ffffff'] },
-  { names: { ko: '불꽃', en: 'Fire' }, need: 950, smoke: ['#ffe14a', '#ff8a1c', '#ff3b1c'] },
+  { names: { ko: '원래 연기', en: 'Plain' }, level: 1 }, // white, or in the colour of the brand worn
+  { names: { ko: '분홍', en: 'Pink' }, level: 2, was: 20, smoke: '#ff6fae' },
+  { names: { ko: '파랑', en: 'Blue' }, level: 4, was: 45, smoke: '#3f8cff' },
+  { names: { ko: '초록', en: 'Green' }, level: 6, was: 80, smoke: '#37d67a' },
+  { names: { ko: '노랑', en: 'Yellow' }, level: 9, was: 130, smoke: '#ffd21f' },
+  { names: { ko: '보라', en: 'Purple' }, level: 11, was: 200, smoke: '#a566ff' },
+  { names: { ko: '빨강', en: 'Red' }, level: 14, was: 300, smoke: '#ff4b3e' },
+  { names: { ko: '무지개', en: 'Rainbow' }, level: 16, was: 500, smoke: 'rainbow' },
+  { names: { ko: '주황', en: 'Orange' }, level: 19, was: 600, smoke: '#ff9a2e' },
+  { names: { ko: '솜사탕', en: 'Candy' }, level: 23, was: 700, smoke: ['#ff8ec7', '#ffffff', '#8fd8ff'] }, // several: one after the other
+  { names: { ko: '은하수', en: 'Galaxy' }, level: 26, was: 820, smoke: ['#5a6bff', '#b04dff', '#ff7ae0', '#ffffff'] },
+  { names: { ko: '불꽃', en: 'Fire' }, level: 29, was: 950, smoke: ['#ffe14a', '#ff8a1c', '#ff3b1c'] },
 ];
+for (const one of [...MODELS, ...PAINTS, ...SMOKES]) one.need = starsFor(one.level);
 const smokeColor = (smoke, brand, t) => smoke?.smoke === 'rainbow' ? new THREE.Color().setHSL(t % 1, 1, .6) : smoke?.smoke ? new THREE.Color(Array.isArray(smoke.smoke) ? smoke.smoke[Math.floor(t * smoke.smoke.length) % smoke.smoke.length] : smoke.smoke) : new THREE.Color(brand?.paint ?? '#fff').lerp(new THREE.Color('#fff'), .35);
 function painted(model, colour) { // one with a pattern on its wings gets the colour on its body too, where it shows
   if (!colour?.need) return model;
@@ -2280,7 +2436,7 @@ function painted(model, colour) { // one with a pattern on its wings gets the co
   return model.painted.get(colour);
 }
 const liveries = new Map(); // planes of the same colours share a picture
-const SEAT = .75, HEAD = 1.32;
+const SEAT = .75, HEAD = 1.52;
 const bigHead = parts => parts.map(([geo, color, x, y, z]) => y > .6 || y === .6 && z < -.5 ? [geo.clone().scale(HEAD, HEAD, HEAD), color, x * HEAD, .55 + (y - .55) * HEAD, z * HEAD] : [geo, color, x, y, z]); // grows from the neck; the body stays small
 const BUBBLE = new THREE.SphereGeometry(6.2, 28, 18), bubbleMat = new THREE.MeshBasicMaterial({ color: '#8fe9ff', transparent: true, opacity: .2, depthWrite: false, blending: THREE.AdditiveBlending });
 function makePlane(paint, wings) {
@@ -2295,8 +2451,25 @@ function makePlane(paint, wings) {
   let own = liveries.get(paint + wings) ?? { paint: wings, trim: paint };
   liveries.set(paint + wings, own);
   const plain = frameOf('prop'), fixed = { body: part(plain.body, bodyMat), wings: part(plain.wings, wingMat), bits: part(plain.bits, productMat), decals: part(plain.decals) }, { decals } = fixed;
-  const glass = part(plain.glass, productMat), disc = part(plain.disc, discMat, ...plain.at);
-  group.prop = part(plain.prop, productMat, ...plain.at);
+  const glass = part(plain.glass, productMat), spinners = Array.from({ length: 5 }, () => { // as many propellers, rotors or flames as a frame may have
+    const spinner = new THREE.Group();
+    spinner.add(spinner.prop = new THREE.Mesh(plain.prop, productMat), spinner.disc = new THREE.Mesh(plain.disc, discMat));
+    group.add(spinner);
+    return spinner;
+  });
+  const fit = frame => spinners.forEach((spinner, i) => {
+    const { prop, disc } = spinner;
+    spinner.visible = !!frame.spots[i];
+    if (!spinner.visible) return;
+    spinner.position.set(...frame.spots[i]);
+    spinner.scale.setScalar(frame.size);
+    prop.geometry = frame.prop;
+    prop.rotation.set(0, 0, 0);
+    prop.scale.set(1, 1, 1);
+    disc.visible = !!frame.disc;
+    if (frame.disc) disc.geometry = frame.disc;
+  });
+  fit(plain);
   group.frame = plain;
   const aura = glowSprite('#ff7a1a', 1); // whoever has shot down many shines, for all to see
   aura.visible = false;
@@ -2321,12 +2494,7 @@ function makePlane(paint, wings) {
     group.remove(...extras);
     const frame = group.frame = frameOf(model.frame ?? 'prop');
     for (const key in fixed) fixed[key].geometry = frame[key];
-    group.prop.geometry = frame.prop;
-    group.prop.rotation.set(0, 0, 0);
-    group.prop.scale.set(1, 1, 1);
-    disc.visible = !!frame.disc;
-    if (frame.disc) disc.geometry = frame.disc;
-    for (const mesh of [group.prop, disc]) mesh.position.set(...frame.at);
+    fit(frame);
     const shape = model.shape ??= Object.entries(model.more?.() ?? {}).map(([key, parts]) => [key, solid(parts)]);
     extras = shape.map(([key, geo]) => part(geo, { body: bodyMat, wings: wingMat, bits: productMat }[key]));
     glass.visible = !model.rider;
@@ -2341,8 +2509,11 @@ function makePlane(paint, wings) {
   };
   group.hop = 0; // 1 when a star is collected, 0 when the animal sits again
   group.run = dt => {
-    if (group.frame.axis) group.prop.rotation[group.frame.axis] += dt * (group.frame.disc ? 30 : 2);
-    else group.prop.scale.z = .8 + Math.random() * .4;
+    const { axis, disc } = group.frame;
+    for (const [i, { visible, prop }] of spinners.entries()) if (visible) {
+      if (axis) prop.rotation[axis] += dt * (disc ? 30 : 2) * (i % 2 ? -1 : 1);
+      else prop.scale.z = (.8 + Math.random() * .4) * (group === plane && state.speed > 60 ? 1.7 : 1); // a longer flame at full speed
+    }
     aura.visible = group.tier > 0;
     if (group.tier) { aura.material.opacity = group === plane ? .35 : .8; aura.scale.setScalar([0, 13, 17, 22][group.tier] * (group === plane ? .7 : 1) * (1 + Math.sin(performance.now() / 130) * .1)); aura.material.color.set(['#fff', '#ff9a2e', '#ff4a2a', '#d64bff'][group.tier]); }
     bubble.visible = group.bubble;
@@ -2362,6 +2533,7 @@ scene.add(plane);
 const POST = '#8b8fa8', PASS = 30; // how near counts as flying past
 const TURNS = 8, PLACES = TURNS + 1, AD = 45; // billboards that take turns, and one for the brand of the day; seconds each advertisement stays: all the brands come by within one round
 // Today's challenge: made from the date, so that it is the same for everyone and needs no server.
+const GOAL_STARS = 10, STAMP_STARS = 5; // for the challenge of the day and for a new place: to all the stars you have, not to the round, so the ranking stays fair
 const GOALS = [['downs', 2], ['stars', 4], ['boards', 5], ['downs', 3], ['stars', 6]];
 function goalOf(now) {
   const day = Math.floor(now / 864e5 - new Date(now).getTimezoneOffset() / 1440), [kind, n] = GOALS[day % GOALS.length];
@@ -2618,12 +2790,56 @@ const sparks = (() => {
   const pts = [], v = new THREE.Vector3();
   for (let i = 0; i < 130; i++) pts.push(...v.randomDirection().multiplyScalar(lerp(.4, 1, Math.random())));
   const geo = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
-  const { map } = glowSprite('#fff', 1).material;
-  return new THREE.Points(geo, new THREE.PointsMaterial({ map, color: '#ffd95e', size: 4.5, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+  const shades = pts.flatMap((_, i) => i % 3 ? [] : [[1, 1, 1], [1, .75, .9], [.8, .95, 1], [1, 1, .7]][i / 3 % 4]); // gold in four shades
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(shades, 3));
+  const c = Object.assign(document.createElement('canvas'), { width: 64, height: 64 }), g = c.getContext('2d'), map = new THREE.CanvasTexture(c), glow = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  glow.addColorStop(0, 'rgba(255,255,255,.55)'); glow.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = glow; g.fillRect(0, 0, 64, 64);
+  g.fillStyle = g.strokeStyle = '#fff'; g.lineWidth = 5; g.lineJoin = 'round';
+  g.beginPath();
+  for (let i = 0; i < 10; i++) g.lineTo(32 + Math.sin(i * Math.PI / 5) * (i % 2 ? 8 : 18), 33 - Math.cos(i * Math.PI / 5) * (i % 2 ? 8 : 18));
+  g.closePath(); g.fill(); g.stroke(); // a small star with round corners
+  return new THREE.Points(geo, new THREE.PointsMaterial({ map, vertexColors: true, color: '#ffd95e', size: 4.5, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
 })();
 sparks.frustumCulled = false;
 sparks.visible = false;
 scene.add(sparks);
+// Glitter: small stars in soft colours for shots, hits, the boost and the finest smokes. All of them are one drawing, so they cost next to nothing.
+const GLITTER = 240, SOFT = ['#ffe27a', '#ff9ecb', '#9fe0ff', '#b9ffb0', '#d3b8ff', '#ffffff'];
+const glitter = (() => {
+  const geo = new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(GLITTER * 3), 3)).setAttribute('color', new THREE.BufferAttribute(new Float32Array(GLITTER * 3), 3));
+  const mesh = new THREE.Points(geo, new THREE.PointsMaterial({ map: sparks.material.map, vertexColors: true, size: 2.6, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+  mesh.frustumCulled = false;
+  scene.add(mesh);
+  return Object.assign(mesh, { bits: Array.from({ length: GLITTER }, () => ({ age: 1, life: 1, way: new THREE.Vector3(), color: new THREE.Color() })), next: 0 });
+})();
+function sprinkle(at, n, { colors = SOFT, speed = 20, life = .7, carry = 0 } = {}) { // carry: how fast it goes along with your plane
+  if (calm.matches) return;
+  for (let i = 0; i < n; i++) {
+    const bit = glitter.bits[glitter.next];
+    Object.assign(bit, { age: 0, life: life * (.6 + Math.random() * .6) });
+    bit.way.randomDirection().multiplyScalar(speed * (.4 + Math.random() * .6)).addScaledVector(forward, carry);
+    bit.color.set(colors[Math.floor(Math.random() * colors.length)]);
+    glitter.geometry.attributes.position.setXYZ(glitter.next, at.x, at.y, at.z);
+    glitter.next = (glitter.next + 1) % GLITTER;
+  }
+}
+function moveGlitter(dt) {
+  const { position, color } = glitter.geometry.attributes;
+  let any = false;
+  glitter.bits.forEach((bit, i) => {
+    if (bit.age >= bit.life) return color.setXYZ(i, 0, 0, 0);
+    any = true;
+    bit.age += dt;
+    bit.way.multiplyScalar(1 - dt * 1.5);
+    bit.way.y -= dt * 6;
+    position.setXYZ(i, position.getX(i) + bit.way.x * dt, position.getY(i) + bit.way.y * dt, position.getZ(i) + bit.way.z * dt);
+    const k = Math.max(0, 1 - bit.age / bit.life) * (.65 + .35 * Math.sin(bit.age * 30 + i)); // it twinkles
+    color.setXYZ(i, bit.color.r * k, bit.color.g * k, bit.color.b * k);
+  });
+  glitter.visible = any;
+  position.needsUpdate = color.needsUpdate = true;
+}
 // A faint, thin trail in the brand's colour, or white, from both wing tips: more of it gets in the way. It is made of short pieces that taper off.
 const BLAZE = SMOKES.at(-1); // whoever is wanted flies with fire at the wing tips
 const PIECES = 400, TRAIL = .8, trail = new THREE.InstancedMesh(new THREE.CylinderGeometry(1, 1, 1, 6, 1, true).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ transparent: true, opacity: .15, depthWrite: false, fog: false }), PIECES);
@@ -2650,6 +2866,9 @@ function moveTrail(dt, bodies) {
         piece.mesh.instanceColor.needsUpdate = true;
         nextPiece = (nextPiece + 1) % PIECES;
       });
+      const fine = smoke?.smoke && !/^#/.test(smoke.smoke);
+      if (body.visible && fine && Math.random() < .5) sprinkle(tips[Math.floor(Math.random() * 2)], 1, { colors: Array.isArray(smoke.smoke) ? smoke.smoke : SOFT, speed: 3, life: .9 });
+      if (body === plane && state.boosting) sprinkle(body.localToWorld(new THREE.Vector3(0, .2, 5)), 1, { speed: 9, life: .5, carry: state.speed * .8 }); // they fade before they reach the camera
       body.tips = tips;
     }
   }
@@ -2826,7 +3045,8 @@ function stampPlace() {
   if (stamps.has(en[0])) return;
   stamps.add(en[0]);
   try { localStorage.setItem('stamps', JSON.stringify([...stamps])); } catch {}
-  celebrate(TEXT[lang].newStamp(name, stampCount(), REGIONS.length), { small: true, buzz: [60, 60, 200] });
+  addStars(STAMP_STARS);
+  celebrate('🌍', { hello: `${TEXT[lang].newStamp(name, stampCount(), REGIONS.length).replace(/ (?=\d+\/\d+$)/, '\n')} ★ +${STAMP_STARS}`, buzz: [60, 60, 200] });
   [659, 880].forEach((note, i) => tone(note, .3 + i * .12, .5));
 }
 const STREAK = 8; // seconds in which the next star has to follow. For the fun of it: it changes no count, so the ranking stays fair
@@ -2853,7 +3073,8 @@ function towardsGoal(kind) {
   if (++state.goal >= goal.n) {
     daily = { day: goal.day, streak: daily.day === goal.day - 1 ? daily.streak + 1 : 1 };
     try { localStorage.setItem('daily', JSON.stringify(daily)); } catch {}
-    celebrate(`🎯 ${TEXT[lang].today} ${TEXT[lang].todayDone(daily.streak)}`, { small: true, buzz: [60, 60, 60, 60, 200] });
+    addStars(GOAL_STARS);
+    celebrate('🎯', { hello: `${TEXT[lang].today}\n★ +${GOAL_STARS}`, buzz: [60, 60, 60, 60, 200] });
     [523, 659, 784, 1047].forEach((note, i) => tone(note, .15 + i * .1, .5));
   }
   showGoal();
@@ -2934,7 +3155,7 @@ const foes = Array.from({ length: FOES }, () => {
   scene.add(body);
   return { body, yaw: 0, pitch: 0, roll: 0, health: 0, goal: new THREE.Vector3(), away: 0, gun: 0, shots: 0, back: 0 };
 });
-const tracer = new THREE.BoxGeometry(.35, .35, 5);
+const tracer = new THREE.CapsuleGeometry(.3, 4.2, 4, 10).rotateX(Math.PI / 2);
 const bullets = (() => {
   return Array.from({ length: 60 }, () => {
     const mesh = new THREE.Mesh(tracer, new THREE.MeshBasicMaterial({ fog: false }));
@@ -3014,6 +3235,8 @@ function shoot(from, direction, speed, hostile, harmless = false, brand = null) 
   Object.assign(bullet, { hostile, harmless, life: 1.3, visible: true, by: null });
   return bullet;
 }
+const TINTS = ['#fff2b0', '#ffc4de', '#b8f0ff', '#c9ffc4', '#e2ccff', '#ffd9a8'], step2 = new THREE.Vector3(); // soft colours: red is for the shots that hurt
+function tinted(bullet, { model }) { if (bullet && bullet.velocity.length() > 200) bullet.plain.color.set(TINTS[Math.max(0, MODELS.indexOf(model)) % TINTS.length]); }
 let aimedAt = null; // the plane in the player's sight
 function shootAhead(dt, fire) {
   let target = null, closest = 320;
@@ -3034,9 +3257,10 @@ function shootAhead(dt, fire) {
   // Aiming a whole plane is hard, so a shot at an enemy in the sight goes to where it will be.
   if (target) step3.copy(target.body.position).addScaledVector(headingOf(target), (target.speed ?? FOE_SPEED) * closest / 300).sub(plane.position).normalize();
   else step3.copy(forward);
-  if (gifted('triple')) for (const side of [-.07, .07]) shoot(plane.position, near.copy(step3).applyAxisAngle(camera.up, side).clone(), 300, false, false, plane.brand);
-  shoot(plane.position, step3, 300, false, false, plane.brand);
-  tone(900, 0, .08, 300, .12);
+  if (gifted('triple')) for (const side of [-.07, .07]) tinted(shoot(plane.position, near.copy(step3).applyAxisAngle(camera.up, side).clone(), 300, false, false, plane.brand), plane);
+  tinted(shoot(plane.position, step3, 300, false, false, plane.brand), plane);
+  shotSound(plane);
+  sprinkle(step2.copy(plane.position).addScaledVector(step3, 6), 2, { speed: 9, life: .35, carry: state.speed });
 }
 function moveFoes(dt, playing) {
   let attackers = 0;
@@ -3168,6 +3392,7 @@ function hitFoe(foe) {
   if (foe.shield > 0) return;
   if (bots.includes(foe)) foe.shield = .7; // like a player, an AI pilot gets a moment to escape after a hit
   tone(700, 0, .06, 500, .2);
+  sprinkle(foe.body.position, 9);
   if (gifted('power')) foe.health = 1;
   if (--foe.health > 0) return;
   foe.body.visible = false;
@@ -3182,6 +3407,7 @@ function shotOneDown(at, name = TEXT[lang].enemy, stars = 1) {
   showCount();
   const healed = state.health < HEALTH;
   Object.assign(state, { fuel: 1, spent: false, ammo: Math.min(AMMO, state.ammo + 10), health: Math.min(HEALTH, state.health + 1) }); // the reward, and a star to fetch
+  sprinkle(at, 40, { speed: 34, life: 1.3 });
   for (let i = 0; i < stars; i++) dropStar(i ? near.randomDirection().multiplyScalar(18).add(at) : at);
   tone(200, 0, .6, 40, .6);
   celebrate(TEXT[lang].downed(plane.brand) + (healed ? ' ♥ +1' : ''), { color: '#ffab5e', small: true, at, streak: stars > 1 && `★ +${stars}` });
@@ -3430,12 +3656,12 @@ function moveBots(dt, playing) {
     if (bot.prey === plane) step3.addScaledVector(forward, state.speed * distance / 150 * bot.skill * (.7 + Math.random() * .6)); // to where the player will be, more or less
     if (bot.prey === plane) Object.assign(shoot(at, step3.normalize(), 150, true) ?? {}, { by: bot }); // as slow as an enemy's, so it can be dodged
     else {
-      shoot(at, step3.normalize(), 300, false, true, bot.body.brand);
+      tinted(shoot(at, step3.normalize(), 300, false, true, bot.body.brand), bot.body);
       const foe = foes.find(({ body }) => body === bot.prey);
       if (!foe) ship.help += Math.random() < .5;
       else if (Math.random() < .5 && --foe.health <= 0) { foe.body.visible = false; foe.back = state.time + 12; scored(bot, TEXT[lang].enemy, 1); }
     }
-    if (at.distanceTo(plane.position) < 300) tone(420, 0, .1, 180, .05);
+    shotSound(bot.body);
   }
 }
 
@@ -3633,6 +3859,7 @@ function makeTag() { // a name that keeps its size at any distance and shows thr
 }
 function hitFlyer(flyer) {
   tone(700, 0, .06, 500, .2);
+  sprinkle(flyer.body.position, 9);
   const id = [...flyers].find(([, other]) => other === flyer)[0];
   link.hits[id] = (link.hits[id] ?? 0) + 1;
   link.wait = 0;
@@ -3657,7 +3884,8 @@ function moveFlyers(dt) {
     if (flyer.burst > 0 && (flyer.gun = (flyer.gun ?? 0) - dt) <= 0) {
       flyer.burst--;
       flyer.gun = .07;
-      shoot(body.position, headingOf(flyer), 300, true, true, body.brand);
+      tinted(shoot(body.position, headingOf(flyer), 300, true, true, body.brand), body);
+      shotSound(body);
     }
   }
   if (!link.path) return;
@@ -3707,18 +3935,10 @@ function startAudio() {
       bus[name].gain.value = volume[name] / 100 * LOUDEST;
       bus[name].connect(audio.destination);
     }
-    const filter = audio.createBiquadFilter();
-    filter.frequency.value = 420;
     engineGain = audio.createGain();
     engineGain.gain.value = 0;
-    filter.connect(engineGain).connect(bus.engine);
-    engine = [0, 1].map(() => {
-      const osc = audio.createOscillator();
-      osc.type = 'sawtooth';
-      osc.connect(filter);
-      osc.start();
-      return osc;
-    });
+    engineGain.connect(bus.engine);
+    engine = buildEngine(audio, engineGain);
     echo = audio.createDelay();
     echo.delayTime.value = .45;
     const fade = audio.createGain();
@@ -3779,8 +3999,19 @@ const CRIES = [
   [{ ko: '크아앙!', en: 'Rawr!' }, 0.38, [0, .7, [260, 460, 520, 400, 210], 'oaaao', { wobble: [30, 100, 300], hiss: .3 }], [.82, .13, [700, 1500], '']], // a small dragon playing a big one, and its hiccup
   [{ ko: '개굴개굴!', en: 'Ribbit!' }, 0.45, [0, .1, [190, 230], 'uo', { wobble: [38, 300, 300] }], [.12, .16, [230, 420, 300], 'oai', { wobble: [38, 200, 200] }], [.42, .1, [190, 230], 'uo', { wobble: [38, 300, 300] }], [.54, .2, [230, 440, 300], 'oai', { wobble: [38, 200, 200] }]],
   [{ ko: '슈우웅!', en: 'Whoosh!' }, 0.32, [0, .22, [900, 1700], 'ie', { hiss: .2 }], [.2, .7, [1750, 1500, 900, 520], 'ieau', { wobble: [15, 60, 160], hiss: .35 }]],
-  [{ ko: '찍찍찍!', en: 'Squeak!' }, 0.34, [0, .09, [1500, 2300, 1900], 'i'], [.14, .09, [1600, 2500, 2000], 'i'], [.3, .22, [1500, 2700, 2100], 'ie']],
+  [{ ko: '찍찍찍!', en: 'Squeak!' }, 0.72, [0, .09, [1500, 2300, 1900], 'i'], [.14, .09, [1600, 2500, 2000], 'i'], [.3, .22, [1500, 2700, 2100], 'ie']],
+  [{ ko: '꽥꽥!', en: 'Quack!' }, 0.35, [0, .15, [430, 560, 380], 'iae'], [.2, .2, [450, 600, 360], 'iaae']],
+  [{ ko: '꿀꿀!', en: 'Oink!' }, 0.3, [0, .14, [240, 400, 290], 'oi', { wobble: [32, 260, 200], hiss: .25 }], [.2, .2, [250, 460, 300], 'oie', { wobble: [32, 260, 200], hiss: .25 }]],
+  [{ ko: '뿌우~!', en: 'Toot!' }, 0.15, [0, .12, [300, 420], 'uo', { type: 'square' }], [.14, .6, [420, 680, 740, 620], 'uoou', { type: 'square', wobble: [9, 20, 110] }]],
+  [{ ko: '도토리!', en: 'Nibble!' }, 0.75, [0, .06, [900, 1200], 'i'], [.1, .06, [1000, 1300], 'i'], [.2, .06, [900, 1200], 'i'], [.34, .2, [1000, 1500, 1200], 'oie']],
+  [{ ko: '쓱싹쓱싹!', en: 'Scrubby!' }, 0.35, [0, .12, [420, 560], 'ui', { hiss: .5 }], [.15, .12, [560, 420], 'iu', { hiss: .5 }], [.32, .12, [420, 600], 'ui', { hiss: .5 }], [.47, .16, [600, 400], 'iu', { hiss: .5 }]],
+  [{ ko: '꾸우웅!', en: 'Hug hug!' }, 0.45, [0, .18, [170, 230], 'uo'], [.2, .45, [230, 330, 280, 190], 'uoou', { wobble: [12, 60, 120] }]],
+  [{ ko: '아우우~!', en: 'Awooo!' }, 0.23, [0, .95, [320, 520, 700, 720, 640, 480], 'aouuuu', { wobble: [6, 0, 70] }]],
+  [{ ko: '파닥파닥!', en: 'Flap flap!' }, 0.28, [0, .08, [1100, 800], 'ae', { hiss: .5 }], [.11, .08, [1200, 850], 'ae', { hiss: .5 }], [.22, .08, [1100, 800], 'ae', { hiss: .5 }], [.36, .16, [1900, 2700, 2300], '']],
+  [{ ko: '쌩쌩!', en: 'Vroom!' }, 0.52, [0, .2, [500, 1300], 'ue', { hiss: .3 }], [.24, .32, [600, 1700, 1300], 'uei', { hiss: .3 }]],
+  [{ ko: '우끼끼!', en: 'Ooh-ooh!' }, 0.32, [0, .12, [380, 520], 'u'], [.16, .12, [420, 600], 'u'], [.32, .1, [900, 1300], 'i'], [.45, .16, [950, 1500, 1100], 'ia']],
 ];
+const small = hz => hz * (1 + .42 * Math.exp(-hz / 900)); // a young animal: low voices rise the most
 const VOWELS = { a: [1000, 1700], e: [650, 2400], i: [400, 3100], o: [600, 1050], u: [400, 850], m: [260, 900] };
 function throat([, , ...notes]) {
   const ctx = new OfflineAudioContext(1, Math.ceil(Math.max(...notes.map(([t, long]) => t + long)) * 44100) + 2000, 44100);
@@ -3789,17 +4020,17 @@ function throat([, , ...notes]) {
   for (const [t, long, pitches, mouth, { wobble, hiss = 0, type = mouth ? 'sawtooth' : 'sine' } = {}] of notes) {
     const osc = ctx.createOscillator(), breath = ctx.createBufferSource(), air = ctx.createGain(), out = ctx.createGain();
     osc.type = type;
-    curve(osc.frequency, pitches, t, long);
+    curve(osc.frequency, pitches.map(small), t, long);
     curve(out.gain, [0, 1, 1, .9, .9, .7, .7, 0].map(v => mouth ? v : v * .3), t, long); // a whistle carries further
     out.connect(ctx.destination);
     breath.buffer = noise;
-    air.gain.value = hiss;
+    air.gain.value = hiss * .6;
     breath.connect(air);
     if (wobble) {
       const shake = ctx.createOscillator(), depth = ctx.createGain();
       shake.frequency.value = wobble[0];
-      depth.gain.setValueAtTime(wobble[1], t);
-      depth.gain.linearRampToValueAtTime(wobble[2], t + long);
+      depth.gain.setValueAtTime(wobble[1] * .65, t);
+      depth.gain.linearRampToValueAtTime(wobble[2] * .65, t + long);
       shake.connect(depth).connect(osc.detune);
       shake.start(t);
     }
@@ -3808,7 +4039,7 @@ function throat([, , ...notes]) {
       const band = ctx.createBiquadFilter(), gain = ctx.createGain();
       band.type = 'bandpass';
       band.Q.value = 3 + 2 * k;
-      curve(band.frequency, [...mouth].map(vowel => VOWELS[vowel][k]), t, long);
+      curve(band.frequency, [...mouth].map(vowel => VOWELS[vowel][k] * 1.22), t, long);
       gain.gain.value = 1 - .4 * k;
       osc.connect(band);
       air.connect(band).connect(gain).connect(out);
@@ -3825,6 +4056,105 @@ function cry(ctx, out, t, sound, volume = 1) {
   gain.gain.value = volume;
   source.connect(gain).connect(out);
   source.start(t);
+}
+// Every plane shoots and flies with a sound of its own. A note: wave (air: a rush of wind), from which pitch to which (Hz), how long (seconds), how loud, and when it begins.
+const SHOTS = {
+  Dog: [['sine', 420, 880, .09, .3]], Rabbit: [['sine', 700, 1300, .06, .24], ['sine', 900, 1600, .06, .16, .05]], Bee: [['sawtooth', 620, 480, .08, .08], ['sine', 1240, 960, .08, .15]], Shark: [['triangle', 340, 110, .11, .36], ['air', 1200, 400, .07, .3]],
+  Cat: [['triangle', 900, 1400, .05, .2], ['triangle', 1400, 800, .07, .2, .05]], Fox: [['triangle', 1100, 500, .07, .26], ['air', 3000, 1200, .04, .2]], Firebird: [['air', 1800, 500, .12, .4], ['sine', 500, 1000, .1, .2]], Unicorn: [['sine', 1568, 1568, .12, .14], ['sine', 2093, 2093, .1, .1, .04]],
+  Penguin: [['square', 360, 520, .05, .07], ['sine', 520, 360, .08, .3, .03]], Dolphin: [['sine', 1200, 2300, .08, .18]], Panda: [['triangle', 700, 650, .04, .28], ['sine', 350, 330, .09, .28]], Owl: [['sine', 560, 430, .11, .32]],
+  Turtle: [['triangle', 300, 210, .08, .34], ['sine', 520, 780, .06, .16, .04]], Tiger: [['triangle', 520, 170, .1, .3], ['air', 1400, 600, .06, .3]], Koala: [['sine', 420, 320, .12, .3], ['air', 900, 500, .1, .2]], Lion: [['triangle', 420, 160, .1, .34], ['square', 210, 100, .07, .06]],
+  Dragon: [['air', 700, 2200, .13, .4], ['triangle', 330, 660, .1, .2]], Frog: [['sine', 240, 580, .08, .4]], Eagle: [['triangle', 1800, 600, .09, .2], ['air', 5000, 2000, .05, .2]], Hamster: [['sine', 1500, 500, .11, .2], ['sine', 1000, 1900, .07, .1, .06]],
+  Duck: [['square', 560, 420, .06, .07], ['triangle', 420, 560, .06, .24, .03]], Pig: [['triangle', 320, 480, .05, .3], ['triangle', 480, 300, .06, .26, .05]], Elephant: [['triangle', 210, 340, .1, .34], ['sawtooth', 420, 680, .08, .05]], Squirrel: [['triangle', 1300, 1000, .03, .26], ['triangle', 1000, 1300, .03, .22, .04]],
+  Raccoon: [['sine', 800, 500, .06, .28], ['sine', 600, 900, .05, .2, .05]], Bear: [['sine', 260, 130, .12, .44], ['triangle', 460, 240, .06, .2]], Wolf: [['triangle', 760, 300, .09, .28], ['sine', 1200, 700, .06, .12]], Bat: [['sine', 2600, 1700, .07, .1], ['sine', 820, 410, .08, .24]],
+  Cheetah: [['air', 2400, 700, .06, .32], ['triangle', 1000, 280, .06, .26]], Monkey: [['sine', 600, 1100, .05, .26], ['sine', 800, 1500, .05, .18, .05]],
+};
+// By animal or by frame. hum: wave, how loud, pitch at rest and what each metre a second adds, the second tone against the first, how much of the top is let through; beat: how often the propeller cuts the air a second, and how deep; air: how loud the wind is and at which pitch; go: what is heard when the boost begins.
+const ENGINES = {
+  prop: { hum: ['sawtooth', .8, 48, .6, 1.51, 560], beat: [13, .35], air: [.05, 900], go: [['triangle', 220, 520, .3, .22], ['triangle', 330, 780, .25, .14, .06]] },
+  paper: { hum: ['sine', .12, 320, 1.5, 1.5, 1400], beat: [9, .6], air: [.5, 1500], go: [['air', 900, 2600, .4, .5], ['sine', 700, 1400, .2, .14, .1]] },
+  glider: { hum: ['sine', .2, 200, 1.4, 1.5, 1200], beat: [.8, .3], air: [.55, 900], go: [['air', 500, 1500, .6, .5], ['sine', 440, 660, .4, .16, .05]] },
+  biplane: { hum: ['square', .5, 40, .5, 1.5, 500], beat: [10, .55], air: [.04, 700], go: [['triangle', 260, 390, .12, .24], ['triangle', 330, 520, .12, .24, .1], ['triangle', 390, 660, .16, .24, .2]] },
+  seaplane: { hum: ['sawtooth', .7, 44, .5, 2, 480], beat: [9, .45], air: [.16, 500], go: [['air', 1400, 500, .35, .5], ['sine', 260, 620, .2, .26, .05], ['sine', 360, 820, .16, .2, .16]] },
+  stunt: { hum: ['sawtooth', .8, 62, .9, 1.5, 760], beat: [18, .25], air: [.05, 1200], go: [['triangle', 300, 1100, .35, .24], ['triangle', 1100, 700, .15, .14, .34]] },
+  drone: { hum: ['square', .22, 190, 1.7, 1.02, 1700], beat: [26, .3], air: [.05, 2600], go: [['sawtooth', 380, 980, .35, .07], ['sine', 760, 1900, .3, .14]] },
+  boat: { hum: ['sawtooth', .8, 40, .45, 1.51, 440], beat: [8, .5], air: [.2, 420], go: [['sine', 200, 460, .16, .3], ['sine', 260, 600, .16, .26, .12], ['air', 1200, 400, .4, .4]] },
+  airliner: { hum: ['triangle', .7, 110, 1, 1.5, 900], beat: [3, .1], air: [.3, 900], go: [['sine', 784, 784, .35, .16], ['sine', 659, 659, .5, .16, .2], ['air', 500, 1500, .7, .3]] }, // ding-dong, fasten your belts
+  cargo: { hum: ['sawtooth', .9, 32, .42, 1.5, 400], beat: [7, .35], air: [.12, 400], go: [['triangle', 130, 260, .5, .4], ['sawtooth', 260, 400, .4, .06, .1]] },
+  supersonic: { hum: ['sawtooth', .35, 95, 1.5, 2, 950], beat: [4, .1], air: [.45, 1600], go: [['air', 600, 3600, .7, .5], ['sine', 500, 1500, .5, .14]] },
+  heli: { hum: ['triangle', .8, 52, .3, 2, 440], beat: [9, .9], air: [.3, 500], go: [['triangle', 180, 240, .07, .34], ['triangle', 200, 270, .07, .34, .09], ['triangle', 230, 310, .07, .34, .17], ['triangle', 260, 360, .1, .34, .24]] },
+  gunship: { hum: ['triangle', .9, 44, .3, 1.5, 400], beat: [12, .9], air: [.32, 420], go: [['triangle', 140, 190, .06, .4], ['triangle', 150, 210, .06, .4, .07], ['triangle', 170, 230, .06, .4, .14], ['triangle', 190, 260, .06, .4, .21], ['sine', 240, 600, .2, .24, .26]] },
+  tilt: { hum: ['sawtooth', .7, 50, .5, 2, 480], beat: [11, .7], air: [.2, 600], go: [['triangle', 200, 330, .25, .26], ['air', 500, 1300, .5, .4], ['sine', 330, 660, .25, .18, .2]] },
+  radar: { hum: ['sawtooth', .7, 46, .5, 1.5, 500], beat: [12, .3], air: [.08, 700], go: [['sine', 1100, 1100, .14, .16], ['sine', 1100, 1100, .16, .09, .22], ['triangle', 220, 440, .4, .24]] }, // a blip and its echo
+  triplane: { hum: ['square', .55, 36, .5, 1.33, 480], beat: [12, .65], air: [.04, 600], go: [['triangle', 196, 294, .1, .3], ['triangle', 247, 370, .1, .3, .08], ['triangle', 294, 440, .1, .3, .16], ['triangle', 392, 587, .18, .26, .24]] },
+  warbird: { hum: ['sawtooth', 1, 44, .75, 2, 660], beat: [16, .35], air: [.06, 900], go: [['sawtooth', 110, 330, .5, .12], ['triangle', 220, 660, .5, .24]] },
+  bomber: { hum: ['sawtooth', 1, 30, .4, 1.51, 380], beat: [6, .45], air: [.1, 380], go: [['triangle', 110, 220, .6, .44], ['triangle', 165, 330, .5, .24, .08]] },
+  attacker: { hum: ['sawtooth', .5, 72, .8, 1.5, 640], beat: [20, .15], air: [.36, 800], go: [['air', 400, 1500, .5, .5], ['triangle', 160, 330, .4, .3]] },
+  jet: { hum: ['sawtooth', .4, 90, 1.3, 1.5, 820], beat: [5, .1], air: [.5, 1300], go: [['air', 500, 2400, .55, .6], ['triangle', 240, 720, .35, .2]] },
+  delta: { hum: ['sawtooth', .4, 80, 1.5, 2, 860], beat: [6, .1], air: [.5, 1100], go: [['air', 700, 3000, .45, .6], ['triangle', 300, 1000, .3, .2]] },
+  swing: { hum: ['sawtooth', .5, 70, 1.3, 1.33, 760], beat: [7, .15], air: [.5, 950], go: [['sine', 500, 380, .1, .22], ['sine', 380, 900, .3, .22, .1], ['air', 500, 2000, .6, .55, .08]] }, // the wings fold, off it goes
+  stealth: { hum: ['sine', .7, 100, 1, 1.5, 700], beat: [2, .15], air: [.35, 700], go: [['sine', 300, 900, .5, .22], ['air', 400, 1200, .6, .36]] },
+  flyingwing: { hum: ['sine', .8, 80, .8, 1.5, 600], beat: [1.4, .3], air: [.3, 520], go: [['sine', 700, 240, .4, .22], ['sine', 240, 520, .3, .2, .3]] },
+  blackbird: { hum: ['sawtooth', .4, 100, 2, 2, 1100], beat: [8, .1], air: [.55, 1900], go: [['air', 700, 5200, .9, .6], ['sine', 400, 2000, .6, .15]] },
+  shuttle: { hum: ['triangle', .7, 40, .5, 1.5, 420], beat: [11, .2], air: [.7, 500], go: [['sine', 660, 660, .08, .2], ['sine', 660, 660, .08, .2, .14], ['sine', 990, 990, .16, .2, .28], ['air', 300, 1500, .9, .7, .3]] }, // two, one, go
+  ufo: { hum: ['sine', .6, 240, 1.5, 1.5, 2200], beat: [6, .55], air: [0, 900], go: [['sine', 400, 1600, .22, .2], ['sine', 1600, 600, .18, .18, .2], ['sine', 600, 2000, .24, .16, .36]] },
+  Unicorn: { hum: ['triangle', .5, 220, 1.1, 1.5, 1500], beat: [5, .5], air: [.15, 2400], go: [['sine', 784, 784, .3, .14], ['sine', 988, 988, .3, .14, .07], ['sine', 1175, 1175, .3, .14, .14], ['sine', 1568, 1568, .5, .14, .21]] },
+  Firebird: { hum: ['triangle', .6, 130, 1, 1.5, 900], beat: [4, .6], air: [.4, 1200], go: [['air', 400, 2600, .7, .6], ['triangle', 440, 1320, .4, .2, .05]] },
+  Dragon: { hum: ['triangle', .8, 70, .7, 1.51, 600], beat: [3, .7], air: [.35, 600], go: [['triangle', 140, 420, .4, .36], ['air', 300, 1400, .7, .6], ['sine', 420, 840, .2, .18, .35]] },
+};
+const engineOf = model => ENGINES[model?.names.en] ?? ENGINES[model?.frame ?? 'prop'];
+let windy;
+function wind(ctx) { // a second of noise, made once
+  if (windy) return windy;
+  windy = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+  windy.copyToChannel(Float32Array.from({ length: ctx.sampleRate }, () => Math.random() * 2 - 1), 0);
+  return windy;
+}
+function notes(ctx, out, t, list, loud = 1) {
+  for (const [wave, from, to, long, volume, delay = 0] of list) {
+    const at = t + delay, gain = ctx.createGain(), air = wave === 'air', source = air ? ctx.createBufferSource() : ctx.createOscillator(), pitch = air ? ctx.createBiquadFilter() : source;
+    if (air) { source.buffer = wind(ctx); source.loop = true; pitch.type = 'bandpass'; pitch.Q.value = 1.4; source.connect(pitch); } else source.type = wave;
+    pitch.frequency.setValueAtTime(from, at);
+    pitch.frequency.exponentialRampToValueAtTime(to, at + long);
+    gain.gain.setValueAtTime(0, at);
+    gain.gain.linearRampToValueAtTime(volume * loud, at + Math.min(.008, long / 4) + (air && long > .3 ? long * .25 : 0));
+    gain.gain.exponentialRampToValueAtTime(.001, at + long);
+    pitch.connect(gain).connect(out);
+    source.start(at);
+    source.stop(at + long);
+  }
+}
+function shotSound({ model, position }) { // softer from further away
+  if (audio?.state !== 'running') return;
+  const mine = position === plane.position, away = position.distanceTo(plane.position);
+  if (mine || away < 300) notes(audio, bus.effects, audio.currentTime, SHOTS[model?.names.en] ?? SHOTS.Dog, mine ? 1 : .5 * (1 - away / 320));
+}
+let boosted = 0;
+function boostSound() {
+  if (audio?.state !== 'running' || audio.currentTime - boosted < .5) return;
+  boosted = audio.currentTime;
+  notes(audio, bus.engine, boosted, engineOf(plane.model).go, .9);
+}
+function buildEngine(ctx, out) { // two tones and the wind, cut by the propeller
+  const mix = ctx.createGain(), filter = ctx.createBiquadFilter(), hum = ctx.createGain(), air = ctx.createGain(), band = ctx.createBiquadFilter(), rush = ctx.createBufferSource(), beat = ctx.createOscillator(), deep = ctx.createGain();
+  const tones = [0, 1].map(() => { const osc = ctx.createOscillator(); osc.connect(filter); osc.start(); return osc; });
+  filter.connect(hum).connect(mix);
+  rush.buffer = wind(ctx); rush.loop = true;
+  band.type = 'bandpass'; band.Q.value = .8;
+  rush.connect(band).connect(air).connect(mix);
+  beat.connect(deep).connect(mix.gain);
+  beat.start(); rush.start();
+  mix.connect(out);
+  return (model, speed, t = ctx.currentTime, soon = .05) => {
+    const { hum: [wave, loud, base, more, ratio, top], beat: [often, depth], air: [blow, high] } = engineOf(model), fast = clamp((speed - 45) / 50, 0, 1.4);
+    tones.forEach((osc, i) => { if (osc.type !== wave) osc.type = wave; osc.frequency.setTargetAtTime((base + speed * more) * [1, ratio][i], t, soon); });
+    filter.frequency.setTargetAtTime(top * (1 + fast * .6), t, soon);
+    hum.gain.setTargetAtTime(loud * .5, t, soon);
+    air.gain.setTargetAtTime(blow * (.5 + fast), t, soon);
+    band.frequency.setTargetAtTime(high * (1 + fast * .5), t, soon);
+    beat.frequency.setTargetAtTime(often * (1 + fast * .7), t, soon);
+    deep.gain.setTargetAtTime(depth * .5, t, soon);
+    mix.gain.setTargetAtTime(1 - depth * .5, t, soon);
+  };
 }
 const wordOf = model => CRIES[Math.max(0, MODELS.indexOf(model))][0][lang];
 async function say({ model, position }, delay = 0) { // softer from further away, never quite silent
@@ -3852,7 +4182,7 @@ function bumpSound() {
 function engineSound() {
   if (!audio) return;
   engineGain.gain.setTargetAtTime(state.mode === 'play' && !paused() || audio.currentTime < previewEnd ? .16 : 0, audio.currentTime, .15);
-  engine.forEach((osc, i) => osc.frequency.setTargetAtTime((38 + state.speed * .6) * [1, 1.51][i], audio.currentTime, .05));
+  engine(plane.model, state.speed);
 }
 // Music: four slow chords in A major with a wandering melody, so it never repeats exactly.
 // Star chimes use the same scale and always fit on top.
@@ -3927,7 +4257,7 @@ const forward = new THREE.Vector3(), camGoal = new THREE.Vector3(), look = new T
 const clockText = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
 function reset() {
-  Object.assign(state, { yaw: 0, pitch: 0, roll: 0, speed: 45, time: 0, found: 0, streak: 0, starAt: -STREAK, fuel: 1, spent: false, ammo: AMMO, health: HEALTH, kills: 0, spree: 0, gun: 0, shield: 0, gift: 0, goal: 0, rain: false, ping: 0, level: levelAt(total) }); // level: a treasure can raise it before the round ends
+  Object.assign(state, { yaw: 0, pitch: 0, roll: 0, speed: 45, time: 0, found: 0, streak: 0, starAt: -STREAK, fuel: 1, spent: false, ammo: AMMO, health: HEALTH, kills: 0, spree: 0, gun: 0, shield: 0, gift: 0, goal: 0, rain: false, ping: 0, level: stepAt(total) }); // level: a treasure can raise it before the round ends
   goal = goalOf(Date.now());
   plane.wear(null);
   for (const board of boards) { board.got = false; board.post.color.set(POST); }
@@ -4584,35 +4914,28 @@ let total = ranks.reduce((sum, row) => sum + row.found, 0), rose = false; // the
 try { const kept = localStorage.getItem('total'); if (kept !== null) total = Math.max(0, Math.floor(Number(kept)) || 0); else localStorage.setItem('total', total); /* now, as the ranking can be cleared */ } catch {}
 const levelAt = stars => LEVELS.findLastIndex(([, need]) => stars >= need);
 const levelName = i => `${LEVELS[i][0]} ${TEXT[lang].levels[i]}`;
-function addStars(n, before = levelAt(total)) {
-  const opened = [...PAINTS, ...SMOKES].filter(look => !has(look));
+const stepAt = stars => HANGAR.findLastIndex(({ need }) => stars >= need) + 1; // 1 to 30
+function addStars(n, before = stepAt(total)) {
+  const opened = [...PAINTS, ...SMOKES, ...HANGAR].filter(one => !has(one)); // a plane is the greater news
   total += n;
   unseen = opened.filter(has).at(-1) ?? unseen;
-  rose = levelAt(total) > before;
+  rose = stepAt(total) > before;
   try { localStorage.setItem('total', total); } catch {}
   showLevel();
 }
 function showLevel() {
-  const i = levelAt(total), next = LEVELS[i + 1], words = TEXT[lang];
-  $('best').firstChild.textContent = $('level').firstChild.textContent = levelName(i);
-  $('level').lastChild.textContent = rose ? words.levelUp : next ? words.toLevel(next[1] - total, words.levels[i + 1]) : words.topLevel(total);
+  const step = stepAt(total), next = HANGAR[step], words = TEXT[lang];
+  $('best').firstChild.textContent = $('level').firstChild.textContent = `Lv.${step} ${levelName(levelAt(total))}`;
+  $('level').lastChild.textContent = rose ? words.levelUp : next ? words.toLevel(next.need - total, `Lv.${step + 1}`) : words.topLevel(total);
   $('level').classList.toggle('up', rose);
 }
 showLevel();
 // ---------- The hangar: planes won so far, by their English names, and the one you fly. Kept on this device ----------
 const renamed = name => ({ Biplane: 'Rabbit', Rocket: 'Fox' })[name] ?? name; // planes that became animals stay won
-let planesWon = new Set(), unseen = null; // unseen: the newest one, until the hangar is opened
+let planesWon = new Set(), unseen = null, hadStars = total; // planesWon: from before there were levels, they stay; unseen: the newest one, until the hangar is opened; hadStars: all the stars at that time
 try { planesWon = new Set(JSON.parse(localStorage.getItem('planes')).map(renamed)); } catch {}
-const has = model => typeof model.need === 'number' ? total >= model.need : !model.need || planesWon.has(model.names.en);
-const reached = kind => ({ stamps: stampCount(), days: goalDone() || daily.day === goal.day - 1 ? daily.streak : 0, stars: Math.max(state.found, ...ranks.map(row => row.found)), downs: Math.max(state.kills, ...ranks.map(row => row.kills)) })[kind];
-function winPlanes() { // a plane once won stays, also when the days in a row are over
-  for (const model of MODELS) if (!has(model) && reached(model.need[0]) >= model.need[1]) {
-    planesWon.add(model.names.en);
-    unseen = model;
-  }
-  try { localStorage.setItem('planes', JSON.stringify([...planesWon])); } catch {}
-  showUnseen();
-}
+try { const kept = localStorage.getItem('had'); if (kept !== null) hadStars = Number(kept) || 0; else localStorage.setItem('had', hadStars); } catch {}
+const has = one => total >= one.need || hadStars >= one.was || !!one.frame && planesWon.has(one.names.en);
 function showUnseen() {
   $('hangarOpen').classList.toggle('new', !!unseen);
   $('newPlane').hidden = !unseen;
@@ -4649,9 +4972,10 @@ function photo(model, colour, smoke) { // in a corner of the game's own picture,
     stage = { scene, camera, body, puffs };
   }
   const { scene, camera, body, puffs } = stage;
-  body.position.set(...(smoke ? [-.2, .1, -7] : [-.3, 0, -1.6]));
+  body.position.set(...(smoke ? [-.2, .1, -7] : [-.3, -.3, -1.6]));
   body.rotation.set(...(smoke ? [.5, -.75, 0] : [.12, 2.45, .16])); // smoke is seen from behind
   body.become(model, colour);
+  body.scale.setScalar(body.frame.far);
   puffs.forEach((puff, i) => { const [x, y, z] = body.frame.tip; puff.position.set(i % 2 ? x : -x, y, z + .8 + (i >> 1) * 1.1); puff.visible = !!smoke; puff.material.color.copy(smokeColor(smoke, null, (i >> 1) / 8)); });
   renderer.setScissorTest(true);
   renderer.setViewport(0, 0, w, h);
@@ -4681,15 +5005,19 @@ function showModels() {
   photograph();
   const words = TEXT[lang], list = LISTS[kind], planes = kind === 'planes';
   for (const tab of $('kinds').children) tab.setAttribute('aria-pressed', tab.value === kind);
+  $('hangarTitle').textContent = `${words.hangarTitle} ${list.filter(has).length}/${list.length}`;
   $('hangarNote').textContent = words[{ planes: 'hangarNote', paints: 'paintNote', smokes: 'smokeNote' }[kind]];
   $('models').replaceChildren(...list.map((one, i) => {
     const card = document.createElement('button'), note = document.createElement('small'), mine = has(one), on = worn[kind] === one;
-    const [goal, n] = planes ? one.need ?? [] : ['all', one.need];
-    note.textContent = on ? words[planes ? 'riding' : 'wearing'] : mine ? words[planes ? 'ride' : 'use'] : `🔒 ${planes ? words.planeGoals[goal](n) : words.lookGoal(n)}${n > 1 ? ` (${planes ? reached(goal) : total}/${n})` : ''}`;
+    const word = document.createElement('span');
+    word.textContent = on ? words[planes ? 'riding' : 'wearing'] : mine ? words[planes ? 'ride' : 'use'] : `🔒 ★ ${total}/${one.need}`;
+    note.append(...(planes ? [one.type[lang], document.createElement('br')] : []), word);
+    card.dataset.level = `Lv.${one.level}`;
+    card.className = ['blue', 'green', 'red', 'gold'][one.level < 6 ? 0 : one.level < 15 ? 1 : one.level < 27 ? 2 : 3]; // for sport, for work, for the air force, and legends
     card.disabled = !mine;
     card.setAttribute('aria-pressed', on);
     card.append(planes ? one.photo : photo(worn.planes, kind === 'paints' ? one : worn.paints, kind === 'smokes' && one), one.names[lang], note);
-    card.onclick = () => { take(kind, one); if (planes) { startAudio(); audio?.resume().then(() => say(plane)); } const at = $('models').scrollTop; showModels(); $('models').scrollTop = at; $('models').children[i].focus(); if (planes) sayOnCard($('models').children[i].lastChild); };
+    card.onclick = () => { take(kind, one); if (planes) { startAudio(); audio?.resume().then(() => say(plane)); } const at = $('models').scrollTop; showModels(); $('models').scrollTop = at; $('models').children[i].focus(); if (planes) sayOnCard($('models').children[i].lastChild.lastChild); };
     return card;
   }));
 }
@@ -4724,11 +5052,7 @@ function nearly(all, me, isBest) {
     near.push({ kind: 'stars', n, what: TEXT[lang].nextPlace(1 + ahead.filter(row => toPass(row) > n).length) });
   }
   if (own && (own.found !== found || own.kills !== kills)) near.push({ kind: 'stars', n: toPass(own), what: TEXT[lang].myBest });
-  for (const model of MODELS) if (!has(model) && model.need[0] !== 'days') {
-    const [kind, n] = model.need;
-    near.push({ kind, n: n - { stars: found, downs: kills, stamps: stampCount() }[kind], what: `${model.icon} ${model.names[lang]}` });
-  }
-  for (const look of [...PAINTS, ...SMOKES]) if (!has(look)) near.push({ kind: 'stars', n: look.need - total, what: called(look) });
+  for (const one of [...HANGAR, ...PAINTS, ...SMOKES]) if (!has(one)) near.push({ kind: 'all', n: one.need - total, what: called(one) });
   return near.filter(({ n, what }) => n > 0 && !(isBest && what === TEXT[lang].myBest)).sort((a, b) => a.n - b.n)[0];
 }
 function showResult() {
@@ -4807,7 +5131,7 @@ function win() {
   addStars(state.found, state.level); // first: a device from before levels has counted its ranking already
   addRank(state.found, state.kills);
   if (rounds < HELP_ROUNDS) try { localStorage.setItem('rounds', ++rounds); } catch {}
-  winPlanes();
+  showUnseen();
   // Whoever is still shooting or boosting when time runs out must not press a button here.
   $('winPanel').style.pointerEvents = 'none';
   setTimeout(() => { $('winPanel').style.pointerEvents = ''; }, 1000);
@@ -4839,6 +5163,8 @@ function update(dt, input) {
   plane.visible = plane.bubble || state.shield <= 0 || Math.floor(state.shield * 8) % 2 === 0; // blinks while nothing can hit it
   sight.visible = playing;
   if (!playing) lock.visible = false;
+  if (playing && boost && !state.boosting) boostSound();
+  state.boosting = playing && !!boost;
   const outside = Math.hypot(pos.x, pos.z) > EDGE;
   if (outside) turn = clamp(-wrapAngle(Math.atan2(pos.x, pos.z) - state.yaw) * 2, -1, 1);
 
@@ -4934,6 +5260,7 @@ function update(dt, input) {
   moveBullets(dt, playing);
   moveTrail(dt, [plane, ...[...bots, ...flyers.values()].map(({ body }) => body)]);
   moveSparks(dt);
+  moveGlitter(dt);
   if (!playing) return;
   state.time += dt;
   const left = Math.max(0, Math.ceil(ROUND - state.time));
@@ -5225,7 +5552,6 @@ function openGlobe() {
   $('globe').hidden = false;
   $('globe').focus();
   globe.open();
-  winPlanes(); // also what a round that was given up brought
 }
 $('back').onclick = toStart;
 $('go').onclick = () => {
@@ -5258,7 +5584,7 @@ function selfTest() {
   planesWon = new Set(planesWon);
   const savedDaily = daily, savedGoal = localStorage.getItem('daily'), savedStamps = localStorage.getItem('stamps');
   daily = { day: goal.day, streak: 1 }; // done already, to stay out of the other checks
-  check($('best').firstChild.textContent === levelName(levelAt(total)) && $('level').textContent, 'the level shows from the very first moment');
+  check($('best').firstChild.textContent === `Lv.${stepAt(total)} ${levelName(levelAt(total))}` && $('level').textContent, 'the level shows from the very first moment');
   const savedRegion = region, savedTotal = total, keptTotal = localStorage.getItem('total');
   const savedTroves = troves, keptTroves = localStorage.getItem('troves');
   troves = new Set(REGIONS.map(({ en }) => en[0])); // all found, to stay out of the other checks
@@ -5625,20 +5951,23 @@ function selfTest() {
     for (let i = 0; i < 100; i++) fireworks.move(.05);
     check(!plane.hat.visible && fireworks.children.every(shell => !shell.visible), 'and takes them away again');
   }
+  check(MODELS.every(({ names }) => SHOTS[names.en]?.every(([, from, to, long, volume, delay = 0]) => from > 0 && to > 0 && volume <= .5 && delay + long <= .14)) && new Set(MODELS.map(model => JSON.stringify(engineOf(model)))).size === MODELS.length, 'every plane shoots and flies with a sound of its own, over before the next shot');
+  { const n = glitter.next; sprinkle(plane.position, 5); moveGlitter(.01); check(calm.matches || glitter.visible && (glitter.next - n + GLITTER) % GLITTER === 5, 'glitter shows'); for (let i = 0; i < 30; i++) moveGlitter(.1); check(!glitter.visible, 'and goes out'); }
   check(CRIES.length === MODELS.length && CRIES.every(([word, volume, ...notes]) => word.ko && word.en && volume > 0 && notes.every(([t, long, , mouth]) => t + long < 1.3 && [...mouth].every(vowel => VOWELS[vowel]))), 'every animal has a voice, and a short one');
   check(['ko', 'en'].every(l => /18.*3.*5/.test(TEXT[l].brag(18, 3, 5)) && !/0/.test(TEXT[l].brag(18, 0, 0))), 'the words for a friend tell stars, planes and place, but no zeros');
   {
-    const keptStamps = stamps, keptRanks = ranks;
+    const keptStamps = stamps, keptRanks = ranks, keptHad = hadStars;
     ranks = [];
-    planesWon = new Set(); unseen = null;
-    stamps = new Set(REGIONS.slice(0, 3).map(({ en }) => en[0]));
+    planesWon = new Set(); unseen = null; hadStars = 0; total = 0;
     state.kills = 0; state.found = 0;
-    winPlanes();
-    check(has(MODELS[0]) && has(MODELS[1]) && !has(MODELS[5]) && !has(MODELS[7]) && unseen, 'three stamps win a plane');
+    addStars(starsFor(4)); showUnseen();
+    const open = HANGAR.map(has);
+    check(open.every((is, i) => is === i < 4) && has(MODELS[1]) && unseen === MODELS[1] && stepAt(total) === 4 && rose, 'forty stars reach level 4 and bring the rabbit');
     openHangar();
-    check(!unseen && $('models').children.length === MODELS.length && $('models').children[7].disabled && !$('models').children[1].disabled, 'the hangar shows won and locked planes');
+    check(!unseen && $('models').children.length === MODELS.length && $('models').children[7].disabled && !$('models').children[3].disabled && $('hangarTitle').textContent.endsWith(' 4/30'), 'the hangar shows won and locked planes');
     check(MODELS.every(({ photo }) => [0, 159].every(y => photo.getContext('2d').getImageData(0, y, 240, 1).data.every((v, i) => i % 4 < 3 || v === 255))), 'every picture fills its card');
-    $('models').children[1].click();
+    check(MODELS.every(({ photo }) => { const g = photo.getContext('2d'), [sky] = [g.getImageData(0, 0, 1, 1).data], same = (...box) => g.getImageData(...box).data.every((v, i) => Math.abs(v - sky[i % 4]) < 12); return same(0, 0, 240, 3) && same(0, 157, 240, 3) && same(0, 0, 3, 160) && same(237, 0, 3, 160); }), 'and no plane is cut by its edge');
+    $('models').children[3].click();
     $('hangar').close();
     check(plane.model === MODELS[1] && skinCode() === 100, 'a plane won can be flown');
     plane.hop = .5; plane.run(0);
@@ -5648,18 +5977,21 @@ function selfTest() {
     plane.wear(BRANDS[2]);
     check(skinCode() === 103 && plane.model === MODELS[1], 'a brand goes on any plane');
     plane.wear(null);
-    total = 25; unseen = null;
+    total = starsFor(5) - 5; unseen = null; planesWon = new Set(['Penguin']); // a plane that is there already is no news
     addStars(5); showUnseen();
-    check(unseen === PAINTS[2] && has(SMOKES[1]) && !has(SMOKES[2]) && $('newPlane').textContent === TEXT[lang].newLook('🎨 ' + PAINTS[2].names[lang]), 'thirty stars open pink');
+    check(unseen === PAINTS[2] && has(SMOKES[2]) && !has(SMOKES[3]) && $('newPlane').textContent === TEXT[lang].newLook('🎨 ' + PAINTS[2].names[lang]), 'level 5 opens pink');
     openHangar();
-    check(kind === 'paints' && !unseen && String([...$('models').children].map(card => card.disabled)) === String(PAINTS.map(({ need }) => need > 30)), 'the hangar opens at what is new');
+    check(kind === 'paints' && !unseen && String([...$('models').children].map(card => card.disabled)) === String(PAINTS.map(({ level }) => level > 5)), 'the hangar opens at what is new');
+    hadStars = 250;
+    check(has(PAINTS[6]) && !has(PAINTS[7]) && !has(MODELS[3]), 'colours from before there were levels stay open');
+    hadStars = 0;
     $('models').children[2].click();
     [...$('kinds').children][2].click();
     $('models').children[1].click();
     check(plane.model === MODELS[1] && lookCode() === 201 && plane.smoke === SMOKES[1] && localStorage.getItem('paint') === 'Pink', 'a colour and smoke go on any plane');
     plane.wear(BRANDS[2]); plane.wear(null);
     check(painted(MODELS[1], PAINTS[2]).look && MODELS[1].paint !== PAINTS[2].paint && painted(MODELS[1], PAINTS[0]) === MODELS[1], 'and are there again after a brand');
-    check([PAINTS, SMOKES].every(list => list.length === PAINTS.length && list.length === 12 && list.every((look, i) => look.names.ko && look.names.en && (!i || look.need > list[i - 1].need))), 'as many colours as smokes, so that the window keeps its size');
+    check([PAINTS, SMOKES].every(list => list.length === PAINTS.length && list.length === 12 && list.every((look, i) => look.names.ko && look.names.en && (!i || look.need > list[i - 1].need && look.level <= 30))), 'as many colours as smokes, so that the window keeps its size');
     $('hangar').close();
     ranks = [{ name: 'a', found: 9, kills: 0, plane: 3 }, { name: 'b', found: 8, kills: 0 }, { name: 'c', found: 7, kills: 0, plane: 'x' }];
     $('showRanks').click();
@@ -5672,7 +6004,7 @@ function selfTest() {
       total = 1e6;
       const kept = [planesWon, ranks, state.found, state.kills], row = (name, found, kills) => ({ name, found, kills });
       const say = (found, kills, rows, best = true) => { Object.assign(state, { found, kills }); const next = nearly(rows, 'me', best); return next && next.kind + next.n + next.what; };
-      planesWon = new Set(MODELS.slice(1).map(model => model.names.en));
+      planesWon = new Set(MODELS.map(model => model.names.en));
       ranks = [];
       const rows = [row('a', 20, 0), row('b', 12, 3), row('c', 12, 1), row('me', 10, 2)], place = n => TEXT[lang].nextPlace(n);
       check(say(10, 2, rows) === 'stars2' + place(3), 'a tie in stars is won by more planes shot down');
@@ -5681,12 +6013,13 @@ function selfTest() {
       ranks = [row('me', 10, 2)];
       check(say(8, 0, rows, false) === 'stars3' + TEXT[lang].myBest, 'your own best comes first');
       check(say(10, 2, [row('me', 11, 3)], false) === undefined, 'the best round of this device is not told as missed, whatever the ranking holds under the same name');
-      planesWon.delete('Shark');
-      check(say(8, 2, rows, false).startsWith('downs1🦈'), 'a plane nearly won is told');
+      total = starsFor(20) - 1; planesWon.delete('Shark');
+      check(say(8, 2, rows, false) === 'all1🦈 ' + MODELS[3].names[lang], 'a plane nearly won is told');
       [planesWon, ranks, state.found, state.kills] = kept;
     }
-    check(renamed('Rocket') === 'Fox' && String(HANGAR.slice(0, 13).map(({ need }) => need?.[1] ?? 0)) === String(Array.from({ length: 13 }, (_, i) => i * 3)), 'every third stamp opens a plane');
-    check(MODELS.length <= 50 && MODELS.every(model => model.rider) && MODELS.every((model, i) => ['ko', 'en'].every(l => model.names[l] && (!i || TEXT[l].planeGoals[model.need[0]](model.need[1])))), 'every plane has a name and a goal');
+    check(renamed('Rocket') === 'Fox' && String(HANGAR.map(({ level }) => level)) === String(HANGAR.map((_, i) => i + 1)) && HANGAR.length === 30 && HANGAR[0] === MODELS[0], 'every level opens one plane');
+    check(MODELS.every(model => model.rider && frameOf(model.frame) && ['ko', 'en'].every(l => model.names[l] && model.type[l])), 'every plane has a name, a kind and a frame');
+    hadStars = keptHad;
     stamps = keptStamps; ranks = keptRanks;
   }
   check(TEXT.ko.privacyText.length === TEXT.en.privacyText.length && [...TEXT.ko.privacyText, ...TEXT.en.privacyText].every(part => part.length === 2 && part.every(Boolean)), 'the same privacy notice in both languages');
@@ -5965,11 +6298,11 @@ function selfTest() {
   [planesWon, unseen] = savedPlanes;
   for (const kind in savedLook) take(kind, savedLook[kind]);
   ['paint', 'smoke'].forEach((key, i) => keptLook[i] === null ? localStorage.removeItem(key) : localStorage.setItem(key, keptLook[i]));
-  total = 19;
+  total = starsFor(3) - 1;
   addStars(0);
-  check(levelAt(0) === 0 && levelAt(4) === 0 && levelAt(5) === 1 && levelAt(1e6) === LEVELS.length - 1 && !rose && $('level').textContent.includes(TEXT[lang].toLevel(1, TEXT[lang].levels[2])), 'one star is missing for the next level');
+  check(levelAt(0) === 0 && levelAt(4) === 0 && levelAt(5) === 1 && levelAt(1e6) === LEVELS.length - 1 && !rose && $('level').textContent.includes(TEXT[lang].toLevel(1, 'Lv.3')), 'one star is missing for the next level');
   addStars(1);
-  check(rose && levelAt(total) === 2 && localStorage.getItem('total') === '20' && $('best').textContent.includes(TEXT[lang].levels[2]), 'and brings it');
+  check(rose && stepAt(total) === 3 && localStorage.getItem('total') === '15' && $('best').textContent.includes('Lv.3'), 'and brings it');
   check(TEXT.ko.levels.length === LEVELS.length && TEXT.en.levels.length === LEVELS.length, 'every level has its names');
   total = savedTotal; rose = false;
   keptTotal === null ? localStorage.removeItem('total') : localStorage.setItem('total', keptTotal);
