@@ -3295,23 +3295,24 @@ function moveBots(dt, playing) {
 
 // ---------- Flying together ----------
 // Every sky has halls of eight: /skies/<place, or friends and place>/<hall>. Everyone in a round keeps one row there and listens to the others in the same hall only, as the traffic grows with the square of the players.
+// After the first whole row only what changed is sent, mostly the place in the air; the nearest player decides how often.
 // The shooter's game decides what is hit, the game of the one who was hit decides when it goes down; both send running totals, so a lost message does no harm.
 // The stars are shared: stars in the hall holds the number of each, which grows by one when somebody takes it. Rings and enemy planes are each player's own.
 // shortcut: no login, so a row could be faked
-const SEND = .2, SEND_ALONE = 2, SILENT = 6, FORGOTTEN = 20, MOST = 12, HALL = 8; // seconds between messages, with and without company; until a silent plane is hidden, and its row removed; planes shown; planes in a hall
+const SEND = [[250, .2], [400, .33], [Infinity, .5]], SEND_ALONE = 2, SEND_TIME = 5, SILENT = 6, FORGOTTEN = 20, MOST = 12, HALL = 8; // seconds between messages, by the distance of the nearest player (a bullet flies 390 m), and without company; between two times of day; until a silent plane is hidden, and its row removed; planes shown; planes in a hall
 const flyers = new Map(); // id => { body, tag, name, ... }
 let flagged = true; // until the database refuses flags
-let link = null; // while connected: { id, stream, shared, wait, busy, shots, hits, downs }; shared: the stars are everyone's
-const putPlane = (path, id, row) => fetch(`${SERVER}/${path}/${id}.json?print=silent&x-http-method-override=PUT`, { method: 'POST', body: JSON.stringify(row), keepalive: true }); // a plain POST needs no extra permission request each time; null removes
+let link = null; // while connected: { id, stream, shared, rows, told, wait, busy, shots, hits, downs }; shared: the stars are everyone's; rows: of the others, as last heard; told: your own, as the database has it, null if it has none
+const putPlane = (path, id, row, method = 'PUT') => fetch(`${SERVER}/${path}/${id}.json?print=silent&x-http-method-override=${method}`, { method: 'POST', body: JSON.stringify(row), keepalive: true }); // a plain POST needs no extra permission request each time; null removes
 function join() {
   leave();
   if (!SERVER) return;
-  const mine = link = { id: Math.random().toString(36).slice(2, 12), stream: null, path: '', wait: 0, busy: false, shots: 0, hits: {}, downs: {}, hello: 0 };
+  const mine = link = { id: Math.random().toString(36).slice(2, 12), stream: null, path: '', rows: {}, told: null, wait: 0, busy: false, shots: 0, hits: {}, downs: {}, hello: 0 };
   findHall().catch(() => 0).then(hall => {
     if (link !== mine) return;
     mine.path = `skies/${skyNow()}/${hall}`;
     mine.stream = new EventSource(`${SERVER}/${mine.path}.json`);
-    for (const type of ['put', 'patch']) mine.stream.addEventListener(type, e => { if (link === mine) hear(JSON.parse(e.data)); });
+    for (const type of ['put', 'patch']) mine.stream.addEventListener(type, e => { if (link === mine) hear(JSON.parse(e.data), type === 'patch'); });
   });
 }
 let lastHall = ''; // the one of the last round, so that those who flew together stay together
@@ -3341,10 +3342,12 @@ function leave() {
   remove();
   if (busy) setTimeout(remove, 1500); // the message still under way could put the row back
 }
-function hear({ path, data }) { // one change: the whole list first, then a row at a time
+function hear({ path, data }, part) { // one change: the whole list first, then a row at a time, or a part of one
   const [, id, i] = path.split('/');
   if (id === 'stars') return stars[i] && hearStar(+i, data);
-  if (id) return path === '/' + id ? hearRow(id, data, true) : undefined;
+  if (id) return hearRow(id, i ? { ...link.rows[id], [i]: data } : part ? { ...link.rows[id], ...data } : data, true);
+  link.rows = {};
+  if (!data?.[link.id]) link.told = null;
   for (const known of [...flyers.keys()]) if (!data?.[known]) dropFlyer(known);
   for (const id in data) if (id !== 'stars') hearRow(id, data[id], false);
   stars.forEach((_, i) => hearStar(i, data?.stars?.[i] ?? 0));
@@ -3356,10 +3359,11 @@ function skinCode() {
   return model > 0 ? model * 100 + brand + 1 : brand;
 }
 function hearRow(id, row, live) {
-  if (id === link.id) return;
-  if (!row) return dropFlyer(id);
+  if (id === link.id) { if (!row) link.told = null; return; } // removed by somebody who thought you were gone: the whole row again
+  if (!row) { delete link.rows[id]; return dropFlyer(id); }
+  link.rows[id] = row;
   const at = String(row.at).split(',').map(Number), { score, shots, t, flag } = row, name = typeof row.name === 'string' && clean(row.name.slice(0, 10)); // anyone could have written this
-  if (at.length < 6 || at.length > 7 || !at.every(n => Math.abs(n) < 1000) || typeof name !== 'string' || !(score >= 0 && score < 1e5) || !(shots >= 0) || !(t > 0)) return;
+  if (at.length < 6 || at.length > 8 || !at.every(n => Math.abs(n) < 1000) || typeof name !== 'string' || !(score >= 0 && score < 1e5) || !(shots >= 0) || !(t > 0)) return;
   let flyer = flyers.get(id);
   const isNew = !flyer;
   if (isNew) {
@@ -3379,15 +3383,12 @@ function hearRow(id, row, live) {
   if (!isNew && hits > flyer.hits && state.shield <= 0) getHit(id);
   if (!isNew && downs > flyer.downs) shotOneDown(flyer.body.position);
   if (!isNew && shots > flyer.shots) flyer.burst = Math.min(3, shots - flyer.shots);
-  const [x, y, z, yaw, pitch, roll] = at, goal = near.set(x, y, z);
-  const moved = goal.distanceTo(flyer.heard ??= goal.clone()), took = (t - flyer.t) / 1000;
-  if (took > 0 && moved < 200) flyer.speed = clamp(moved / took, 30, 100);
-  flyer.heard.copy(goal);
+  const [x, y, z, yaw, pitch, roll, , speed = 45] = at, goal = near.set(x, y, z);
   flyer.goal.copy(goal);
   // The first list can hold planes long gone, so a plane shows once it is heard again.
   const awake = live || t !== flyer.t;
   if (!flyer.body.visible || flyer.body.position.distanceTo(goal) > 120) { flyer.body.position.copy(goal); Object.assign(flyer, { yaw, pitch, roll }); } // new, or back at the start
-  Object.assign(flyer, { t, shots, hits, downs, goalYaw: yaw, goalPitch: pitch, goalRoll: roll, silent: awake ? 0 : flyer.silent ?? 0 });
+  Object.assign(flyer, { speed: clamp(speed, 30, 120), t, shots, hits, downs, goalYaw: yaw, goalPitch: pitch, goalRoll: roll, silent: awake ? 0 : flyer.silent ?? 0 });
   const changed = flyer.level !== level || flyer.name !== name.slice(0, 10) || flyer.score !== score, appears = awake && !flyer.body.visible;
   if (awake) flyer.body.visible = flyer.tag.visible = true;
   if (changed) {
@@ -3501,12 +3502,20 @@ function moveFlyers(dt) {
   link.wait -= dt;
   if (link.wait > 0 || link.busy) return; // one message at a time, so they arrive in order
   const mine = link, { position: p } = plane;
-  mine.wait = flyers.size ? SEND : SEND_ALONE;
+  const nearest = Math.min(...[...flyers.values()].filter(({ body }) => body.visible).map(({ body }) => body.position.distanceTo(p)));
+  mine.wait = flyers.size ? SEND.find(([far]) => nearest <= far)[1] : SEND_ALONE;
   mine.busy = true;
-  putPlane(mine.path, mine.id, {
+  const row = {
     name: myName(), ...(flagged && { flag: FLAG }), t: { '.sv': 'timestamp' }, score: state.found * 1000 + state.kills, shots: mine.shots, hits: { ...mine.hits, [HELLO]: mine.hello, [LEVEL]: levelAt(total), [LOOK]: lookCode(), [SHIP_HITS]: ship.no * 100 + Math.min(99, ship.mine + ship.help) }, downs: mine.downs,
-    at: [p.x, p.y, p.z].map(n => n.toFixed(1)).concat([wrapAngle(state.yaw), state.pitch, state.roll].map(n => n.toFixed(2)), skinCode() < 0 ? [] : skinCode()).join(),
-  }).then(answer => { if (answer.ok || link !== mine) return; if (flagged) flagged = false; else leave(); }, () => { mine.wait = SEND_ALONE; }) // refused: this round is flown alone
+    at: [p.x, p.y, p.z].map(n => n.toFixed(1)).concat([wrapAngle(state.yaw), state.pitch, state.roll].map(n => n.toFixed(2)), skinCode(), Math.round(state.speed)).join(),
+  }, { told } = mine, now = performance.now(), news = Object.fromEntries(Object.entries(row).filter(([key, value]) => key === 't' ? now - mine.told?.now > SEND_TIME * 1000 : JSON.stringify(value) !== JSON.stringify(told?.row[key])));
+  putPlane(mine.path, mine.id, told ? news : row, told ? 'PATCH' : 'PUT').then(answer => {
+    if (link !== mine) return;
+    if (answer.ok) { if (!told || mine.told === told) mine.told = { row, now: !told || news.t ? now : told.now }; }
+    else if (told) mine.told = null; // the row is gone: all of it next time
+    else if (flagged) flagged = false;
+    else leave(); // refused: this round is flown alone
+  }, () => { mine.wait = SEND_ALONE; })
     .finally(() => { mine.busy = false; });
 }
 addEventListener('pagehide', leave);
@@ -5624,7 +5633,7 @@ function selfTest() {
   // Flying together, with made-up messages.
   play();
   const row = (t, more) => ({ name: 'friend', at: '0,150,0,0,0,0', score: 3002, shots: 0, t, ...more });
-  link = { id: 'mine', stream: { close() {} }, path: 'skies/0/0', wait: Infinity, busy: false, shots: 0, hits: {}, downs: {}, hello: 0 };
+  link = { id: 'mine', stream: { close() {} }, path: 'skies/0/0', rows: {}, told: null, wait: Infinity, busy: false, shots: 0, hits: {}, downs: {}, hello: 0 };
   hear({ path: '/', data: { a: row(1000, { hits: { mine: 4 }, downs: { mine: 2 } }), mine: row(1000), bad: row(1000, { at: '1,2,x' }) } });
   const friend = flyers.get('a');
   check(link.shared && stars.every(star => star.no === 0), 'everyone starts from the same stars');
@@ -5641,6 +5650,12 @@ function selfTest() {
   check(friend.body.brand === BRANDS[2], 'others wear their billboard');
   tell(1201);
   check(!friend.body.brand, 'and take it off');
+  hear({ path: '/a', data: { at: '9,150,0,0,0,0,-1,90' } }, true);
+  check(friend.goal.x === 9 && friend.speed === 90 && friend.found === 3 && friend.name === 'friend', 'a part of a row leaves the rest as it was');
+  link.told = { row: {}, now: 0 };
+  hear({ path: '/mine', data: null });
+  check(!link.told, 'your own row removed: the whole of it goes out again');
+  tell(1202);
   check(friend.body.visible && $('others').textContent === TEXT[lang].others(1) && $('crew').textContent.includes('friend★ 3💥 2'), 'a plane shows once it moves');
   placeBot(bot);
   moveBots(.01, true);
