@@ -702,7 +702,7 @@
       more: (kind, n, what) => `${{ stars: `별 ${n}개`, downs: `${n}대`, stamps: `도장 ${n}개` }[kind]}${n < 6 ? '만' : ''} 더 ${{ stars: '모았으면', downs: '격추했으면', stamps: '받으면' }[kind]} ${what}!`, nextPlace: n => `${n}위`, myBest: '내 최고 기록',
       result: (found, place) => `별 ${found}개를 모았습니다.${place ? ` 랭킹 ${place}위입니다.` : ''}`,
       levels: ['훈련생', '새내기', '파일럿', '베테랑', '에이스', '대장', '전설'], toLevel: (n, level) => `${level}까지 ★ ${n}`, levelUp: '계급이 올랐어요!', topLevel: total => `모은 별 ★ ${total}`,
-      best: found => `최고 별 ${found}개`, noBest: '기록 없음', name: '이름', player: '조종사', ranking: '랭킹 보기', adsTitle: '플레이와 광고 숫자', adsPlays: '플레이한 판', adsBrand: '브랜드', adsToday: '오늘', adsWeek: '7일', adsAll: '전체', adsNote: (today, all) => `오늘 ${today}번, 전체 ${all}번 지나갔어요.`, adsOpen: '브랜드를 누르면 보고서가 열려요.', adSend: '보고서 보내기', adList: '목록으로', adBest: n => `최근 14일, 최고 ${n}번`, adDay: (day, n) => `${day}: ${n}번`, adSince: (day, plays, n) => `${day}부터 ${plays}판에서 ${n}번 지나갔어요.`, adWords: (brand, day, today, week, all) => `${brand} 광고 보고서 (${day})\n오늘 ${today}번, 7일 ${week}번, 전체 ${all}번`, adsLoading: '불러오는 중…', adsFailed: '숫자를 불러오지 못했습니다. 인터넷을 확인하고 다시 열어 주세요.', online: '전체 랭킹', weekly: '이번 주 랭킹', thisWeek: '이번 주', greet: '인사 보내기', champion: (name, found) => `👑 지난주 1등: ${name} ★ ${found}`, crown: '지난주 1등', crownHint: '👑 이번 주 1등은 다음 주에 왕관!', allTime: '전체', noRanks: '이번 주 첫 기록의 주인공이 되어 보세요! 월요일마다 새로 시작합니다.', onDevice: '이 기기의 랭킹', nameHint: '모두에게 보입니다', dice: '다른 이름 뽑기', nameTaken: '이미 있는 이름이에요', nameNow: name => `새 이름은 ‘${name}’\n언제든 바꿀 수 있습니다.`, nameOk: '좋아요', others: n => `함께 나는 사람 ${n}명`, bots: n => `AI 비행사 ${n}명`, late: '한발 늦었어요!', place: (n, last) => n > last ? `${last}위 밖` : `${n}위`, close: '닫기', resetBest: '내 기록 지우기', homeTitle: '홈 화면에 둘까요?', homeText: '앱처럼 바로 열려요.\n별과 비행기는 그대로예요.', homeYes: '추가하기', homeWay: '홈 화면에 두는 방법', homeHow: '공유 버튼을 누르고\n‘홈 화면에 추가’를 고르세요.\n별과 비행기는 새로 시작돼요.', homeOk: '알겠어요', resetTitle: '내 기록을 지울까요?', resetText: '이 기기에 저장된 기록만 지웁니다. 온라인 랭킹은 그대로입니다. 되돌릴 수 없습니다.', resetYes: '지우기', soundOn: '소리 켜기', soundOff: '소리 끄기',
+      best: found => `최고 별 ${found}개`, noBest: '기록 없음', name: '이름', player: '조종사', ranking: '랭킹 보기', adsTitle: '플레이와 광고 숫자', adsPlays: '플레이한 판', adsBrand: '브랜드', adsToday: '오늘', adsWeek: '7일', adsAll: '전체', adsNote: (today, all) => `오늘 ${today}번, 전체 ${all}번 지나갔어요.`, adsOpen: '브랜드를 누르면 보고서가 열려요.', adSend: '보고서 보내기', adList: '목록으로', adBest: n => `최근 14일, 최고 ${n}번`, adDay: (day, n) => `${day}: ${n}번`, adSince: (day, plays, n) => `${day}부터 ${plays}판에서 ${n}번 지나갔어요.`, adWords: (brand, day, today, week, all) => `${brand} 광고 보고서 (${day})\n오늘 ${today}번, 7일 ${week}번, 전체 ${all}번`, adsLoading: '불러오는 중…', adsFailed: '숫자를 불러오지 못했습니다. 인터넷을 확인하고 다시 열어 주세요.', online: '전체 랭킹', weekly: '이번 주 랭킹', thisWeek: '이번 주', greet: '인사 보내기', champion: (name, found) => `👑 지난주 1등: ${name} ★ ${found}`, crown: '지난주 1등', crownHint: '👑 이번 주 1등은 다음 주에 왕관!', allTime: '전체', noRanks: '이번 주 첫 기록의 주인공이 되어 보세요! 월요일마다 새로 시작합니다.', onDevice: '이 기기의 랭킹', nameHint: '모두에게 보입니다', dice: '다른 이름 뽑기', nameTaken: '이미 있는 이름이에요', nameNow: name => `새 이름은 ‘${name}’\n언제든 바꿀 수 있습니다.`, nameOk: '좋아요', others: n => `함께 나는 사람 ${n}명`, late: '한발 늦었어요!', place: (n, last) => n > last ? `${last}위 밖` : `${n}위`, close: '닫기', resetBest: '내 기록 지우기', homeTitle: '홈 화면에 둘까요?', homeText: '앱처럼 바로 열려요.\n별과 비행기는 그대로예요.', homeYes: '추가하기', homeWay: '홈 화면에 두는 방법', homeHow: '공유 버튼을 누르고\n‘홈 화면에 추가’를 고르세요.\n별과 비행기는 새로 시작돼요.', homeOk: '알겠어요', resetTitle: '내 기록을 지울까요?', resetText: '이 기기에 저장된 기록만 지웁니다. 온라인 랭킹은 그대로입니다. 되돌릴 수 없습니다.', resetYes: '지우기', soundOn: '소리 켜기', soundOff: '소리 끄기',
       outside: '섬 쪽으로 돌아가는 중', paused: '잠시 멈춤. 톱니바퀴나 Esc를 누르면 이어집니다', pausedTouch: '잠시 멈춤. 톱니바퀴를 누르면 이어집니다',
     },
     en: {
@@ -744,7 +744,7 @@
       more: (kind, n, what) => `${n < 6 ? 'Only ' : ''}${n} more ${{ stars: 'star', downs: 'plane', stamps: 'stamp' }[kind]}${n === 1 ? '' : 's'}${kind === 'downs' ? ' shot down' : ''} for ${what}!`, nextPlace: n => `place ${n}`, myBest: 'your best',
       result: (found, place) => `You collected ${found} star${found === 1 ? '' : 's'}.${place ? ` That is number ${place} in the ranking.` : ''}`,
       levels: ['Trainee', 'Rookie', 'Aviator', 'Veteran', 'Ace', 'Captain', 'Legend'], toLevel: (n, level) => `★ ${n} to ${level}`, levelUp: 'You moved up!', topLevel: total => `★ ${total} in all`,
-      best: found => `Best: ${found} star${found === 1 ? '' : 's'}`, noBest: 'No record yet', name: 'Name', player: 'Pilot', ranking: 'Ranking', adsTitle: 'Plays and ad passes', adsPlays: 'Rounds played', adsBrand: 'Brand', adsToday: 'Today', adsWeek: '7 days', adsAll: 'All', adsNote: (today, all) => `${today} passes today, ${all} in all.`, adsOpen: 'Tap a brand for its report.', adSend: 'Send report', adList: 'All brands', adBest: n => `Last 14 days, best day: ${n}`, adDay: (day, n) => `${day}: ${n}`, adSince: (day, plays, n) => `${n} passes in ${plays} rounds played since ${day}.`, adWords: (brand, day, today, week, all) => `${brand} ad report (${day})\nToday ${today}, 7 days ${week}, all ${all}`, adsLoading: 'Loading…', adsFailed: 'Could not load the numbers. Check the connection and open this again.', online: 'All time', weekly: 'This week', thisWeek: 'Week', greet: 'Say hello', champion: (name, found) => `👑 Last week: ${name} ★ ${found}`, crown: 'Best of last week', crownHint: '👑 Win this week, wear the crown!', allTime: 'All', noRanks: 'Be the first this week! It starts anew every Monday.', onDevice: 'Ranking on this device', nameHint: 'Everyone can see it', dice: 'Another name', nameTaken: 'This name is taken', nameNow: name => `New: ‘${name}’.\nYou can change it any time.`, nameOk: 'OK', others: n => `${n} other pilot${n > 1 ? 's' : ''} here`, bots: n => `${n} AI pilot${n > 1 ? 's' : ''} here`, late: 'Someone was faster!', place: (n, last) => n > last ? `No. ${last}+` : `No. ${n}`, close: 'Close', resetBest: 'Clear mine', homeTitle: 'Add to home screen?', homeText: 'It opens like an app.\nYour stars and planes stay.', homeYes: 'Add', homeWay: 'Add to home screen', homeHow: 'Tap the share button, then\n‘Add to Home Screen’.\nStars and planes start anew.', homeOk: 'Got it', resetTitle: 'Clear your rounds?', resetText: 'Clears the rounds saved on this device. The online ranking stays. This cannot be undone.', resetYes: 'Delete', soundOn: 'Turn sound on', soundOff: 'Turn sound off',
+      best: found => `Best: ${found} star${found === 1 ? '' : 's'}`, noBest: 'No record yet', name: 'Name', player: 'Pilot', ranking: 'Ranking', adsTitle: 'Plays and ad passes', adsPlays: 'Rounds played', adsBrand: 'Brand', adsToday: 'Today', adsWeek: '7 days', adsAll: 'All', adsNote: (today, all) => `${today} passes today, ${all} in all.`, adsOpen: 'Tap a brand for its report.', adSend: 'Send report', adList: 'All brands', adBest: n => `Last 14 days, best day: ${n}`, adDay: (day, n) => `${day}: ${n}`, adSince: (day, plays, n) => `${n} passes in ${plays} rounds played since ${day}.`, adWords: (brand, day, today, week, all) => `${brand} ad report (${day})\nToday ${today}, 7 days ${week}, all ${all}`, adsLoading: 'Loading…', adsFailed: 'Could not load the numbers. Check the connection and open this again.', online: 'All time', weekly: 'This week', thisWeek: 'Week', greet: 'Say hello', champion: (name, found) => `👑 Last week: ${name} ★ ${found}`, crown: 'Best of last week', crownHint: '👑 Win this week, wear the crown!', allTime: 'All', noRanks: 'Be the first this week! It starts anew every Monday.', onDevice: 'Ranking on this device', nameHint: 'Everyone can see it', dice: 'Another name', nameTaken: 'This name is taken', nameNow: name => `New: ‘${name}’.\nYou can change it any time.`, nameOk: 'OK', others: n => `${n} other pilot${n > 1 ? 's' : ''} here`, late: 'Someone was faster!', place: (n, last) => n > last ? `No. ${last}+` : `No. ${n}`, close: 'Close', resetBest: 'Clear mine', homeTitle: 'Add to home screen?', homeText: 'It opens like an app.\nYour stars and planes stay.', homeYes: 'Add', homeWay: 'Add to home screen', homeHow: 'Tap the share button, then\n‘Add to Home Screen’.\nStars and planes start anew.', homeOk: 'Got it', resetTitle: 'Clear your rounds?', resetText: 'Clears the rounds saved on this device. The online ranking stays. This cannot be undone.', resetYes: 'Delete', soundOn: 'Turn sound on', soundOff: 'Turn sound off',
       outside: 'Turning back to the islands', paused: 'Paused. Press the gear or Esc to continue', pausedTouch: 'Paused. Tap the gear to continue',
     },
   };
@@ -3165,9 +3165,10 @@ function winShip() {
 
 // ---------- AI pilots ----------
 // They keep a lone player company: they collect stars, fight, and make way as soon as a real player is here.
-// Only this browser sees them, they are marked as AI, and they never enter the ranking.
+// Only this browser sees them. They look like people, with a flag and a level, but never enter the ranking and are never counted as people.
+// Each has a skill of its own, from 0 to 1, as people do; who is new to the game meets beginners.
 const BOT_NAMES = ['하늘이', '구름빵', '별사탕', '번개', '참새', '초코', '바람돌이', '콩이', 'Milo', 'Luna', 'Ace', 'Sky', 'Coco', 'Max', 'Nova', 'Pepper'];
-const BOT_GUN = 1.4, BOT_SPEED = 46;
+const BOT_SPEED = 46, BOT_CHASE = 70; // the player flies at 45, and at 95 with the boost
 let botsIn = 3; // seconds until the first one comes; by then it is known whether real players are here
 const bots = ['#3fa66a', '#f0a030', '#9a5fd0', '#e86fa8', '#2fb5b0', '#8a6248'].map(paint => {
   const bot = { body: makePlane(paint, '#fff3e2'), tag: makeTag() };
@@ -3175,13 +3176,15 @@ const bots = ['#3fa66a', '#f0a030', '#9a5fd0', '#e86fa8', '#2fb5b0', '#8a6248'].
   scene.add(bot.body, bot.tag);
   return bot;
 });
-const writeBot = bot => bot.tag.write(`🤖 ${bot.name}  ★ ${bot.found}`);
 function resetBots() {
   const names = [...BOT_NAMES];
   bots.forEach((bot, i) => {
-    Object.assign(bot, { name: names.splice(Math.floor(Math.random() * names.length), 1)[0], found: 0, kills: 0, here: false, back: botsIn + i * 2 });
+    let name = i % 2 ? randomName() : names.splice(Math.floor(Math.random() * names.length), 1)[0]; // half of all people keep the name they are given
+    while (crowned(name)) name = randomName();
+    const skill = rounds < HELP_ROUNDS ? Math.random() * .3 : .4 + Math.random() * .6;
+    Object.assign(bot, { name, flag: i % 2 ? FLAG : /[가-힣]/.test(name) ? 'KR' : ['US', 'GB', 'CA', 'AU'][Math.floor(Math.random() * 4)], skill, level: LEVELS[Math.floor(Math.random() * (1 + skill * (LEVELS.length - 1)))][0], found: 0, kills: 0, here: false, back: botsIn + i * 2 });
     bot.body.visible = bot.tag.visible = bot.aims = false;
-    writeBot(bot);
+    writeFlyer(bot);
   });
 }
 function placeBot(bot) { // comes in from the edge, like a player who takes off
@@ -3197,9 +3200,9 @@ function takeStar(bot, star) {
   const { no } = star, got = () => {
     bot.found++;
     bot.body.hop = 1;
-    writeBot(bot);
+    writeFlyer(bot);
     showCount();
-    bot.rest = 6 + Math.random() * 8; // cruises for a while, or it would outdo every human
+    bot.rest = lerp(6, 2.5, bot.skill) + Math.random() * lerp(8, 5, bot.skill); // cruises for a while, or it would outdo every human
     randomSpot(bot.wander ??= new THREE.Vector3());
     if (star.no === no) hideStar(star, no + 1);
   };
@@ -3216,7 +3219,7 @@ function watchOut(bot, dt) {
   bot.dodge -= dt;
   bot.shield -= dt;
   bot.breath -= dt;
-  if (aimedAt !== bot) bot.notice = Math.random() < .2 ? 3 : .5 + Math.random() * .9;
+  if (aimedAt !== bot) bot.notice = Math.random() < lerp(.2, .08, bot.skill) ? 3 : lerp(.5, .3, bot.skill) + Math.random() * lerp(.9, .5, bot.skill);
   else if (bot.dodge <= 0) bot.notice -= dt;
   const hurt = bot.health < bot.felt; // a hit is noticed at once
   bot.felt = bot.health;
@@ -3249,7 +3252,7 @@ function moveBots(dt, playing) {
     bot.mood -= dt;
     bot.rest -= dt;
     const fair = prey => prey.visible && (prey !== ship.body || shipUp()) && (prey !== plane || guided && state.shield < 2);
-    if (bot.prey && (bot.mood <= 0 || !fair(bot.prey))) Object.assign(bot, { prey: null, mood: 12 + Math.random() * 15 }); // back to the stars for a while
+    if (bot.prey && (bot.mood <= 0 || !fair(bot.prey))) Object.assign(bot, { prey: null, mood: (12 + Math.random() * 15) * lerp(1, .65, bot.skill) }); // back to the stars for a while
     else if (!bot.prey && bot.mood <= 0) {
       const near = [plane, ...foes.map(foe => foe.body)].filter(prey => fair(prey) && prey.position.distanceTo(at) < 260 && !bots.some(other => other.prey === prey));
       bot.prey = near.sort((a, b) => a.position.distanceTo(at) - b.position.distanceTo(at))[0] ?? null;
@@ -3267,7 +3270,7 @@ function moveBots(dt, playing) {
     watchOut(bot, dt);
     const dodging = bot.dodge > 0 && Math.hypot(at.x, at.z) < EDGE - 80;
     const turn = dodging ? bot.side : distance < 110 && Math.abs(off) > .9 ? 0 : clamp(off * 2, -1, 1); // too close to turn in: fly on and come back, or it would circle forever
-    bot.speed = lerp(bot.speed, dodging ? 78 : BOT_SPEED, 1 - Math.exp(-2 * dt));
+    bot.speed = lerp(bot.speed, dodging ? 78 : distance > 150 && (bot.prey || bot.rest <= 0) ? lerp(BOT_SPEED, BOT_CHASE, bot.skill) : BOT_SPEED, 1 - Math.exp(-2 * dt));
     bot.yaw += turn * (dodging ? 1.15 : .9) * dt; // as sharp as the player can turn
     bot.roll = lerp(bot.roll, turn * .8, 1 - Math.exp(-4 * dt));
     bot.pitch = lerp(bot.pitch, dodging ? bot.lift : clamp(Math.atan2(step3.y, Math.hypot(step3.x, step3.z)), -.6, .6), 1 - Math.exp(-2.5 * dt));
@@ -3281,7 +3284,8 @@ function moveBots(dt, playing) {
     const angle = bot.prey ? step3.angleTo(headingOf(bot)) : 9;
     bot.aims = bot.prey === plane && distance < 215 && angle < .35;
     if (distance > 200 || angle > .3 || bot.gun > 0) continue;
-    bot.gun = BOT_GUN;
+    bot.gun = lerp(1.4, 1, bot.skill);
+    if (bot.prey === plane) step3.addScaledVector(forward, state.speed * distance / 150 * bot.skill * (.7 + Math.random() * .6)); // to where the player will be, more or less
     if (bot.prey === plane) Object.assign(shoot(at, step3.normalize(), 150, true) ?? {}, { by: bot }); // as slow as an enemy's, so it can be dodged
     else {
       shoot(at, step3.normalize(), 300, false, true, bot.body.brand);
@@ -3308,6 +3312,7 @@ function join() {
   leave();
   if (!SERVER) return;
   const mine = link = { id: Math.random().toString(36).slice(2, 12), stream: null, path: '', rows: {}, told: null, wait: 0, busy: false, shots: 0, hits: {}, downs: {}, hello: 0 };
+  seats.add(link.id);
   findHall().catch(() => 0).then(hall => {
     if (link !== mine) return;
     mine.path = `skies/${skyNow()}/${hall}`;
@@ -3315,6 +3320,7 @@ function join() {
     for (const type of ['put', 'patch']) mine.stream.addEventListener(type, e => { if (link === mine) hear(JSON.parse(e.data), type === 'patch'); });
   });
 }
+const seats = new Set(); // your own rows so far: the last one may still be in the hall after a pause, and must not keep you out
 let lastHall = ''; // the one of the last round, so that those who flew together stay together
 async function findHall() {
   if (room) return 0; // friends are never parted
@@ -3324,7 +3330,7 @@ async function findHall() {
   return hall;
 }
 function pickHall(halls, now, last) { // the fullest one with a free place, so that nobody flies alone
-  const full = Object.entries(halls ?? {}).map(([no, rows]) => [no, Object.entries(rows ?? {}).filter(([id]) => id !== 'stars').map(([, row]) => row.t)]);
+  const full = Object.entries(halls ?? {}).map(([no, rows]) => [no, Object.entries(rows ?? {}).filter(([id]) => id !== 'stars' && !seats.has(id)).map(([, row]) => row.t)]);
   const newest = Math.max(0, ...full.flatMap(([, times]) => times)); // the clock of this device may be wrong, so it only tells hours
   const count = new Map(full.map(([no, times]) => [no, times.filter(t => t > newest - FORGOTTEN * 1000 && t > now - 36e5).length]));
   const [free] = [...count].filter(([, n]) => n > 0 && n < HALL).sort((a, b) => (b[0] === last) - (a[0] === last) || b[1] - a[1] || a[0] - b[0]);
@@ -3404,12 +3410,12 @@ function hearRow(id, row, live) {
 const HELLOS = ['👋', '😆', '👍'], HELLO = '-hello', HELLO_REST = 3; // seconds until the next one
 let helloShut, helloBack = null; // an AI pilot about to answer: { bot, hello, wait }
 function greeted(flyer, hello) {
-  const { name, body, tag } = flyer, robot = bots.includes(flyer);
+  const { name, body, tag } = flyer;
   if (performance.now() < (body.quiet ?? 0)) return; // whoever sends them faster than the game lets you
   body.quiet = performance.now() + HELLO_REST * 800;
-  celebrate(hello, { hello: `${robot ? '🤖 ' : ''}${name}`, size: 2.2, buzz: 40, at: body.position });
+  celebrate(hello, { hello: name, size: 2.2, buzz: 40, at: body.position });
   tag.write(wordOf(body.model)); // over its plane, in the place of the name
-  setTimeout(() => { if (tag.parent) (robot ? writeBot : writeFlyer)(flyer); }, 1500);
+  setTimeout(() => { if (tag.parent) writeFlyer(flyer); }, 1500);
   say(body);
 }
 function openHello(open) {
@@ -3783,7 +3789,7 @@ function showCount() {
   const me = myName(), here = [...flyers.values()].filter(flyer => flyer.body.visible);
   const ahead = new Set([...(board ?? ranks), ...here].filter(row => row.name !== me && (row.found > state.found || row.found === state.found && row.kills >= state.kills)).map(row => row.name)).size;
   const ai = bots.filter(bot => bot.here);
-  $('others').textContent = here.length ? (room ? '🔒 ' : '') + TEXT[lang].others(here.length) : ai.length ? TEXT[lang].bots(ai.length) : '';
+  $('others').textContent = here.length ? (room ? '🔒 ' : '') + TEXT[lang].others(here.length) : ''; // people only
   showCrew(me, here.length ? here : ai);
   $('greet').hidden = !here.length && !ai.length; // nobody to greet
   $('place').textContent = state.found ? TEXT[lang].place(ahead + 1, RANKS) : ''; // no stars, no place
@@ -3801,17 +3807,15 @@ const FLAG = (() => {
     return there(spoken) ? spoken : AZ.flatMap(a => AZ.map(b => a + b)).find(there) ?? spoken;
   } catch {}
 })();
-function nameCell({ name, flag, tag }) { // the flag, or a robot for an AI pilot, in front of the name
+function nameCell({ name, flag, tag }) { // the flag in front of the name
   const cell = document.createElement('span'), picture = document.createElement('span');
   picture.className = 'flag';
-  const robot = tag && bots.some(bot => bot.tag === tag);
-  if (tag && !flag) picture.textContent = robot ? '🤖' : '';
   if (/^[A-Z]{2}$/.test(flag)) { // anyone could have written this
     picture.textContent = String.fromCodePoint(...[...flag].map(letter => letter.charCodeAt() + 127397));
     picture.role = 'img';
     try { picture.ariaLabel = picture.title = new Intl.DisplayNames(lang, { type: 'region' }).of(flag); } catch {}
   }
-  if (crowned(name) && !robot) { // in the place of the flag, so that the name keeps its room
+  if (crowned(name) && !bots.some(bot => bot.tag === tag)) { // in the place of the flag, so that the name keeps its room
     picture.textContent = '👑';
     picture.role = 'img';
     picture.ariaLabel = picture.title = TEXT[lang].crown;
@@ -5344,7 +5348,7 @@ function selfTest() {
   {
     const kept = champion, first = name => nameCell({ name, flag: 'KR' }).firstChild.textContent;
     champion = { name: 'a', found: 9 };
-    check(first('a') === '👑' && first('b') === '🇰🇷' && nameCell({ name: 'a', tag: bots[0].tag }).firstChild.textContent === '🤖', 'the crown for the best of last week only');
+    check(first('a') === '👑' && first('b') === '🇰🇷' && nameCell({ name: 'a', flag: 'KR', tag: bots[0].tag }).firstChild.textContent === '🇰🇷', 'the crown for the best of last week only');
     champion = { name: TEXT.ko.player, found: 9 };
     check(first(TEXT.ko.player) === '🇰🇷', 'no crown for a name that many share');
     champion = kept;
@@ -5580,7 +5584,8 @@ function selfTest() {
     update(.05, steer);
     for (const { body: { visible, position: p } } of bots) check(!visible || p.y > groundAt(p.x, p.z) + 7 && Math.hypot(p.x, p.z) < EDGE + 100, 'AI pilots stay in the game');
   }
-  check(bots.every(bot => bot.body.visible) && bots.reduce((sum, bot) => sum + bot.found, 0) > 3 && state.found === 0 && $('others').textContent === TEXT[lang].bots(bots.length), 'AI pilots collect stars of their own');
+  check(bots.every(bot => bot.body.visible) && bots.reduce((sum, bot) => sum + bot.found, 0) > 3 && state.found === 0 && !$('others').textContent, 'AI pilots collect stars of their own, and are not counted as people');
+  check(!$('crew').textContent.includes('🤖') && (!FLAG || !$('crew').querySelector('.flag:empty')) && bots.every(bot => bot.name.length <= 10 && bot.skill >= .4), 'they look like people');
   const crew = () => [...$('crew').children].map(row => Number(row.children[1].textContent.slice(2)));
   const found = bots.map(bot => bot.found).sort((a, b) => b - a).slice(0, crewRows() - 1);
   check(crew().join() === [...found, 0].join() && $('crew').querySelectorAll('.me').length === 1, 'the stars of everyone in the sky, most first');
@@ -5633,6 +5638,9 @@ function selfTest() {
   // Flying together, with made-up messages.
   play();
   const row = (t, more) => ({ name: 'friend', at: '0,150,0,0,0,0', score: 3002, shots: 0, t, ...more });
+  seats.add('p7');
+  check(pickHall({ 0: Object.fromEntries(Array.from({ length: 8 }, (_, i) => ['p' + i, { t: 1e12 }])), 1: { x: { t: 1e12 } } }, 1e12, '0') === 0, 'a pause in a full hall does not cost you your seat');
+  seats.clear();
   link = { id: 'mine', stream: { close() {} }, path: 'skies/0/0', rows: {}, told: null, wait: Infinity, busy: false, shots: 0, hits: {}, downs: {}, hello: 0 };
   hear({ path: '/', data: { a: row(1000, { hits: { mine: 4 }, downs: { mine: 2 } }), mine: row(1000), bad: row(1000, { at: '1,2,x' }) } });
   const friend = flyers.get('a');
