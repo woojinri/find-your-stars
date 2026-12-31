@@ -205,6 +205,8 @@
   h1 { font-size: 46px; line-height: 54px; margin: 0 0 16px; font-weight: 600; text-wrap: balance; }
   #winTop { display: flex; justify-content: space-between; align-items: center; margin: 0 0 16px; }
   #winTop h1 { margin: 0; }
+  @media (max-width: 340px) { #winPanel #winTitle { font-size: 24px; } } /* one line, beside the longest rank */
+  @media (min-width: 501px) and (min-height: 621px) { #winPanel #winTitle { font-size: 42px; } }
   #level { margin: 0; text-align: right; white-space: nowrap; font-size: 12px; line-height: 12px; }
   #level b { display: block; margin-bottom: 4px; font-size: 15px; line-height: 16px; font-weight: 600; color: var(--star); }
   #level.up span { color: #7df0b0; }
@@ -249,8 +251,8 @@
   button:focus-visible { outline: 3px solid var(--cream); outline-offset: 3px; }
   button { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; } /* a long press does not mark the words */
   [data-control=touch] :is(button, #models button):not([aria-pressed=true]):focus-visible { outline: none; } /* the line is for a keyboard */
-  .best { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 16px; }
-  #best { display: grid; place-content: center; border-radius: 12px; background: rgb(255 243 226 / .12); text-align: center; white-space: nowrap; font-size: 13px; line-height: 16px; }
+  .best { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0 0 16px; }
+  #best { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; padding: 0 10px; border-radius: 12px; background: rgb(255 243 226 / .12); text-align: center; white-space: nowrap; font-size: 13px; line-height: 16px; }
   #best b { font-size: 15px; line-height: 18px; font-weight: 600; color: var(--star); }
   #told { margin: 0 0 16px; }
   #told p { margin: 0; }
@@ -737,7 +739,7 @@
   <p id="intro" data-t="intro"></p>
   <p id="todayRow"><b data-t="today"></b> <span id="today"></span></p>
   <label id="nameRow"><span data-t="name"></span><input id="name" maxlength="10" autocomplete="off" spellcheck="false" data-label="name"><button id="dice" type="button" data-label="dice">🎲</button></label>
-  <p class="best"><span id="best"><b></b><span></span></span><button id="showRanks" class="quiet" data-t="ranking"></button></p>
+  <p class="best"><span id="best"><b class="name"></b><span></span></span><button id="showRanks" class="quiet" data-t="ranking"></button></p>
   <div class="options" id="startOptions">
     <div id="extras">
       <button id="sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 4V5L7 9Z"/><path class="waves" d="M16 9a4 4 0 0 1 0 6M18.5 6a8 8 0 0 1 0 12"/><path class="mute" d="m16 9 6 6m0-6-6 6"/></svg></button>
@@ -820,7 +822,7 @@
       count: found => `별 ${found}개`,
       more: (kind, n, what) => `별 ${n}개${n < 6 ? '만' : ''} 더 ${kind === 'all' ? '모으면' : '모았으면'} ${what}!`, nextPlace: n => `${n}위`, myBest: '내 최고 기록',
       result: (found, place) => `별 ${found}개를 모았습니다.${place ? ` 랭킹 ${place}위입니다.` : ''}`,
-      levels: ['훈련생', '새내기', '파일럿', '베테랑', '에이스', '대장', '전설'], toLevel: (n, level) => `${level}까지 ★ ${n}`, levelUp: '레벨이 올랐어요!', topLevel: total => `모은 별 ★ ${total}`,
+      levels: ['훈련생', '새내기', '탐험가', '파일럿', '베테랑', '명사수', '에이스', '대장', '사령관', '우주인', '달님', '해님', '챔피언', '마스터', '은하수', '전설'], toLevel: (n, level) => `${level}까지 ★ ${n}`, levelUp: '레벨이 올랐어요!', topLevel: total => `모은 별 ★ ${total}`,
       best: found => `최고 별 ${found}개`, noBest: '기록 없음', name: '이름', player: '조종사', ranking: '랭킹 보기', adsTitle: '플레이와 광고 숫자', adsPlays: '플레이한 판', adsBrand: '브랜드', adsToday: '오늘', adsWeek: '7일', adsAll: '전체', adsNote: (today, all) => `오늘 ${today}번, 전체 ${all}번 지나갔어요.`, adsOpen: '브랜드를 누르면 보고서가 열려요.', adSend: '보고서 보내기', adList: '목록으로', adBest: n => `최근 14일, 최고 ${n}번`, adDay: (day, n) => `${day}: ${n}번`, adSince: (day, plays, n) => `${day}부터 ${plays}판에서 ${n}번 지나갔어요.`, adWords: (brand, day, today, week, all) => `${brand} 광고 보고서 (${day})\n오늘 ${today}번, 7일 ${week}번, 전체 ${all}번`, adsLoading: '불러오는 중…', adsFailed: '숫자를 불러오지 못했습니다. 인터넷을 확인하고 다시 열어 주세요.', online: '전체 랭킹', weekly: '이번 주 랭킹', thisWeek: '이번 주', greet: '인사 보내기', champion: (name, found) => `👑 지난주 1등: ${name} ★ ${found}`, crown: '지난주 1등', crownHint: '👑 이번 주 1등은 다음 주에 왕관!', allTime: '전체', noRanks: '이번 주 첫 기록의 주인공이 되어 보세요! 월요일마다 새로 시작합니다.', onDevice: '이 기기의 랭킹', nameHint: '모두에게 보입니다', dice: '다른 이름 뽑기', nameTaken: '이미 있는 이름이에요', nameNow: name => `새 이름은 ‘${name}’\n언제든 바꿀 수 있습니다.`, nameOk: '좋아요', others: n => `함께 나는 사람 ${n}명`, late: '한발 늦었어요!', place: (n, last) => n > last ? `${last}위 밖` : `${n}위`, close: '닫기', resetBest: '내 기록 지우기', homeTitle: '홈 화면에 둘까요?', homeText: '앱처럼 바로 열려요.\n별과 비행기는 그대로예요.', homeYes: '추가하기', homeWay: '홈 화면에 두는 방법', homeHow: '공유 버튼을 누르고\n‘홈 화면에 추가’를 고르세요.\n별과 비행기는 새로 시작돼요.', homeOk: '알겠어요', resetTitle: '내 기록을 지울까요?', resetText: '이 기기에 저장된 기록만 지웁니다. 온라인 랭킹은 그대로입니다. 되돌릴 수 없습니다.', resetYes: '지우기', soundOn: '소리 켜기', soundOff: '소리 끄기',
       outside: '섬 쪽으로 돌아가는 중', paused: '잠시 멈춤. 톱니바퀴나 Esc를 누르면 이어집니다', pausedTouch: '잠시 멈춤. 톱니바퀴를 누르면 이어집니다',
     },
@@ -861,7 +863,7 @@
       count: found => `${found} star${found === 1 ? '' : 's'}`,
       more: (kind, n, what) => `${n < 6 ? 'Only ' : ''}${n} more star${n === 1 ? '' : 's'} for ${what}!`, nextPlace: n => `place ${n}`, myBest: 'your best',
       result: (found, place) => `You collected ${found} star${found === 1 ? '' : 's'}.${place ? ` That is number ${place} in the ranking.` : ''}`,
-      levels: ['Trainee', 'Rookie', 'Aviator', 'Veteran', 'Ace', 'Captain', 'Legend'], toLevel: (n, level) => `★ ${n} to ${level}`, levelUp: 'You moved up!', topLevel: total => `★ ${total} in all`,
+      levels: ['Trainee', 'Rookie', 'Explorer', 'Aviator', 'Veteran', 'Archer', 'Ace', 'Captain', 'Marshal', 'Orbiter', 'Lunar', 'Solar', 'Champ', 'Master', 'Galaxy', 'Legend'], toLevel: (n, level) => `★ ${n} to ${level}`, levelUp: 'You moved up!', topLevel: total => `★ ${total} in all`,
       best: found => `Best: ${found} star${found === 1 ? '' : 's'}`, noBest: 'No record yet', name: 'Name', player: 'Pilot', ranking: 'Ranking', adsTitle: 'Plays and ad passes', adsPlays: 'Rounds played', adsBrand: 'Brand', adsToday: 'Today', adsWeek: '7 days', adsAll: 'All', adsNote: (today, all) => `${today} passes today, ${all} in all.`, adsOpen: 'Tap a brand for its report.', adSend: 'Send report', adList: 'All brands', adBest: n => `Last 14 days, best day: ${n}`, adDay: (day, n) => `${day}: ${n}`, adSince: (day, plays, n) => `${n} passes in ${plays} rounds played since ${day}.`, adWords: (brand, day, today, week, all) => `${brand} ad report (${day})\nToday ${today}, 7 days ${week}, all ${all}`, adsLoading: 'Loading…', adsFailed: 'Could not load the numbers. Check the connection and open this again.', online: 'All time', weekly: 'This week', thisWeek: 'Week', greet: 'Say hello', champion: (name, found) => `👑 Last week: ${name} ★ ${found}`, crown: 'Best of last week', crownHint: '👑 Win this week, wear the crown!', allTime: 'All', noRanks: 'Be the first this week! It starts anew every Monday.', onDevice: 'Ranking on this device', nameHint: 'Everyone can see it', dice: 'Another name', nameTaken: 'This name is taken', nameNow: name => `New: ‘${name}’.\nYou can change it any time.`, nameOk: 'OK', others: n => `${n} other pilot${n > 1 ? 's' : ''} here`, late: 'Someone was faster!', place: (n, last) => n > last ? `No. ${last}+` : `No. ${n}`, close: 'Close', resetBest: 'Clear mine', homeTitle: 'Add to home screen?', homeText: 'It opens like an app.\nYour stars and planes stay.', homeYes: 'Add', homeWay: 'Add to home screen', homeHow: 'Tap the share button, then\n‘Add to Home Screen’.\nStars and planes start anew.', homeOk: 'Got it', resetTitle: 'Clear your rounds?', resetText: 'Clears the rounds saved on this device. The online ranking stays. This cannot be undone.', resetYes: 'Delete', soundOn: 'Turn sound on', soundOff: 'Turn sound off',
       outside: 'Turning back to the islands', paused: 'Paused. Press the gear or Esc to continue', pausedTouch: 'Paused. Tap the gear to continue',
     },
@@ -4046,7 +4048,7 @@ function resetBots() {
     let name = i % 2 ? randomName() : names.splice(Math.floor(Math.random() * names.length), 1)[0]; // half of all people keep the name they are given
     while (crowned(name)) name = randomName();
     const skill = rounds < HELP_ROUNDS ? Math.random() * .3 : .4 + Math.random() * .6;
-    Object.assign(bot, { name, flag: i % 2 ? FLAG : /[가-힣]/.test(name) ? 'KR' : ['US', 'GB', 'CA', 'AU'][Math.floor(Math.random() * 4)], skill, level: LEVELS[Math.floor(Math.random() * (1 + skill * (LEVELS.length - 1)))][0], found: 0, kills: 0, spree: 0, here: false, back: botsIn + i * .8 });
+    Object.assign(bot, { name, flag: i % 2 ? FLAG : /[가-힣]/.test(name) ? 'KR' : ['US', 'GB', 'CA', 'AU'][Math.floor(Math.random() * 4)], skill, level: LEVELS[Math.floor(Math.random() * (1 + skill * (LEVELS.length - 1)))], found: 0, kills: 0, spree: 0, here: false, back: botsIn + i * .8 });
     bot.body.visible = bot.tag.visible = bot.aims = false;
     writeFlyer(bot);
   });
@@ -4270,7 +4272,7 @@ function hearRow(id, row, live) {
   flyer.body.smoke = SMOKES[look % 100];
   if (flyer.body.model !== model && code >= 100 && model || colour && (flyer.colour ?? PAINTS[0]) !== colour) flyer.body.become(code >= 100 && model || flyer.body.model || MODELS[0], flyer.colour = colour);
   if ((flyer.body.brand ?? null) !== wears) flyer.body.wear(wears);
-  const hits = Number(row.hits?.[link.id]) || 0, downs = Number(row.downs?.[link.id]) || 0, hello = Number(row.hits?.[HELLO]) || 0, level = LEVELS[row.hits?.[LEVEL]]?.[0] ?? '';
+  const hits = Number(row.hits?.[link.id]) || 0, downs = Number(row.downs?.[link.id]) || 0, hello = Number(row.hits?.[HELLO]) || 0, level = LEVELS[row.hits?.[LEVEL]] ?? '';
   const team = teamIn(id, row), moved = flyer.team !== team;
   flyer.team = team;
   const onShip = Math.floor(Number(row.hits?.[SHIP_HITS])) || 0;
@@ -5613,7 +5615,7 @@ $('privacyOpen').onclick = () => {
 $('privacyClose').onclick = () => $('privacy').close()
 function fitRanks() {
   wholeRows();
-  fitNames($('allRanks')); fitNames($('topRanks')); fitNames($('champion')); fitNames($('crew'));
+  fitNames($('allRanks')); fitNames($('topRanks')); fitNames($('champion')); fitNames($('crew')); fitNames($('best'));
   onPixels();
 }
 function onPixels() { // the middle of the screen can be half a pixel off, which blurs edges: windows move to a whole one
@@ -5624,7 +5626,7 @@ function onPixels() { // the middle of the screen can be half a pixel off, which
   }
 }
 const refit = new ResizeObserver(fitRanks); // shown, or the phone was turned
-for (const id of ['allRanks', 'topRanks']) refit.observe($(id));
+for (const id of ['allRanks', 'topRanks', 'best']) refit.observe($(id));
 for (const at of document.querySelectorAll('dialog')) refit.observe(at);
 addEventListener('resize', fitRanks);
 document.fonts.addEventListener('loadingdone', fitRanks); // the letters change their width
@@ -5753,7 +5755,7 @@ function letter(g) { // the words on the picture
   g.fillStyle = '#12183a'; g.beginPath(); g.roundRect(40, 790, 1000, 250, 32); g.fill();
   write(`★ ${state.found}`, 132, 80, 880, 400, '#ffd95e');
   write(myName(), 54, 1000, 848, 500, '#fff6df', 'right');
-  write([state.kills && words.cardKills(state.kills), bragPlace && words.cardPlace(bragPlace)].filter(Boolean).join(' · ') || `${LEVELS[levelAt(total)][0]} ${words.levels[levelAt(total)]}`, 38, 1000, 914, 500, '#cfd8ff', 'right');
+  write([state.kills && words.cardKills(state.kills), bragPlace && words.cardPlace(bragPlace)].filter(Boolean).join(' · ') || levelName(levelAt(total)), 38, 1000, 914, 500, '#cfd8ff', 'right');
   g.fillStyle = 'rgb(255 246 223 / .2)'; g.fillRect(80, 960, 920, 2);
   write(festive ? words.newYearCard : words.cardDare, 32, 80, 1000, 480);
   write(HOME.replace(/^https:..|.$/g, ''), 26, 1000, 1000, 420, '#cfd8ff', 'right');
@@ -5816,11 +5818,11 @@ function setMatch(alone) {
 showMatch();
 showSky(); // a link can bring you here with friends only
 // ---------- Levels: all the stars of finished rounds together. Kept on this device ----------
-const LEVELS = [['🌱', 0], ['🐣', 5], ['🛩️', 20], ['🎖️', 50], ['🦅', 100], ['🛡️', 200], ['🌟', 400]], LEVEL = '-level', LOOK = '-look2'; // stars needed; LEVEL and LOOK: where they travel, see HELLO
+const LEVELS = ['🌱', '🐣', '🧭', '🛩️', '🎖️', '🏹', '🦅', '🛡️', '⚡', '🚀', '🌙', '☀️', '🏆', '💎', '🌌', '🌟'], LEVEL = '-level', LOOK = '-look2'; // the ranks, a new one every second level; LEVEL and LOOK: where they travel, see HELLO
 let total = ranks.reduce((sum, row) => sum + row.found, 0), rose = false; // the rounds known from before there were levels; rose: in the last round
 try { const kept = localStorage.getItem('total'); if (kept !== null) total = Math.max(0, Math.floor(Number(kept)) || 0); else localStorage.setItem('total', total); /* now, as the ranking can be cleared */ } catch {}
-const levelAt = stars => LEVELS.findLastIndex(([, need]) => stars >= need);
-const levelName = i => `${LEVELS[i][0]} ${TEXT[lang].levels[i]}`;
+const levelAt = stars => Math.floor((stepAt(stars) - 1) / 2);
+const levelName = i => `${LEVELS[i]} ${TEXT[lang].levels[i]}`;
 const stepAt = stars => HANGAR.findLastIndex(({ need }) => stars >= need) + 1; // 1 to 32
 function addStars(n, before = stepAt(total)) {
   const opened = [...PAINTS, ...SMOKES, ...HANGAR].filter(one => !has(one)); // a plane is the greater news
@@ -5833,6 +5835,7 @@ function addStars(n, before = stepAt(total)) {
 function showLevel() {
   const step = stepAt(total), next = HANGAR[step], words = TEXT[lang];
   $('best').firstChild.textContent = $('level').firstChild.textContent = `Lv.${step} ${levelName(levelAt(total))}`;
+  fitNames($('best'));
   $('level').lastChild.textContent = rose ? words.levelUp : next ? words.toLevel(next.need - total, `Lv.${step + 1}`) : words.topLevel(total);
   $('level').classList.toggle('up', rose);
 }
@@ -6176,7 +6179,7 @@ function update(dt, input) {
     if (!board.near && away < PASS) countOne(adKey(board.brand));
     if (away < PASS || away > PASS * 2) board.near = away < PASS; // circling at the edge counts once
   }
-  const passed = playing && plane.brand !== GOLD && boards.find(board => board.brand !== plane.brand && board.position.distanceTo(pos) < PASS);
+  const passed = playing && plane.brand !== GOLD && boards.find(board => (board.brand !== plane.brand || !board.got) && board.position.distanceTo(pos) < PASS); // the one of the day can show the same brand as another: it counts too
   if (passed) {
     const isNew = !passed.got;
     passed.got = true;
@@ -7372,7 +7375,7 @@ function selfTest() {
   ['paint', 'smoke'].forEach((key, i) => keptLook[i] === null ? localStorage.removeItem(key) : localStorage.setItem(key, keptLook[i]));
   total = starsFor(3) - 1;
   addStars(0);
-  check(levelAt(0) === 0 && levelAt(4) === 0 && levelAt(5) === 1 && levelAt(1e6) === LEVELS.length - 1 && !rose && $('level').textContent.includes(TEXT[lang].toLevel(1, 'Lv.3')), 'one star is missing for the next level');
+  check(levelAt(0) === 0 && levelAt(14) === 0 && levelAt(15) === 1 && levelAt(1e6) === LEVELS.length - 1 && HANGAR.length === LEVELS.length * 2 && !rose && $('level').textContent.includes(TEXT[lang].toLevel(1, 'Lv.3')), 'one star is missing for the next level');
   addStars(1);
   check(rose && stepAt(total) === 3 && localStorage.getItem('total') === '15' && $('best').textContent.includes('Lv.3'), 'and brings it');
   check(TEXT.ko.levels.length === LEVELS.length && TEXT.en.levels.length === LEVELS.length, 'every level has its names');
