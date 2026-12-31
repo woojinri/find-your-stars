@@ -314,11 +314,11 @@
   #spans { flex: 0 0 170px; display: flex; gap: 10px; }
   @media (max-width: 480px) { #spans { flex-basis: 100%; } } /* always under the title, so that they stay in place when it changes */
   #spans button { flex: 1 1 0; height: 38px; padding: 0 8px; font-size: 16px; }
-  :is(#sky, #match) p { display: grid; margin: 16px 0; font-size: 16px; line-height: 24px; white-space: pre-line; }
-  :is(#sky, #match) p span { grid-area: 1 / 1; } /* both in one place, so that the window keeps its size */
-  :is(#sky, #match):has(.pair:first-of-type :first-child[aria-pressed=true]) p :last-child, :is(#sky, #match):has(.pair:first-of-type :last-child[aria-pressed=true]) p :first-child { visibility: hidden; }
-  :is(#sky, #match) .pair { margin: 0; }
-  #matchClose { width: 100%; }
+  #sky p { display: grid; margin: 16px 0; font-size: 16px; line-height: 24px; white-space: pre-line; }
+  #sky p span:not(#meet) { grid-area: 1 / 1; } /* both in one place, so that the window keeps its size */
+  #sky:has(#everyone[aria-pressed=true]) p :nth-child(2), #sky:has(#friends[aria-pressed=true]) p :first-child { visibility: hidden; }
+  #sky .pair { margin: 0; }
+  @media (max-height: 340px) { #sky p { margin: 10px 0; } }
   #card { width: min(380px, calc(100vw - 40px), calc(var(--screen) - 202px)); } /* as tall as the screen allows with a square picture in it */
   #card .pair { grid-template-columns: 1fr 1fr; margin: 0; }
   #card .pair button { padding: 0; font-size: 16px; }
@@ -330,7 +330,7 @@
     #cardTitle { grid-column: 2; }
     #card .pair { grid-column: 2; align-self: end; }
   }
-  :is(#spans, #sky, #match, #kinds) [aria-pressed=false] { --top: #4a548f; --low: #38417a; --edge: #20275a; color: var(--cream); }
+  :is(#spans, #sky, #kinds) [aria-pressed=false] { --top: #4a548f; --low: #38417a; --edge: #20275a; color: var(--cream); }
   .ranks { list-style: none; margin: 0 0 16px; border-radius: 12px; background: rgb(255 243 226 / .07); overflow: hidden; /* one box, as wide as the buttons */ padding: 0; font-variant-numeric: tabular-nums; }
   .ranks li { display: grid; grid-template-columns: 1.8em 1fr 3em 2.9em; gap: 6px; align-items: center; padding: 3px 8px; }
   .ranks li > :nth-child(2) { display: flex; align-items: center; min-width: 0; }
@@ -526,6 +526,8 @@
   #picker svg { display: block; width: 24px; height: 24px; fill: currentColor; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; } /* drawn: as letters the arrows sit too low */
   #pickPanel #launch { grid-template-columns: 48px 1fr 1fr; } /* the house stands under the arrow */
   #back { display: grid; place-content: center; }
+  :is(#solo, #teams) { display: flex; align-items: center; justify-content: center; gap: 8px; } /* off at once; the golden one is what you flew last */
+  :is(#solo, #teams) svg { flex: none; width: 16px; height: 16px; fill: currentColor; }
   #back svg { display: block; width: 24px; height: 24px; fill: currentColor; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
   @media (max-width: 359px), (max-height: 357px) and (min-width: 501px) { #pickPanel #launch { grid-template-columns: 40px 1fr 1fr; } }
   #placeName { display: contents; } /* the name between the arrows, the words under all three: one line each, so that the card never changes its height */
@@ -582,7 +584,7 @@
 
   button { --top: #fff0b0; --low: #ffd257; --edge: #d9973a; border-radius: 16px; box-shadow: var(--gloss); transition: transform .28s cubic-bezier(.34, 1.56, .64, 1), filter .18s, opacity .18s, box-shadow .18s; }
   button:hover { --top: #fff6cf; --low: #ffde78; }
-  :is(.quiet, #askNo, #home, #resetRanks, #sound, #lang, #quit), #models button, #greet button, :is(#spans, #sky, #match, #kinds) [aria-pressed=false] { --top: #565fae; --low: #434b94; --edge: #2f3678; --gloss: inset 0 2px 0 rgb(255 255 255 / .16); }
+  :is(.quiet, #askNo, #home, #resetRanks, #sound, #lang, #quit), #models button, #greet button, :is(#spans, #sky, #kinds) [aria-pressed=false] { --top: #565fae; --low: #434b94; --edge: #2f3678; --gloss: inset 0 2px 0 rgb(255 255 255 / .16); }
   :is(.quiet, #askNo, #home, #resetRanks, #sound, #lang, #quit):hover { --top: #5f69b6; --low: #4b54a0; }
   button:active:not(:disabled) { transform: translateY(2px) scale(.97, .92); filter: brightness(.94); } /* squashed like jelly, then it springs back */
   button:disabled { opacity: .85; filter: saturate(.3); }
@@ -689,15 +691,8 @@
 <dialog id="sky" aria-labelledby="skyTitle">
   <h2 id="skyTitle" data-t="invite"></h2>
   <div class="pair"><button id="everyone" data-t="everyone" aria-pressed="true"></button><button id="friends" data-t="friends" aria-pressed="false"></button></div>
-  <p id="skyHow" aria-live="polite"><span data-t="withEveryone"></span><span data-t="withFriends"></span></p>
+  <p id="skyHow" aria-live="polite"><span data-t="withEveryone"></span><span data-t="withFriends"></span><span id="meet" data-t="meetTeams"></span></p>
   <div class="pair"><button id="skyClose" class="quiet" data-t="close"></button><button id="send" data-t="sendLink" autofocus></button></div>
-</dialog>
-
-<dialog id="match" aria-labelledby="matchTitle">
-  <h2 id="matchTitle" data-t="match"></h2>
-  <div class="pair"><button id="solo" data-t="solo" aria-pressed="false"></button><button id="teams" data-t="teams" aria-pressed="true"></button></div>
-  <p aria-live="polite"><span data-t="soloHow"></span><span data-t="teamsHow"></span></p>
-  <button id="matchClose" data-t="close" autofocus></button>
 </dialog>
 
 <dialog id="card" aria-labelledby="cardTitle">
@@ -770,7 +765,7 @@
     <p id="local"></p>
     <p id="stamp"></p>
     <div id="ready" class="pair"><button id="hangarOpen" class="quiet" data-t="hangar"></button><button id="call" class="quiet" data-t="invite"></button></div>
-    <div id="launch" class="pair"><button id="back" class="quiet" data-label="quit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5V20h-5.5v-5.5h-5V20H4Z"/></svg></button><button id="matchOpen" class="quiet" data-t="teams"></button><button id="go" data-t="start"></button></div>
+    <div id="launch" class="pair"><button id="back" class="quiet" data-label="quit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5V20h-5.5v-5.5h-5V20H4Z"/></svg></button><button id="solo"><span data-t="solo"></span><svg viewBox="2.5 2.5 19 19" aria-hidden="true"><path d="M21.5 2.5 2.5 10.2l6.7 3.2ZM21.5 2.5 13.8 21.5l-3.2-6.7Z"/></svg></button><button id="teams"><span data-t="teams"></span><svg viewBox="2.5 2.5 19 19" aria-hidden="true"><path d="M21.5 2.5 2.5 10.2l6.7 3.2ZM21.5 2.5 13.8 21.5l-3.2-6.7Z"/></svg></button></div>
   </div>
 </section>
 
@@ -816,7 +811,7 @@
         ['게임이 쓰는 서비스', '게임은 GitHub와 jsDelivr에서 불러오고, 랭킹과 함께 날기는 Google Firebase(싱가포르)를 씁니다. 접속하면 인터넷 주소(IP)가 이 회사들에 전해집니다.'],
         ['바뀐 날', '2026년 12월 31일'],
       ],
-      invite: '친구 부르기', inFriends: '🔒 친구 하늘', match: '대결 고르기', solo: '개인전', teams: '팀전', soloHow: '모두가 서로 겨뤄요.\n별을 가장 많이 모아 보세요.', teamsHow: '빨강 팀과 파랑 팀이 겨뤄요.\n별을 더 모은 팀이 이겨요.', everyone: '모두와 함께', friends: '친구끼리만', sendLink: '링크 보내기', withEveryone: '게임을 하는 모두와 날아요.\n친구는 링크로 들어와요.', withFriends: '링크를 받은 친구만 만나요.\n같은 지역을 골라 주세요.', inviteFriends: place => `${place}에서 우리끼리만 날자! 링크를 누르면 친구끼리만 나는 하늘로 들어와.`, invitedFriends: place => `친구가 부른 곳은 ${place}! 링크를 받은 친구끼리만 나는 하늘이에요.`, inviteText: place => `${place}에서 같이 날자! 링크를 누르면 같은 하늘로 바로 들어와.`, invited: place => `친구가 부른 곳은 ${place}! 같은 하늘을 날며 3분 동안 별을 모아 보세요.`,
+      invite: '친구 부르기', inFriends: '🔒 친구 하늘', solo: '개인전', teams: '팀전', meetSolo: '링크로 온 친구와 개인전을 해요.', meetTeams: '링크로 온 친구와 팀전을 해요.', everyone: '모두와 함께', friends: '친구끼리만', sendLink: '링크 보내기', withEveryone: '게임을 하는 모두와 날아요.\n친구는 링크로 들어와요.', withFriends: '링크를 받은 친구만 만나요.\n같은 지역을 골라 주세요.', inviteFriends: place => `${place}에서 우리끼리만 날자! 링크를 누르면 친구끼리만 나는 하늘로 들어와.`, invitedFriends: place => `친구가 부른 곳은 ${place}! 링크를 받은 친구끼리만 나는 하늘이에요.`, inviteText: place => `${place}에서 같이 날자! 링크를 누르면 같은 하늘로 바로 들어와.`, invited: place => `친구가 부른 곳은 ${place}! 같은 하늘을 날며 3분 동안 별을 모아 보세요.`,
       share: '친구에게 자랑하기', card: '자랑 사진', photoSend: '사진 보내기', photoCopy: '사진 복사', photoSave: '사진 저장', photoSaved: '저장했어요!', photoAlt: '내 비행기와 별 개수가 담긴 사진', cardDare: '3분 동안 이만큼! 이길 수 있어?', cardKills: n => `명중 ${n}대`, cardPlace: n => `이번 주 ${n}위`, copied: '복사했어요!', notCopied: '복사 실패',
       brag: (found, kills, place) => `나는 3분 동안 별 ${found}개${kills ? `, 명중 ${kills}대` : ''}!${place ? ` 이번 주 랭킹 ${place}위!` : ''} 이길 수 있어?`,
       winTitle: '비행 끝!', sides: ['빨강 팀!', '파랑 팀!'], us: n => `우리 ${n}`, them: n => `${n} 상대`, ends: ['비겼어요', '승리!', '아쉬워요'], again: '다시 비행하기',
@@ -857,7 +852,7 @@
         ['Services the game uses', 'The game loads from GitHub and jsDelivr. The ranking and flying together use Google Firebase (Singapore). These companies receive your internet address (IP) when you connect.'],
         ['Last changed', '31 December 2026'],
       ],
-      invite: 'Call a friend', inFriends: '🔒 Friends', match: 'Pick a match', solo: 'Solo', teams: 'Teams', soloHow: 'Everyone for themselves.\nCollect the most stars.', teamsHow: 'Red team against blue team.\nMore stars together wins.', everyone: 'Everyone', friends: 'Friends only', sendLink: 'Send link', withEveryone: 'Fly with everyone in the game.\nFriends join with the link.', withFriends: 'Only friends with the link.\nChoose the same place to meet.', inviteFriends: place => `Fly with me, just us! The place is ${place}. The link takes you to our own sky.`, invitedFriends: place => `A friend called you to ${place}! Only friends with the link fly in this sky.`, inviteText: place => `Fly with me! The place is ${place}. The link takes you to the same sky.`, invited: place => `A friend called you to ${place}! Share the sky and collect stars for three minutes.`,
+      invite: 'Call a friend', inFriends: '🔒 Friends', solo: 'Solo', teams: 'Teams', meetSolo: 'The link leads to a solo match.', meetTeams: 'The link leads to a team match.', everyone: 'Everyone', friends: 'Friends only', sendLink: 'Send link', withEveryone: 'Fly with everyone in the game.\nFriends join with the link.', withFriends: 'Only friends with the link.\nChoose the same place to meet.', inviteFriends: place => `Fly with me, just us! The place is ${place}. The link takes you to our own sky.`, invitedFriends: place => `A friend called you to ${place}! Only friends with the link fly in this sky.`, inviteText: place => `Fly with me! The place is ${place}. The link takes you to the same sky.`, invited: place => `A friend called you to ${place}! Share the sky and collect stars for three minutes.`,
       share: 'Challenge a friend', card: 'Your picture', photoSend: 'Send picture', photoCopy: 'Copy picture', photoSave: 'Save picture', photoSaved: 'Saved!', photoAlt: 'A picture of your plane and your stars', cardDare: 'All in 3 minutes! Can you beat me?', cardKills: n => `tagged ${n}`, cardPlace: n => `No. ${n} this week`, copied: 'Copied!', notCopied: 'Not copied',
       brag: (found, kills, place) => `I got ${found} star${found === 1 ? '' : 's'}${kills ? ` and tagged ${kills}` : ''} in 3 minutes!${place ? ` Number ${place} this week!` : ''} Can you beat me?`,
       winTitle: 'Time is up', sides: ['Red team!', 'Blue team!'], us: n => `Us ${n}`, them: n => `${n} Them`, ends: ['A draw!', 'We won!', 'So close!'], again: 'Fly again',
@@ -2531,7 +2526,7 @@ const rider = (fur, cap, ...parts) => shut => {
 const RIM = [[band(.66, .1).rotateX(Math.PI / 2).scale(1, 1, 1.25), '#3a2a22', 0, .86, .1], [slab(1.1, .5, .07, .2).rotateX(-.5), '#bfe6ff', 0, 1.02, -1.35]]; // the open seat and its little window
 const HAT = solid([...[0, 1, 2, 3].map(i => [cyl(.36 - i * .09 - .09, .36 - i * .09, .22, 14), i % 2 ? '#ffe066' : '#ff5c8a', 0, i * .22, 0]), [bead(.15), '#ffffff', 0, .9, 0], [band(.36, .05).rotateX(Math.PI / 2), '#ffffff', 0, -.1, 0]]).scale(1.1, 1.1, 1.1).rotateX(.42).translate(0, 2.46, .45); // for New Year
 const MODELS = [
-  { names: { ko: '강아지', en: 'Dog' }, level: 1, frame: 'prop', type: { ko: '경비행기', en: 'Light plane' }, icon: '🐶', paint: '#fff0da', trim: '#e2a158', ink: '#8f5a2c',
+  { names: { ko: '강아지', en: 'Dog' }, level: 2, frame: 'prop', type: { ko: '경비행기', en: 'Light plane' }, icon: '🐶', paint: '#fff0da', trim: '#e2a158', ink: '#8f5a2c',
     art: g => { for (const [x, y, r] of [[226, 82, 52], [330, 176, 44], [412, 62, 32]]) for (const at of [x, 1024 - x]) { g.beginPath(); g.ellipse(at, y, r * 1.1, r, 0, 0, 7); g.fill(); } },
     more: () => ({ body: [[cyl(.16, .24, 1.3).rotateX(.8), '#fff', 0, .45, 3.95], [ball(.2), '#fff', 0, .9, 4.42]],
       bits: [...RIM, ...pair(s => [[ball(.62, .3, 1.15, .75).rotateZ(s * .3), '#8f5a2c', s * 1.02, .2, -1.75], [ball(.2), '#ffffff', s * .62, .52, -2.2], [ball(.13), '#231a18', s * .68, .56, -2.32]]), [ball(.36, 1.15, .85, .8), '#2b2020', 0, 0, -3.3]] }),
@@ -2618,7 +2613,7 @@ const MODELS = [
   { names: { ko: '햄스터', en: 'Hamster' }, level: 27, frame: 'ufo', type: { ko: 'UFO', en: 'UFO' }, icon: '🐹', paint: '#9d8cff', trim: '#ffe9c7', ink: '#fff2a8',
     more: () => ({ bits: [...RIM, ...pair(s => [[ball(.42, 1, 1, .5), '#f0b469', s * 1.25, 1, -1.9], [bead(.26, 1, 1, .4), '#ffc2c9', s * 1.25, 1, -2.09], [bead(.24), '#231a18', s * .72, .56, -2.95], [bead(.07), '#ffffff', s * .72 - .08, .68, -3.12], [bead(.34, 1.1, .7, .6), '#ff9b8a', s * 1.5, .32, -3.1]]), [bead(.18, 1.2, .8, 1), '#ff7f93', 0, .34, -3.5]] }),
     rider: rider('#f0b469', '#4a8fe0', ...ROUNDEARS('#f0b469', '#ffc2c9', .3), ...pair(s => [[bead(.36, 1, .85, .9), '#fff6e8', s * .34, .76, -.5]]), [bead(.1, 1.2, .9, 1), '#ff7f93', 0, .94, -.8], [slab(.16, .16, .05, .02), '#fffbe8', 0, .68, -.8], [ball(.45, .9, 1, .6), '#fff6e8', 0, .2, -.3]) },
-  { names: { ko: '오리', en: 'Duck' }, level: 2, frame: 'paper', type: { ko: '종이비행기', en: 'Paper plane' }, icon: '🦆', paint: '#ffffff', trim: '#f3f8ff', ink: '#8fc1f5',
+  { names: { ko: '오리', en: 'Duck' }, level: 1, frame: 'paper', type: { ko: '종이비행기', en: 'Paper plane' }, icon: '🦆', paint: '#ffffff', trim: '#f3f8ff', ink: '#8fc1f5',
     art: g => { g.globalAlpha = .75; for (let y = 28; y < 240; y += 30) g.fillRect(178, y, 672, 5); g.fillStyle = '#ff8fa3'; for (const x of [250, 770]) g.fillRect(x, 0, 6, 241); g.globalAlpha = 1; }, // lines as in an exercise book
     more: () => ({ bits: pair(s => [[bead(.24, 1, .7, 1), '#ffffff', s * .52, .3, -1.6], [bead(.17, 1, .7, 1), '#231a18', s * .54, .37, -1.72], [bead(.05), '#ffffff', s * .54 - .05, .48, -1.8], [bead(.2, 1.1, .4, .8), '#ff9bb0', s * .78, .27, -1.2]]) }),
     rider: rider('#ffd93b', '#4a8fe0', [ball(.32, 1.25, .36, 1.05), '#ff9a2b', 0, .9, -.88], [ball(.26, 1.1, .26, .9), '#f07f1c', 0, .8, -.82], ...[-.35, 0, .35].map(a => [cone(.1, .42).rotateX(.5).rotateZ(-a), '#ffd93b', a * .35, 2.05, .1]), ...FLIPPERS('#ffc928'), [ball(.26, 1, .7, 1.2).rotateX(.5), '#ffd93b', 0, 0, .55]) },
@@ -4261,7 +4256,7 @@ function hearRow(id, row, live) {
   if (!row) { delete link.rows[id]; return dropFlyer(id); }
   link.rows[id] = row;
   const at = String(row.at).split(',').map(Number), { score, shots, t, flag } = row, name = typeof row.name === 'string' && clean(row.name.slice(0, 10)); // anyone could have written this
-  if (at.length < 6 || at.length > 8 || !at.every(n => Math.abs(n) < 1000) || typeof name !== 'string' || !(score >= 0 && score < 1e5) || !(shots >= 0) || !(t > 0)) return;
+  if (at.length < 6 || at.length > 8 || !at.every((n, i) => Math.abs(n) < (i === 6 ? 1e4 : 1000)) || typeof name !== 'string' || !(score >= 0 && score < 1e5) || !(shots >= 0) || !(t > 0)) return;
   let flyer = flyers.get(id);
   const isNew = !flyer;
   if (isNew) {
@@ -5808,9 +5803,9 @@ $('friends').onclick = () => { room = lastRoom ||= 36 ** 4 + Math.floor(Math.ran
 $('call').onclick = () => { $('sky').showModal(); showSky(); };
 $('skyClose').onclick = () => $('sky').close();
 function showMatch() {
-  $('solo').setAttribute('aria-pressed', solo);
-  $('teams').setAttribute('aria-pressed', !solo);
-  setText('matchOpen', solo ? 'solo' : 'teams');
+  $('solo').classList.toggle('quiet', !solo);
+  $('teams').classList.toggle('quiet', solo);
+  setText('meet', solo ? 'meetSolo' : 'meetTeams'); // the link of a friend leads to the same
   document.body.classList.toggle('solo', solo);
 }
 function setMatch(alone) {
@@ -5818,10 +5813,6 @@ function setMatch(alone) {
   try { localStorage.setItem('solo', solo ? '1' : '0'); } catch {}
   showMatch();
 }
-$('solo').onclick = () => setMatch(true);
-$('teams').onclick = () => setMatch(false);
-$('matchOpen').onclick = () => $('match').showModal();
-$('matchClose').onclick = () => $('match').close();
 showMatch();
 showSky(); // a link can bring you here with friends only
 // ---------- Levels: all the stars of finished rounds together. Kept on this device ----------
@@ -5858,7 +5849,7 @@ function showUnseen() {
   $('newPlane').textContent = unseen ? TEXT[lang][unseen.icon ? 'newPlane' : 'newLook'](called(unseen)) : '';
 }
 const called = ({ icon, names, smoke }) => `${icon ?? (smoke ? '💨' : '🎨')} ${names[lang]}`;
-const worn = { planes: MODELS[0], paints: PAINTS[0], smokes: SMOKES[0] }, LISTS = { planes: HANGAR, paints: PAINTS, smokes: SMOKES }, KEPT = { planes: 'plane', paints: 'paint', smokes: 'smoke' };
+const worn = { planes: HANGAR[0], paints: PAINTS[0], smokes: SMOKES[0] }, LISTS = { planes: HANGAR, paints: PAINTS, smokes: SMOKES }, KEPT = { planes: 'plane', paints: 'paint', smokes: 'smoke' };
 let kind = 'planes'; // the list shown in the hangar
 const lookCode = () => PAINTS.indexOf(worn.paints) * 100 + SMOKES.indexOf(worn.smokes);
 function take(kind, one) {
@@ -6587,7 +6578,8 @@ function openGlobe() {
   globe.open();
 }
 $('back').onclick = toStart;
-$('go').onclick = () => {
+$('solo').onclick = $('teams').onclick = e => {
+  setMatch(e.currentTarget.id === 'solo');
   if (globe.chosen !== region) setRegion(globe.chosen);
   takeOff();
 };
@@ -6622,6 +6614,8 @@ function selfTest() {
   const savedTroves = troves, keptTroves = localStorage.getItem('troves');
   troves = new Set(REGIONS.map(({ en }) => en[0])); // all found, to stay out of the other checks
   setRegion(0);
+  const flewSolo = solo;
+  setMatch(false);
   botsIn = Infinity; // they would take stars and shots from the other checks
   const steer = { turn: 0, climb: 0, boost: 0 };
   play();
@@ -7053,7 +7047,7 @@ function selfTest() {
       check(say(8, 2, rows, false) === 'all1🦈 ' + MODELS[3].names[lang], 'a plane nearly won is told');
       [planesWon, ranks, state.found, state.kills] = kept;
     }
-    check(renamed('Rocket') === 'Fox' && String(HANGAR.map(({ level }) => level)) === String(HANGAR.map((_, i) => i + 1)) && HANGAR.length === 32 && HANGAR[0] === MODELS[0], 'every level opens one plane');
+    check(renamed('Rocket') === 'Fox' && String(HANGAR.map(({ level }) => level)) === String(HANGAR.map((_, i) => i + 1)) && HANGAR.length === 32 && HANGAR[0].frame === 'paper', 'every level opens one plane');
     check(MODELS.every(model => model.rider && frameOf(model.frame) && ['ko', 'en'].every(l => model.names[l] && model.type[l])), 'every plane has a name, a kind and a frame');
     hadStars = keptHad;
     stamps = keptStamps; ranks = keptRanks;
@@ -7282,6 +7276,7 @@ function selfTest() {
     state.shield = 0;
     tell(2700, { score: 5004, hits: { mine: 9, [TEAM]: state.team + 1 }, downs: { mine: 4 } });
     check(state.health === health, 'and your own team does not hurt you');
+    check(MODELS.every((model, i) => { tell(2750, { score: 5004, at: `10,150,10,0,0,0,${i ? i * 100 : -1},45`, hits: { mine: 9, [TEAM]: state.team + 1 }, downs: { mine: 4 } }); return flyers.get('a').body.model === model || !i; }), 'every plane is seen by the others');
     const teamSky = skyNow(), kept = localStorage.getItem('solo');
     setMatch(true);
     state.shield = 0;
@@ -7386,6 +7381,7 @@ function selfTest() {
   showLevel();
   ['planes', 'plane'].forEach((key, i) => savedPlanes[3 + i] === null ? localStorage.removeItem(key) : localStorage.setItem(key, savedPlanes[3 + i]));
   showUnseen();
+  setMatch(flewSolo);
   console.log('Self-test passed');
 }
 
