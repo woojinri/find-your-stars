@@ -31,7 +31,10 @@
   :lang(ko) body, #lang:lang(ko), #name, .ranks li :nth-child(2) { font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif; }
   body > canvas { position: fixed; inset: 0; display: block; }
   body > canvas { touch-action: none; } /* the game's own; pictures in windows must let a finger scroll */
-  [data-control=mouse] > canvas { cursor: crosshair; }
+  /* A paper plane, unlike the round gunsight; its nose is where you steer. The small one is for the rim of the screen, where browsers refuse any over 32 px. */
+  [data-control=mouse][data-mode=play] { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='46' viewBox='0 0 46 46' stroke='%2312183a' stroke-width='2.4' stroke-linejoin='round'%3E%3ClinearGradient id='a'%3E%3Cstop stop-color='%23ffffff'/%3E%3Cstop offset='1' stop-color='%23d5e9ff'/%3E%3C/linearGradient%3E%3ClinearGradient id='b' x2='0' y2='1'%3E%3Cstop stop-color='%23b9d4ff'/%3E%3Cstop offset='1' stop-color='%237f9df5'/%3E%3C/linearGradient%3E%3Cg stroke='none'%3E%3Cpath fill='url(%23a)' d='M4 4L38 16.5L21 21z'/%3E%3Cpath fill='url(%23b)' d='M4 4L21 21L16.5 38z'/%3E%3Cpath fill='%23ff8fb8' d='M38 16.5L28.5 13L29.5 18.75zM16.5 38L13 28.5L18.75 29.5z'/%3E%3C/g%3E%3Cpath fill='none' d='M4 4L38 16.5L21 21L16.5 38zL21 21'/%3E%3Cg stroke-width='4' paint-order='stroke'%3E%3Cpath fill='%23ffd04f' d='M32 24q1.6 6.4 8 8q-6.4 1.6 -8 8q-1.6 -6.4 -8 -8q6.4 -1.6 8 -8z'/%3E%3Cpath fill='%23ff9ec4' d='M41 20.5q0.6 2.4 3 3q-2.4 0.6 -3 3q-0.6 -2.4 -3 -3q2.4 -0.6 3 -3z'/%3E%3Cpath fill='%237ff0dc' d='M23.5 38q0.6 2.4 3 3q-2.4 0.6 -3 3q-0.6 -2.4 -3 -3q2.4 -0.6 3 -3z'/%3E%3C/g%3E%3C/svg%3E") 4 4, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 46 46' stroke='%2312183a' stroke-width='2.4' stroke-linejoin='round'%3E%3ClinearGradient id='a'%3E%3Cstop stop-color='%23ffffff'/%3E%3Cstop offset='1' stop-color='%23d5e9ff'/%3E%3C/linearGradient%3E%3ClinearGradient id='b' x2='0' y2='1'%3E%3Cstop stop-color='%23b9d4ff'/%3E%3Cstop offset='1' stop-color='%237f9df5'/%3E%3C/linearGradient%3E%3Cg stroke='none'%3E%3Cpath fill='url(%23a)' d='M4 4L38 16.5L21 21z'/%3E%3Cpath fill='url(%23b)' d='M4 4L21 21L16.5 38z'/%3E%3Cpath fill='%23ff8fb8' d='M38 16.5L28.5 13L29.5 18.75zM16.5 38L13 28.5L18.75 29.5z'/%3E%3C/g%3E%3Cpath fill='none' d='M4 4L38 16.5L21 21L16.5 38zL21 21'/%3E%3Cg stroke-width='4' paint-order='stroke'%3E%3Cpath fill='%23ffd04f' d='M32 24q1.6 6.4 8 8q-6.4 1.6 -8 8q-1.6 -6.4 -8 -8q6.4 -1.6 8 -8z'/%3E%3Cpath fill='%23ff9ec4' d='M41 20.5q0.6 2.4 3 3q-2.4 0.6 -3 3q-0.6 -2.4 -3 -3q2.4 -0.6 3 -3z'/%3E%3Cpath fill='%237ff0dc' d='M23.5 38q0.6 2.4 3 3q-2.4 0.6 -3 3q-0.6 -2.4 -3 -3q2.4 -0.6 3 -3z'/%3E%3C/g%3E%3C/svg%3E") 3 3, crosshair; }
+  [data-control=mouse][data-mode=play] > canvas:active { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='46' viewBox='0 0 46 46' stroke='%2312183a' stroke-width='2.4' stroke-linejoin='round'%3E%3ClinearGradient id='a'%3E%3Cstop stop-color='%23fff6cf'/%3E%3Cstop offset='1' stop-color='%23ffd95e'/%3E%3C/linearGradient%3E%3ClinearGradient id='b' x2='0' y2='1'%3E%3Cstop stop-color='%23ffc23d'/%3E%3Cstop offset='1' stop-color='%23ff8f3d'/%3E%3C/linearGradient%3E%3Cg stroke='none'%3E%3Cpath fill='url(%23a)' d='M4 4L38 16.5L21 21z'/%3E%3Cpath fill='url(%23b)' d='M4 4L21 21L16.5 38z'/%3E%3Cpath fill='%23ff6f9f' d='M38 16.5L28.5 13L29.5 18.75zM16.5 38L13 28.5L18.75 29.5z'/%3E%3C/g%3E%3Cpath fill='none' d='M4 4L38 16.5L21 21L16.5 38zL21 21'/%3E%3Cg stroke-width='4' paint-order='stroke'%3E%3Cpath fill='%23ffffff' d='M32 24q1.6 6.4 8 8q-6.4 1.6 -8 8q-1.6 -6.4 -8 -8q6.4 -1.6 8 -8z'/%3E%3Cpath fill='%23ff9ec4' d='M41 20.5q0.6 2.4 3 3q-2.4 0.6 -3 3q-0.6 -2.4 -3 -3q2.4 -0.6 3 -3z'/%3E%3Cpath fill='%237ff0dc' d='M23.5 38q0.6 2.4 3 3q-2.4 0.6 -3 3q-0.6 -2.4 -3 -3q2.4 -0.6 3 -3z'/%3E%3C/g%3E%3C/svg%3E") 4 4, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 46 46' stroke='%2312183a' stroke-width='2.4' stroke-linejoin='round'%3E%3ClinearGradient id='a'%3E%3Cstop stop-color='%23fff6cf'/%3E%3Cstop offset='1' stop-color='%23ffd95e'/%3E%3C/linearGradient%3E%3ClinearGradient id='b' x2='0' y2='1'%3E%3Cstop stop-color='%23ffc23d'/%3E%3Cstop offset='1' stop-color='%23ff8f3d'/%3E%3C/linearGradient%3E%3Cg stroke='none'%3E%3Cpath fill='url(%23a)' d='M4 4L38 16.5L21 21z'/%3E%3Cpath fill='url(%23b)' d='M4 4L21 21L16.5 38z'/%3E%3Cpath fill='%23ff6f9f' d='M38 16.5L28.5 13L29.5 18.75zM16.5 38L13 28.5L18.75 29.5z'/%3E%3C/g%3E%3Cpath fill='none' d='M4 4L38 16.5L21 21L16.5 38zL21 21'/%3E%3Cg stroke-width='4' paint-order='stroke'%3E%3Cpath fill='%23ffffff' d='M32 24q1.6 6.4 8 8q-6.4 1.6 -8 8q-1.6 -6.4 -8 -8q6.4 -1.6 8 -8z'/%3E%3Cpath fill='%23ff9ec4' d='M41 20.5q0.6 2.4 3 3q-2.4 0.6 -3 3q-0.6 -2.4 -3 -3q2.4 -0.6 3 -3z'/%3E%3Cpath fill='%237ff0dc' d='M23.5 38q0.6 2.4 3 3q-2.4 0.6 -3 3q-0.6 -2.4 -3 -3q2.4 -0.6 3 -3z'/%3E%3C/g%3E%3C/svg%3E") 3 3, crosshair; } /* golden while firing */
+  #settings, dialog { cursor: default; }
   [hidden] { display: none !important; }
 
   .hud { pointer-events: none; position: fixed; background: rgb(18 24 58 / .72); border-radius: 12px; padding: 10px 16px; font-variant-numeric: tabular-nums; }
@@ -779,8 +782,7 @@
     document.title = TEXT[lang].title;
     document.querySelectorAll('[data-t]').forEach(el => el.textContent = TEXT[lang][el.dataset.t]);
     document.querySelectorAll('[data-label]').forEach(el => { // buttons that show only a picture
-      el.title = TEXT[lang][el.dataset.label];
-      el.setAttribute('aria-label', el.title);
+      el.setAttribute('aria-label', TEXT[lang][el.dataset.label]); // never title: the browser shows that as a white box under the mouse
     });
     langButton.textContent = lang === 'ko' ? 'English' : '한국어'; // names the language you switch to
     langButton.lang = lang === 'ko' ? 'en' : 'ko';
@@ -803,7 +805,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.m
 
 const $ = id => document.getElementById(id);
 const BURN = 5, REFILL = 10; // seconds from full to empty while boosting, and back
-const TOTAL = 7, ROUND = 180, /* seconds */ EDGE = 680, CEILING = 260, PICKUP = 15;
+const TOTAL = 12, SHARED = 7, /* stars, and those of them that everyone flying together shares */ ROUND = 180, /* seconds */ EDGE = 680, CEILING = 260, PICKUP = 15;
 const { clamp, lerp, smoothstep } = THREE.MathUtils;
 const wrapAngle = a => Math.atan2(Math.sin(a), Math.cos(a));
 
@@ -1720,6 +1722,7 @@ function keepSmooth(ms) { // gets the time every frame of a flight took
   const slow = usual > 21; // under 48 frames a second
   if (slow && !smooth.before) Object.assign(smooth, { before: usual, from: step });
   if (step === steps.length - 1) {
+    smooth.fewer = slow; // still slow at the lowest sharpness: fewer AI pilots, see moveBots
     if (smooth.before && usual > smooth.before * .85) setSharpness(smooth.from); // no use, as with a battery saver that allows only 30: then rather sharp
     smooth.done = true;
   } else if (slow) setSharpness(step + 1);
@@ -1993,21 +1996,26 @@ const canvas = (width, height) => {
   return { g, map, write: (size, text, x, y, room) => { g.font = `800 ${size}px "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif`; g.fillText(text, x, y, room); } };
 };
 function solid(parts) { // one shape out of several: first the coloured ones, then those with the brand's picture
-  const position = [], normal = [], uv = [], colors = [], c = new THREE.Color(), geo = new THREE.BufferGeometry();
+  const geo = new THREE.BufferGeometry(), c = new THREE.Color(), countOf = shape => (shape.index ?? shape.attributes.position).count, total = parts.reduce((sum, [shape]) => sum + countOf(shape), 0);
+  const position = new Float32Array(total * 3), normal = new Float32Array(total * 3), uv = new Float32Array(total * 2), colors = new Float32Array(total * 3);
+  let at = 0;
   for (const pictured of [false, true]) {
-    const from = position.length / 3;
+    const from = at;
     for (const [shape, color, x, y, z] of parts) {
       if (!!shape.pictured !== pictured) continue;
-      const { attributes } = (shape.index ? shape.toNonIndexed() : shape.clone()).translate(x, y, z);
-      for (const n of attributes.position.array) position.push(n);
-      for (const n of attributes.normal.array) normal.push(n);
-      for (const n of attributes.uv.array) uv.push(n);
+      const { position: { array: p }, normal: { array: q }, uv: { array: u } } = shape.attributes, index = shape.index?.array, count = countOf(shape);
       c.set(color || '#fff');
-      for (let i = 0; i < attributes.position.count; i++) colors.push(c.r, c.g, c.b);
+      for (let i = 0; i < count; i++, at++) {
+        const k = index ? index[i] : i, to = at * 3, of = k * 3;
+        position[to] = p[of] + x; position[to + 1] = p[of + 1] + y; position[to + 2] = p[of + 2] + z;
+        normal[to] = q[of]; normal[to + 1] = q[of + 1]; normal[to + 2] = q[of + 2];
+        uv[at * 2] = u[k * 2]; uv[at * 2 + 1] = u[k * 2 + 1];
+        colors[to] = c.r; colors[to + 1] = c.g; colors[to + 2] = c.b;
+      }
     }
-    geo.addGroup(from, position.length / 3 - from, +pictured);
+    geo.addGroup(from, at - from, +pictured);
   }
-  for (const [key, list, size] of [['position', position, 3], ['normal', normal, 3], ['uv', uv, 2], ['color', colors, 3]]) geo.setAttribute(key, new THREE.Float32BufferAttribute(list, size));
+  for (const [key, list, size] of [['position', position, 3], ['normal', normal, 3], ['uv', uv, 2], ['color', colors, 3]]) geo.setAttribute(key, new THREE.BufferAttribute(list, size));
   return geo;
 }
 await Promise.all(BRANDS.filter(brand => brand.logo).map(brand => new Promise(done => {
@@ -2230,6 +2238,18 @@ const frames = {}, frameOf = kind => frames[kind] ??= (() => {
       return { prop: flame(), axis: null, size: 1.2, spots: [[-.5, -.1, 3.75], [.5, -.1, 3.75], [0, .65, 3.75], [-1.75, -.75, 3.15], [1.75, -.75, 3.15]], tip: [3.7, -.4, 2.7], body: [[lathe([.01, -3.3], [.4, -3.15], [.72, -2.7], [.93, -1.9], [.98, -1], [.98, 2.6], [.85, 3.3]).rotateX(Math.PI / 2), white, 0, 0, 0]], wings: [small.part, [fin(1.25), white, 0, .35, -.1], ...both(s => [[ball(.42, 1, .9, 2.2), white, s * .72, .72, 2.7]])],
         bits: [seat, [ball(.9, .98, .42, 3.4), '#262a3a', 0, -.66, .2], ...both(s => [[along(cyl(.46, .46, 4.6)), '#f4f6fb', s * 1.75, -.75, .4], [cone(.46, 1.1).rotateX(-Math.PI / 2), '#ff7a3d', s * 1.75, -.75, -2.45], [ring(.46, .06), '#ff7a3d', s * 1.75, -.75, -.9], [ring(.46, .06), '#ff7a3d', s * 1.75, -.75, 1.6], [cyl(.38, .5, .5).rotateX(-Math.PI / 2), steel, s * 1.75, -.75, 2.85]]), ...[[-.5, -.1], [.5, -.1], [0, .65]].map(([x, y]) => [cyl(.26, .4, .55).rotateX(-Math.PI / 2), steel, x, y, 3.5])], decals: [...small.faces, ...names, ...both(s => [[icon(.5).rotateY(s * Math.PI / 2), 0, s * .08, 1.8, 3.1]])] };
     },
+    rocket: () => { // off to the moon: a round belly, large swept fins and four boosters
+      const swept = wing(8.4, x => -.9 + x * .72, x => 1.9 + x * .3, 0, .5), at = [[-1, .8], [1, .8], [-1, -.8], [1, -.8]].map(([x, y]) => [x * 1.02, y, 2.9]);
+      return { prop: flame(), axis: null, size: 1.35, spots: [[0, 0, 4.05], ...at.map(([x, y, z]) => [x, y, z + .75])], far: .86, tip: [4.1, 0, 2.6], body: [...trunk, snout, [lathe([.6, -1.9], [1, -1.2], [1.16, 0], [1.1, 1.5], [.8, 3], [.55, 3.5]).rotateX(Math.PI / 2), white, 0, -.12, 0]],
+        wings: [swept.part, [fin(1.3), white, 0, 0, .1], ...at.flatMap(([x, y]) => [[along(cyl(.36, .36, 2.3)), white, x, y, 1.75], [cone(.36, .8).rotateX(-Math.PI / 2), white, x, y, .2]]), ...both(s => [[ball(.3, 1, 1, 2), white, s * 4.2, 0, 3]])],
+        bits: [seat, ...at.flatMap(([x, y]) => [[ring(.37, .05), '#ffd24a', x, y, .7], [ring(.37, .05), '#ffd24a', x, y, 2.5], ...nozzle(x, y, 3.1, .8)]), ...nozzle(0, 0, 3.6, 1.35), ...both(s => [.1, 1.1].flatMap(z => [[ring(.25, .06).rotateY(Math.PI / 2), steel, s * 1.12, .3, z], [bead(.23, .4, 1, 1), '#8fe0ff', s * 1.1, .3, z]])), ...lights(4.2, 2.3, 0)], decals: [...swept.faces, ...names] };
+    },
+    starfighter: () => { // four wings swept forward, a light at the end of each, and two large engines
+      const flat = wing(6.6, x => -1 + x * .35, x => 1.9 + x * .1, 0, .2), at = [[-1, 1], [1, 1], [-1, -1], [1, -1]];
+      return { prop: flame('#ff6ad5', '#ffffff'), axis: null, size: 1.7, spots: both(s => [[s * 1.35, .1, 3.75]]), far: .84, tip: [3.9, 1.4, -.6], body: [...trunk, snout],
+        wings: [flat.part, ...at.map(([x, y]) => [outline(.18, [.6, .7], [3.9, 1.9], [4.1, 1.2], [3, -.6], [.6, -2.2]).scale(x, 1, 1).rotateX(-Math.PI / 2).rotateZ(x * y * .36), white, 0, y * .1, .4]), ...both(s => [[lathe([.3, -1.2], [.6, -.8], [.68, .4], [.52, 1.7]).rotateX(Math.PI / 2), white, s * 1.35, .1, 1.7]])],
+        bits: [seat, ...at.map(([x, y]) => [ball(.3, 1, 1, 1.9), '#7ff0ff', x * 3.8, y * 1.55, -1]), ...both(s => [[ball(.4), '#7ff0ff', s * 1.35, .1, .62], [ring(.62, .07), '#ffd24a', s * 1.35, .1, 1.5], ...nozzle(s * 1.35, .1, 3.35, 1.5)])], decals: [...flat.faces, ...names] };
+    },
     bird: () => { // long wings with feathers at the back
       const long = wing(10.4, x => -1.75 + .045 * x * x, x => .55 + .3 * Math.abs(Math.sin(x * Math.PI / 1.3)) - .008 * x * x, .1, 1.1);
       return { ...prop, tip: [5, .1, .2], wings: [long.part, cowl, tail, ...spats], bits: [seat, hub, ...wheels, ...pipes], decals: [...long.faces, ...names, ...icons] };
@@ -2396,11 +2416,19 @@ const MODELS = [
   { names: { ko: '원숭이', en: 'Monkey' }, level: 26, frame: 'shuttle', type: { ko: '우주왕복선', en: 'Space shuttle' }, icon: '🐵', paint: '#ffffff', trim: '#f4f6fb', ink: '#3f6fd8',
     more: () => ({ bits: [...RIM, ...eyes(), [bead(.13), '#231a18', 0, .1, -3.28]] }),
     rider: rider('#9a6038', '#f4f6fb', ...pair(s => [[ball(.3, .95, 1.1, .4), '#f7cfa2', s * .24, 1.02, -.56], [new THREE.SphereGeometry(.15, 16, 12).scale(.82, 1.15, .6), '#231a18', s * .29, 1.07, -.72], [bead(.055), '#ffffff', s * .29 - .045, 1.145, -.81], [ball(.32, .6, 1, 1), '#9a6038', s * .88, 1.08, .02], [bead(.2, .6, 1, 1), '#f7cfa2', s * .97, 1.08, -.08]]), [ball(.36, 1.2, .72, .85), '#f7cfa2', 0, .78, -.6], [bead(.07, 1.3, .8, 1), '#6b3f22', 0, .92, -.88], [cyl(.05, .05, .9, 8).rotateX(1), '#9a6038', 0, 0, .75]) },
+  { names: { ko: '문어', en: 'Octopus' }, level: 31, frame: 'rocket', type: { ko: '우주 로켓', en: 'Space rocket' }, icon: '🐙', paint: '#ff5d6c', trim: '#ff8f7a', ink: '#fff0c8',
+    art: g => { for (let i = 0; i < 22; i++) { const x = 190 + hash(i, 4) * 644, y = 24 + hash(i, 9) * 190, k = 9 + hash(i, 6) * 13; g.lineWidth = 6; g.strokeStyle = '#fff0c8'; g.beginPath(); g.arc(x, y, k, 0, 7); g.stroke(); } }, // suckers
+    more: () => ({ bits: [...RIM, ...eyes(), [band(.17, .08), '#c93a55', 0, -.05, -3.16], ...pair(s => [0, 1].flatMap(k => Array.from({ length: 5 }, (_, i) => [ball(.27 - i * .035), i % 2 ? '#ffb29e' : '#ff8f7a', s * (.5 + k * .42 + Math.sin(i * .8 + k) * .16), -1.05 - Math.sin(i * .7) * .2, -.7 + k * .5 + i * .42])))] }),
+    rider: rider('#ff8f7a', '#3d8fd6', [band(.12, .06), '#c93a55', 0, .8, -.8], ...pair(s => [[.95, .2], [.8, .95], [.35, 1.2]].flatMap(([x, z], k) => [0, 1, 2].map(i => [ball(.2 - i * .035), i % 2 ? '#ffb29e' : '#ff8f7a', s * (x * .7 + i * .16), .3 - i * .1 + (i === 2 ? .12 : 0), z * .55 + k * .05])))) },
+  { names: { ko: '공룡', en: 'Dino' }, level: 32, frame: 'starfighter', type: { ko: '우주 전투기', en: 'Space fighter' }, icon: '🦖', paint: '#6a55d8', trim: '#35b8a6', ink: '#ffc93d',
+    art: g => { for (const x of [262, 330, 694, 762]) { g.beginPath(); g.moveTo(x - 24, 0); g.lineTo(x + 24, 0); g.lineTo(x + 24, 150); g.lineTo(x, 205); g.lineTo(x - 24, 150); g.fill(); } },
+    more: () => ({ bits: [...RIM, ...eyes(), ...[1.1, 1.65, 2.2, 2.75].map((z, i) => [cone(.27 - i * .03, .75 - i * .08).scale(.45, 1, 1), '#ff9a4d', 0, 1.05 - i * .13, z]), [cyl(.1, .3, 1.3).rotateX(1.35), '#35b8a6', 0, .1, 4], ...pair(s => [...TEETH(s), [bead(.07), '#17685e', s * .2, .22, -3.2]])] }),
+    rider: rider('#35b8a6', '#7a4fd0', [ball(.46, 1.1, .72, 1.1), '#7fdccb', 0, .82, -.7], ...pair(s => [[bead(.055), '#17685e', s * .16, .97, -1.12], [cone(.06, .17).rotateX(Math.PI), '#ffffff', s * .24, .6, -.98], [ball(.16), '#35b8a6', s * .42, .22, -.62]]), ...[[2.1, .1, .1], [.78, .85, 1.3], [.36, .72, 1.5]].map(([y, z, a]) => [cone(.17, .5).scale(.5, 1, 1).rotateX(a), '#ff9a4d', 0, y, z])) },
 ];
 const HANGAR = [...MODELS].sort((a, b) => a.level - b.level);
-// One ladder for everything: all the stars you ever found give your level, 1 to 30, and every level opens a plane, in the order of what such planes can do in the real world, and often a colour or a smoke too.
+// One ladder for everything: all the stars you ever found give your level, 1 to 32, and every level opens a plane, in the order of what such planes can do in the real world, and often a colour or a smoke too.
 // The first of each is what the plane comes with. was: the stars that opened it before there were levels; what was open then stays open.
-const starsFor = level => level < 2 ? 0 : Math.round((3.5 * (level - 1) + 1.65 * (level - 1) ** 2) / 5) * 5; // 5, 15, 25 … 1490: about one round for the first ones, five for the last
+const starsFor = level => level < 2 ? 0 : Math.round((3.5 * (level - 1) + 1.65 * (level - 1) ** 2) / 5) * 5; // 5, 15, 25 … 1695: about one round for the first ones, five for the last
 const PAINTS = [
   { names: { ko: '원래 색', en: 'Its own' }, level: 1 },
   { names: { ko: '하늘색', en: 'Sky blue' }, level: 3, was: 10, paint: '#4fb4f2', trim: '#ffffff' },
@@ -2441,6 +2469,7 @@ const liveries = new Map(); // planes of the same colours share a picture
 const SEAT = .75, HEAD = 1.52;
 const bigHead = parts => parts.map(([geo, color, x, y, z]) => y > .6 || y === .6 && z < -.5 ? [geo.clone().scale(HEAD, HEAD, HEAD), color, x * HEAD, .55 + (y - .55) * HEAD, z * HEAD] : [geo, color, x, y, z]); // grows from the neck; the body stays small
 const BUBBLE = new THREE.SphereGeometry(6.2, 28, 18), bubbleMat = new THREE.MeshBasicMaterial({ color: '#8fe9ff', transparent: true, opacity: .2, depthWrite: false, blending: THREE.AdditiveBlending });
+const shapeOf = model => model.shape ??= Object.entries(model.more?.() ?? {}).map(([key, parts]) => [key, solid(parts)]), seatedOf = model => model.seated ??= solid(bigHead(model.rider())).scale(.87, .87, .87); // each made once
 function makePlane(paint, wings) {
   const group = new THREE.Group(), bodyMat = gloss(paint), wingMat = gloss(wings);
   group.rotation.order = 'YXZ';
@@ -2497,10 +2526,9 @@ function makePlane(paint, wings) {
     const frame = group.frame = frameOf(model.frame ?? 'prop');
     for (const key in fixed) fixed[key].geometry = frame[key];
     fit(frame);
-    const shape = model.shape ??= Object.entries(model.more?.() ?? {}).map(([key, parts]) => [key, solid(parts)]);
-    extras = shape.map(([key, geo]) => part(geo, { body: bodyMat, wings: wingMat, bits: productMat }[key]));
+    extras = shapeOf(model).map(([key, geo]) => part(geo, { body: bodyMat, wings: wingMat, bits: productMat }[key]));
     glass.visible = !model.rider;
-    group.pilot = model.rider && part(model.seated ??= solid(bigHead(model.rider())).scale(.87, .87, .87), productMat, .1);
+    group.pilot = model.rider && part(seatedOf(model), productMat, .1);
     if (group.pilot) {
       extras.push(group.pilot);
       group.pilot.position.y = SEAT;
@@ -2636,7 +2664,7 @@ function moveTrove(dt, reach) { // gives how far away it is when you are near, i
   const away = chest.position.distanceTo(plane.position);
   if (away >= TROVE_NEAR) return 0;
   if (away >= reach) {
-    if ((state.ping -= dt) <= 0) { tone(1760, 0, .14, 1760, .1); state.ping = clamp(away / 160, .2, 1.2); } // faster and faster
+    if ((state.ping -= dt) <= 0) { tone(1760, 0, .14, 1760, .1); state.ping = clamp(away / 160, .32, 1.2); } // faster and faster
     return Math.ceil(away / 10) * 10;
   }
   troves.add(en[0]);
@@ -2645,7 +2673,7 @@ function moveTrove(dt, reach) { // gives how far away it is when you are near, i
   stampPlace();
   addStars(TROVE_STARS);
   celebrate(TROVES[region].icon, { hello: TEXT[lang].troveFound(TROVES[region][lang], TROVE_STARS), buzz: [60, 60, 60, 60, 200] });
-  [659, 880, 1109, 1319, 1760].forEach((note, i) => tone(note, i * .1, .6));
+  fanfare([659, 880, 1109, 1319, 1760], 0, .1, .6);
   return 0;
 }
 function setRegion(next) {
@@ -2749,7 +2777,7 @@ function moveRain(dt, reach) { // reach: how close a star is yours, 0 when nobod
     state.rain = true;
     rain.forEach(dropRain);
     celebrate(`🌠 ${TEXT[lang].rain}`, { size: 3, small: true, buzz: [60, 60, 200] });
-    [1319, 1109, 880, 1319].forEach((note, i) => tone(note, i * .12, .5));
+    fanfare([1319, 1109, 880, 1319]);
   }
   for (const star of rain) {
     if (!raining) { star.visible = false; continue; }
@@ -3004,7 +3032,7 @@ function isHollow(x, z) {
   for (let i = 0; i < 8; i++) around += groundAt(x + Math.cos(i * Math.PI / 4) * 65, z + Math.sin(i * Math.PI / 4) * 65) / 8;
   return heightAt(x, z) > 2 && around > heightAt(x, z) + 8;
 }
-// Four stars sit in valleys, two inside clouds, one low over open water.
+// Two stars sit inside clouds, one low over open water, the others in valleys.
 // The spot follows from the star's number alone, so everyone who flies together sees the same stars.
 function hideStar(star, no) {
   const i = stars.indexOf(star), roll = k => hash(no * 7 + i, k);
@@ -3025,7 +3053,7 @@ const claim = star => fetch(`${SERVER}/${link.path}/stars/${stars.indexOf(star)}
   .then(({ ok }) => ok, () => true); // connection lost: the star is yours
 function touchStar(star) {
   const { no } = star, mine = link;
-  if (!mine?.shared) return collect(star, no);
+  if (!mine?.shared || stars.indexOf(star) >= SHARED) return collect(star, no);
   // The database takes only the next number, so of two who touch a star at once the first one gets it.
   star.visible = false;
   claim(star)
@@ -3049,7 +3077,7 @@ function stampPlace() {
   try { localStorage.setItem('stamps', JSON.stringify([...stamps])); } catch {}
   addStars(STAMP_STARS);
   celebrate('🌍', { hello: `${TEXT[lang].newStamp(name, stampCount(), REGIONS.length).replace(/ (?=\d+\/\d+$)/, '\n')} ★ +${STAMP_STARS}`, buzz: [60, 60, 200] });
-  [659, 880].forEach((note, i) => tone(note, .3 + i * .12, .5));
+  fanfare([659, 880], .3);
 }
 const STREAK = 8; // seconds in which the next star has to follow. For the fun of it: it changes no count, so the ranking stays fair
 function collect(star, no) {
@@ -3059,7 +3087,7 @@ function collect(star, no) {
   state.starAt = state.time;
   showCount();
   const { streak } = state;
-  starSound(Math.min(streak, 7));
+  starSound(streak);
   if (streak === 1) say(plane, .25); // not at every star of a row, that would be a racket
   celebrate(`★ ${state.found}`, { streak: streak > 1 && TEXT[lang].streak(streak), buzz: state.found % TOTAL === 0 ? [60, 60, 60, 60, 200] : 60 });
   if (star.no === no) hideStar(star, no + 1); // straight on to a new place
@@ -3077,14 +3105,14 @@ function towardsGoal(kind) {
     try { localStorage.setItem('daily', JSON.stringify(daily)); } catch {}
     addStars(GOAL_STARS);
     celebrate('🎯', { hello: `${TEXT[lang].today}\n★ +${GOAL_STARS}`, buzz: [60, 60, 60, 60, 200] });
-    [523, 659, 784, 1047].forEach((note, i) => tone(note, .15 + i * .1, .5));
+    fanfare([554, 659, 880, 1109], .45, .1); // after the star's or the shot's own sound
   }
   showGoal();
 }
 function showGoal() {
   const text = TEXT[lang].goals[goal.kind](goal.n, goal.brand);
   $('goal').textContent = goalDone() ? '🎯 ✓' : `🎯 ${state.goal}/${goal.n}`;
-  $('goal').ariaLabel = $('goal').title = `${TEXT[lang].today}: ${text}`;
+  $('goal').ariaLabel = `${TEXT[lang].today}: ${text}`;
   $('today').textContent = goalDone() ? TEXT[lang].todayDone(daily.streak) : text;
   $('today').classList.toggle('done', goalDone());
 }
@@ -3147,16 +3175,8 @@ function placeRings() { // after hideStars, to keep clear of the stars
   });
 }
 
-// ---------- Enemy planes and bullets ----------
-const AMMO = 40, HEALTH = 5, FOE_HEALTH = 3, FOE_SPEED = 43, CHASE = 450, PENALTY = 10; // PENALTY: seconds lost when shot down
-const FOES = 4, FOE_GUN = 1.3, ATTACKERS = 2; // how many, seconds between their shots, how many attack at once
-const foes = Array.from({ length: FOES }, () => {
-  const body = makePlane('#2b2440', '#a99ad0');
-  body.add(glowSprite('#ff4d4d', 9)); // tells them apart, also at night
-  body.visible = false;
-  scene.add(body);
-  return { body, yaw: 0, pitch: 0, roll: 0, health: 0, goal: new THREE.Vector3(), away: 0, gun: 0, shots: 0, back: 0 };
-});
+// ---------- Fights and bullets ----------
+const AMMO = 40, HEALTH = 5, FOE_HEALTH = 3, FOE_SPEED = 43, PENALTY = 10; // PENALTY: seconds lost when shot down
 const tracer = new THREE.CapsuleGeometry(.3, 4.2, 4, 10).rotateX(Math.PI / 2);
 const bullets = (() => {
   return Array.from({ length: 60 }, () => {
@@ -3211,17 +3231,10 @@ function randomSpot(target) {
   target.set(Math.cos(a) * d, 0, Math.sin(a) * d);
   target.y = groundAt(target.x, target.z) + 45 + Math.random() * 60;
 }
-function placeFoe(foe) {
-  do randomSpot(foe.body.position); while (foe.body.position.distanceTo(plane.position) < 280);
-  randomSpot(foe.goal);
-  Object.assign(foe, { yaw: Math.random() * 6, pitch: 0, roll: 0, health: FOE_HEALTH, away: 0, gun: 0, shots: 0 });
-  foe.body.visible = true;
-}
 function resetFight() {
   alarm = 0;
   $('feed').replaceChildren();
   bullets.forEach(bullet => { bullet.visible = false; });
-  foes.forEach(placeFoe);
   resetBots();
 }
 function shoot(from, direction, speed, hostile, harmless = false, brand = null) { // harmless: only drawn, as the shooter's own game decides what it hits; brand: shoots its product
@@ -3242,7 +3255,7 @@ function tinted(bullet, { model }) { if (bullet && bullet.velocity.length() > 20
 let aimedAt = null; // the plane in the player's sight
 function shootAhead(dt, fire) {
   let target = null, closest = 320;
-  for (const foe of [...foes, ...bots, ...flyers.values(), ...(shipUp() ? [ship] : [])]) {
+  for (const foe of [...bots, ...flyers.values(), ...(shipUp() ? [ship] : [])]) {
     const d = foe.body.position.distanceTo(plane.position);
     if (foe.body.visible && d < closest && step3.subVectors(foe.body.position, plane.position).angleTo(forward) < .22) { closest = d; target = foe; }
   }
@@ -3254,7 +3267,7 @@ function shootAhead(dt, fire) {
   state.gun -= dt;
   if (!fire || state.gun > 0 || state.ammo === 0) return;
   state.gun = .14;
-  state.ammo--;
+  if (--state.ammo === 0) empty();
   if (link) link.shots++;
   // Aiming a whole plane is hard, so a shot at an enemy in the sight goes to where it will be.
   if (target) step3.copy(target.body.position).addScaledVector(headingOf(target), (target.speed ?? FOE_SPEED) * closest / 300).sub(plane.position).normalize();
@@ -3264,47 +3277,12 @@ function shootAhead(dt, fire) {
   shotSound(plane);
   sprinkle(step2.copy(plane.position).addScaledVector(step3, 6), 2, { speed: 9, life: .35, carry: state.speed });
 }
-function moveFoes(dt, playing) {
-  let attackers = 0;
-  for (const foe of foes) {
-    const { body } = foe, at = body.position;
-    if (!body.visible) {
-      if (playing && state.time >= foe.back) placeFoe(foe);
-      continue;
-    }
-    const distance = at.distanceTo(plane.position);
-    foe.away -= dt;
-    foe.gun -= dt;
-    const chase = playing && guided && state.shield < 2 && foe.away <= 0 && distance < CHASE && attackers < ATTACKERS;
-    if (chase) attackers++;
-    if (chase && distance < 40 || !chase && at.distanceTo(foe.goal) < 50) { // passed close by, or arrived: fly somewhere else
-      randomSpot(foe.goal);
-      if (chase) foe.away = 6;
-    }
-    step3.subVectors(chase ? plane.position : foe.goal, at);
-    const off = wrapAngle(Math.atan2(-step3.x, -step3.z) - foe.yaw), turn = clamp(off * 2, -1, 1);
-    foe.yaw += turn * .7 * dt;
-    foe.roll = lerp(foe.roll, turn * .8, 1 - Math.exp(-4 * dt));
-    foe.pitch = lerp(foe.pitch, clamp(Math.atan2(step3.y, Math.hypot(step3.x, step3.z)), -.5, .5), 1 - Math.exp(-2 * dt));
-    at.addScaledVector(headingOf(foe), FOE_SPEED * dt);
-    at.y = Math.max(at.y, groundAt(at.x, at.z) + 14);
-    body.rotation.set(foe.pitch, foe.yaw, foe.roll);
-    body.run(dt);
-    foe.aims = chase && distance < 215 && step3.angleTo(headingOf(foe)) < .35; // just before it can shoot
-    if (chase && distance < 200 && foe.gun <= 0 && step3.angleTo(headingOf(foe)) < .3) {
-      foe.gun = FOE_GUN;
-      if (++foe.shots % 4 === 0) foe.away = 6; // a breather after every fourth shot
-      shoot(at, step3.normalize(), 150, true); // at where you are, not where you will be: turning dodges it
-      tone(420, 0, .1, 180, .08);
-    }
-  }
-}
 let alarm = 0, beep = 0, locked = 0, threat = null; // seconds the warning stays on, until the next beep, and since the lock began; who aims
 function warn(dt) {
   // Other players' games lock on in the same way as shootAhead does here, so their place and heading tell.
   const aiming = state.shield < 2 ? [...flyers.values()].filter(({ body, yaw, pitch }) => body.visible && body.position.distanceTo(plane.position) < 320
     && step3.subVectors(plane.position, body.position).angleTo(headingOf({ yaw, pitch })) < .22) : [];
-  aiming.push(...[...bots, ...foes].filter(foe => foe.body.visible && foe.aims));
+  aiming.push(...bots.filter(foe => foe.body.visible && foe.aims));
   if (aiming.length) {
     const far = ({ body }) => body.position.distanceTo(plane.position);
     threat = aiming.reduce((a, b) => far(b) < far(a) ? b : a); // the nearest
@@ -3321,7 +3299,8 @@ function warn(dt) {
   beep = alert ? beep - dt : 0;
   if (!alert || beep > 0) return;
   beep = .32;
-  tone(1250, 0, .08, 1250, .14);
+  tone(1109, 0, .09, 1109, .16);
+  tone(880, .1, .12, 880, .16);
 }
 function pointAt({ x, z }, arrow = $('threat')) { // an arrow around your plane, as on a compass: up is ahead, down is behind
   const at = near.copy(plane.position).project(camera), from = plane.position;
@@ -3354,7 +3333,7 @@ function moveBullets(dt, playing) {
         if (getHit()) bullet.by ? scored(bullet.by, myName(), worth, true) : tellDown(TEXT[lang].enemy, myName(), worth, true);
       }
     } else {
-      const foe = [...foes, ...bots].find(({ body }) => body.visible && hits(body.position, 7));
+      const foe = bots.find(({ body }) => body.visible && hits(body.position, 7));
       if (foe) { bullet.visible = false; hitFoe(foe); continue; }
       const flyer = [...flyers.values()].find(({ body }) => body.visible && hits(body.position, 7));
       if (flyer) { bullet.visible = false; hitFlyer(flyer); continue; }
@@ -3392,12 +3371,12 @@ function scored(bot, who, stars, mine) { // an AI pilot shot somebody down
 }
 function hitFoe(foe) {
   if (foe.shield > 0) return;
-  if (bots.includes(foe)) foe.shield = .7; // like a player, an AI pilot gets a moment to escape after a hit
+  foe.shield = .7; // like a player, an AI pilot gets a moment to escape after a hit
   tone(700, 0, .06, 500, .2);
   sprinkle(foe.body.position, 9);
   if (gifted('power')) foe.health = 1;
   if (--foe.health > 0) return;
-  foe.body.visible = false;
+  foe.body.visible = foe.aims = false;
   foe.back = state.time + 12;
   shotOneDown(foe.body.position, foe.name, bounty(foe.spree ?? 0));
 }
@@ -3411,7 +3390,8 @@ function shotOneDown(at, name = TEXT[lang].enemy, stars = 1) {
   Object.assign(state, { fuel: 1, spent: false, ammo: Math.min(AMMO, state.ammo + 10), health: Math.min(HEALTH, state.health + 1) }); // the reward, and a star to fetch
   sprinkle(at, 40, { speed: 34, life: 1.3 });
   for (let i = 0; i < stars; i++) dropStar(i ? near.randomDirection().multiplyScalar(18).add(at) : at);
-  tone(200, 0, .6, 40, .6);
+  tone(200, 0, .35, 60, .4);
+  [880, 1109, 1319].forEach((note, i) => tone(note, .08 + i * .07, .25, note, .15)); // up: well done
   celebrate(TEXT[lang].downed(plane.brand) + (healed ? ' ♥ +1' : ''), { color: '#ffab5e', small: true, at, streak: stars > 1 && `★ +${stars}` });
   towardsGoal('downs');
   if (plane.brand) for (let i = 0; i < 9; i++) shoot(at, new THREE.Vector3().randomDirection(), 45, false, true, plane.brand); // the products burst out of it
@@ -3419,7 +3399,11 @@ function shotOneDown(at, name = TEXT[lang].enemy, stars = 1) {
 function getHit(by) { // by: the id of the player who shot, if it was one; true when that was the last heart
   state.health--;
   state.shield = 1; // never two hits at once
-  tone(240, 0, .2, 80, .5);
+  if (state.health > 0) { // the last heart has a sound of its own
+    tone(240, 0, .2, 80, .35); // and higher ones, for the small loudspeaker of a phone
+    tone(659, 0, .16, 659, .2);
+    tone(554, .08, .24, 554, .2);
+  }
   $('hurt').animate([{ opacity: .8 }, { opacity: 0 }], 500);
   navigator.vibrate?.(90);
   if (state.health > 0) return;
@@ -3429,7 +3413,8 @@ function getHit(by) { // by: the id of the player who shot, if it was one; true 
   state.time += PENALTY;
   state.spree = 0;
   toRunway();
-  tone(200, 0, .6, 40, .6);
+  tone(200, 0, .5, 60, .4);
+  [659, 554, 440].forEach((note, i) => tone(note, .12 + i * .16, .4, note, .18)); // down: that was you
   celebrate(TEXT[lang].shotDown, { color: '#ff9d86', size: 2.2, small: true, buzz: [100, 60, 200] });
   return true;
 }
@@ -3503,7 +3488,7 @@ function moveShip(dt, playing) {
   if (!ship.told && guided && state.time > 11 && phase < SHIP_STAY - 12) {
     Object.assign(ship, { told: true, seen: 0 });
     celebrate(`🎈 ${TEXT[lang].ship}`, { size: 2.2, small: true, buzz: 60 });
-    [392, 523, 659].forEach((note, i) => tone(note, i * .14, .5));
+    fanfare([440, 554, 659], 0, .14);
   }
   if (!ship.near && at.distanceTo(plane.position) < PASS * 2.5) { ship.near = true; countOne(adKey(body.brand)); } // as near to its side as to a billboard
   keepOut(plane.position) && bumpSound();
@@ -3525,8 +3510,8 @@ function hitShip() {
 function winShip() {
   const { position: at, brand } = ship.body;
   for (let i = 0; i < SHIP_STARS; i++) dropStar(near.randomDirection().multiplyScalar(20).add(at).multiply(step3.set(.8, 1, .8))); // close together, and on the inner side of the island
-  tone(160, 0, 1, 40, .6);
-  [523, 659, 784, 1047].forEach((note, i) => tone(note, .2 + i * .12, .5));
+  tone(160, 0, 1, 40, .4);
+  fanfare([554, 659, 880, 1109], .2);
   celebrate(`🎈 ${TEXT[lang].shipDown(SHIP_STARS)}`, { small: true, buzz: [60, 60, 200], at });
   for (let i = 0; i < 9; i++) shoot(at, new THREE.Vector3().randomDirection(), 45, false, true, brand);
 }
@@ -3537,9 +3522,10 @@ function winShip() {
 // Each has a skill of its own, from 0 to 1, as people do; who is new to the game meets beginners.
 const BOT_NAMES = ['하늘이', '구름빵', '별사탕', '번개', '참새', '초코', '바람돌이', '콩이', 'Milo', 'Luna', 'Ace', 'Sky', 'Coco', 'Max', 'Nova', 'Pepper'];
 const BOT_SPEED = 46, BOT_CHASE = 70; // the player flies at 45, and at 95 with the boost
+const CROWD = 14, CHASERS = 2; // people and AI pilots together, as many as the islands take without getting too full; how many AI pilots go for the player at once
 let botsIn = 3; // seconds until the first one comes; by then it is known whether real players are here
-const bots = ['#3fa66a', '#f0a030', '#9a5fd0', '#e86fa8', '#2fb5b0', '#8a6248'].map(paint => {
-  const bot = { body: makePlane(paint, '#fff3e2'), tag: makeTag() };
+const bots = Array.from({ length: CROWD - 1 }, () => { // they fill the places that people leave free
+  const bot = { body: makePlane('#3fa66a', '#fff3e2'), tag: makeTag(), wander: new THREE.Vector3() };
   bot.body.visible = bot.tag.visible = false;
   scene.add(bot.body, bot.tag);
   return bot;
@@ -3550,7 +3536,7 @@ function resetBots() {
     let name = i % 2 ? randomName() : names.splice(Math.floor(Math.random() * names.length), 1)[0]; // half of all people keep the name they are given
     while (crowned(name)) name = randomName();
     const skill = rounds < HELP_ROUNDS ? Math.random() * .3 : .4 + Math.random() * .6;
-    Object.assign(bot, { name, flag: i % 2 ? FLAG : /[가-힣]/.test(name) ? 'KR' : ['US', 'GB', 'CA', 'AU'][Math.floor(Math.random() * 4)], skill, level: LEVELS[Math.floor(Math.random() * (1 + skill * (LEVELS.length - 1)))][0], found: 0, kills: 0, spree: 0, here: false, back: botsIn + i * 2 });
+    Object.assign(bot, { name, flag: i % 2 ? FLAG : /[가-힣]/.test(name) ? 'KR' : ['US', 'GB', 'CA', 'AU'][Math.floor(Math.random() * 4)], skill, level: LEVELS[Math.floor(Math.random() * (1 + skill * (LEVELS.length - 1)))][0], found: 0, kills: 0, spree: 0, here: false, back: botsIn + i * .8 });
     bot.body.visible = bot.tag.visible = bot.aims = false;
     writeFlyer(bot);
   });
@@ -3560,6 +3546,7 @@ function placeBot(bot) { // comes in from the edge, like a player who takes off
   bot.body.position.set(Math.sin(a) * 600, 90, Math.cos(a) * 600);
   Object.assign(bot, { yaw: a, pitch: 0, roll: 0, health: FOE_HEALTH, gun: 0, star: null, prey: null, rest: 0, speed: BOT_SPEED, felt: FOE_HEALTH, notice: 1, dodge: 0, breath: 0, shield: 0, spree: 0, mood: 10 + Math.random() * 15 });
   bot.body.tier = 0;
+  randomSpot(bot.wander);
   writeFlyer(bot);
   bot.body.become(MODELS[Math.floor(Math.random() * MODELS.length)]); // shows what there is to win
   bot.body.wear(BRANDS[Math.floor(Math.random() * BRANDS.length)]); // the sky is full of brands
@@ -3567,22 +3554,18 @@ function placeBot(bot) { // comes in from the edge, like a player who takes off
   showCount();
 }
 function takeStar(bot, star) {
-  const { no } = star, got = () => {
-    bot.found++;
-    bot.body.hop = 1;
-    writeFlyer(bot);
-    showCount();
-    bot.rest = lerp(6, 2.5, bot.skill) + Math.random() * lerp(8, 5, bot.skill); // cruises for a while, or it would outdo every human
-    randomSpot(bot.wander ??= new THREE.Vector3());
-    if (star.no === no) rain.includes(star) ? dropRain(star) : hideStar(star, no + 1);
-  };
-  if (!link?.shared || rain.includes(star)) return got();
-  star.visible = false;
-  claim(star).then(ok => {
-    if (state.mode !== 'play') return;
-    if (ok) got();
-    else setTimeout(() => { if (star.no === no) star.visible = true; }, 1000); // refused, and nobody else took it
-  });
+  bot.found++;
+  bot.body.hop = 1;
+  writeFlyer(bot);
+  showCount();
+  bot.rest = lerp(6, 2.5, bot.skill) + Math.random() * lerp(8, 5, bot.skill); // cruises for a while, or it would outdo every human
+  randomSpot(bot.wander);
+  rain.includes(star) ? dropRain(star) : hideStar(star, star.no + 1);
+}
+function sendHome(bot) {
+  bot.body.visible = bot.tag.visible = bot.aims = bot.here = false;
+  bot.prey = bot.star = null;
+  bot.back = state.time + 5;
 }
 // Like a person, a bot needs a moment to notice that it is aimed at, sometimes much longer, and cannot dodge without a pause.
 function watchOut(bot, dt) {
@@ -3602,11 +3585,12 @@ function watchOut(bot, dt) {
   bot.mood = Math.max(bot.mood, 8); // gets away first, no fighting back at once
 }
 function moveBots(dt, playing) {
-  if (!playing || [...flyers.values()].some(({ body }) => body.visible)) {
-    if (!bots.some(bot => bot.here)) return;
-    for (const bot of bots) { bot.body.visible = bot.tag.visible = bot.aims = bot.here = false; bot.back = state.time + 5; }
-    return showCount();
+  const here = bots.filter(bot => bot.here), free = playing ? Math.min(smooth.fewer ? 6 : CROWD, CROWD - 1 - [...flyers.values()].filter(({ body }) => body.visible).length) : 0;
+  if (here.length > free) { // for everyone who comes one AI pilot goes, the farthest first
+    here.sort((a, b) => b.body.position.distanceTo(plane.position) - a.body.position.distanceTo(plane.position)).splice(0, here.length - free).forEach(sendHome);
+    showCount();
   }
+  if (!playing) return;
   if (helloBack && (helloBack.wait -= dt) <= 0) {
     if (helloBack.bot.body.visible) greeted(helloBack.bot, helloBack.hello);
     helloBack = null;
@@ -3615,7 +3599,9 @@ function moveBots(dt, playing) {
     const { body } = bot, at = body.position;
     if (!body.visible) {
       if (bot.tag.visible) { bot.tag.visible = false; showCount(); } // just shot down
-      if (state.time >= bot.back) placeBot(bot);
+      if (state.time < bot.back || !bot.here && here.length >= free) continue;
+      if (!bot.here) here.push(bot);
+      placeBot(bot);
       continue;
     }
     bot.gun -= dt;
@@ -3624,19 +3610,21 @@ function moveBots(dt, playing) {
     const fair = prey => prey.visible && (prey !== ship.body || shipUp()) && (prey !== plane || guided && state.shield < 2);
     if (bot.prey && (bot.mood <= 0 || !fair(bot.prey))) Object.assign(bot, { prey: null, mood: (12 + Math.random() * 15) * lerp(1, .65, bot.skill) }); // back to the stars for a while
     else if (!bot.prey && bot.mood <= 0) {
-      const near = [plane, ...foes.map(foe => foe.body)].filter(prey => fair(prey) && prey.position.distanceTo(at) < 260 + prey.tier * 60 && !bots.some(other => other.prey === prey));
+      const near = [plane, ...bots.map(other => other.body)].filter(prey => prey !== body && fair(prey) && prey.position.distanceTo(at) < 260 + prey.tier * 60 && bots.filter(other => other.prey === prey).length < (prey === plane ? CHASERS : 1));
       bot.prey = near.sort((a, b) => a.position.distanceTo(at) - a.tier * 80 - b.position.distanceTo(at) + b.tier * 80)[0] ?? null; // the wanted ones first
       if (shipUp() && ship.mine && Math.random() < .8) bot.prey = ship.body;
       bot.mood = bot.prey === ship.body ? 20 : bot.prey ? 8 : 3;
     }
     if (!bot.star?.visible || bot.star.no !== bot.no) { // the closest star that no other bot is after
-      bot.star = [...stars, ...rain].filter(star => star.visible && !bots.some(other => other !== bot && other.star === star))
+      bot.star = [...(link?.shared ? stars.slice(SHARED) : stars), ...rain].filter( // not those that people share: every game has AI pilots of its own
+        star => star.visible && !bots.some(other => other !== bot && other.star === star))
         .sort((a, b) => a.position.distanceTo(at) - b.position.distanceTo(at))[0];
       bot.no = bot.star?.no;
     }
-    const goal = bot.prey?.position ?? (bot.rest > 0 ? bot.wander : bot.star?.position) ?? sight.position;
+    const goal = bot.prey?.position ?? (bot.rest > 0 || !bot.star ? bot.wander : bot.star.position);
     step3.subVectors(goal, at);
     const distance = step3.length(), off = wrapAngle(Math.atan2(-step3.x, -step3.z) - bot.yaw);
+    if (goal === bot.wander && distance < 50) randomSpot(bot.wander);
     watchOut(bot, dt);
     const dodging = bot.dodge > 0 && Math.hypot(at.x, at.z) < EDGE - 80;
     const turn = dodging ? bot.side : distance < 110 && Math.abs(off) > .9 ? 0 : clamp(off * 2, -1, 1); // too close to turn in: fly on and come back, or it would circle forever
@@ -3659,9 +3647,15 @@ function moveBots(dt, playing) {
     if (bot.prey === plane) Object.assign(shoot(at, step3.normalize(), 150, true) ?? {}, { by: bot }); // as slow as an enemy's, so it can be dodged
     else {
       tinted(shoot(at, step3.normalize(), 300, false, true, bot.body.brand), bot.body);
-      const foe = foes.find(({ body }) => body === bot.prey);
+      const foe = bots.find(({ body }) => body === bot.prey);
       if (!foe) ship.help += Math.random() < .5;
-      else if (Math.random() < .5 && --foe.health <= 0) { foe.body.visible = false; foe.back = state.time + 12; scored(bot, TEXT[lang].enemy, 1); }
+      else if (Math.random() < .4 && --foe.health <= 0) { // they fight each other as well
+        foe.body.visible = foe.aims = false;
+        foe.back = state.time + 12;
+        scored(bot, foe.name, bounty(foe.spree));
+        bot.prey = null;
+        bot.mood = 12;
+      }
     }
     shotSound(bot.body);
   }
@@ -3671,7 +3665,7 @@ function moveBots(dt, playing) {
 // Every sky has halls of eight: /skies/<place, or friends and place>/<hall>. Everyone in a round keeps one row there and listens to the others in the same hall only, as the traffic grows with the square of the players.
 // After the first whole row only what changed is sent, mostly the place in the air; the nearest player decides how often.
 // The shooter's game decides what is hit, the game of the one who was hit decides when it goes down; both send running totals, so a lost message does no harm.
-// The stars are shared: stars in the hall holds the number of each, which grows by one when somebody takes it. Rings and enemy planes are each player's own.
+// The stars are shared: stars in the hall holds the number of each, which grows by one when somebody takes it. Rings, AI pilots and the stars after the first seven are each player's own.
 // shortcut: no login, so a row could be faked
 const SEND = [[250, .2], [400, .33], [Infinity, .5]], SEND_ALONE = 2, SEND_TIME = 5, SILENT = 6, FORGOTTEN = 20, MOST = 12, HALL = 8; // seconds between messages, by the distance of the nearest player (a bullet flies 390 m), and without company; between two times of day; until a silent plane is hidden, and its row removed; planes shown; planes in a hall
 const flyers = new Map(); // id => { body, tag, name, ... }
@@ -3720,13 +3714,13 @@ function leave() {
 }
 function hear({ path, data }, part) { // one change: the whole list first, then a row at a time, or a part of one
   const [, id, i] = path.split('/');
-  if (id === 'stars') return stars[i] && hearStar(+i, data);
+  if (id === 'stars') return i < SHARED && hearStar(+i, data);
   if (id) return hearRow(id, i ? { ...link.rows[id], [i]: data } : part ? { ...link.rows[id], ...data } : data, true);
   link.rows = {};
   if (!data?.[link.id]) link.told = null;
   for (const known of [...flyers.keys()]) if (!data?.[known]) dropFlyer(known);
   for (const id in data) if (id !== 'stars') hearRow(id, data[id], false);
-  stars.forEach((_, i) => hearStar(i, data?.stars?.[i] ?? 0));
+  stars.slice(0, SHARED).forEach((_, i) => hearStar(i, data?.stars?.[i] ?? 0));
   link.shared = true;
 }
 // The brand worn, -1 for none; from the second plane on, its number in the hundreds and one more, so that older copies of the game show a plain plane.
@@ -3916,7 +3910,7 @@ addEventListener('pageshow', e => { if (e.persisted && state.mode === 'play' && 
 // ---------- Sound: all synthesised, so there are no audio files ----------
 const LOUDEST = .7; // gain at 100%; higher could clip when sounds overlap
 const volume = { music: 70, effects: 70, engine: 70 };
-let audio = null, bus, engine, engineGain, echo, soundOn = true, lastBump = 0, previewEnd = 0;
+let audio = null, bus, engine, engineGain, soundOn = true, lastBump = 0, previewEnd = 0;
 try {
   soundOn = localStorage.getItem('sound') !== 'off';
   // 'volume' and 'music' were saved when there was one volume and a music on/off box.
@@ -3926,27 +3920,27 @@ try {
   volume.engine = localStorage.getItem('volume-engine') ?? volume.effects; // the engine used to be one of the effects
 } catch {}
 
-// Browsers only allow sound after a click, so this runs from the buttons.
+// Most browsers allow sound only after a click or a key, so this runs from those as well.
 function startAudio() {
   if (!audio && soundOn && window.AudioContext) {
     audio = new AudioContext();
     voiceOf(MODELS.indexOf(plane.model)); // ready before the first cry
+    shotOf(plane.model?.names.en ?? 'Dog');
     bus = {};
+    const all = masterOf(audio);
+    duck = audio.createGain();
+    duck.connect(all);
     for (const name in volume) {
+      const to = name === 'music' ? duck : all;
       bus[name] = audio.createGain();
       bus[name].gain.value = volume[name] / 100 * LOUDEST;
-      bus[name].connect(audio.destination);
+      bus[name].connect(to);
+      if (ROOMS[name]) roomOf(audio, bus[name], to, ...ROOMS[name]);
     }
     engineGain = audio.createGain();
     engineGain.gain.value = 0;
     engineGain.connect(bus.engine);
     engine = buildEngine(audio, engineGain);
-    echo = audio.createDelay();
-    echo.delayTime.value = .45;
-    const fade = audio.createGain();
-    fade.gain.value = .4;
-    echo.connect(fade).connect(echo);
-    echo.connect(bus.music);
   }
   syncAudio();
 }
@@ -3955,8 +3949,28 @@ function syncAudio() {
   else audio?.suspend();
 }
 document.addEventListener('visibilitychange', syncAudio);
-addEventListener('pointerup', syncAudio); // a phone call stops the sound without hiding the page
+for (const type of ['mousedown', 'pointerup', 'keydown']) addEventListener(type, startAudio, true); // the first of them brings the title music where the browser forbade it before; and a phone call stops the sound without hiding the page
 
+const MASTER = .72;
+const ROOMS = { music: [.8, .13], effects: [.4, .22] }; // how long it rings (seconds) and how much of it is heard: music in a hall, everything else in the open
+function roomOf(ctx, from, to, long, loud) {
+  const room = ctx.createConvolver(), wet = ctx.createGain(), walls = ctx.createBuffer(2, long * ctx.sampleRate, ctx.sampleRate);
+  for (const side of [0, 1]) {
+    let soft = 0;
+    const data = walls.getChannelData(side);
+    for (let i = 0; i < data.length; i++) data[i] = (soft += (Math.random() * 2 - 1 - soft) * .3) * (1 - i / data.length) ** 3; // cloth and wood take the highest away
+  }
+  room.buffer = walls;
+  wet.gain.value = loud;
+  from.connect(room).connect(wet).connect(to);
+}
+function masterOf(ctx) { // holds back only what would crackle when a lot happens at once
+  const hold = ctx.createDynamicsCompressor(), level = ctx.createGain();
+  hold.threshold.value = -9; hold.knee.value = 8; hold.ratio.value = 6; hold.attack.value = .003; hold.release.value = .18;
+  level.gain.value = MASTER; // the browser makes up for what it holds back; this takes that away again
+  hold.connect(level).connect(ctx.destination);
+  return hold;
+}
 function voice(out, type, freq, t, attack, length, volume) {
   const osc = out.context.createOscillator(), gain = out.context.createGain();
   osc.type = type;
@@ -3969,25 +3983,37 @@ function voice(out, type, freq, t, attack, length, volume) {
   osc.stop(t + length);
   return osc;
 }
-function tone(freq, delay, length, endFreq = freq, volume = .3) {
+function tone(freq, delay, length, endFreq = freq, volume = .21) {
   if (audio?.state !== 'running') return; // otherwise muted notes pile up and all play on unmute
   const t = audio.currentTime + delay;
   voice(bus.effects, 'triangle', freq, t, .01, length, volume).frequency.exponentialRampToValueAtTime(endFreq, t + length);
+  voice(bus.effects, 'sine', freq * 2, t, .005, length * .6, volume * .25).frequency.exponentialRampToValueAtTime(endFreq * 2, t + length * .6); // a little shine
 }
-function starSound(streak) { // one step higher for every star in a row, up to seven
-  const note = 440 * 2 ** ([0, 2, 4, 7, 9, 12, 14][streak - 1] / 12);
-  tone(note, 0, .5);
-  tone(note * 1.5, .09, .6);
+function starSound(streak) { // one step higher for every star in a row; after the seventh it sways near the top
+  const i = streak < 8 ? streak - 1 : [5, 4, 5, 6][streak % 4], [note, next] = [[0, 7], [2, 9], [4, 12], [7, 14], [9, 16], [12, 19], [14, 21]][i].map(n => 440 * 2 ** (n / 12));
+  tone(note, 0, .5, note, .17);
+  tone(next, .09, .6, next, .17);
 }
+let fanfareEnd = 0, duck;
+function fanfare(list, delay = 0, gap = .12, long = .5) { // one after another, and the music steps back; all sounds of the game keep to A, B, C#, E and F#, which every tune has
+  if (audio?.state !== 'running') return;
+  const now = audio.currentTime, wait = Math.max(delay, fanfareEnd - now);
+  fanfareEnd = now + wait + list.length * gap;
+  list.forEach((note, i) => tone(note, wait + i * gap, long));
+  duck.gain.cancelScheduledValues(now);
+  duck.gain.setTargetAtTime(.56, now, .05);
+  duck.gain.setTargetAtTime(1, fanfareEnd + .2, .4);
+}
+const empty = () => { tone(440, .1, .1, 440, .14); tone(330, .22, .16, 330, .14); }; // no bullets or no fuel left
 // What the animals say, in the order of MODELS: the word, how loud, and the notes of a cartoon voice, all made by the game itself.
 // A note: when, how long (seconds), its pitches (Hz), the vowels its mouth goes through ('' whistles), and more: wobble [times a second, cents at first, cents at last], hiss (0 to 1), type.
 const CRIES = [
   [{ ko: '멍멍!', en: 'Woof!' }, 0.43, [0, .17, [300, 520, 330], 'uao'], [.24, .2, [320, 580, 300], 'uao']],
-  [{ ko: '깡충!', en: 'Boing!' }, 0.37, [0, .6, [260, 620, 780, 860], '', { wobble: [17, 700, 0] }], [.5, .12, [1300, 1900], '']],
-  [{ ko: '붕붕~', en: 'Bzzz~' }, 0.43, [0, .36, [170, 235, 200], 'uou', { wobble: [30, 130, 130] }], [.42, .55, [180, 290, 170], 'uoau', { wobble: [30, 130, 200] }]],
+  [{ ko: '깡충!', en: 'Boing!' }, 0.48, [0, .13, [420, 760], ''], [.19, .13, [480, 880], ''], [.38, .2, [560, 1050], '']],
+  [{ ko: '붕붕~', en: 'Bzzz~' }, 0.35, [0, .36, [170, 235, 200], 'uou', { wobble: [30, 130, 130] }], [.42, .55, [180, 290, 170], 'uoau', { wobble: [30, 130, 200] }]],
   [{ ko: '냠냠!', en: 'Chomp!' }, 0.4, [0, .07, [900, 160], 'a', { hiss: .5, type: 'square' }], [.16, .2, [190, 260, 170], 'iam'], [.42, .24, [200, 280, 150], 'iam']],
   [{ ko: '냐옹~', en: 'Meow~' }, 0.26, [0, .75, [430, 760, 820, 700, 420], 'miaaou', { wobble: [6, 0, 60] }]],
-  [{ ko: '캥캥!', en: 'Yip yip!' }, 0.32, [0, .13, [620, 1050, 700], 'iae'], [.2, .13, [660, 1150, 740], 'iae'], [.4, .22, [700, 1300, 560], 'iae']],
+  [{ ko: '캥캥!', en: 'Yip yip!' }, 0.29, [0, .13, [620, 1050, 700], 'iae'], [.2, .13, [660, 1150, 740], 'iae'], [.4, .22, [700, 1300, 560], 'iae']],
   [{ ko: '뾰로롱~', en: 'Tweet~' }, 0.44, [0, .12, [1300, 2100], ''], [.15, .55, [1500, 2300, 1900, 2700], '', { wobble: [20, 260, 120] }], [.72, .16, [2300, 3100], '']],
   [{ ko: '히히힝!', en: 'Hee-hee!' }, 0.29, [0, .15, [620, 820], 'ie'], [.18, .15, [660, 860], 'ie'], [.36, .6, [980, 860, 620, 420], 'iiea', { wobble: [11, 260, 120], hiss: .12 }]],
   [{ ko: '뒤뚱뒤뚱!', en: 'Waddle!' }, 0.21, [0, .12, [330, 400, 300], 'uo', { type: 'square' }], [.19, .12, [250, 300, 230], 'uo', { type: 'square' }], [.38, .12, [330, 400, 300], 'uo', { type: 'square' }], [.57, .2, [250, 330, 200], 'uao', { type: 'square' }]],
@@ -4000,18 +4026,20 @@ const CRIES = [
   [{ ko: '으르렁!', en: 'Grrr!' }, 0.52, [0, .55, [105, 120, 150], 'uoo', { wobble: [27, 500, 500], hiss: .3 }], [.55, .4, [180, 300, 140], 'oau', { wobble: [27, 200, 400], hiss: .3 }]],
   [{ ko: '크아앙!', en: 'Rawr!' }, 0.38, [0, .7, [260, 460, 520, 400, 210], 'oaaao', { wobble: [30, 100, 300], hiss: .3 }], [.82, .13, [700, 1500], '']], // a small dragon playing a big one, and its hiccup
   [{ ko: '개굴개굴!', en: 'Ribbit!' }, 0.45, [0, .1, [190, 230], 'uo', { wobble: [38, 300, 300] }], [.12, .16, [230, 420, 300], 'oai', { wobble: [38, 200, 200] }], [.42, .1, [190, 230], 'uo', { wobble: [38, 300, 300] }], [.54, .2, [230, 440, 300], 'oai', { wobble: [38, 200, 200] }]],
-  [{ ko: '슈우웅!', en: 'Whoosh!' }, 0.32, [0, .22, [900, 1700], 'ie', { hiss: .2 }], [.2, .7, [1750, 1500, 900, 520], 'ieau', { wobble: [15, 60, 160], hiss: .35 }]],
-  [{ ko: '찍찍찍!', en: 'Squeak!' }, 0.72, [0, .09, [1500, 2300, 1900], 'i'], [.14, .09, [1600, 2500, 2000], 'i'], [.3, .22, [1500, 2700, 2100], 'ie']],
+  [{ ko: '슈우웅!', en: 'Whoosh!' }, 0.24, [0, .22, [900, 1700], 'ie', { hiss: .2 }], [.2, .7, [1750, 1500, 900, 520], 'ieau', { wobble: [15, 60, 160], hiss: .35 }]],
+  [{ ko: '찍찍찍!', en: 'Squeak!' }, 0.54, [0, .09, [1500, 2300, 1900], 'i'], [.14, .09, [1600, 2500, 2000], 'i'], [.3, .22, [1500, 2700, 2100], 'ie']],
   [{ ko: '꽥꽥!', en: 'Quack!' }, 0.35, [0, .15, [430, 560, 380], 'iae'], [.2, .2, [450, 600, 360], 'iaae']],
   [{ ko: '꿀꿀!', en: 'Oink!' }, 0.3, [0, .14, [240, 400, 290], 'oi', { wobble: [32, 260, 200], hiss: .25 }], [.2, .2, [250, 460, 300], 'oie', { wobble: [32, 260, 200], hiss: .25 }]],
-  [{ ko: '뿌우~!', en: 'Toot!' }, 0.15, [0, .12, [300, 420], 'uo', { type: 'square' }], [.14, .6, [420, 680, 740, 620], 'uoou', { type: 'square', wobble: [9, 20, 110] }]],
+  [{ ko: '뿌우~!', en: 'Toot!' }, 0.14, [0, .12, [300, 400], 'uo', { type: 'triangle' }], [.14, .55, [400, 600, 640, 540], 'uoou', { type: 'triangle' }]],
   [{ ko: '도토리!', en: 'Nibble!' }, 0.75, [0, .06, [900, 1200], 'i'], [.1, .06, [1000, 1300], 'i'], [.2, .06, [900, 1200], 'i'], [.34, .2, [1000, 1500, 1200], 'oie']],
   [{ ko: '쓱싹쓱싹!', en: 'Scrubby!' }, 0.35, [0, .12, [420, 560], 'ui', { hiss: .5 }], [.15, .12, [560, 420], 'iu', { hiss: .5 }], [.32, .12, [420, 600], 'ui', { hiss: .5 }], [.47, .16, [600, 400], 'iu', { hiss: .5 }]],
-  [{ ko: '꾸우웅!', en: 'Hug hug!' }, 0.45, [0, .18, [170, 230], 'uo'], [.2, .45, [230, 330, 280, 190], 'uoou', { wobble: [12, 60, 120] }]],
+  [{ ko: '꾸우웅!', en: 'Hug hug!' }, 0.35, [0, .18, [170, 230], 'uo'], [.2, .45, [230, 330, 280, 190], 'uoou', { wobble: [12, 60, 120] }]],
   [{ ko: '아우우~!', en: 'Awooo!' }, 0.23, [0, .95, [320, 520, 700, 720, 640, 480], 'aouuuu', { wobble: [6, 0, 70] }]],
   [{ ko: '파닥파닥!', en: 'Flap flap!' }, 0.28, [0, .08, [1100, 800], 'ae', { hiss: .5 }], [.11, .08, [1200, 850], 'ae', { hiss: .5 }], [.22, .08, [1100, 800], 'ae', { hiss: .5 }], [.36, .16, [1900, 2700, 2300], '']],
   [{ ko: '쌩쌩!', en: 'Vroom!' }, 0.52, [0, .2, [500, 1300], 'ue', { hiss: .3 }], [.24, .32, [600, 1700, 1300], 'uei', { hiss: .3 }]],
   [{ ko: '우끼끼!', en: 'Ooh-ooh!' }, 0.32, [0, .12, [380, 520], 'u'], [.16, .12, [420, 600], 'u'], [.32, .1, [900, 1300], 'i'], [.45, .16, [950, 1500, 1100], 'ia']],
+  [{ ko: '뽀글뽀글!', en: 'Bloop!' }, 0.27, [0, .1, [300, 620], 'uo'], [.14, .1, [360, 760], 'uo'], [.28, .1, [320, 680], 'uo'], [.44, .24, [420, 980, 700], 'uoa', { wobble: [14, 80, 160] }]],
+  [{ ko: '쿠와앙!', en: 'Gwaar!' }, 0.42, [0, .16, [150, 190], 'u'], [.2, .6, [330, 600, 560, 300], 'uaaa', { wobble: [8, 0, 60] }]],
 ];
 const small = hz => hz * (1 + .42 * Math.exp(-hz / 900)); // a young animal: low voices rise the most
 const VOWELS = { a: [1000, 1700], e: [650, 2400], i: [400, 3100], o: [600, 1050], u: [400, 850], m: [260, 900] };
@@ -4037,12 +4065,12 @@ function throat([, , ...notes]) {
       shake.start(t);
     }
     if (!mouth) osc.connect(out);
-    else for (const k of [0, 1]) { // two bands sliding from vowel to vowel are heard as a mouth
+    else for (const k of [0, 1, 2]) { // two bands sliding from vowel to vowel are heard as a mouth, a third one makes it clear
       const band = ctx.createBiquadFilter(), gain = ctx.createGain();
       band.type = 'bandpass';
       band.Q.value = 3 + 2 * k;
-      curve(band.frequency, [...mouth].map(vowel => VOWELS[vowel][k] * 1.22), t, long);
-      gain.gain.value = 1 - .4 * k;
+      curve(band.frequency, [...mouth].map(vowel => (VOWELS[vowel][k] ?? 3300) * 1.22), t, long);
+      gain.gain.value = [1, .6, .3][k];
       osc.connect(band);
       air.connect(band).connect(gain).connect(out);
     }
@@ -4052,58 +4080,65 @@ function throat([, , ...notes]) {
 }
 const voices = []; // promises of the sounds already made
 const voiceOf = i => voices[i] ??= throat(CRIES[i]).catch(() => null); // a browser that cannot make them plays without cries
-function cry(ctx, out, t, sound, volume = 1) {
+function cry(ctx, out, t, sound, volume = 1, rate = 1) {
   const source = ctx.createBufferSource(), gain = ctx.createGain();
   source.buffer = sound;
+  source.playbackRate.value = rate;
   gain.gain.value = volume;
   source.connect(gain).connect(out);
   source.start(t);
 }
 // Every plane shoots and flies with a sound of its own. A note: wave (air: a rush of wind), from which pitch to which (Hz), how long (seconds), how loud, and when it begins.
 const SHOTS = {
-  Dog: [['sine', 420, 880, .09, .3]], Rabbit: [['sine', 700, 1300, .06, .24], ['sine', 900, 1600, .06, .16, .05]], Bee: [['sawtooth', 620, 480, .08, .08], ['sine', 1240, 960, .08, .15]], Shark: [['triangle', 340, 110, .11, .36], ['air', 1200, 400, .07, .3]],
-  Cat: [['triangle', 900, 1400, .05, .2], ['triangle', 1400, 800, .07, .2, .05]], Fox: [['triangle', 1100, 500, .07, .26], ['air', 3000, 1200, .04, .2]], Firebird: [['air', 1800, 500, .12, .4], ['sine', 500, 1000, .1, .2]], Unicorn: [['sine', 1568, 1568, .12, .14], ['sine', 2093, 2093, .1, .1, .04]],
-  Penguin: [['square', 360, 520, .05, .07], ['sine', 520, 360, .08, .3, .03]], Dolphin: [['sine', 1200, 2300, .08, .18]], Panda: [['triangle', 700, 650, .04, .28], ['sine', 350, 330, .09, .28]], Owl: [['sine', 560, 430, .11, .32]],
-  Turtle: [['triangle', 300, 210, .08, .34], ['sine', 520, 780, .06, .16, .04]], Tiger: [['triangle', 520, 170, .1, .3], ['air', 1400, 600, .06, .3]], Koala: [['sine', 420, 320, .12, .3], ['air', 900, 500, .1, .2]], Lion: [['triangle', 420, 160, .1, .34], ['square', 210, 100, .07, .06]],
-  Dragon: [['air', 700, 2200, .13, .4], ['triangle', 330, 660, .1, .2]], Frog: [['sine', 240, 580, .08, .4]], Eagle: [['triangle', 1800, 600, .09, .2], ['air', 5000, 2000, .05, .2]], Hamster: [['sine', 1500, 500, .11, .2], ['sine', 1000, 1900, .07, .1, .06]],
-  Duck: [['square', 560, 420, .06, .07], ['triangle', 420, 560, .06, .24, .03]], Pig: [['triangle', 320, 480, .05, .3], ['triangle', 480, 300, .06, .26, .05]], Elephant: [['triangle', 210, 340, .1, .34], ['sawtooth', 420, 680, .08, .05]], Squirrel: [['triangle', 1300, 1000, .03, .26], ['triangle', 1000, 1300, .03, .22, .04]],
-  Raccoon: [['sine', 800, 500, .06, .28], ['sine', 600, 900, .05, .2, .05]], Bear: [['sine', 260, 130, .12, .44], ['triangle', 460, 240, .06, .2]], Wolf: [['triangle', 760, 300, .09, .28], ['sine', 1200, 700, .06, .12]], Bat: [['sine', 2600, 1700, .07, .1], ['sine', 820, 410, .08, .24]],
-  Cheetah: [['air', 2400, 700, .06, .32], ['triangle', 1000, 280, .06, .26]], Monkey: [['sine', 600, 1100, .05, .26], ['sine', 800, 1500, .05, .18, .05]],
+  Dog: [['sine', 420, 880, .09, .28]], Rabbit: [['sine', 700, 1300, .06, .27], ['sine', 900, 1600, .06, .18, .05]], Bee: [['sawtooth', 620, 480, .08, .11], ['sine', 1240, 960, .08, .21]], Shark: [['triangle', 340, 110, .11, .3], ['air', 1200, 400, .07, .25]],
+  Cat: [['triangle', 900, 1400, .05, .26], ['triangle', 1400, 800, .07, .26, .05]], Fox: [['triangle', 1100, 500, .07, .34], ['air', 3000, 1200, .04, .26]], Firebird: [['air', 1800, 500, .12, .43], ['sine', 500, 1000, .1, .22]], Unicorn: [['sine', 1480, 1480, .12, .19], ['sine', 2217, 2217, .1, .14, .04]],
+  Penguin: [['square', 360, 520, .05, .06], ['sine', 520, 360, .08, .28, .03]], Dolphin: [['sine', 1200, 2300, .08, .27]], Panda: [['triangle', 700, 650, .04, .21], ['sine', 350, 330, .09, .21]], Owl: [['sine', 560, 430, .11, .27]],
+  Turtle: [['triangle', 300, 210, .08, .3], ['sine', 520, 780, .06, .14, .04]], Tiger: [['triangle', 520, 170, .1, .3], ['air', 1400, 600, .06, .3]], Koala: [['sine', 420, 320, .12, .25], ['air', 900, 500, .1, .17]], Lion: [['triangle', 420, 160, .1, .3], ['square', 210, 100, .07, .05]],
+  Dragon: [['air', 700, 2200, .13, .5], ['triangle', 330, 660, .1, .25]], Frog: [['sine', 240, 580, .08, .3]], Eagle: [['triangle', 1800, 600, .09, .29], ['air', 5000, 2000, .05, .29]], Hamster: [['sine', 1500, 500, .11, .23], ['sine', 1000, 1900, .07, .12, .06]],
+  Duck: [['square', 560, 420, .06, .09], ['triangle', 420, 560, .06, .31, .03]], Pig: [['triangle', 320, 480, .05, .29], ['triangle', 480, 300, .06, .25, .05]], Elephant: [['triangle', 210, 340, .1, .34], ['sawtooth', 420, 680, .08, .05]], Squirrel: [['triangle', 1300, 1000, .03, .36], ['triangle', 1000, 1300, .03, .31, .04]],
+  Raccoon: [['sine', 800, 500, .06, .28], ['sine', 600, 900, .05, .2, .05]], Bear: [['sine', 260, 130, .12, .29], ['triangle', 460, 240, .06, .13]], Wolf: [['triangle', 760, 300, .09, .3], ['sine', 1200, 700, .06, .13]], Bat: [['sine', 2600, 1700, .07, .11], ['sine', 820, 410, .08, .27]],
+  Cheetah: [['air', 2400, 700, .06, .42], ['triangle', 1000, 280, .06, .34]], Monkey: [['sine', 600, 1100, .05, .28], ['sine', 800, 1500, .05, .19, .05]],
+  Octopus: [['sine', 380, 1100, .06, .26], ['sine', 520, 1500, .06, .19, .06]], Dino: [['triangle', 2200, 420, .1, .24], ['sine', 1500, 300, .11, .2, .02]],
 };
-// By animal or by frame. hum: wave, how loud, pitch at rest and what each metre a second adds, the second tone against the first, how much of the top is let through; beat: how often the propeller cuts the air a second, and how deep; air: how loud the wind is and at which pitch; go: what is heard when the boost begins.
+// By animal or by frame. loud: so that all are heard alike; hum: wave, how loud, pitch at rest and what each metre a second adds, the second tone against the first, how much of the top is let through; beat: how often the propeller cuts the air a second, and how deep; air: how loud the wind is and at which pitch; go: what is heard when the boost begins.
 const ENGINES = {
-  prop: { hum: ['sawtooth', .8, 48, .6, 1.51, 560], beat: [13, .35], air: [.05, 900], go: [['triangle', 220, 520, .3, .22], ['triangle', 330, 780, .25, .14, .06]] },
-  paper: { hum: ['sine', .12, 320, 1.5, 1.5, 1400], beat: [9, .6], air: [.5, 1500], go: [['air', 900, 2600, .4, .5], ['sine', 700, 1400, .2, .14, .1]] },
-  glider: { hum: ['sine', .2, 200, 1.4, 1.5, 1200], beat: [.8, .3], air: [.55, 900], go: [['air', 500, 1500, .6, .5], ['sine', 440, 660, .4, .16, .05]] },
-  biplane: { hum: ['square', .5, 40, .5, 1.5, 500], beat: [10, .55], air: [.04, 700], go: [['triangle', 260, 390, .12, .24], ['triangle', 330, 520, .12, .24, .1], ['triangle', 390, 660, .16, .24, .2]] },
-  seaplane: { hum: ['sawtooth', .7, 44, .5, 2, 480], beat: [9, .45], air: [.16, 500], go: [['air', 1400, 500, .35, .5], ['sine', 260, 620, .2, .26, .05], ['sine', 360, 820, .16, .2, .16]] },
-  stunt: { hum: ['sawtooth', .8, 62, .9, 1.5, 760], beat: [18, .25], air: [.05, 1200], go: [['triangle', 300, 1100, .35, .24], ['triangle', 1100, 700, .15, .14, .34]] },
-  drone: { hum: ['square', .22, 190, 1.7, 1.02, 1700], beat: [26, .3], air: [.05, 2600], go: [['sawtooth', 380, 980, .35, .07], ['sine', 760, 1900, .3, .14]] },
-  boat: { hum: ['sawtooth', .8, 40, .45, 1.51, 440], beat: [8, .5], air: [.2, 420], go: [['sine', 200, 460, .16, .3], ['sine', 260, 600, .16, .26, .12], ['air', 1200, 400, .4, .4]] },
-  airliner: { hum: ['triangle', .7, 110, 1, 1.5, 900], beat: [3, .1], air: [.3, 900], go: [['sine', 784, 784, .35, .16], ['sine', 659, 659, .5, .16, .2], ['air', 500, 1500, .7, .3]] }, // ding-dong, fasten your belts
-  cargo: { hum: ['sawtooth', .9, 32, .42, 1.5, 400], beat: [7, .35], air: [.12, 400], go: [['triangle', 130, 260, .5, .4], ['sawtooth', 260, 400, .4, .06, .1]] },
-  supersonic: { hum: ['sawtooth', .35, 95, 1.5, 2, 950], beat: [4, .1], air: [.45, 1600], go: [['air', 600, 3600, .7, .5], ['sine', 500, 1500, .5, .14]] },
-  heli: { hum: ['triangle', .8, 52, .3, 2, 440], beat: [9, .9], air: [.3, 500], go: [['triangle', 180, 240, .07, .34], ['triangle', 200, 270, .07, .34, .09], ['triangle', 230, 310, .07, .34, .17], ['triangle', 260, 360, .1, .34, .24]] },
-  gunship: { hum: ['triangle', .9, 44, .3, 1.5, 400], beat: [12, .9], air: [.32, 420], go: [['triangle', 140, 190, .06, .4], ['triangle', 150, 210, .06, .4, .07], ['triangle', 170, 230, .06, .4, .14], ['triangle', 190, 260, .06, .4, .21], ['sine', 240, 600, .2, .24, .26]] },
-  tilt: { hum: ['sawtooth', .7, 50, .5, 2, 480], beat: [11, .7], air: [.2, 600], go: [['triangle', 200, 330, .25, .26], ['air', 500, 1300, .5, .4], ['sine', 330, 660, .25, .18, .2]] },
-  radar: { hum: ['sawtooth', .7, 46, .5, 1.5, 500], beat: [12, .3], air: [.08, 700], go: [['sine', 1100, 1100, .14, .16], ['sine', 1100, 1100, .16, .09, .22], ['triangle', 220, 440, .4, .24]] }, // a blip and its echo
-  triplane: { hum: ['square', .55, 36, .5, 1.33, 480], beat: [12, .65], air: [.04, 600], go: [['triangle', 196, 294, .1, .3], ['triangle', 247, 370, .1, .3, .08], ['triangle', 294, 440, .1, .3, .16], ['triangle', 392, 587, .18, .26, .24]] },
-  warbird: { hum: ['sawtooth', 1, 44, .75, 2, 660], beat: [16, .35], air: [.06, 900], go: [['sawtooth', 110, 330, .5, .12], ['triangle', 220, 660, .5, .24]] },
-  bomber: { hum: ['sawtooth', 1, 30, .4, 1.51, 380], beat: [6, .45], air: [.1, 380], go: [['triangle', 110, 220, .6, .44], ['triangle', 165, 330, .5, .24, .08]] },
-  attacker: { hum: ['sawtooth', .5, 72, .8, 1.5, 640], beat: [20, .15], air: [.36, 800], go: [['air', 400, 1500, .5, .5], ['triangle', 160, 330, .4, .3]] },
-  jet: { hum: ['sawtooth', .4, 90, 1.3, 1.5, 820], beat: [5, .1], air: [.5, 1300], go: [['air', 500, 2400, .55, .6], ['triangle', 240, 720, .35, .2]] },
-  delta: { hum: ['sawtooth', .4, 80, 1.5, 2, 860], beat: [6, .1], air: [.5, 1100], go: [['air', 700, 3000, .45, .6], ['triangle', 300, 1000, .3, .2]] },
-  swing: { hum: ['sawtooth', .5, 70, 1.3, 1.33, 760], beat: [7, .15], air: [.5, 950], go: [['sine', 500, 380, .1, .22], ['sine', 380, 900, .3, .22, .1], ['air', 500, 2000, .6, .55, .08]] }, // the wings fold, off it goes
-  stealth: { hum: ['sine', .7, 100, 1, 1.5, 700], beat: [2, .15], air: [.35, 700], go: [['sine', 300, 900, .5, .22], ['air', 400, 1200, .6, .36]] },
-  flyingwing: { hum: ['sine', .8, 80, .8, 1.5, 600], beat: [1.4, .3], air: [.3, 520], go: [['sine', 700, 240, .4, .22], ['sine', 240, 520, .3, .2, .3]] },
-  blackbird: { hum: ['sawtooth', .4, 100, 2, 2, 1100], beat: [8, .1], air: [.55, 1900], go: [['air', 700, 5200, .9, .6], ['sine', 400, 2000, .6, .15]] },
-  shuttle: { hum: ['triangle', .7, 40, .5, 1.5, 420], beat: [11, .2], air: [.7, 500], go: [['sine', 660, 660, .08, .2], ['sine', 660, 660, .08, .2, .14], ['sine', 990, 990, .16, .2, .28], ['air', 300, 1500, .9, .7, .3]] }, // two, one, go
-  ufo: { hum: ['sine', .6, 240, 1.5, 1.5, 2200], beat: [6, .55], air: [0, 900], go: [['sine', 400, 1600, .22, .2], ['sine', 1600, 600, .18, .18, .2], ['sine', 600, 2000, .24, .16, .36]] },
-  Unicorn: { hum: ['triangle', .5, 220, 1.1, 1.5, 1500], beat: [5, .5], air: [.15, 2400], go: [['sine', 784, 784, .3, .14], ['sine', 988, 988, .3, .14, .07], ['sine', 1175, 1175, .3, .14, .14], ['sine', 1568, 1568, .5, .14, .21]] },
-  Firebird: { hum: ['triangle', .6, 130, 1, 1.5, 900], beat: [4, .6], air: [.4, 1200], go: [['air', 400, 2600, .7, .6], ['triangle', 440, 1320, .4, .2, .05]] },
-  Dragon: { hum: ['triangle', .8, 70, .7, 1.51, 600], beat: [3, .7], air: [.35, 600], go: [['triangle', 140, 420, .4, .36], ['air', 300, 1400, .7, .6], ['sine', 420, 840, .2, .18, .35]] },
+  prop: { loud: 0.91, hum: ['sawtooth', .8, 48, .6, 1.51, 560], beat: [13, .35], air: [.05, 900], go: [['triangle', 220, 520, .3, .22], ['triangle', 330, 780, .25, .14, .06]] },
+  paper: { loud: 1.46, hum: ['sine', .12, 320, 1.5, 1.5, 1400], beat: [9, .6], air: [.5, 1500], go: [['air', 900, 2600, .4, .5], ['sine', 700, 1400, .2, .14, .1]] },
+  glider: { loud: 1.18, hum: ['sine', .2, 200, 1.4, 1.5, 1200], beat: [.8, .3], air: [.55, 900], go: [['air', 500, 1500, .6, .5], ['sine', 440, 660, .4, .16, .05]] },
+  biplane: { loud: 1.19, hum: ['square', .5, 40, .5, 1.5, 500], beat: [10, .55], air: [.04, 700], go: [['triangle', 260, 390, .12, .24], ['triangle', 330, 520, .12, .24, .1], ['triangle', 390, 660, .16, .24, .2]] },
+  seaplane: { loud: 1.01, hum: ['sawtooth', .7, 44, .5, 2, 480], beat: [9, .45], air: [.16, 500], go: [['air', 1400, 500, .35, .5], ['sine', 260, 620, .2, .26, .05], ['sine', 360, 820, .16, .2, .16]] },
+  stunt: { loud: 0.81, hum: ['sawtooth', .8, 62, .9, 1.5, 760], beat: [18, .25], air: [.05, 1200], go: [['triangle', 300, 1100, .35, .24], ['triangle', 1100, 700, .15, .14, .34]] },
+  drone: { loud: 0.96, hum: ['square', .22, 190, 1.7, 1.5, 1300], beat: [26, .15], air: [.05, 2600], go: [['sine', 440, 880, .3, .16], ['sine', 659, 1319, .25, .12, .06]] },
+  boat: { loud: 1.03, hum: ['sawtooth', .8, 40, .45, 1.51, 440], beat: [8, .5], air: [.2, 420], go: [['sine', 200, 460, .16, .3], ['sine', 260, 600, .16, .26, .12], ['air', 1200, 400, .4, .4]] },
+  airliner: { loud: 0.77, hum: ['triangle', .7, 110, 1, 1.5, 900], beat: [3, .1], air: [.3, 900], go: [['sine', 1109, 1109, .35, .13], ['sine', 880, 880, .5, .14, .2], ['air', 500, 1500, .7, .3]] }, // ding-dong, fasten your belts
+  cargo: { loud: 0.98, hum: ['sawtooth', .9, 32, .42, 1.5, 400], beat: [7, .35], air: [.12, 400], go: [['triangle', 130, 260, .5, .4], ['sawtooth', 260, 400, .4, .06, .1]] },
+  supersonic: { loud: 0.99, hum: ['sawtooth', .35, 95, 1.5, 2, 950], beat: [4, .1], air: [.45, 1600], go: [['air', 600, 3600, .7, .5], ['sine', 500, 1500, .5, .14]] },
+  heli: { loud: 1.69, hum: ['triangle', .8, 52, .3, 2, 440], beat: [9, .9], air: [.3, 500], go: [['triangle', 180, 240, .07, .34], ['triangle', 200, 270, .07, .34, .09], ['triangle', 230, 310, .07, .34, .17], ['triangle', 260, 360, .1, .34, .24]] },
+  gunship: { loud: 2.23, hum: ['triangle', .9, 44, .3, 1.5, 400], beat: [12, .9], air: [.32, 420], go: [['triangle', 140, 190, .06, .4], ['triangle', 150, 210, .06, .4, .07], ['triangle', 170, 230, .06, .4, .14], ['triangle', 190, 260, .06, .4, .21], ['sine', 240, 600, .2, .24, .26]] },
+  tilt: { loud: 1.06, hum: ['sawtooth', .7, 50, .5, 2, 480], beat: [11, .7], air: [.2, 600], go: [['triangle', 200, 330, .25, .26], ['air', 500, 1300, .5, .4], ['sine', 330, 660, .25, .18, .2]] },
+  radar: { loud: 1.00, hum: ['sawtooth', .7, 46, .5, 1.5, 500], beat: [12, .3], air: [.08, 700], go: [['sine', 1100, 1100, .14, .16], ['sine', 1100, 1100, .16, .09, .22], ['triangle', 220, 440, .4, .24]] }, // a blip and its echo
+  triplane: { loud: 1.18, hum: ['square', .55, 36, .5, 1.33, 480], beat: [12, .65], air: [.04, 600], go: [['triangle', 196, 294, .1, .3], ['triangle', 247, 370, .1, .3, .08], ['triangle', 294, 440, .1, .3, .16], ['triangle', 392, 587, .18, .26, .24]] },
+  warbird: { loud: 0.75, hum: ['sawtooth', 1, 44, .75, 2, 660], beat: [16, .35], air: [.06, 900], go: [['sawtooth', 110, 330, .5, .12], ['triangle', 220, 660, .5, .24]] },
+  bomber: { loud: 0.95, hum: ['sawtooth', 1, 30, .4, 1.51, 380], beat: [6, .45], air: [.1, 380], go: [['triangle', 110, 220, .6, .44], ['triangle', 165, 330, .5, .24, .08]] },
+  attacker: { loud: 1.00, hum: ['sawtooth', .5, 72, .8, 1.5, 640], beat: [20, .15], air: [.36, 800], go: [['air', 400, 1500, .5, .5], ['triangle', 160, 330, .4, .3]] },
+  jet: { loud: 1.01, hum: ['sawtooth', .4, 90, 1.3, 1.5, 820], beat: [5, .1], air: [.5, 1300], go: [['air', 500, 2400, .55, .6], ['triangle', 240, 720, .35, .2]] },
+  delta: { loud: 0.94, hum: ['sawtooth', .4, 80, 1.5, 2, 860], beat: [6, .1], air: [.5, 1100], go: [['air', 700, 3000, .45, .6], ['triangle', 300, 1000, .3, .2]] },
+  swing: { loud: 1.00, hum: ['sawtooth', .5, 70, 1.3, 1.33, 760], beat: [7, .15], air: [.5, 950], go: [['sine', 500, 380, .1, .22], ['sine', 380, 900, .3, .22, .1], ['air', 500, 2000, .6, .55, .08]] }, // the wings fold, off it goes
+  stealth: { loud: 0.73, hum: ['sine', .7, 100, 1, 1.5, 700], beat: [2, .15], air: [.35, 700], go: [['sine', 300, 900, .5, .22], ['air', 400, 1200, .6, .36]] },
+  flyingwing: { loud: 0.86, hum: ['sine', .8, 80, .8, 1.5, 600], beat: [1.4, .3], air: [.3, 520], go: [['sine', 700, 240, .4, .22], ['sine', 240, 520, .3, .2, .3]] },
+  blackbird: { loud: 0.90, hum: ['sawtooth', .4, 100, 2, 2, 1100], beat: [8, .1], air: [.55, 1900], go: [['air', 700, 5200, .9, .6], ['sine', 400, 2000, .6, .15]] },
+  shuttle: { loud: 1.48, hum: ['triangle', .7, 40, .5, 1.5, 420], beat: [11, .2], air: [.7, 500], go: [['sine', 660, 660, .08, .2], ['sine', 660, 660, .08, .2, .14], ['sine', 990, 990, .16, .2, .28], ['air', 300, 1500, .9, .7, .3]] }, // two, one, go
+  ufo: { loud: 0.59, hum: ['sine', .6, 240, 1.5, 1.5, 2200], beat: [6, .3], air: [0, 900], go: [['sine', 880, 880, .12, .18], ['sine', 1319, 1319, .12, .16, .1], ['sine', 1760, 1760, .24, .13, .2]] },
+  rocket: { loud: 1.39, hum: ['triangle', .66, 46, .55, 1.5, 480], beat: [14, .2], air: [.7, 620], go: [['sine', 554, 554, .08, .2], ['sine', 659, 659, .08, .2, .1], ['sine', 1109, 1109, .2, .2, .2], ['air', 350, 2200, .9, .7, .2]] },
+  starfighter: { loud: 0.80, hum: ['sawtooth', .62, 120, 1.7, 1.5, 1300], beat: [9, .25], air: [.35, 1500], go: [['sine', 300, 1900, .4, .14], ['triangle', 150, 700, .45, .2], ['air', 800, 4200, .6, .35, .05]] },
+  Unicorn: { loud: 0.75, hum: ['triangle', .5, 220, 1.1, 1.5, 1500], beat: [5, .25], air: [.15, 2400], go: [['sine', 880, 880, .3, .13], ['sine', 1109, 1109, .3, .13, .07], ['sine', 1319, 1319, .3, .13, .14], ['sine', 1760, 1760, .5, .12, .21]] },
+  Firebird: { loud: 0.91, hum: ['triangle', .6, 130, 1, 1.5, 900], beat: [4, .6], air: [.4, 1200], go: [['air', 400, 2600, .7, .6], ['triangle', 440, 1320, .4, .2, .05]] },
+  Dragon: { loud: 1.21, hum: ['triangle', .8, 70, .7, 1.51, 600], beat: [3, .7], air: [.35, 600], go: [['triangle', 140, 420, .4, .36], ['air', 300, 1400, .7, .6], ['sine', 420, 840, .2, .18, .35]] },
 };
 const engineOf = model => ENGINES[model?.names.en] ?? ENGINES[model?.frame ?? 'prop'];
+// Every note gets company, so that it sounds like a thing and not like a machine: its octave, the octave below for high ones, and more air round a rush of wind.
+const rich = list => list.flatMap(([wave, from, to, long, volume, delay = 0]) => [[wave, from, to, long, volume, delay],
+  ...wave === 'air' ? [[wave, from * 2.2, to * 2.2, long * .7, volume * .35, delay]] : [['sine', from * 2, to * 2, long * .7, volume * .24, delay], ...from > 450 ? [['triangle', from / 2, to / 2, long * .85, volume * .28, delay]] : []]]);
 let windy;
 function wind(ctx) { // a second of noise, made once
   if (windy) return windy;
@@ -4125,20 +4160,36 @@ function notes(ctx, out, t, list, loud = 1) {
     source.stop(at + long);
   }
 }
-function shotSound({ model, position }) { // softer from further away
+const SHOT_LOUD = .9;
+const madeShots = new Map(); // made once for each plane, with a click at the start and a small tail, then only played
+function shotOf(name) {
+  if (!madeShots.has(name)) {
+    const ctx = new OfflineAudioContext(1, 14400, 48000), list = rich(SHOTS[name]);
+    notes(ctx, ctx.destination, .002, [...list, ['air', 5200, 2600, .018, .1]], SHOT_LOUD);
+    notes(ctx, ctx.destination, .062, list, SHOT_LOUD * .2);
+    madeShots.set(name, ctx.startRendering().catch(() => null));
+  }
+  return madeShots.get(name);
+}
+async function shotSound({ model, position }) { // softer from further away
   if (audio?.state !== 'running') return;
   const mine = position === plane.position, away = position.distanceTo(plane.position);
-  if (mine || away < 300) notes(audio, bus.effects, audio.currentTime, SHOTS[model?.names.en] ?? SHOTS.Dog, mine ? 1 : .5 * (1 - away / 320));
+  if (!mine && away >= 300) return;
+  const sound = await shotOf(SHOTS[model?.names.en] ? model.names.en : 'Dog');
+  if (sound && audio.state === 'running') cry(audio, bus.effects, audio.currentTime, sound, mine ? .8 + Math.random() * .15 : .5 * (1 - away / 320), .98 + Math.random() * .04); // never quite the same twice
 }
 let boosted = 0;
 function boostSound() {
   if (audio?.state !== 'running' || audio.currentTime - boosted < .5) return;
   boosted = audio.currentTime;
-  notes(audio, bus.engine, boosted, engineOf(plane.model).go, .9);
+  notes(audio, bus.engine, boosted, rich(engineOf(plane.model).go), .75);
 }
 function buildEngine(ctx, out) { // two tones and the wind, cut by the propeller
   const mix = ctx.createGain(), filter = ctx.createBiquadFilter(), hum = ctx.createGain(), air = ctx.createGain(), band = ctx.createBiquadFilter(), rush = ctx.createBufferSource(), beat = ctx.createOscillator(), deep = ctx.createGain();
-  const tones = [0, 1].map(() => { const osc = ctx.createOscillator(); osc.connect(filter); osc.start(); return osc; });
+  const drift = ctx.createOscillator(), sway = ctx.createGain(); // never quite the same pitch, as a real engine
+  drift.frequency.value = .37; sway.gain.value = 9;
+  drift.connect(sway); drift.start();
+  const tones = [0, 1, 2].map(() => { const osc = ctx.createOscillator(); sway.connect(osc.detune); osc.connect(filter); osc.start(); return osc; });
   filter.connect(hum).connect(mix);
   rush.buffer = wind(ctx); rush.loop = true;
   band.type = 'bandpass'; band.Q.value = .8;
@@ -4147,15 +4198,15 @@ function buildEngine(ctx, out) { // two tones and the wind, cut by the propeller
   beat.start(); rush.start();
   mix.connect(out);
   return (model, speed, t = ctx.currentTime, soon = .05) => {
-    const { hum: [wave, loud, base, more, ratio, top], beat: [often, depth], air: [blow, high] } = engineOf(model), fast = clamp((speed - 45) / 50, 0, 1.4);
-    tones.forEach((osc, i) => { if (osc.type !== wave) osc.type = wave; osc.frequency.setTargetAtTime((base + speed * more) * [1, ratio][i], t, soon); });
+    const { loud: all = 1, hum: [wave, loud, base, more, ratio, top], beat: [often, depth], air: [blow, high] } = engineOf(model), fast = clamp((speed - 45) / 50, 0, 1.4);
+    tones.forEach((osc, i) => { if (osc.type !== wave) osc.type = wave; osc.frequency.setTargetAtTime((base + speed * more) * [1, ratio, 1.007][i], t, soon); });
     filter.frequency.setTargetAtTime(top * (1 + fast * .6), t, soon);
-    hum.gain.setTargetAtTime(loud * .5, t, soon);
+    hum.gain.setTargetAtTime(loud * .42, t, soon);
     air.gain.setTargetAtTime(blow * (.5 + fast), t, soon);
     band.frequency.setTargetAtTime(high * (1 + fast * .5), t, soon);
     beat.frequency.setTargetAtTime(often * (1 + fast * .7), t, soon);
-    deep.gain.setTargetAtTime(depth * .5, t, soon);
-    mix.gain.setTargetAtTime(1 - depth * .5, t, soon);
+    deep.gain.setTargetAtTime(all * depth * .5, t, soon);
+    mix.gain.setTargetAtTime(all * (1 - depth * .5), t, soon);
   };
 }
 const wordOf = model => CRIES[Math.max(0, MODELS.indexOf(model))][0][lang];
@@ -4179,90 +4230,339 @@ function showWord(place, word) {
 function bumpSound() {
   if (!audio || audio.currentTime - lastBump < .4) return;
   lastBump = audio.currentTime;
-  tone(130, 0, .25, 45, .6);
+  tone(280, 0, .2, 140, .32);
 }
 function engineSound() {
   if (!audio) return;
-  engineGain.gain.setTargetAtTime(state.mode === 'play' && !paused() || audio.currentTime < previewEnd ? .16 : 0, audio.currentTime, .15);
+  engineGain.gain.setTargetAtTime(state.mode === 'play' && !paused() || audio.currentTime < previewEnd ? .13 : 0, audio.currentTime, .15);
   engine(plane.model, state.speed);
 }
-// Music: twenty merry tunes. Every round has the next one, which plays until the round after; neighbours are as different as can be. All keys hold the notes of the star chimes (A, B, C#, E, F#), so those always fit on top.
-// A tune: tonic (half tones from A3), minor or not, beats a minute, how it is accompanied, the sound of the melody, how loud, and three parts, A, B and C.
-// A part: four bars, each the step of its chord and then its melody in eighths. 1 to 7 are the steps of the scale, 8 to b go on above, a dot lets the note before ring.
+// Music: every place has its own merry tune, played by instruments that the game makes itself: nothing is loaded.
+// A tune: tonic (half tones from A3), mode, beats a minute, beats in a bar, who plays the melody and who joins in below it, the bass, the band, the drums, which drum ends a part, how loud, and three parts, A, B and C.
+// A part: four bars, each the step of its chord and then its melody. 1 to 7 are the steps of the scale, 8 to b go on above, a dot lets the note before ring. A bar may be cut in 7, 8, 12 or 16.
+// Bass: steps above the root. Band: x the chord, 1 to 6 its notes one by one; + and - are an octave up and down. Drums: one word for each drummer, capitals are louder.
+// All keys hold the notes of the star chimes (A, B, C#, E, F#), so those always fit on top.
 const semitone = n => 220 * 2 ** (n / 12); // n counts from A3
-const STEPS = [[0, 2, 4, 5, 7, 9, 11], [0, 2, 3, 5, 7, 8, 10]]; // major, minor
-const TUNES = [
-  { name: 'Cotton candy', key: 12, bpm: 126, play: 'oompah', lead: 'triangle', loud: 1.43, a: '1:3.5.8.5. 6:3.1.3... 4:4.6.8.6. 5:5.......', b: '4:6.6.8.6. 1:5.5.3... 2:4.4.6.4. 5:5.2.5...', c: '6:8.6.8.a. 4:b.a.8.6. 2:9.6.4.6. 5:7.5.7.9.' },
-  { name: 'Rock rocket', key: 9, minor: true, bpm: 144, play: 'rock', lead: 'square', loud: 0.95, a: '1:1.1.3.1. 7:7.4.2.4. 6:6.8.6.3. 5:5...7...', b: '3:5.7.a.7. 7:9.7.4.2. 4:8.6.4.6. 5:5.7.9...', c: '6:8.8.a.8. 7:9.9.b.9. 1:a.8.5.8. 1:8.5.3.1.' },
-  { name: 'Festival', key: 12, bpm: 140, play: 'samba', lead: 'triangle', loud: 1.16, a: '1:8.8.5.35 4:6.6.4.46 5:7.7.5.57 1:8...5...', b: '6:a.a.8.6. 2:9.9.6.4. 5:7.7.9.7. 1:8.5.8...', c: '4:b.b.8.6. 1:a.a.8.5. 4:8.8.6.8. 5:9.7.9...' },
-  { name: 'Disco star', key: 7, bpm: 124, play: 'disco', lead: 'sawtooth', loud: 1.31, a: '1:5.5.3.5. 6:6.5.3.1. 4:4.6.8.6. 5:7...5...', b: '4:8...6.8. 5:9...7.9. 3:7.7.5.3. 6:6.8.6...', c: '2:6.6.4.6. 5:7.7.5.7. 1:8.8.5.8. 1:a.8.5...' },
-  { name: 'Shooting stars', key: 9, minor: true, bpm: 132, play: 'harp', lead: 'bell', loud: 0.95, a: '1:5...3.1. 6:8...6... 3:7.5.3... 7:2.4.7...', b: '4:8.6.4... 1:5.3.1... 6:6.8.a... 5:9.7.5...', c: '4:4.6.8.6. 1:5.8.a.8. 4:b.a.8.6. 5:9...7...' },
-  { name: 'Polka pony', key: 5, bpm: 150, play: 'polka', lead: 'triangle', loud: 1.15, a: '1:5.3.5.8. 1:a.8.5.3. 5:5.4.2.4. 1:3.5.8...', b: '5:7.7.9.7. 1:8.8.a.8. 5:7.9.7.5. 1:5.3.1...', c: '4:6.6.8.6. 1:5.5.8.5. 2:4.6.9.6. 5:7.5.7...' },
-  { name: 'Level up', key: 7, bpm: 150, play: 'chip', lead: 'square', loud: 1.24, a: '6:6.8.a.8. 4:6.8.b.a. 1:5.8.a.8. 5:9.7.5.7.', b: '4:b.a.8.6. 5:9.b.9.7. 3:a.7.5.7. 6:8...6...', c: '1:8.5.8.a. 5:9.7.9.b. 6:a.8.a.8. 4:b.8.6.4.' },
-  { name: 'Funky fox', key: 4, minor: true, bpm: 118, play: 'funk', lead: 'square', loud: 1.26, a: '1:1..35.3. 4:4..68.6. 1:5..31.3. 7:2.4.7...', b: '6:8.6.3.6. 7:9.7.4.7. 1:8.5.3.5. 1:1.3.5...', c: '4:b.8.6.8. 3:a.7.5.7. 4:8.6.4.6. 5:7.5.7...' },
-  { name: 'Explorer', key: 7, bpm: 138, play: 'drive', lead: 'triangle', loud: 1.01, a: '1:1.2.3.5. 5:5...2... 6:3.5.6.8. 4:6...4...', b: '4:8.8.6.8. 5:9.9.7.9. 6:a.9.8.6. 5:7...5...', c: '1:5.3.5.8. 4:6.4.6.8. 2:9.8.6.4. 5:5.7.9...' },
-  { name: 'Carousel', key: 5, bpm: 200, play: 'carousel', lead: 'bell', loud: 0.86, a: '1:5.3.5. 4:6.4.6. 5:7.5.7. 1:8.....', b: '6:8.a.8. 3:7.a.7. 2:6.9.6. 5:5.7.9.', c: '4:b.a.8. 1:a.8.5. 2:9.8.6. 5:7.5...' },
-  { name: 'Sunny ska', key: 12, bpm: 148, play: 'ska', lead: 'sawtooth', loud: 1.29, a: '1:3.3.5.3. 4:6..54.6. 5:5.7.5.2. 1:3.1.3...', b: '6:8..76.8. 3:7..65.7. 4:6..54.6. 5:5.5.7...', c: '4:8.6.4.6. 5:9.7.5.7. 4:8.8.6.8. 5:7.9.7...' },
-  { name: 'Robot dance', key: 4, minor: true, bpm: 132, play: 'techno', lead: 'sawtooth', loud: 1.22, a: '1:1.1.5.1. 6:1.1.6.1. 3:3.3.7.3. 7:2.2.7.2.', b: '4:8.6.8.4. 1:8.5.8.3. 6:8.6.a.6. 7:9.7.b.7.', c: '1:5.3.1.3. 6:6.3.1.3. 4:6.4.1.4. 5:7.5.2.5.' },
-  { name: 'Toy march', key: 5, bpm: 124, play: 'march', lead: 'square', loud: 1.33, a: '1:1.1.3.5. 1:8.5.3... 4:6.6.8.6. 5:5.......', b: '4:6.8.6.4. 1:5.8.5.3. 2:4.3.2.4. 5:5.5.5...', c: '6:8.a.8.6. 3:7.5.3.5. 4:6.4.6.8. 5:9.7.5...' },
-  { name: 'Surf wave', key: 2, minor: true, bpm: 156, play: 'surf', lead: 'triangle', loud: 0.97, a: '1:8.765.5. 4:6.544.6. 7:7.654.7. 1:5.3.1...', b: '6:8.8.a.8. 3:7.7.a.7. 4:6.6.8.6. 5:5.7.9...', c: '1:1.3.5.8. 7:2.4.7.9. 6:3.6.8.a. 5:9.7.5...' },
-  { name: 'Jungle drums', key: 7, bpm: 136, play: 'jungle', lead: 'bell', loud: 0.87, a: '1:1.3.5.5. 1:5.6.5.3. 4:6.6.4.6. 5:5.5.7...', b: '4:8.6.8.6. 1:8.5.8.5. 4:b.8.b.8. 5:9.7.9...', c: '2:4.4.6.9. 3:5.5.7.a. 4:6.6.8.b. 5:7.7.9...' },
-  { name: 'Big band', key: 5, bpm: 160, swing: true, play: 'swing', lead: 'sawtooth', loud: 1.33, a: '1:3.55.6.5 6:6.88.6.3 2:4.66.9.6 5:5.77.5.2', b: '4:8.86.4.6 1:8.85.3.5 2:9.96.4.6 5:7.79.7..', c: '3:7.75.3.5 6:8.86.3.6 2:6.64.2.4 5:5.57.9..' },
-  { name: 'Racing stars', key: 7, bpm: 160, play: 'race', lead: 'triangle', loud: 1.13, a: '4:8...6.8. 5:9...7.9. 3:7...5.7. 6:8.6.8.a.', b: '4:6.8.b.8. 5:7.9.7.9. 1:8.a.8.5. 1:a.8.a...', c: '6:3.6.8.6. 3:5.7.a.7. 4:6.8.b.8. 5:9.9.9...' },
-  { name: 'Duck walk', key: 5, bpm: 120, swing: true, play: 'oompah', lead: 'square', loud: 1.7, a: '1:5.65.3.1 4:4.64.1.4 5:5.72.5.7 1:8.5.3...', b: '2:4.46.4.2 5:5.57.5.2 3:7.75.3.5 6:6.8.6...', c: '4:6.68.6.4 1:5.58.5.3 4:6.68.8.a 5:9.97.5..' },
-  { name: 'Fireworks', key: 2, minor: true, bpm: 128, play: 'latin', lead: 'bell', loud: 0.91, a: '1:5..31.3. 5:5..72.4. 6:6..31.3. 7:7..42.4.', b: '4:8..64.6. 1:8..53.5. 5:9..75.7. 1:8.5.8...', c: '6:a..86.8. 3:a..75.7. 4:b..86.8. 5:9.7.9...' },
-  { name: 'Cowboy hop', key: 12, bpm: 138, play: 'country', lead: 'triangle', loud: 1.44, a: '1:5.6.8.8. 1:a.9.8.5. 4:6.8.6.4. 5:5...7...', b: '1:8.9.a.8. 4:b.a.8.6. 1:a.8.5.3. 5:9.8.7.5.', c: '4:6.6.8.8. 1:5.5.8.8. 2:6.6.9.9. 5:7.7.9...' },
+const STEPS = { lydian: [0, 2, 4, 6, 7, 9, 11], major: [0, 2, 4, 5, 7, 9, 11], minor: [0, 2, 3, 5, 7, 8, 10], dorian: [0, 2, 3, 5, 7, 9, 10], phrygian: [0, 1, 3, 5, 7, 8, 10], mixolydian: [0, 2, 4, 5, 7, 9, 10] };
+const TUNES = [ // in the order of REGIONS
+  { name: 'Korea', key: 5, mode: 'major', bpm: 112, beats: 4, lead: 'flute', second: 'fiddle', solo: 'recorder', bass: 'upright 1.....5.....', band: ['pizz 1..2.3..3.2.', 'strings x...........'], drums: 'U..t.tU.tT.. w.....w.....', fill: 't', loud: 0.71,
+    a: '1:5..6.53.21.. 6:3..5.63.5... 4:6..8.65.6... 5:5..3.25.....', b: '1:8..8.98.65.. 6:8..6.53.6... 4:6..5.68.9... 5:9..9.89.....', c: '1:1..3.25..6.. 4:6..8.66.5... 2:6..9.86..5.. 5:5..6.89.....' },
+  { name: 'Egypt', key: 4, mode: 'phrygian', bpm: 112, beats: 4, lead: 'oud', second: 'flute', solo: 'santur', up: 0.98, bass: 'upright 1..11.5.', band: ['oud 1.2.3.2.', 'strings 1.......'], drums: 'UT.TU.T. jjjjjjjjjjjjjjjj', fill: 't', loud: 0.83,
+    a: '1:1.3.4.5. 1:5..45.3. 2:4.3.2.4. 1:3.5.1...', b: '1:8..98.7. 7:7.6.5.4. 6:6..76.5. 2:4.3.2...', c: '4:4.5.6.8. 3:7..65.3. 2:6.5.4.2. 1:1.3.1...' },
+  { name: 'The Alps', key: 5, mode: 'major', bpm: 176, beats: 3, lead: 'clarinet', second: 'accordion', solo: 'xylophone', bass: 'upright 1.....', band: ['accordion ..x.x.', 'bell- 1.....'], drums: 'K.s.s. l.....', fill: 's', loud: 0.74,
+    a: '1:3.5.8. 1:5...3. 4:4.6.8. 1:5..... 4:6..8b. 1:a...8. 5:9..87. 1:8.....', b: '4:b...8. 4:6.8.b. 1:a...8. 1:5..... 2:9...6. 5:7..89. 1:a.8.5. 5:9.....', c: '6:8.a.8. 3:7.5.3. 4:6.8.b. 1:a...8. 6:6.8.a. 2:9.6.4. 5:5.7.9. 5:b..97.' },
+  { name: 'Grand Canyon', key: 7, mode: 'major', bpm: 132, beats: 4, lead: 'whistle', second: 'harmonica', solo: 'guitar', up: 1.2, bass: 'upright 1...5...', band: ['banjo 1324132413241324', 'guitar ..x...x.'], drums: 'K...K... ..S...S. hhhhhhhh', fill: 's', loud: 0.65,
+    a: '1:8.8.655. 1:3.5.6.8. 4:b.b.8.6. 1:5.3.5...', b: '4:8.9.b.8. 1:8.5.8.a. 5:9.9.b.9. 1:8.6.8...', c: '6:a.8.6.8. 4:b.b.8.6. 1:5.6.8.a. 5:9...7...' },
+  { name: 'The Amazon', key: 2, mode: 'dorian', bpm: 116, beats: 4, lead: 'pan', second: 'marimba', solo: 'ocarina', bass: 'bass 1..1..5.', band: ['marimba 1.3.2.3.1.3.2.3.'], drums: 'D..bd..bD.b.d.bb M.m.M.m. ..w..w..', fill: 'b', loud: 0.64,
+    a: '1:1..35.3. 1:5..75.4. 4:4..68.6. 1:5.3.1...', b: '7:7.9.7.4. 4:8.6.4.6. 3:7.5.3.5. 1:1.3.5...', c: '1:8.7.5.3. 4:8.6.4.6. 7:7.9.b.9. 5:9.7.9...' },
+  { name: 'Coral islands', key: 7, mode: 'major', bpm: 120, beats: 4, lead: 'vibes', second: 'flute', solo: 'marimba', up: 1.2, bass: 'bass 1..5..8.', band: ['uke x.xx.xx.'], drums: 'K..k..k. ..c...c. mMmmmMmm', fill: 'b', loud: 0.79,
+    a: '1:3.5..35. 4:6.8..68. 5:7.9..75. 1:8.5.3...', b: '4:8..86.8. 1:a..85.3. 2:9..86.4. 5:5.7.9...', c: '6:8.6.a.8. 3:7.5.a.7. 4:6.8.b.8. 5:9...7...' },
+  { name: 'Antarctica', key: 5, mode: 'major', bpm: 120, beats: 4, lead: 'pizz', second: 'clarinet', solo: 'celesta', up: 0.56, bass: 'upright 1..5..1..5..', band: ['pizz ...x.....x..', 'bell 1...........'], drums: 'K.....K..... j..j..j..j..', fill: 'w', loud: 1,
+    a: '1:5..3.15..3.1 4:6..4.16..4.1 5:7..5.27..5.2 1:8..5.38.....', b: '6:8..a.86..3.. 3:7..a.75..3.. 4:6..8.64..1.. 5:5..7.59.....', c: '4:8..6.48..b.. 1:a..8.5a..8.. 2:9..6.49..b.. 5:b..9.75.....' },
+  { name: 'New York', key: 5, mode: 'major', bpm: 150, beats: 4, lead: 'clarinet', second: 'epiano', solo: 'vibes', bass: 'upright 1..3..5..3..', band: ['piano ..x..x......'], drums: 'h..h.hh..h.h K.....k..... ...s.....S..', fill: 's', loud: 0.66,
+    a: '1:3..5.5..65.. 6:8..6.8..a... 2:9..6.4..69.. 5:7..9.7.....5', b: '4:8..8.6..8b.. 1:a..8.5..3... 2:4..6.9..86.. 5:7..5.7..9...', c: '3:7..a.7..5... 6:8..a.8..6... 2:6..9.6..4... 5:5..7.9..b...' },
+  { name: 'Hawaii', key: 5, mode: 'major', bpm: 112, beats: 4, lead: 'slide', second: 'uke', solo: 'guitar', up: 1.35, bass: 'bass 1...5...', band: ['uke x.xx.xx.'], drums: 'Y...d.d. m.mmm.mm', fill: 'd', loud: 0.76,
+    a: '1:5.3.5.8. 1:a...8... 4:b.9.8.6. 1:5.......', b: '5:7.9.7.5. 1:8...5... 2:9.8.6.4. 5:5...7...', c: '4:6.8.b.8. 1:a.8.5... 2:6.9.8.6. 5:7.9.b...' },
+  { name: 'Norway', key: 2, mode: 'dorian', bpm: 108, beats: 4, lead: 'fiddle', second: 'accordion', solo: 'recorder', bass: 'strings- 1.....5.....', band: ['fiddle x.....x.....', 'harp 123432123432'], drums: 'K..k..K..k.. t.tt.tt.tt.t', fill: 't', loud: 0.64,
+    a: '1:1.23.55.43.1 7:2.47.44.2... 4:4.68.64.6.8. 1:5.43.21.....', b: '1:8.75.78.75.3 4:8.64.68.64.. 7:9.79.77.4... 1:5.35.78.....', c: '3:7.53.57.a.7. 4:6.84.66.8... 7:4.72.47.9.7. 5:5.7.9.7.....' },
+  { name: 'The Himalayas', key: 9, mode: 'minor', bpm: 116, beats: 4, lead: 'flute', second: 'oud', solo: 'fiddle', up: 1, bass: 'bass 1..1..5.', band: ['oud 1.3.2.3.1.3.2.3.', 'strings x.......'], drums: 'D..bD.b.D..bD.bb g....... ....i...', fill: 'b', loud: 0.62,
+    a: '1:1..35... 7:7..54.2. 3:3..57.8. 1:5.......', b: '6:a..89.8. 3:7...5... 4:8..68... 7:7.5.4.2.', c: '4:4..68... 1:5..35... 6:8..a8.6. 7:7...9...' },
+  { name: 'Kilimanjaro', key: 7, mode: 'major', bpm: 112, beats: 4, lead: 'choir', second: 'kalimba', solo: 'marimba', bass: 'bass 1..1..5..5..', band: ['kalimba 132321132321'], drums: 'l.l.ll.l.l.l D..bb.D..bb. m..m..m..m..', fill: 'd', loud: 0.7,
+    a: '1:5..3.51..3.. 4:6..4.68..6.. 5:7..5.72..5.. 1:5..3.1......', b: '4:8..8.6.8.a.. 1:a..8.5.8.5.. 5:9..9.7.9.b.. 1:a..8.5......', c: '6:8.a.8.6.8.a. 4:b.a.8.6.8.b. 1:a.8.5.3.5.8. 5:9.7.5.7.9...' },
+  { name: 'Guilin', key: 5, mode: 'major', bpm: 120, beats: 4, lead: 'guzheng', second: 'flute', solo: 'erhu', up: 0.67, bass: 'upright 1...5...', band: ['guzheng 1...2.3...4.3.2.'], drums: 'w.w.w.ww Y...y...', fill: 'w', loud: 0.79,
+    a: '1:3.5.6.8. 6:6.5.3... 4:6.8.6.1. 5:2...5...', b: '1:8..9a... 6:8..68... 2:9..86.2. 5:5.......', c: '4:6...8... 1:5..35... 6:6..8a.8. 5:9.......' },
+  { name: 'Easter Island', key: 4, mode: 'minor', bpm: 120, beats: 4, lead: 'choir', second: 'accordion', solo: 'ocarina', up: 1.1, bass: 'upright 1.1.5.1.', band: ['guitar- 1.1.2.1.3.1.2.1.'], drums: 'Y..yY.y. ..w...ww m.m.m.m.', fill: 'y', loud: 0.6,
+    a: '1:1...3.4. 1:5...3... 7:4..24.2. 1:3...1...', b: '6:6...8... 3:7..57... 7:4...7.9. 1:8...5...', c: '4:8..64... 1:5..31... 6:3...6.8. 5:9.7.5...' },
+  { name: 'Uluru', key: 9, mode: 'dorian', bpm: 116, beats: 4, lead: 'whistle', second: 'guitar', solo: 'harmonica', up: 1.08, bass: 'bass 1..11.1.', band: ['guitar 1.23.23.'], drums: 'W.w.W.w. D..d..d. mmmmmmmm', fill: 'd', loud: 0.71,
+    a: '1:5..43.1. 1:3..45... 4:6..54.1. 1:3.2.1...', b: '7:7..97.4. 4:8..64.6. 1:5..75.3. 7:4.2.7...', c: '1:8...7.5. 4:6...8.6. 3:7.5.3.5. 7:4.7.9...' },
+  { name: 'Machu Picchu', key: 9, mode: 'minor', bpm: 108, beats: 4, lead: 'pan', second: 'flute', solo: 'harp', up: 0.89, bass: 'bass 1...5.5.', band: ['uke x...x.x.x...x.x.'], drums: 'Y..yY..y m...m.m.m...m.m.', fill: 'y', loud: 0.78,
+    a: '1:5.5.7.8. 3:a.8.7.5. 7:7.5.4.2. 1:1.3.5...', b: '6:8.a.b.a. 3:a.7.5.7. 7:9.7.4.7. 1:8.......', c: '3:7.7.5.3. 6:6.8.a.8. 7:9.b.9.7. 5:5.7.9...' },
+  { name: 'Cappadocia', key: 9, mode: 'phrygian', bpm: 152, beats: 3.5, lead: 'duduk', second: 'oud', solo: 'santur', up: 1.4, bass: 'upright 1..1.5.', band: ['oud 1.3231.'], drums: 'U..T.T. jjjjjjj', fill: 't', loud: 0.62,
+    a: '1:1..3.5. 2:4.64.2. 7:7.54.2. 1:1.23...', b: '1:8.78.5. 2:6.86.4. 7:9.79.4. 1:8..5.1.', c: '4:8.64.6. 3:7.53.5. 2:6.42.4. 1:3.21...' },
+  { name: 'Canada', key: 5, mode: 'major', bpm: 132, beats: 4, lead: 'fiddle', second: 'harmonica', solo: 'mandolin', up: 0.99, bass: 'upright 1...5...', band: ['guitar 1.x.1.x.', 'piano ..x...x.'], drums: 'K...K... w.www.ww ..s...s.', fill: 'w', loud: 0.68,
+    a: '1:5.356.53 4:6.468.64 5:7.578.97 1:8.531...', b: '1:8.8.a.8. 4:6.6.8.6. 1:5.356.5. 5:7.9.7.5.', c: '6:6.368.63 4:4.146.41 1:3.135.31 5:2.579...' },
+  { name: 'Dubai', key: 4, mode: 'minor', bpm: 124, beats: 4, lead: 'santur', second: 'oud', solo: 'flute', up: 0.94, bass: 'bass .1.1.1.8', band: ['epiano x..x..x.', 'oud 1...2...3...2...'], drums: 'K...K...K...K... u..u..T.u..u..T. ..o...o...o...o.', fill: 't', loud: 0.78,
+    a: '1:1..3..5. 6:8..6..3. 7:7..9..7. 1:5...3...', b: '4:8.7.6.4. 1:5.7.8.5. 6:a.8.6.8. 7:9...7...', c: '6:6..8..a. 7:7..9..b. 1:a..8..5. 5:9.7.5...' },
+  { name: 'Rio', key: 5, mode: 'major', bpm: 100, beats: 4, lead: 'flute', second: 'clarinet', solo: 'vibes', bass: 'bass 1..55..51..55..5', band: ['guitar x..x..x...x..x..'], drums: 'k..kK..kk..kK..k m.m.m.m.m.m.m.m. b..b...b..b.b...', fill: 'b', loud: 0.64,
+    a: '1:3..5..3.5..6..5. 4:6..8..6.8..a..8. 5:7..9..7.5..7..9. 1:8..5..3.5.......', b: '6:a..8..6.8..6..3. 2:9..6..4.6..4..2. 5:7..5..7.9..7..5. 1:8..a..8.5.......', c: '4:b.b..b.a..8...6. 1:a.a..a.8..5...3. 2:9.9..9.8..6...4. 5:5.7..9.b........' },
+  { name: 'London', key: 5, mode: 'major', bpm: 116, beats: 4, lead: 'harpsichord', second: 'clarinet', solo: 'recorder', up: 0.54, bass: 'upright 1.5.1.5.', band: ['strings x...x...', 'bell 1.......'], drums: 'K...K... ..S...S. s.ss..ss', fill: 's', loud: 0.98,
+    a: '1:5.8.a.8. 5:9.7.5.7. 6:8.6.3.6. 5:5.......', b: '4:6.8.b.a. 1:8.a.8.5. 2:6.9.8.6. 5:7.5.7...', c: '1:1.3.5.3. 4:6.4.6.8. 5:7.5.7.9. 1:a...8...' },
+  { name: 'Iceland', key: 10, mode: 'lydian', bpm: 124, beats: 4, lead: 'bell', second: 'strings', solo: 'fiddle', up: 0.76, bass: 'bass 1..1..1.', band: ['harp 1234565412345654', 'strings x.......'], drums: 'K...K... ...s..S. hhhhhhhh', fill: 'i', loud: 0.71,
+    a: '1:5...4.5. 2:6.4.2.4. 5:5...7.6. 1:5.......', b: '6:6.8.9.8. 2:9...6.4. 5:7.9.7.5. 1:8.......', c: '1:8.7.5.4. 2:4.6.9.6. 3:7...5.3. 5:2...5...' },
+  { name: 'Moscow', key: 2, mode: 'minor', bpm: 138, beats: 4, lead: 'balalaika', second: 'accordion', solo: 'clarinet', up: 0.61, bass: 'upright 1...5...', band: ['guitar ..x...x.', 'accordion x.......'], drums: 'K...K... ..j...jj .s.s.s.s', fill: 's', loud: 0.97,
+    a: '1:1...5.3. 4:6.4.8.6. 7:9..74.2. 1:3...5...', b: '3:5.5.7.5. 7:9..87.4. 6:6.6.8.6. 5:5...7...', c: '4:4..56.8. 1:5..31.3. 7:2.4.7.4. 1:5...1...' },
+  { name: 'Mongolia', key: 4, mode: 'minor', bpm: 144, beats: 4, lead: 'cello', second: 'flute', solo: 'fiddle', bass: 'strings- 1.......', band: ['balalaika x.xxx.xx', 'oud- 1.......'], drums: 'W.wwW.ww D...D... ..j...j.', fill: 'd', loud: 0.7,
+    a: '1:5...7.8. 1:7.5.4... 3:3.4.5.7. 1:5.......', b: '4:8...7.8. 1:a.8.7.5. 7:4.5.7.9. 1:8.......', c: '1:1.1.4.5. 3:7.7.5.7. 4:8.7.5.4. 5:5.......' },
+  { name: 'Angkor Wat', key: 0, mode: 'major', bpm: 116, beats: 4, lead: 'marimba', second: 'flute', solo: 'xylophone', up: 2.02, bass: 'bass 1...1...', band: ['kong 1.3.2.3.'], drums: 'D..bD.b. ..i...i. g.......', fill: 'b', loud: 1.22,
+    a: '1:5.6.5.3. 6:1.3.6.5. 4:6.8.6.1. 1:3.2.1...', b: '1:8.6.8.a. 5:9.a.9.5. 4:6.8.a.8. 5:9.......', c: '6:a.8.6.3. 3:5.a.5.3. 2:6.9.6.2. 5:5.6.5...' },
+  { name: 'Bali', key: 4, mode: 'phrygian', bpm: 132, beats: 4, lead: 'gamelan', second: 'flute', solo: 'recorder', bass: 'gamelan- 1.......', band: ['gamelan 1.3.2.3.1.3.2.3.', 'kalimba+ .2.1.2.1'], drums: 'g....... d.bdb.db ..t...t.', fill: 'b', loud: 0.87,
+    a: '1:1.35.3.. 6:6..83... 2:6.69.6.. 1:3...1...', b: '1:8..58.a. 6:8.6.3... 2:9..69.6. 1:5.......', c: '6:8.a.8.6. 1:5..35... 2:6..9.6.. 1:5.3.1...' },
+  { name: 'India', key: 7, mode: 'mixolydian', bpm: 108, beats: 4, lead: 'flute', second: 'santur', solo: 'sitar', up: 1.4, bass: 'bass 1...5...', band: ['harp 1.2.3.2.', 'strings x.......'], drums: 'Q..pQ.p.Q..pQ.pp m...m...m...m...', fill: 'p', loud: 0.62,
+    a: '1:5...6.5. 7:4...2.4. 4:6...8.6. 1:5.......', b: '1:8.7.8.9. 7:9...7.4. 4:8...6.8. 1:5.......', c: '4:6.8.9.8. 1:8...5.3. 7:4.7.9.7. 1:8.......' },
+  { name: 'Madagascar', key: 5, mode: 'major', bpm: 126, beats: 4, lead: 'harp', second: 'accordion', solo: 'mandolin', up: 1.4, bass: 'bass 1..5..1.5...', band: ['guitar 1.23.21.23.2'], drums: 'K..k..K..k.. mmMmmMmmMmmM ..b..b..b.bb', fill: 'b', loud: 0.46,
+    a: '1:5.35.35.6.5. 4:6.46.46.8.6. 5:7.57.57.9.7. 1:8.58.53.....', b: '4:b..a..8..6.. 1:a..8..5..3.. 5:9..7..5..7.. 1:8.....5.....', c: '6:8.68.6a.8.6. 4:6.46.4b.a.8. 2:9.69.64.6.9. 5:7.57.59.....' },
+  { name: 'Cape Town', key: 7, mode: 'major', bpm: 120, beats: 4, lead: 'whistle', second: 'marimba', solo: 'guitar', up: 1.4, bass: 'bass 1..13.5.', band: ['guitar 1.2.3.2.', 'organ .x.x.x.x'], drums: 'K.k.K.k. ..S...S. hhhhhhho', fill: 'b', loud: 0.69,
+    a: '1:5.5.3.5. 4:6.6.4.6. 1:5.8.5.3. 5:5.7.2...', b: '1:8..a8.5. 4:b..a8.6. 1:a..85.8. 5:9..b9...', c: '1:3..55.3. 4:4..66.4. 1:5..88.5. 5:7..99...' },
+  { name: 'Morocco', key: 4, mode: 'phrygian', bpm: 126, beats: 4, lead: 'mandolin', second: 'oud', solo: 'flute', up: 1.1, bass: 'upright 1..1.15..1..', band: ['oud 1..321......'], drums: 'T.tt.tT.tt.t U.....U..... ...c.....c..', fill: 't', loud: 0.61,
+    a: '1:5..7.54..3.. 1:5..5.43..1.. 7:4..7.54..2.. 1:3..4.51.....', b: '1:8..8.75..4.. 3:7..7.54..3.. 7:9..9.87..4.. 1:5.....8.....', c: '4:4.4.6.4.4.6. 1:5.5.3.5.5.3. 7:4.4.2.4.4.2. 1:1..3.45.....' },
+  { name: 'Patagonia', key: 9, mode: 'minor', bpm: 120, beats: 4, lead: 'accordion', second: 'strings', solo: 'fiddle', up: 0.82, bass: 'upright 1..5..1.', band: ['guitar x..x..x.', 'piano 1.2.3.2.'], drums: 'K..k..k. ..w..ww. hhhhhhhh', fill: 's', loud: 0.74,
+    a: '1:5..4..3. 4:8..7..6. 7:9..7..4. 1:5.....1.', b: '6:a.8.6.8. 3:7.5.3.5. 4:6.8.6.4. 5:7.5.7...', c: '1:8..5..3. 6:8..6..3. 4:6..4..1. 5:2..5..7.' },
+  { name: 'Mexico', key: 5, mode: 'major', bpm: 132, beats: 4, lead: 'marimba', second: 'flute', solo: 'harp', up: 1.2, bass: 'upright 1.....5.....', band: ['guitar ..x..x..x..x', 'harp 1..3..2..3..'], drums: 'K..k..K..k.. ..c..c..c..c m.mm.mm.mm.m', fill: 'c', loud: 0.56,
+    a: '1:3.35.58.85.. 5:7.79.77.5... 5:5.57.79.97.. 1:8.5.3.8.....', b: '4:b.ba.86.8... 1:a.a8.55.8... 5:9.97.95.7... 1:8.a.8.5.....', c: '4:6..8..b..a.. 1:a..8..5..8.. 2:9..8..6..4.. 5:5.57.79.....' },
+  { name: 'Caribbean', key: 9, mode: 'minor', bpm: 116, beats: 4, lead: 'steel', second: 'flute', solo: 'xylophone', up: 0.66, bass: 'upright 1..5..1..5..', band: ['uke ..x..x..x..x', 'fiddle x.....x.....'], drums: 'K.....K..... ...c.....c.. m.mm.mm.mm.m', fill: 's', loud: 0.9,
+    a: '1:1..1.23..5.. 7:4..4.32..... 3:3..3.45..7.. 1:5..3.1......', b: '3:7..7.75..3.. 7:7..9.74..... 6:6..8.63..1.. 5:5..5.75.....', c: '1:8.78.75.3.5. 6:6.56.53.1.3. 4:4.34.68.6.4. 5:5.7.9.5.....' },
+  { name: 'New Zealand', key: 5, mode: 'major', bpm: 108, beats: 4, lead: 'ocarina', second: 'choir', solo: 'celesta', bass: 'upright 1.....5.....', band: ['guitar x.xx.xx.xx.x', 'accordion x.....x.....'], drums: 'U..t.tU..t.t w.....w.....', fill: 't', loud: 0.69,
+    a: '1:5.35.68.65.3 4:6.46.86..... 1:5.35.68.9.a. 5:9.75.7......', b: '1:a.98.65.68.. 4:6.89.86.4... 1:5.68.65.3.5. 5:2.35.72.....', c: '6:8.68.a8.6.3. 4:6.46.8b.a.8. 1:a.85.3a.8.5. 5:9.79.b9.....' },
+  { name: 'North Pole', key: 7, mode: 'major', bpm: 138, beats: 4, lead: 'bell', second: 'flute', solo: 'musicbox', up: 1.24, bass: 'upright 1...5...', band: ['musicbox 1.3.2.3.1.3.2.3.', 'pizz ..x...x.'], drums: 'JjjjJjjjJjjjJjjj K...K... ..w...w.', fill: 'w', loud: 0.86,
+    a: '1:5.5.3.5. 4:8...6... 5:7.7.5.7. 1:5.......', b: '4:6.6.8.b. 1:a.8.5... 2:9.9.8.6. 5:7.5.9...', c: '6:a...8.6. 3:7...5.3. 4:6.8.6.4. 5:5.7.9...' },
+  { name: 'Sydney', key: 7, mode: 'major', bpm: 148, beats: 4, lead: 'epiano', second: 'flute', solo: 'vibes', up: 0.82, bass: 'bass 1.115.55', band: ['guitar x..x..x.', 'organ x.......'], drums: 'K..kK... ..S...S. h.h.h.ho', fill: 's', loud: 0.67,
+    a: '1:5..85... 4:6..86... 5:7..97..5 1:8.5.8...', b: '6:a.a.8.6. 4:b.b.8.6. 1:a.8.5.8. 5:9...b...', c: '4:8.6.8.b. 1:8.5.8.a. 2:9.6.4.6. 5:7.5.7.9.' },
 ];
-// In eighths: bass (1 the root, 5 the fifth, 8 the octave), short chords (x) or a harp that plays the chord note by note, drums (k deep, s snare, h hat).
-const BANDS = {
-  oompah: { bass: '1...5...', chords: '..x...x.', drums: 'k.h.k.h.' }, march: { bass: '1.5.1.5.', chords: '..x...x.', drums: 'k.s.k.ss' }, rock: { bass: '11111111', chords: 'x.....x.', drums: 'k.s.kks.' },
-  samba: { bass: '1..15..1', chords: '.xx.x.x.', drums: 'khhkshhs' }, disco: { bass: '1.8.1.8.', chords: '..x..x..', drums: 'khshkhsh' }, harp: { bass: '1.......', harp: true, drums: 'k.h.s.h.' },
-  polka: { bass: '1.5.1.5.', chords: '.x.x.x.x', drums: 'k.s.k.s.' }, chip: { bass: '1.1.5.5.', harp: true, drums: 'k.h.s.h.' }, funk: { bass: '1..1.8.1', chords: '..x..x..', drums: 'khshhksh' },
-  drive: { bass: '1.111.11', chords: 'x..x..x.', drums: 'k.s.k.s.' }, carousel: { bass: '1.....', chords: '..x.x.', drums: 'k.h.h.' }, ska: { bass: '1.5.8.5.', chords: '.x.x.x.x', drums: 'k.s.k.s.' },
-  techno: { bass: '.1.1.1.8', harp: true, drums: 'khhhkhhh' }, surf: { bass: '1.115.55', chords: 'x...x...', drums: 'k.sk.ks.' }, jungle: { bass: '1..1..1.', chords: '......x.', drums: 'kkhkkhks' },
-  swing: { bass: '1.5.8.5.', chords: '...x...x', drums: 'k.hhs.hh' }, race: { bass: '.1.8.1.8', chords: 'x..x..x.', drums: 'khshkhsh' }, latin: { bass: '1..5..1.', chords: '..xx..x.', drums: 'k.hsk.hh' },
-  country: { bass: '1...5...', chords: '..x...x.', drums: 'khshkhss' },
+const RATE = 32000; // of the instruments, a second
+// pluck: a string, [how long it rings, how dull, how it buzzes]; ring: bars and bells, [times the note, how loud, how long]; blow: the overtones of what is blown or bowed.
+const TITLE = { name: 'Title', key: 2, mode: 'major', bpm: 132, beats: 4, lead: 'piano', second: 'flute', solo: 'ocarina', bass: 'bass 1.1.8.1.1.8.1.5.', band: ['guitar x..x..x...x..x..', 'musicbox+ 1.2.3.5.4.3.2.3.'], drums: 'K..kS..kK.k.S..s h.h.h.h.h.h.h.h.', fill: 's', loud: 0.58, // before the flight: up and away, with small stars above
+  a: '1:5..8..a...9.8... 5:7..9..b...a.9... 6:a..8..6...8.a.b. 4:b..9..8...6.8...', b: '4:6.8.b.8.a...8... 5:7.9.b.9.a...9... 3:5.7.a.7.9...7... 6:6.8.a.8.a.9.8...', c: '6:a.......8...a... 4:b.......a...8... 1:a.......8...5... 5:9...7...9...b...' };
+const INSTRUMENTS = {
+  guzheng: { pluck: [1.8, .44] }, santur: { pluck: [1.2, .45], wide: .003 }, mandolin: { pluck: [.8, .48], wide: .003 },
+  vibes: { ring: [[1, 1, 1.5], [4, .18, .5], [10, .03, .06]], sway: 5 }, celesta: { ring: [[1, 1, 1.1], [2, .12, .6], [4, .16, .3]] }, xylophone: { ring: [[1, 1, .35], [3, .22, .12], [6, .06, .04]] }, handpan: { ring: [[1, 1, 1.2], [2, .45, 1], [3, .2, .7]] },
+  ocarina: { blow: [1, .04, .1], shake: .004, air: .04, soft: .04 }, recorder: { blow: [1, .1, .28, .05, .08], shake: .003, air: .03, soft: .03 }, duduk: { blow: [1, .45, .5, .25, .15, .1], shake: .005, air: .03, soft: .07 },
+  cello: { blow: [1, .75, .5, .35, .22, .15, .1], shake: .005, soft: .07 }, erhu: { blow: [1, .55, .5, .25, .2, .1], shake: .008, soft: .06 },
+  koto: { pluck: [1.3, .42] }, oud: { pluck: [.9, .42] }, guitar: { pluck: [1.4, .45] }, uke: { pluck: [.6, .5] }, banjo: { pluck: [.5, .32] }, harp: { pluck: [2, .5] }, pizz: { pluck: [.28, .5] },
+  balalaika: { pluck: [.7, .36] }, sitar: { pluck: [1.6, .38], wide: .002 }, harpsichord: { pluck: [1.1, .28] }, upright: { pluck: [.9, .5] },
+  bass: { ring: [[1, 1, .9], [2, .6, .6], [3, .35, .4], [4, .15, .25]] }, marimba: { ring: [[1, 1, .6], [4, .28, .15], [10, .07, .05]] }, kalimba: { ring: [[1, 1, .9], [2, .12, .4], [5.4, .05, .1]] },
+  steel: { ring: [[1, 1, .8], [2, .6, .6], [3, .35, .35], [4, .12, .2]] }, bell: { ring: [[1, 1, 1.7], [2, .28, .9], [3, .1, .5], [5.4, .03, .15]] }, gamelan: { ring: [[1, 1, 1.2], [1.003, .2, 1.2], [2, .25, .6], [4, .1, .2]] },
+  musicbox: { ring: [[1, 1, 1.2], [3, .2, .5], [6, .08, .2]] }, piano: { ring: [[1, 1, 1.5], [2, .55, 1], [3, .32, .7], [4, .2, .5], [5, .12, .35], [7, .08, .2]] }, epiano: { ring: [[1, 1, 1.5], [2, .15, 1], [14, .12, .08]] },
+  flute: { blow: [1, .25, .08, .03], shake: .005, air: .05, soft: .05 }, whistle: { blow: [1, .12, .05], shake: .006, air: .03, soft: .03 }, pan: { blow: [1, .06, .16], shake: .003, air: .16, soft: .03 },
+  clarinet: { blow: [1, .05, .5, .05, .26, .03, .12], shake: .002, soft: .03 },
+  harmonica: { blow: [1, .6, .5, .35, .3, .2, .15], shake: .004, soft: .04, wide: .003 }, accordion: { blow: [1, .7, .5, .45, .3, .25, .2, .12, .1], soft: .04, wide: .005 }, organ: { blow: [1, .7, .5, .35, 0, .2, 0, .15], soft: .01, wide: .002 },
+  fiddle: { blow: [1, .8, .6, .55, .4, .3, .25, .2, .15, .1], shake: .006, soft: .06 }, strings: { blow: [1, .6, .4, .3, .2, .13, .08], shake: .004, soft: .08, wide: .004 }, slide: { blow: [1, .4, .3, .12, .06], shake: .009, soft: .02, bend: .99 },
+  choir: { blow: [1, .5, .35, .12, .22, .1], shake: .005, soft: .06, wide: .005 },
+  kong: { ring: [[1, 1, .9], [2, .2, .4], [2.7, .06, .12]] },
+  didge: { blow: [1, .3, .7, .3, .5, .4, .2, .3], air: .05, soft: .05 },
 };
-const DRUMS = { k: ['sine', 140, 52, .13, .3], s: ['air', 2600, 1700, .09, .3], h: ['air', 8000, 7000, .035, .2] };
-const stepAbove = (tune, n) => tune.key + STEPS[+!!tune.minor].at(n % 7) + 12 * Math.floor(n / 7); // n counts from 0, the tonic
-const FORM = 'aabaacabca'; // then one bar of rest on the tonic
-const barsOf = tune => [...FORM].flatMap(part => tune[part].split(' ')).concat('1:8' + '.'.repeat(BANDS[tune.play].bass.length - 1));
-function playBar(tune, bar, out, far, t) { // returns how long the bar is
-  const { bass, chords, harp, drums } = BANDS[tune.play], [root, melody] = bar.split(':'), eighth = 30 / tune.bpm, long = eighth * bass.length, { loud } = tune;
-  const at = i => t + (i + (tune.swing && i % 2 ? .3 : 0)) * eighth, low = n => (n + 60) % 12, ground = stepAbove(tune, root - 1), chord = [0, 2, 4].map(k => low(stepAbove(tune, root - 1 + k)) - 3).sort((a, b) => a - b);
-  [...bass].forEach((is, i) => { if (is !== '.') voice(out, 'triangle', semitone(low(ground + (is === '5' ? 7 : 0) + 5) - 17 + (is === '8' ? 12 : 0)), at(i), .02, tune.play === 'harp' ? long : eighth * 2.2, .2 * loud); });
-  if (harp) for (let i = 0; i < bass.length; i++) voice(out, 'triangle', semitone([...chord, chord[0] + 12][[0, 1, 2, 3, 2, 1, 2, 1][i]]), at(i), .01, eighth * 2.5, .06 * loud);
-  [...chords ?? ''].forEach((is, i) => { if (is === 'x') for (const n of chord) voice(out, 'triangle', semitone(n), at(i), .01, eighth * 1.3, .055 * loud); });
-  [...drums].forEach((is, i) => { if (DRUMS[is]) notes(out.context, out, at(i), [DRUMS[is]], .5 * loud); });
-  [...melody].forEach((is, i) => {
-    if (is === '.') return;
-    const held = melody.slice(i + 1).match(/^\.*/)[0].length + 1, freq = semitone(stepAbove(tune, parseInt(is, 16) - 1)), bell = tune.lead === 'bell', ring = bell ? 1.6 : Math.max(.25, held * eighth * 1.1);
-    for (const to of [out, far]) if (to) voice(to, bell ? 'sine' : tune.lead, freq, at(i), .012, ring, ({ square: .035, sawtooth: .045 }[tune.lead] ?? .12) * loud);
-    if (bell) voice(out, 'sine', freq * 4, at(i), .005, .35, .02 * loud);
+// Drums: from which pitch to which, how fast it dies, how loud; how much noise, how fast it dies, how sharp (0 to 1).
+const HITS = {
+  k: [130, 48, .13, 1], s: [210, 170, .06, .5, .8, .1, .6], h: [0, 0, 1, 0, .5, .025, 1], o: [0, 0, 1, 0, .5, .16, 1], m: [0, 0, 1, 0, .45, .04, .9], c: [0, 0, 1, 0, .9, .07, .5], w: [1150, 1050, .035, .8],
+  b: [430, 380, .08, .9, .1, .01, .5], d: [215, 180, .14, 1, .1, .01, .3], u: [115, 75, .18, 1, .1, .01, .2], t: [900, 720, .03, .6, .4, .04, .8], j: [5200, 5190, .05, .05, .2, .05, .9], g: [138.6, 138.6, .5, .45], l: [880, 878, .06, .4, .05, .01, .9],
+  i: [2637, 2637, .4, .2], y: [98, 60, .26, 1, .2, .03, .1], x: [0, 0, 1, 0, .36, .5, .9], p: [375, 370, .16, .8, .2, .01, .6], q: [96, 84, .2, 1],
+};
+function* even(data, level) { // as loud as the others, whatever made it
+  let power = 0, peak = 0;
+  const heard = Math.min(data.length, RATE * .3);
+  for (let i = 0; i < data.length; i++) {
+    if (i % 1024 === 0) yield;
+    if (i < heard) power += data[i] ** 2;
+    peak = Math.max(peak, Math.abs(data[i]));
+  }
+  const gain = Math.min(level / Math.sqrt(power / heard), 1.5 / peak);
+  for (let i = 0; i < data.length; i++) {
+    if (i % 1024 === 0) yield;
+    data[i] *= gain;
+  }
+  return data;
+}
+function* makeNote(name, wanted) { // returns the sound and its pitch; stops now and then, so that a picture can be drawn in between
+  const { pluck, ring, blow, shake = 0, air = 0, soft, wide = 0, sway = 0 } = INSTRUMENTS[name], long = pluck ? Math.min(2, pluck[0] * 1.2) : ring ? Math.min(2, ring[0][2] * 1.2) : 2.6, data = new Float32Array(long * RATE);
+  let freq = wanted;
+  if (pluck) {
+    const [lasts, damp] = pluck, dull = damp * Math.min(1, 440 / wanted) , size = Math.max(3, Math.round(RATE / wanted - dull)), line = new Float32Array(size);
+    freq = RATE / (size + dull);
+    for (let k = 1; k <= Math.min(24, size * .35); k++) {
+      const loud = Math.sin(Math.PI * k * .2) / k ** (.25 + damp);
+      for (let i = 0; i < size; i++) line[i] += loud * Math.sin(2 * Math.PI * k * i / size);
+    }
+    const keep = 10 ** (-3 / (lasts * freq));
+    let last = 0;
+    for (let i = 0, k = 0; i < data.length; i++, k = k + 1 === size ? 0 : k + 1) {
+      if (i % 1024 === 0) yield;
+      const v = line[k];
+      line[k] = keep * lerp(v, last, dull);
+      last = v;
+      data[i] = v;
+    }
+    if (wide) for (let i = data.length - 1; i > 0; i--) { const k = i * (1 - wide), at = Math.floor(k); data[i] = data[i] * .85 + lerp(data[at], data[at + 1], k - at) * .15; } // two strings for each note, never quite alike
+  } else if (ring) {
+    for (const [times, loud, lasts] of ring) {
+      const turn = 2 * Math.PI * wanted * times / RATE, keep = 10 ** (-3 / (lasts * RATE)), near = 2 * keep * Math.cos(turn), far = keep * keep;
+      if (turn > 2.8) continue;
+      let before = 0, now = loud * Math.sin(turn);
+      for (let i = 1; i < data.length; i++) {
+        if (i % 1024 === 0) yield;
+        data[i] += now;
+        const next = near * now - far * before;
+        before = now;
+        now = next;
+      }
+    }
+    if (sway) for (let i = 0; i < data.length; i++) {
+      if (i % 1024 === 0) yield;
+      data[i] *= .86 + .14 * Math.cos(2 * Math.PI * sway * i / RATE);
+    }
+  } else {
+    const SIZE = 1024, wave = new Float32Array(SIZE + 1), dark = new Float32Array(SIZE + 1);
+    blow.forEach((loud, k) => { if ((k + 1) * wanted < RATE * .4) for (let i = 0; i <= SIZE; i++) { const v = loud * .86 ** k * Math.sin(2 * Math.PI * (k + 1) * i / SIZE); wave[i] += v; dark[i] += v / (k + 1); } }); // the high ones are what hurts the ear
+    let one = 0, two = .37, hiss = 0;
+    for (let i = 0; i < data.length; i++) {
+      if (i % 1024 === 0) yield;
+      const t = i / RATE, step = wanted / RATE * (1 + shake * .6 * clamp(t * 2.5 - .6, 0, 1) * Math.sin(t * 34)), open = .35 + .5 * Math.min(1, t / .06) * Math.exp(-t * 1.6); // a player starts clear, then rounds the note, and only shakes a long one
+      one = (one + step) % 1;
+      two = (two + step * (1 - wide * .8)) % 1;
+      const at = one * SIZE | 0, v = lerp(dark[at], wave[at], open) + (wide ? lerp(dark[two * SIZE | 0], wave[two * SIZE | 0], open) * .2 : 0);
+      hiss += (Math.random() * 2 - 1 - hiss) * .35;
+      data[i] = (v + hiss * air * .7) * Math.sin(Math.min(1, t / (soft + .015)) * Math.PI / 2) ** 2;
+    }
+  }
+  const end = RATE * .05;
+  for (let i = 1; i <= end; i++) data[data.length - i] *= i / end;
+  return [yield* even(data, .2), freq];
+}
+function* makeHit(name) {
+  const [from, to, dies, loud, noise = 0, fades = 1, sharp = 0] = HITS[name], data = new Float32Array(RATE * Math.min(1.6, Math.max(loud && dies, noise && fades) * 5));
+  let turn = 0, last = 0;
+  for (let i = 0; i < data.length; i++) {
+    if (i % 1024 === 0) yield;
+    const t = i / RATE, white = lerp(Math.random() * 2 - 1, last, .3);
+    turn += 2 * Math.PI * (to + (from - to) * Math.exp(-t * 28)) / RATE;
+    data[i] = (loud * Math.sin(turn) * Math.exp(-t / dies) + noise * (white - last * sharp) * Math.exp(-t / fades)) * Math.min(1, t * 1000);
+    last = white;
+  }
+  const end = RATE * .01;
+  for (let i = 1; i <= end; i++) data[data.length - i] *= i / end;
+  return data.map(v => v * .5);
+}
+let sounds = new Map(); // of the tune that plays
+const octaveOf = n => Math.round(n / 12) || 0, soundId = (name, n) => HITS[name] ? name : name + octaveOf(n); // one for every octave, turned faster or slower for the notes between
+function* making(name, n) {
+  const id = soundId(name, n), all = sounds;
+  if (all.has(id)) return;
+  const [data, freq] = HITS[name] ? [yield* makeHit(name), 1] : yield* makeNote(name, semitone(octaveOf(n) * 12)), buffer = new AudioBuffer({ length: data.length, sampleRate: RATE });
+  buffer.copyToChannel(data, 0);
+  all.set(id, { buffer, freq });
+}
+function soundOf(name, n) {
+  for (const _ of making(name, n)); // at once, if it is not there yet
+  return sounds.get(soundId(name, n));
+}
+const wanted = [];
+function sing(out, name, n, t, held, loud) {
+  if (!out) return wanted.push([name, n]); // only asked what it needs
+  const { buffer, freq } = soundOf(name, n), ctx = out.context, source = ctx.createBufferSource(), gain = ctx.createGain(), hit = HITS[name], rate = hit ? 1 : semitone(n) / freq, bend = INSTRUMENTS[name]?.bend;
+  if (!hit && !INSTRUMENTS[name].blow) loud *= rate ** (INSTRUMENTS[name].ring ? .5 : .25); // the same loudness on both sides of an octave
+  source.buffer = buffer;
+  source.playbackRate.setValueAtTime(rate * (bend ?? 1), t);
+  if (bend) source.playbackRate.linearRampToValueAtTime(rate, t + .09);
+  gain.gain.setValueAtTime(loud, t);
+  source.connect(gain).connect(out);
+  source.start(t);
+  if (hit) return;
+  gain.gain.setValueAtTime(loud, t + held);
+  gain.gain.linearRampToValueAtTime(0, t + held + .12);
+  source.stop(t + held + .13);
+}
+const SHARE = { pluck: [.85, .45, .45, .34], ring: [.6, .3, .5, .2], blow: [.5, .24, .24, .16] }; // melody, second, bass, band: what is blown sounds on and needs less
+const shareOf = (who, part) => SHARE[Object.keys(INSTRUMENTS[who.split(/[ +-]/)[0]]).find(how => SHARE[how])][part];
+function seat(tune, out, echoes) { // everyone has a place from left to right, and some of the echo
+  const ctx = out.context, all = ctx.createGain(), echo = echoes && ctx.createDelay(), place = (side, loud, sent) => {
+    const gain = ctx.createGain(), pan = ctx.createStereoPanner(), send = ctx.createGain();
+    gain.gain.value = loud;
+    pan.pan.value = side;
+    send.gain.value = sent;
+    gain.connect(pan).connect(all);
+    if (echo) pan.connect(send).connect(echo);
+    return gain;
+  };
+  all.gain.value = tune.loud * .3; // under the engine and the shots
+  all.connect(out);
+  if (echo) { // its own, in time with the tune, so that nothing of it is left when the next tune begins
+    const fade = ctx.createGain();
+    echo.delayTime.value = (inThree(tune) ? 40 : 45) / tune.bpm;
+    fade.gain.value = .2;
+    echo.connect(fade).connect(echo);
+    echo.connect(all);
+  }
+  return { all, lead: place(.08, shareOf(tune.lead, 0), .13), solo: place(.2, shareOf(tune.solo, 0) * (tune.up ?? 1), .13), second: place(-.35, shareOf(tune.second, 1), .1), bass: place(0, shareOf(tune.bass, 2), 0), band: tune.band.map((who, i) => place(i ? .5 : -.45, shareOf(who, 3), .05)), drums: tune.drums.split(' ').map((_, i) => place([0, .3, -.35][i], [.38, .25, .15][i], .04)) };
+}
+const stepAbove = (tune, n) => tune.key + STEPS[tune.mode].at(n % 7) + 12 * Math.floor(n / 7); // n counts from 0, the tonic
+const chordOf = (tune, root) => [0, 2, 4].map(k => (stepAbove(tune, root - 1 + k) + 63) % 12 - 3).sort((a, b) => a - b); // from F# to F
+const inThree = tune => tune.drums.split(' ')[0].length === 12; // each beat cut in three
+const FORM = ['in', 'a', 'a+', 'b', 'a+', 'c', 'b+', 'a+']; // in: two bars of the band alone; +: the second player joins
+const AGAIN = ['b', 'c+', 'a', 'b+', 'a+', 'c', 'b+', 'a+']; // the second time round, in another order
+const barsOf = (tune, form = FORM) => form.flatMap(part => {
+  const four = tune[part === 'in' ? 'a' : part[0]].split(' ');
+  return part === 'in' ? [four[0], four[3]].map(bar => ({ bar: bar.slice(0, 2), part })) : four.map((bar, i) => ({ bar, part, last: i === four.length - 1, first: !i && part[0] !== 'a' }));
+});
+function playBar(tune, { bar, part, last, first }, seats, t) { // returns how long the bar is
+  const [root, melody] = bar.split(':'), long = 60 / tune.bpm * tune.beats, chord = chordOf(tune, root), ground = (stepAbove(tune, root - 1) + 65) % 12 - 17;
+  const [who, player] = part[0] === 'c' ? [tune.solo, seats.solo] : [tune.lead, seats.lead]; // another one plays the melody of part C
+  const each = (line, act) => [...line].forEach((is, i) => { if (is !== '.') act(is, t + i / line.length * long, line.slice(i + 1).match(/^\.*/)[0].length + 1, i); });
+  const [bass, beat] = tune.bass.split(' '), low = bass.endsWith('-') ? 12 : 0;
+  each(beat, (is, at, held) => sing(seats.bass, bass.replace('-', ''), ground + stepAbove(tune, root - 1 + (is - 1)) - stepAbove(tune, root - 1) - low, at, held / beat.length * long * .95, 1));
+  const sung = [];
+  if (melody) each(melody, (is, at, held) => sung.push([stepAbove(tune, parseInt(is, 16) - 1), at, at + Math.max(held / melody.length * long, INSTRUMENTS[who].blow ? 0 : .5)]));
+  const rubs = (n, at, ring) => sung.some(([m, from, to]) => Math.abs((m - n) % 12) % 10 === 1 && Math.min(to, at + ring) - Math.max(from, at) > .12); // half a tone beside the melody, for long enough to be heard
+  tune.band.forEach((one, k) => {
+    const [who, line] = one.split(' '), name = who.replace(/[+-]/, ''), up = who.endsWith('+') ? 12 : who.endsWith('-') ? -12 : 0;
+    each(line, (is, at, held, i) => {
+      const ring = held / line.length * long * (INSTRUMENTS[name].blow ? .9 : 1.15), loud = i % 4 ? .8 : 1;
+      if (is === 'x') chord.forEach((n, j) => rubs(n, at, ring) || sing(seats.band[k], name, n + up, at + (INSTRUMENTS[name].pluck ? j * .012 : 0), ring, loud * .6));
+      else if (!rubs(chord[(is - 1) % 3], at, ring)) sing(seats.band[k], name, chord[(is - 1) % 3] + (is > 3 ? 12 : 0) + up, at, ring, loud);
+    });
+  });
+  const drummers = tune.drums.split(' ');
+  drummers.forEach((line, k) => { // the first one rests in part C
+    if (part === 'c' && !k && drummers.length > 1 && !last) return;
+    each(line, (is, at) => sing(seats.drums[k], is.toLowerCase(), 0, at, 0, (is < 'a' ? 1 : .6) * (.88 + Math.random() * .12)));
+  });
+  if (first) sing(seats.drums.at(-1), 'x', 0, t, 0, .45); // a cymbal for something new
+  if (last) for (let k = inThree(tune) ? 3 : 4, i = 0; i < k; i++) sing(seats.drums[0], tune.fill, 0, t + long - (k - i) * 60 / k / tune.bpm, 0, .8 - (k - 1 - i) * .15);
+  if (melody) each(melody, (is, at, held, i) => {
+    const n = parseInt(is, 16) - 1, ring = held / melody.length * long, loud = (i ? .88 : 1) * (.9 + Math.random() * .1); // never quite the same twice, as people play
+    sing(player, who, stepAbove(tune, n), at + Math.random() * .008, INSTRUMENTS[who].blow ? ring * .95 : Math.max(ring, .5), loud);
+    if (part[1] !== '+') return;
+    const under = [2, 3, 4].find(k => (n - k - root + 1 + 14) % 7 % 2 === 0 && (n - k - root + 1 + 14) % 7 < 5) ?? 2; // the next note of the chord below
+    sing(seats.second, tune.second, stepAbove(tune, n - under), at, INSTRUMENTS[tune.second].blow ? ring * .95 : Math.max(ring, .5), loud);
   });
   return long;
 }
-let nextBar = 0, bars = [], tune = null, early = false; // early: begun on the map, before the first round, which keeps it
-function nextTune() { // the device remembers where it was, so that it goes on there next time
-  let n = 0;
-  try { n = Number(localStorage.getItem('tune')) || 0; } catch {}
-  tune = TUNES[n % TUNES.length] ?? TUNES[0];
-  bars = barsOf(tune);
-  try { localStorage.setItem('tune', (TUNES.indexOf(tune) + 1) % TUNES.length); } catch {}
+let nextBar = 0, bars = [], tune = null, turns = 0, orchestra = null, toMake = [], made = null;
+function needs(tune, bar) { // the sounds of one bar
+  wanted.length = 0;
+  playBar(tune, bar, { band: [], drums: [] }, 0);
+  return [...wanted];
 }
 function playMusic() {
-  if (audio?.state !== 'running') return;
-  if (volume.music === 0 || nextBar > audio.currentTime + .5) return;
-  if (!tune) { nextTune(); early = true; }
-  if (!bars.length) bars = barsOf(tune); // from the beginning
+  if (!soundOn || volume.music === 0 || !window.AudioBuffer) return;
+  const next = state.mode === 'start' ? TITLE : state.mode === 'globe' ? globe.heard : TUNES[region];
+  if (tune !== next) {
+    const gone = orchestra?.all, begin = audio ? audio.currentTime + (gone ? .45 : 0) : 0;
+    if (gone) { // out in a third of a second, then a breath, then the next
+      gone.gain.setValueAtTime(gone.gain.value, audio.currentTime);
+      gone.gain.linearRampToValueAtTime(0, audio.currentTime + .3);
+      setTimeout(() => gone.disconnect(), 400);
+    }
+    tune = next;
+    sounds = new Map();
+    bars = [];
+    turns = 0;
+    toMake = [...new Map(barsOf(tune, [...FORM, 'c+']).flatMap(bar => needs(tune, bar)).map(one => [soundId(...one), one])).values()]; // in the order in which they are heard
+    made = orchestra = null;
+    nextBar = begin;
+  }
+  for (const begin = performance.now(); (made || toMake.length) && performance.now() - begin < 3;) { // the title's before the first touch
+    made ??= making(...toMake.shift());
+    if (made.next().done) made = null;
+  }
+  if (audio?.state !== 'running' || nextBar > audio.currentTime + .5) return;
+  if (!bars.length) bars = barsOf(tune, turns++ % 2 ? AGAIN : FORM);
+  if (!needs(tune, bars[0]).every(one => sounds.has(soundId(...one)))) return; // a moment later
+  orchestra ??= seat(tune, bus.music, true);
   const start = Math.max(nextBar, audio.currentTime + .05);
-  nextBar = start + playBar(tune, bars.shift(), bus.music, tune.lead === 'bell' && echo, start);
+  nextBar = start + playBar(tune, bars.shift(), orchestra, start);
 }
 const volumeSliders = document.querySelectorAll('.volume');
 function showSound() {
   $('sound').classList.toggle('off', !soundOn);
-  $('sound').title = TEXT[lang][soundOn ? 'soundOff' : 'soundOn'];
-  $('sound').setAttribute('aria-label', $('sound').title);
+  $('sound').setAttribute('aria-label', TEXT[lang][soundOn ? 'soundOff' : 'soundOn']);
   for (const slider of volumeSliders) { // muted shows as 0%; the chosen volumes are kept for when the sound is back
     slider.value = soundOn ? volume[slider.dataset.bus] : 0;
     slider.nextElementSibling.textContent = slider.value + '%';
@@ -4288,7 +4588,7 @@ for (const name in volume) setVolume(name, volume[name]);
 volumeSliders.forEach(slider => {
   slider.oninput = () => { setVolume(slider.dataset.bus, slider.value); setSound(true); }; // moving the slider also unmutes
   slider.onchange = () => { // a sample to judge the level by; music is already playing
-    if (slider.dataset.bus === 'effects') tone(660, .05, .3);
+    if (slider.dataset.bus === 'effects') tone(659, .05, .3);
     if (slider.dataset.bus === 'engine' && audio) previewEnd = audio.currentTime + 1;
   };
 });
@@ -4333,7 +4633,7 @@ function showCount() {
   const ahead = new Set([...(board ?? ranks), ...here].filter(row => row.name !== me && (row.found > state.found || row.found === state.found && row.kills >= state.kills)).map(row => row.name)).size;
   const ai = bots.filter(bot => bot.here);
   $('others').textContent = here.length ? (room ? '🔒 ' : '') + TEXT[lang].others(here.length) : ''; // people only
-  showCrew(me, here.length ? here : ai);
+  showCrew(me, [...here, ...ai]);
   $('greet').hidden = !here.length && !ai.length; // nobody to greet
   $('place').textContent = state.found ? TEXT[lang].place(ahead + 1, RANKS) : ''; // no stars, no place
 }
@@ -4356,12 +4656,12 @@ function nameCell({ name, flag, tag }) { // the flag in front of the name
   if (/^[A-Z]{2}$/.test(flag)) { // anyone could have written this
     picture.textContent = String.fromCodePoint(...[...flag].map(letter => letter.charCodeAt() + 127397));
     picture.role = 'img';
-    try { picture.ariaLabel = picture.title = new Intl.DisplayNames(lang, { type: 'region' }).of(flag); } catch {}
+    try { picture.ariaLabel = new Intl.DisplayNames(lang, { type: 'region' }).of(flag); } catch {}
   }
   if (crowned(name) && !bots.some(bot => bot.tag === tag)) { // in the place of the flag, so that the name keeps its room
     picture.textContent = '👑';
     picture.role = 'img';
-    picture.ariaLabel = picture.title = TEXT[lang].crown;
+    picture.ariaLabel = TEXT[lang].crown;
   }
   const text = document.createElement('span');
   text.className = 'name';
@@ -4802,7 +5102,7 @@ function listRanks(list, rows, all, mine) {
       const model = MODELS[row.plane] ?? MODELS[0], picture = new Image();
       if (!model.picture) photograph();
       picture.src = model.picture;
-      picture.alt = picture.title = model.names[lang];
+      picture.alt = model.names[lang];
       who.firstChild.after(picture);
     }
     return item;
@@ -4968,7 +5268,7 @@ let total = ranks.reduce((sum, row) => sum + row.found, 0), rose = false; // the
 try { const kept = localStorage.getItem('total'); if (kept !== null) total = Math.max(0, Math.floor(Number(kept)) || 0); else localStorage.setItem('total', total); /* now, as the ranking can be cleared */ } catch {}
 const levelAt = stars => LEVELS.findLastIndex(([, need]) => stars >= need);
 const levelName = i => `${LEVELS[i][0]} ${TEXT[lang].levels[i]}`;
-const stepAt = stars => HANGAR.findLastIndex(({ need }) => stars >= need) + 1; // 1 to 30
+const stepAt = stars => HANGAR.findLastIndex(({ need }) => stars >= need) + 1; // 1 to 32
 function addStars(n, before = stepAt(total)) {
   const opened = [...PAINTS, ...SMOKES, ...HANGAR].filter(one => !has(one)); // a plane is the greater news
   total += n;
@@ -5042,12 +5342,13 @@ function photo(model, colour, smoke) { // in a corner of the game's own picture,
   return picture;
 }
 function photograph(models = MODELS) { // each plane once
-  for (const model of models) if (!model.photo) model.picture = (model.photo = photo(model)).toDataURL();
+  for (const model of models) model.picture ??= (model.photo ??= photo(model)).toDataURL();
 }
-function prepare() { // one at a time while nobody flies, so that neither the hangar nor a plane met on the way has to wait for them
-  const next = MODELS.find(model => !model.photo);
-  if (next && state.mode !== 'play') photograph([next]);
-  if (next) setTimeout(prepare, 250);
+const steps = MODELS.flatMap(model => [() => frameOf(model.frame ?? 'prop'), () => shapeOf(model), () => model.rider && seatedOf(model), () => { model.photo ??= photo(model); }, () => photograph([model])]);
+function prepare() { // a small step at a time while nobody flies, so that neither the hangar nor a plane met on the way has to wait for them, and the plane on the start screen never stops
+  const begin = performance.now();
+  if (state.mode !== 'play') while (steps.length && performance.now() - begin < 3) steps.shift()();
+  if (steps.length) setTimeout(prepare, 60);
 }
 setTimeout(prepare, 250); // not at once: the game's picture has no size yet
 function sayOnCard(note) { // the chosen animal speaks for a moment where "flying" stands
@@ -5151,7 +5452,8 @@ function guide(dt, { turn, climb, fire }) { // what to say now
   if (guided) return goalAhead && state.time < 6 ? `🎯 ${TEXT[lang].goals[goal.kind](goal.n, goal.brand)}` : '';
   if (tried > .8 || step === 'board' && boards.some(board => board.got) || step === 'star' && state.found) {
     tried = 0;
-    tone(660, 0, .12, 990);
+    tone(659, 0, .1);
+    tone(880, .1, .2);
     if (++guideStep === GUIDE.length) {
       guided = true;
       $('way').toggleAttribute('hidden', true);
@@ -5170,8 +5472,6 @@ function play() {
   reset();
   releaseInput();
   state.mode = 'play';
-  if (!early) nextTune();
-  early = false;
   ticket = takeTicket(ticket).catch(() => null);
   checkName();
   countOne(PLAYS);
@@ -5191,9 +5491,9 @@ function win() {
   // Whoever is still shooting or boosting when time runs out must not press a button here.
   $('winPanel').style.pointerEvents = 'none';
   setTimeout(() => { $('winPanel').style.pointerEvents = ''; }, 1000);
-  if (rose) [659, 880, 1109, 1319].forEach((note, i) => tone(note, 1.2 + i * .1, .5));
   // Starts after a last star's own chime.
-  [440, 554, 659, 880, 1109].forEach((note, i) => tone(note, .35 + i * .13, .7));
+  fanfare([440, 554, 659, 880, 1109], .35, .13, .7);
+  if (rose) fanfare([659, 880, 1109, 1319], 1.2, .1);
   $('hud').hidden = true;
   $('winPanel').hidden = false;
   $('winPanel').focus(); // not the button: a held Space or Enter would press it
@@ -5204,14 +5504,27 @@ function readInput() {
   return { turn: axis('x'), climb: axis('y'), boost: aim.down ? 1 : 0, fire: aim.fire };
 }
 
+const TOUR = 350; // how far from the middle the plane circles while a menu is open
+function tour() { // once round the whole map, with the middle on the right, over whatever stands in the way
+  const { x, y, z } = plane.position, away = Math.hypot(x, z), around = Math.atan2(x, z);
+  let top = 0;
+  for (const ahead of [0, 35, 70, 105, 140, 175, 210]) {
+    const a = around - ahead / Math.max(away, 100);
+    top = Math.max(top, groundAt(Math.sin(a) * away, Math.cos(a) * away));
+  }
+  return { turn: clamp(-wrapAngle(around + Math.PI / 2 * (1 - clamp((away - TOUR) / 130, -1, 1) * .85) - state.yaw) * 1.6, -1, 1), climb: clamp((top + 58 - y) / 24 - state.pitch, -1, 1) };
+}
 function update(dt, input) {
   const pos = plane.position, playing = state.mode === 'play';
-  let { turn, climb, boost } = playing ? input : { turn: .25, climb: 0, boost: 0 };
+  let { turn, climb, boost } = playing ? input : { ...tour(), boost: 0 };
   // Once empty, boost must be let go first; otherwise holding it would stutter on every drop refilled.
   if (!boost) state.spent = false;
   else if (state.spent) boost = 0;
   state.fuel = clamp(state.fuel + (boost ? -dt / BURN : dt / REFILL), 0, 1);
-  if (state.fuel === 0) state.spent = true;
+  if (state.fuel === 0) {
+    if (!state.spent) empty();
+    state.spent = true;
+  }
   state.shield -= dt;
   state.gift -= dt;
   plane.bubble = gifted('shield') && state.shield > 0;
@@ -5240,6 +5553,8 @@ function update(dt, input) {
   shadow.position.set(pos.x, floor - 2.5, pos.z);
 
   const upright = camera.aspect < 1; // a phone held upright is narrow: from further away the plane does not fill it
+  state.side = playing ? 0 : lerp(state.side ?? 0, .95, ease(.8)); // on the tour it looks towards the middle of the map
+  if (state.side) forward.applyAxisAngle(plane.up, -state.side);
   camGoal.copy(pos).addScaledVector(forward, upright ? -35 : -15);
   camGoal.y += upright ? 9.5 : 5;
   camera.position.lerp(camGoal, ease(6));
@@ -5287,7 +5602,7 @@ function update(dt, input) {
       state.gift = GIFT;
       if (gifted('shield')) Object.assign(state, { health: HEALTH, shield: GIFT });
     }
-    tone(330, 0, .35, 880);
+    ({ fuel: [440, 554, 659], ammo: [880, 880], gift: [659, 880, 1109, 1319] })[ring.kind].forEach((note, i) => tone(note, i * .08, .28));
     celebrate(ring.kind === 'gift' ? giftText(LOCAL[region]) : TEXT[lang][ring.kind === 'fuel' ? 'refuelled' : 'reloaded'], { color: ring.color, size: 2.2, small: true, buzz: 30 }); // small sparks keep the way ahead visible
   }
   if (playing) for (const board of boards) {
@@ -5302,14 +5617,13 @@ function update(dt, input) {
     passed.post.color.set(GOLD.paint); // a golden frame: this one counts already
     const count = boards.filter(board => board.got).length, all = count === boards.length;
     plane.wear(all ? GOLD : passed.brand);
-    tone(520, 0, .12, 780);
-    tone(780, .12, .3, 1040);
-    if (all) tone(1040, .4, .6, 1560);
+    tone(554, 0, .14);
+    tone(740, .12, .3);
+    if (all) fanfare([880, 1109], .4);
     celebrate(all ? TEXT[lang].gold : TEXT[lang].wear(passed.brand, count, boards.length), { color: plane.brand.trim, size: all ? 4.5 : 2.2, small: true, buzz: all ? [60, 60, 60, 60, 200] : 30 });
     if (isNew) towardsGoal('boards');
   }
   if (playing) shootAhead(dt, input.fire);
-  moveFoes(dt, playing);
   moveShip(dt, playing);
   moveBots(dt, playing);
   if (playing) { moveFlyers(dt); warn(dt); }
@@ -5320,6 +5634,8 @@ function update(dt, input) {
   if (!playing) return;
   state.time += dt;
   const left = Math.max(0, Math.ceil(ROUND - state.time));
+  if (left > 0 && left <= 5 && left < state.left) tone(880, 0, .09, 880, .12); // the last five seconds
+  state.left = left;
   $('clock').textContent = clockText(left);
   $('clock').classList.toggle('low', left <= 15);
   followPlane();
@@ -5542,12 +5858,13 @@ const globe = (() => {
     $('pins').append(pin);
     return Object.assign(pin, { spot: new THREE.Vector3(Math.cos(a) * Math.sin(b), Math.sin(a), Math.cos(a) * Math.cos(b)).multiplyScalar(10.3) });
   });
+  let picked = 0; // when a place was touched: its music comes a moment later, so that leafing through does not start them all
   let chosen = region, lat = 0, lon = 0, aim = null; // aim: where the globe turns by itself
   function show() {
     const { [lang]: [name, about], icon } = REGIONS[chosen];
     $('placeName').firstChild.textContent = `${icon} ${name}`;
     $('placeName').lastChild.textContent = about;
-    pins.forEach((pin, i) => { pin.setAttribute('aria-pressed', i === chosen); const got = stamps.has(REGIONS[i].en[0]); pin.classList.toggle('stamped', got); const rich = troves.has(REGIONS[i].en[0]); pin.classList.toggle('rich', rich); pin.title = pin.ariaLabel = REGIONS[i][lang][0] + (got ? ' ✓' : '') + (rich ? ' 🎁' : ''); });
+    pins.forEach((pin, i) => { pin.setAttribute('aria-pressed', i === chosen); const got = stamps.has(REGIONS[i].en[0]); pin.classList.toggle('stamped', got); const rich = troves.has(REGIONS[i].en[0]); pin.classList.toggle('rich', rich); pin.ariaLabel = REGIONS[i][lang][0] + (got ? ' ✓' : '') + (rich ? ' 🎁' : ''); });
     const got = stamps.has(REGIONS[chosen].en[0]);
     $('stamps').textContent = TEXT[lang].stamps(stampCount(), REGIONS.length);
     $('troves').textContent = `🎁 ${REGIONS.filter(({ en }) => troves.has(en[0])).length}/${REGIONS.length}`;
@@ -5556,6 +5873,7 @@ const globe = (() => {
     $('stamp').classList.toggle('done', got);
   }
   function pick(i) {
+    picked = performance.now();
     chosen = (i + REGIONS.length) % REGIONS.length;
     const [a, b] = REGIONS[chosen].at;
     aim = [clamp(a, -60, 60) * Math.PI / 180, b * Math.PI / 180];
@@ -5598,7 +5916,7 @@ const globe = (() => {
     }
     renderer.render(scene, camera);
   }
-  return { draw, show, open() { pick(region); if (!lon) [lat, lon] = aim; }, get chosen() { return chosen; } };
+  return { draw, show, open() { pick(region); picked = 0; if (!lon) [lat, lon] = aim; }, get chosen() { return chosen; }, get heard() { return !picked ? TITLE : performance.now() - picked > 300 ? TUNES[chosen] : tune; } };
 })();
 function openGlobe() {
   if (!$('settings').hidden) $('gear').click();
@@ -5629,7 +5947,7 @@ function selfTest() {
       return smooth.step;
     };
     const steps = [fly(12), fly(30), fly(60), fly(150), fly(33, 33)];
-    Object.assign(smooth, kept);
+    Object.assign(smooth, { fewer: false }, kept);
     setSharpness(kept.step);
     if (String(steps) !== '0,1,2,3,0') throw new Error('Self-test failed: sharpness ' + steps);
   }
@@ -5665,8 +5983,9 @@ function selfTest() {
   play();
   const alone = () => {
     rings.forEach(ring => { ring.visible = false; ring.back = Infinity; });
-    foes.forEach(foe => { foe.body.visible = false; foe.back = Infinity; });
+    bots.forEach(bot => { sendHome(bot); bot.back = botsIn; });
   };
+  const [rival] = bots, meet = (z, yaw) => { placeBot(rival); rival.body.position.set(0, 200, z); Object.assign(rival, { yaw, breath: 99, mood: 99, rest: 99 }); rival.wander.set(0, 200, -9e3); };
   alone();
   const fly = (seconds, boost) => { for (let t = 0; t < seconds; t += .05) update(.05, { ...steer, boost }); };
   fly(BURN - 1, 1);
@@ -5686,15 +6005,13 @@ function selfTest() {
   update(.001, steer);
   check(state.ammo === AMMO, 'a square ring fills the ammo');
   play();
-  check(foes.filter(foe => foe.body.visible).length === FOES, 'enemies are back');
   alone();
   plane.position.set(0, 200, 600);
-  placeFoe(foes[0]);
-  foes[0].body.position.set(0, 200, 480);
+  meet(480, 0);
   update(.001, steer);
-  check(lock.visible && lock.position.distanceTo(foes[0].body.position) < 2, 'the enemy in the sight is marked');
-  for (let i = 0; i < 40 && !state.kills; i++) update(.05, { ...steer, fire: true });
-  check(state.kills === 1 && !foes[0].body.visible && state.ammo < AMMO + 1, 'an enemy in the sight can be shot down');
+  check(lock.visible && lock.position.distanceTo(rival.body.position) < 2, 'the enemy in the sight is marked');
+  for (let i = 0; i < 90 && !state.kills; i++) update(.05, { ...steer, fire: true });
+  check(state.kills === 1 && !rival.body.visible && state.ammo < AMMO + 1, 'an enemy in the sight can be shot down');
   update(.001, steer);
   check(!lock.visible, 'no mark without an enemy in the sight');
   play();
@@ -5954,8 +6271,7 @@ function selfTest() {
       plane.position.copy(ring.position);
       update(.01, still);
       check(!ring.visible && (gifted(gives) && (gives !== 'shield' || state.health === HEALTH && state.shield > 7)), en[0] + ': its ring gives ' + gives);
-      const foe = foes[0];
-      if (gives === 'power') { foe.health = 3; hitFoe(foe); check(!foe.body.visible, 'one hit is enough'); }
+      if (gives === 'power') { meet(480, 0); hitFoe(rival); check(!rival.body.visible, 'one hit is enough'); }
       if (gives === 'triple') { bullets.forEach(bullet => { bullet.visible = false; }); state.gun = 0; const had = state.ammo; shootAhead(0, true); check(bullets.filter(bullet => bullet.visible).length === 3 && state.ammo === had - 1, 'three shots for one'); bullets.forEach(bullet => { bullet.visible = false; }); }
       if (gives === 'shield') { update(.01, still); const had = state.health; shoot(near.copy(plane.position).add({ x: 0, y: 0, z: 5 }), step3.set(0, 0, -1), 150, true); moveBullets(.01, true); check(plane.bubble && plane.visible && state.health === had, 'nothing gets through the shield'); }
       if (gives === 'magnet') { const had = state.found; stars[0].visible = true; stars[0].position.copy(plane.position).x += 30; update(.01, still); check(state.found === had + 1, 'a star from afar'); }
@@ -5976,6 +6292,7 @@ function selfTest() {
   });
   openGlobe();
   check(state.mode === 'globe' && !$('globe').hidden && $('startPanel').hidden && globe.chosen === region, 'the globe opens at the last place');
+  check(globe.heard === TITLE, 'the title music goes on until a place is touched');
   toStart();
   check($('globe').hidden && !$('startPanel').hidden, 'and leads back');
   setRegion(0);
@@ -6009,9 +6326,9 @@ function selfTest() {
   }
   check(MODELS.every(({ names }) => SHOTS[names.en]?.every(([, from, to, long, volume, delay = 0]) => from > 0 && to > 0 && volume <= .5 && delay + long <= .14)) && new Set(MODELS.map(model => JSON.stringify(engineOf(model)))).size === MODELS.length, 'every plane shoots and flies with a sound of its own, over before the next shot');
   { const n = glitter.next; sprinkle(plane.position, 5); moveGlitter(.01); check(calm.matches || glitter.visible && (glitter.next - n + GLITTER) % GLITTER === 5, 'glitter shows'); for (let i = 0; i < 30; i++) moveGlitter(.1); check(!glitter.visible, 'and goes out'); }
-  check(TUNES.length === 20 && TUNES.every(one => { const { bass, drums, chords = bass } = BANDS[one.play]; return ['a', 'b', 'c'].every(part => one[part].split(' ').length === 4 && one[part].split(' ').every(bar => /^[1-7]:[1-9ab][.1-9ab]+$/.test(bar) && [bar.slice(2), drums, chords].every(({ length }) => length === bass.length))); }), 'every tune is whole');
-  check(TUNES.every(one => [0, 2, 4, 7, 9].every(n => STEPS[+!!one.minor].some(step => (step + one.key - n) % 12 === 0))), 'the star chimes fit every tune');
-  { const kept = [tune, bars, localStorage.getItem('tune')], heard = []; localStorage.setItem('tune', 18); for (let i = 0; i < 22; i++) { nextTune(); heard.push(TUNES.indexOf(tune)); } check(heard.every((n, i) => n === (18 + i) % 20), 'the tunes come in turn, also after a break'); localStorage.setItem('tune', 'x'); nextTune(); check(tune === TUNES[0], 'and begin again when the number is broken'); [tune, bars] = kept; if (kept[2] === null) localStorage.removeItem('tune'); else localStorage.setItem('tune', kept[2]); }
+  check(TUNES.length === REGIONS.length && TUNES.every((one, i) => one.name === REGIONS[i].en[0] && ['a', 'b', 'c'].every(part => one[part].split(' ').length % 4 === 0 && one[part].split(' ').every(bar => /^[1-7]:[1-9ab][.1-9ab]+$/.test(bar) && bar.length === one.a.indexOf(' '))) && [one.lead, one.second, one.solo, one.bass, ...one.band].every(who => INSTRUMENTS[who.split(/[ +-]/)[0]]) && [...one.drums.replace(/[ .]/g, '') + one.fill].every(hit => HITS[hit.toLowerCase()])), 'every place has a whole tune of its own');
+  check(TUNES.every(one => [0, 2, 4, 7, 9].every(n => STEPS[one.mode].some(step => (step + one.key - n) % 12 === 0))), 'the star chimes fit every tune');
+  check([TITLE, ...TUNES].every(one => [1, 2, 3, 4, 5, 6, 7].every(root => chordOf(one, root).every(n => STEPS[one.mode].some(step => (step + one.key - n) % 12 === 0)))), 'the band plays in the key of the melody');
   check(CRIES.length === MODELS.length && CRIES.every(([word, volume, ...notes]) => word.ko && word.en && volume > 0 && notes.every(([t, long, , mouth]) => t + long < 1.3 && [...mouth].every(vowel => VOWELS[vowel]))), 'every animal has a voice, and a short one');
   check(['ko', 'en'].every(l => /18.*3.*5/.test(TEXT[l].brag(18, 3, 5)) && !/0/.test(TEXT[l].brag(18, 0, 0))), 'the words for a friend tell stars, planes and place, but no zeros');
   {
@@ -6023,7 +6340,7 @@ function selfTest() {
     const open = HANGAR.map(has);
     check(open.every((is, i) => is === i < 4) && has(MODELS[1]) && unseen === MODELS[1] && stepAt(total) === 4 && rose, 'forty stars reach level 4 and bring the rabbit');
     openHangar();
-    check(!unseen && $('models').children.length === MODELS.length && $('models').children[7].disabled && !$('models').children[3].disabled && $('hangarTitle').textContent.endsWith(' 4/30'), 'the hangar shows won and locked planes');
+    check(!unseen && $('models').children.length === MODELS.length && $('models').children[7].disabled && !$('models').children[3].disabled && $('hangarTitle').textContent.endsWith(' 4/32'), 'the hangar shows won and locked planes');
     check(MODELS.every(({ photo }) => [0, 159].every(y => photo.getContext('2d').getImageData(0, y, 240, 1).data.every((v, i) => i % 4 < 3 || v === 255))), 'every picture fills its card');
     check(MODELS.every(({ photo }) => { const g = photo.getContext('2d'), [sky] = [g.getImageData(0, 0, 1, 1).data], same = (...box) => g.getImageData(...box).data.every((v, i) => Math.abs(v - sky[i % 4]) < 12); return same(0, 0, 240, 3) && same(0, 157, 240, 3) && same(0, 0, 3, 160) && same(237, 0, 3, 160); }), 'and no plane is cut by its edge');
     $('models').children[3].click();
@@ -6076,7 +6393,7 @@ function selfTest() {
       check(say(8, 2, rows, false) === 'all1🦈 ' + MODELS[3].names[lang], 'a plane nearly won is told');
       [planesWon, ranks, state.found, state.kills] = kept;
     }
-    check(renamed('Rocket') === 'Fox' && String(HANGAR.map(({ level }) => level)) === String(HANGAR.map((_, i) => i + 1)) && HANGAR.length === 30 && HANGAR[0] === MODELS[0], 'every level opens one plane');
+    check(renamed('Rocket') === 'Fox' && String(HANGAR.map(({ level }) => level)) === String(HANGAR.map((_, i) => i + 1)) && HANGAR.length === 32 && HANGAR[0] === MODELS[0], 'every level opens one plane');
     check(MODELS.every(model => model.rider && frameOf(model.frame) && ['ko', 'en'].every(l => model.names[l] && model.type[l])), 'every plane has a name, a kind and a frame');
     hadStars = keptHad;
     stamps = keptStamps; ranks = keptRanks;
@@ -6118,8 +6435,7 @@ function selfTest() {
   alone();
   plane.position.set(0, 200, 600);
   state.shield = 0;
-  placeFoe(foes[0]);
-  const chased = (z, yaw) => { foes[0].body.position.set(0, 200, z); Object.assign(foes[0], { yaw, pitch: 0, away: 0, gun: 9 }); update(.001, steer); return !$('warn').hidden; };
+  const chased = (z, yaw) => { meet(z, yaw); Object.assign(rival, { prey: plane, gun: 9 }); update(.001, steer); return !$('warn').hidden; };
   check(!chased(800, Math.PI), 'no warning while the enemy looks away');
   check(chased(800, 0), 'a warning when an enemy aims');
   for (const [name, x, z, turn] of [['ahead', 0, -200, 0], ['left', -200, 0, -90], ['right', 200, 0, 90], ['behind', 0, 200, 180]]) {
@@ -6131,7 +6447,8 @@ function selfTest() {
     }
   }
   check(!$('threat').hasAttribute('hidden'), 'an arrow with the warning');
-  foes[0].body.visible = false;
+  sendHome(rival);
+  rival.back = Infinity;
   for (let i = 0; i < 9; i++) update(.1, steer);
   check($('warn').hidden && $('threat').hasAttribute('hidden'), 'the warning ends');
   botsIn = 0;
@@ -6143,7 +6460,7 @@ function selfTest() {
     update(.05, steer);
     for (const { body: { visible, position: p } } of bots) check(!visible || p.y > groundAt(p.x, p.z) + 7 && Math.hypot(p.x, p.z) < EDGE + 100, 'AI pilots stay in the game');
   }
-  check(bots.every(bot => bot.body.visible) && bots.reduce((sum, bot) => sum + bot.found, 0) > 3 && state.found === 0 && !$('others').textContent, 'AI pilots collect stars of their own, and are not counted as people');
+  check(bots.every(bot => bot.here) && bots.reduce((sum, bot) => sum + bot.found, 0) > 3 && state.found === 0 && !$('others').textContent, 'AI pilots collect stars of their own, and are not counted as people');
   check(!$('crew').textContent.includes('🤖') && (!FLAG || !$('crew').querySelector('.flag:empty')) && bots.every(bot => bot.name.length <= 10 && bot.skill >= .4), 'they look like people');
   const crew = () => [...$('crew').children].map(row => Number(row.children[1].textContent.slice(2)));
   const found = bots.map(bot => bot.found).sort((a, b) => b - a).slice(0, crewRows() - 1);
@@ -6155,16 +6472,25 @@ function selfTest() {
   const downs = bots[1].kills;
   moveBullets(.01, true);
   check(bots[1].kills === downs + 1 && state.health === HEALTH, 'an AI pilot gets the credit for shooting you down');
+  flyers.set('x', { name: 'x', found: 0, kills: 0, body: { visible: true, position: near.clone() } });
+  moveBots(0, true);
+  check(bots.filter(other => other.here).length === CROWD - 2, 'an AI pilot makes room for a player');
+  flyers.delete('x');
+  smooth.fewer = true;
+  moveBots(0, true);
+  smooth.fewer = false;
+  check(bots.filter(other => other.here).length === 6, 'a slow device flies with fewer AI pilots');
   const [bot] = bots;
   plane.position.set(0, 200, 600);
+  placeBot(bot);
   bot.body.position.set(0, 200, 720);
-  Object.assign(bot, { yaw: 0, pitch: 0, prey: null, mood: 0, gun: 0 });
+  Object.assign(bot, { yaw: 0, breath: 9, pitch: 0, prey: null, mood: 0, gun: 0 });
   state.shield = 0;
-  bots.slice(1).forEach(other => { other.mood = 99; });
+  bots.slice(1).forEach(other => { other.body.visible = false; other.back = Infinity; });
   update(.001, steer);
   update(.001, steer);
   check(bot.prey === plane && $('warn').textContent === TEXT[lang].locked(bot.name) && bullets.some(bullet => bullet.visible && bullet.hostile), 'an AI pilot attacks, with a warning');
-  Object.assign(bot, { yaw: Math.PI, prey: null, mood: 99, notice: 1, dodge: 0, breath: 0 });
+  Object.assign(bot, { yaw: Math.PI, prey: null, mood: 99, health: FOE_HEALTH, felt: FOE_HEALTH, notice: 1, dodge: 0, breath: 0 });
   bot.body.position.set(0, 200, 480);
   Object.assign(state, { yaw: 0, pitch: 0 });
   update(.001, steer);
@@ -6203,7 +6529,7 @@ function selfTest() {
   link = { id: 'mine', stream: { close() {} }, path: 'skies/0/0', rows: {}, told: null, wait: Infinity, busy: false, shots: 0, hits: {}, downs: {}, hello: 0 };
   hear({ path: '/', data: { a: row(1000, { hits: { mine: 4 }, downs: { mine: 2 } }), mine: row(1000), bad: row(1000, { at: '1,2,x' }) } });
   const friend = flyers.get('a');
-  check(link.shared && stars.every(star => star.no === 0), 'everyone starts from the same stars');
+  check(link.shared && stars.slice(0, SHARED).every(star => star.no === 0), 'everyone starts from the same stars');
   const spot = stars[2].position.clone();
   hear({ path: `/stars/${TOTAL + 2}`, data: 1 });
   check(stars[2].no === 0, 'the stars of another region are not yours');
@@ -6226,7 +6552,10 @@ function selfTest() {
   check(friend.body.visible && $('others').textContent === TEXT[lang].others(1) && $('crew').textContent.includes('friend★ 3💥 2'), 'a plane shows once it moves');
   placeBot(bot);
   moveBots(.01, true);
-  check(!bot.body.visible && $('others').textContent === TEXT[lang].others(1), 'AI pilots make way for a player');
+  check(bot.body.visible && $('others').textContent === TEXT[lang].others(1) && $('crew').children.length === 3, 'an AI pilot flies on beside a player, and only people are counted');
+  sendHome(bot);
+  bot.back = Infinity;
+  showCount();
   check(!$('greet').hidden && !$('greetOpen').disabled, 'someone to greet');
   tell(1300, { hits: { mine: 4, [HELLO]: 5 } });
   check($('pop').textContent === '👍friend' && state.health === HEALTH, 'a greeting shows who sent it, and does no harm');
@@ -6234,7 +6563,7 @@ function selfTest() {
   check(link.hello === 4 && $('pop').textContent.startsWith('😆') && $('greetOpen').disabled, 'a greeting goes out');
   sendHello(0);
   check(link.hello === 4, 'and not again at once');
-  foes.forEach(foe => { foe.aims = false; });
+  bots.forEach(bot => { bot.aims = false; });
   state.shield = 0;
   plane.position.set(0, 150, 200);
   warn(9);
@@ -6269,7 +6598,7 @@ function selfTest() {
   Object.assign(state, { kills: 1, health: HEALTH });
   clearDrops();
   tell(2500, { hits: { mine: 7 }, downs: { mine: 4 } });
-  foes.forEach(foe => { foe.body.visible = false; foe.back = Infinity; });
+  bots.forEach(bot => { sendHome(bot); bot.back = Infinity; });
   bullets.forEach(bullet => { bullet.visible = false; });
   shoot(near.copy(friend.body.position).add({ x: 0, y: 0, z: 30 }), step3.set(0, 0, -1), 300, false);
   moveBullets(.2, true);
@@ -6386,14 +6715,15 @@ fetch(location.pathname + location.search, { cache: 'no-cache' }).then(({ ok, he
   sessionStorage.setItem('newest', newest);
   location.reload();
 }).catch(() => {}); // opened as a file, or offline
-if (location.hash === '#test') { window.game = { tellTaken, tellDown, rises, CRIES, BRANDS, chest, TROVES, setTroves: names => { troves = new Set(names); globe.show(); }, setStamps: names => { stamps = new Set(names); globe.show(); }, forgetInstall: () => { install = null; }, take, PAINTS, SMOKES, helper, setRounds: n => { rounds = n; }, ship, hitShip, shipLeft, SHIP_EVERY, rain, addStars, setTotal: n => { total = n; showLevel(); }, showCrew, MODELS, openHangar, smooth, renderer, REGIONS, setRegion, globe, heightAt, teach: () => { guided = false; guideStep = 0; }, SKINS, boards, bots, hideStar, flyers, link: () => link, rings, foes, bullets, placeFoe, shoot, getHit, setSky, SKIES, sound: () => ({ audio, bus, volume }), state, plane, stars, camera, update, heightAt, render: () => renderer.render(scene, camera) }; selfTest(); }
+if (location.hash === '#test') { window.game = { tellTaken, tellDown, rises, CRIES, BRANDS, chest, TROVES, setTroves: names => { troves = new Set(names); globe.show(); }, setStamps: names => { stamps = new Set(names); globe.show(); }, forgetInstall: () => { install = null; }, take, PAINTS, SMOKES, helper, setRounds: n => { rounds = n; }, ship, hitShip, shipLeft, SHIP_EVERY, rain, addStars, setTotal: n => { total = n; showLevel(); }, showCrew, MODELS, openHangar, smooth, renderer, REGIONS, setRegion, globe, heightAt, teach: () => { guided = false; guideStep = 0; }, SKINS, boards, bots, hideStar, flyers, link: () => link, rings, bullets, shoot, getHit, setSky, SKIES, sound: () => ({ audio, bus, volume }), state, plane, stars, camera, update, heightAt, render: () => renderer.render(scene, camera) }; selfTest(); }
 
+setTimeout(startAudio, 300); // at once where the browser allows it: in an installed game, or where somebody plays often
 let last = performance.now();
 renderer.setAnimationLoop(now => {
   const dt = clamp((now - last) / 1000, 0, .05);
   if (state.mode === 'globe') globe.draw(dt);
   else runAds(Date.now());
-  if (state.mode === 'play' && !paused()) keepSmooth(now - last);
+  if (state.mode === 'play' && !paused() || state.mode === 'start' && !steps.length && !toMake.length) keepSmooth(now - last); // from the start screen on, once all is ready
   else smooth.times.length = 0;
   if (state.mode !== 'globe' && !paused()) update(dt, readInput()); // capped so returning to the tab does not teleport the plane
   last = now;
