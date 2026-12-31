@@ -53,6 +53,11 @@
   #crew li > :first-child { display: flex; align-items: center; min-width: 0; }
   #crew .name { flex: 1; min-width: 0; } /* fitNames() makes a long one smaller */
   #crew .me { background: rgb(255 217 94 / .22); color: var(--star); font-weight: 600; }
+  #feed { position: absolute; top: calc(100% + 10px); left: 0; right: 0; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; font-size: 14px; line-height: 20px; } /* who shot down whom */
+  #feed li { display: flex; padding: 2px 16px; border-radius: 8px; background: rgb(18 24 58 / .55); white-space: nowrap; }
+  #feed li.mine { color: var(--star); font-weight: 600; }
+  #feed .name { flex: 1; min-width: 0; }
+  #settings:not([hidden]) ~ #hud #feed { display: none; }
   #bar { position: fixed; z-index: 1; top: 20px; right: 20px; display: flex; gap: 10px; }
   #gear { width: 48px; padding: 0 12px; }
   #sound svg { display: block; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -139,7 +144,7 @@
   [data-control=mouse] #greetOpen { display: none; }
   [data-control=mouse] .hello::after { content: attr(data-key); position: absolute; right: 5px; bottom: 4px; font-size: 12px; font-weight: 600; line-height: 12px; }
   @media (min-width: 501px) and (min-height: 501px) { #pop.hello { top: 136px; } }
-  @media (max-height: 340px) { #greet { right: 118px; } #pop.hello { top: 128px; font-size: 28px; line-height: 32px; } #pop.hello span { font-size: 17px; line-height: 22px; } } /* beside the fire button, which reaches up here */
+  @media (max-height: 340px) { #greet { right: 118px; } #pop.hello { top: 134px; font-size: 28px; line-height: 32px; } #pop.hello span { font-size: 17px; line-height: 22px; } } /* beside the fire button, which reaches up here */
 
   #word { position: absolute; top: calc(100% + 6px); left: 50%; translate: -50% 0; font-size: 20px; font-weight: 600; line-height: 24px; white-space: nowrap; color: var(--cream); text-shadow: 0 0 4px var(--ink), 0 0 4px var(--ink), 0 2px 6px var(--ink); opacity: 0; } /* what your animal says */
   @media (max-height: 500px) { #word { top: 50%; right: calc(100% + 8px); left: auto; translate: 0 -50%; } } /* beside, as the hint is just below */
@@ -363,7 +368,7 @@
     #clock { padding-inline: 12px; }
     #warn { text-align: center; text-wrap: balance; }
     #pop { top: min(268px, var(--screen) - 386px); } /* clear of the fire button on a short phone */
-    #pop.hello { top: 136px; }
+    #pop.hello { top: 142px; }
     #greet { flex-direction: column; } /* a row would reach the tally */
     #crew { font-size: 13px; line-height: 17px; }
     #settings:not([hidden]) ~ #hud :is(#others, #crew) { display: none; }
@@ -377,6 +382,8 @@
     #others { display: none; }
     #crew { margin-top: 2px; font-size: 12px; line-height: 16px; }
     #crew li { padding: 0 4px; gap: 4px; }
+    #feed { top: calc(100% + 6px); font-size: 12px; line-height: 16px; }
+    #feed li { padding: 1px 8px; }
     #gauges { left: -33px; width: 66px; grid-template-columns: 1fr; gap: 3px; padding: 4px 5px; background: rgb(18 24 58 / .5); }
     #gauges span[data-t] { display: none; }
     #gauges .bar { height: 5px; background: rgb(18 24 58 / .8); }
@@ -542,6 +549,7 @@
     <div id="score"><span id="count" aria-live="polite"></span><span id="goal" role="img"></span><span id="place"></span></div>
     <div id="others"></div>
     <ol id="crew"></ol>
+    <ul id="feed" aria-live="polite"></ul>
   </div>
   <div id="clock" class="hud"></div>
   <div id="gauges">
@@ -668,7 +676,7 @@
       newYear: '🎉 새해 복 많이 받으세요! 불꽃놀이 아래에서 3분 동안 별을 모아 주세요.', newYearCard: '🎉 새해 복 많이 받으세요!', intro: '3분 동안 별을 최대한 많이 모아 주세요. 적 비행기를 조심하세요.',
       turn: '좌우 회전',
       climb: '상승, 하강',
-      boost: '가속, 연료 사용', ammo: '총알', health: '체력', fire: '총알 발사', fireButton: '발사', fireMouse: '왼쪽 버튼', fireTouch: '발사 버튼', reloaded: '총알 가득!', locked: name => name ? `⚠ ${name}님이 조준 중!` : '⚠ 적이 조준 중! 피하세요', noAmmo: '분홍색 고리를 지나면 총알이 찹니다', downed: brand => brand ? `${brand.hit} 격추!` : '격추!', shotDown: '다시 출발! −10초', kills: n => ` 적 비행기 ${n}대를 격추했습니다.`, fuel: '연료', refuelled: '연료 가득!', wear: (brand, n, all) => `${brand.ko} 장착! ${n}/${all}`, gold: '황금 비행기 완성!',
+      boost: '가속, 연료 사용', ammo: '총알', health: '체력', fire: '총알 발사', fireButton: '발사', fireMouse: '왼쪽 버튼', fireTouch: '발사 버튼', reloaded: '총알 가득!', locked: name => name ? `⚠ ${name}님이 조준 중!` : '⚠ 적이 조준 중! 피하세요', noAmmo: '분홍색 고리를 지나면 총알이 찹니다', downed: brand => brand ? `${brand.hit} 격추!` : '격추!', shotDown: '다시 출발! −10초', enemy: '적 비행기', wanted: n => `현상금 ★${n}`, kills: n => ` 비행기 ${n}대를 격추했습니다.`, fuel: '연료', refuelled: '연료 가득!', wear: (brand, n, all) => `${brand.ko} 장착! ${n}/${all}`, gold: '황금 비행기 완성!',
       today: '오늘의 도전', todayDone: streak => `성공!${streak > 1 ? ` 연속 ${streak}일` : ''}`,
       goals: { downs: (n, brand) => `${brand.ko} ${brand.hit} 적 ${n}대 격추`, stars: (n, brand) => `${brand.ko} 비행기로 별 ${n}개 모으기`, boards: n => `광고판 ${n}곳 지나기` },
       guide: { steer: '마우스를 움직여 비행기를 조종해 보세요', steerTouch: '화면 왼쪽을 누른 채 밀어 조종해 보세요', shoot: '왼쪽 버튼을 눌러 쏴 보세요', shootTouch: '발사 버튼을 눌러 쏴 보세요', board: '노란 화살표를 따라 광고판을 지나가 보세요', star: '화살표를 따라 빛나는 별을 찾으세요', done: '준비 끝! 별을 많이 모으세요' }, empty: '청록색 고리를 지나면 연료가 찹니다', pause: '잠시 멈춤, 설정',
@@ -677,20 +685,20 @@
       turnTouch: '좌우로 끌기', climbTouch: '위아래로 끌기', boostTouch: '가속 버튼',
       pauseMouse: 'Esc', pauseTouch: '톱니바퀴',
       loading: '불러오는 중…', start: '이륙하기', pick: '지역 고르기', pickTitle: '어디에서 날까요?', stamps: (n, all) => n < all ? `도장 ${n}/${all}` : '🌍 세계 일주 완성!', stampHow: '별을 하나 모으면 도장을 받아요', stampOnly: '✓ 도장', troveHides: '🎁 보물이 숨어 있어요', troveAway: m => `🎁 보물까지 ${m}m`, troveFound: (name, n) => `${name} 발견!\n모은 별 +${n}`, newStamp: (place, n, all) => n < all ? `✓ ${place} 도장! ${n}/${all}` : '🌍 세계 일주 완성!', nextPlace: '다음 지역', lastPlace: '이전 지역',
-      gives: { dash: '빠르게 날아요', slow: '적이 느려져요', power: '한 발이면 격추!', heal: '체력이 가득 차요', magnet: '별이 끌려와요' }, giftRing: '보라색 고리', ship: '비행선!', shipHint: '함께 쏘면 별이 떨어져요', shipDown: n => `별 ${n}개!`, rain: '별비!', rainHint: '별이 쏟아져요', streak: n => `${n}연속!`,
-      hangar: '비행기 고르기', hangarTitle: '내 비행기', hangarNote: '모양만 달라요.\n빠르기와 힘은 모두 같아요.', riding: '타는 중', ride: '눌러서 타기', newPlane: name => `새 비행기 ${name} 열림!`, planes: '비행기', paints: '색', smokes: '연기', paintNote: '모은 별로 열려요.\n광고판을 지나면 광고 옷을 입어요.', smokeNote: '모은 별로 열려요.\n광고 옷을 입어도 그대로 나와요.', wearing: '쓰는 중', use: '눌러서 쓰기', lookGoal: n => `모은 별 ${n}개`, newLook: name => `새로 열림: ${name}!`,
+      gives: { dash: '빠르게 날아요', triple: '세 발씩 쏴요', power: '한 발이면 격추!', shield: '방패가 막아 줘요', magnet: '별이 끌려와요' }, giftRing: '보라색 고리', ship: '비행선!', shipHint: '함께 쏘면 별이 떨어져요', shipDown: n => `별 ${n}개!`, rain: '별비!', rainHint: '별이 쏟아져요', streak: n => `${n}연속!`,
+      hangar: '비행기 고르기', hangarTitle: '내 비행기', hangarNote: '모양만 달라요.\n빠르기와 힘은 모두 같아요.', riding: '타는 중', ride: '눌러서 타기', newPlane: name => `새 비행기 ${name}!`, planes: '비행기', paints: '색', smokes: '연기', paintNote: '모은 별로 열려요.\n광고판을 지나면 광고 옷을 입어요.', smokeNote: '모은 별로 열려요.\n광고 옷을 입어도 그대로 나와요.', wearing: '쓰는 중', use: '눌러서 쓰기', lookGoal: n => `모은 별 ${n}개`, newLook: name => `새로 열림: ${name}!`,
       planeGoals: { stamps: n => `도장 ${n}개`, stars: n => `한 판에 별 ${n}개`, downs: n => `한 판에 ${n}대 격추`, days: n => n > 1 ? `오늘의 도전 ${n}일 연속` : '오늘의 도전 성공' },
       privacy: '개인정보 안내', privacyText: [ // keep true: whatever the game starts to keep or send belongs here
         ['묻지 않는 것', '회원 가입이 없습니다. 전화번호, 이메일, 위치, 사진을 묻지 않습니다. 쿠키와 광고 추적 도구도 쓰지 않습니다.'],
         ['랭킹에 올라가는 것', '별을 모은 판이 끝나면 이름, 국기, 별과 격추 수, 비행기, 시각이 저장됩니다. 누구나 볼 수 있으니 진짜 이름 대신 별명을 써 주세요. 국기는 기기의 시간대와 언어로 정합니다.'],
-        ['함께 날 때 보내는 것', '이름, 국기, 점수, 계급, 비행기 위치와 인사를 보내고, 비행이 끝나면 지웁니다. 친구끼리만 나는 하늘도 완전한 비밀은 아닙니다.'],
+        ['함께 날 때 보내는 것', '이름, 국기, 점수, 계급, 격추 소식, 비행기 모습과 위치, 인사를 보내고, 비행이 끝나면 지웁니다. 친구끼리만 나는 하늘도 완전한 비밀은 아닙니다.'],
         ['내 이름 지키기', '다른 사람이 같은 이름을 쓰지 못하게, 이름과 이 기기의 번호를 함께 저장합니다. 이름을 바꾸면 전의 이름은 지웁니다. 브라우저의 데이터를 지우면 그 이름을 다시 쓸 수 없습니다.'],
         ['숫자만 세는 것', '플레이한 판과 광고를 지난 횟수를 셉니다. 이 숫자에는 누가 했는지가 없습니다.'],
         ['가짜 기록 막기', '게임을 시작하면 이 기기에 이름 없는 번호를 붙입니다. 그 번호로 이름, 마지막 판을 시작한 시각, 랭킹에 올린 기록, 지난 광고를 저장하고, 다음 판을 시작하면 새로 바꿉니다. 가짜를 막고 이름을 지키는 데만 씁니다.'],
         ['이 기기에만 남는 것', '이름, 설정, 최고 기록, 모은 별, 도장, 보물, 비행기와 색과 연기, 처음 세 판을 했는지입니다. 브라우저에서 이 사이트의 데이터를 지우면 사라집니다.'],
         ['기록 지우기', '랭킹의 내 기록 지우기는 이 기기의 기록만 지웁니다. 온라인 랭킹에 올라간 기록은 남습니다.'],
         ['게임이 쓰는 서비스', '게임은 GitHub와 jsDelivr에서 불러오고, 랭킹과 함께 날기는 Google Firebase(싱가포르)를 씁니다. 접속하면 인터넷 주소(IP)가 이 회사들에 전해집니다.'],
-        ['바뀐 날', '2026년 12월 30일'],
+        ['바뀐 날', '2026년 12월 31일'],
       ],
       invite: '친구 부르기', inFriends: '🔒 친구 하늘', everyone: '모두와 함께', friends: '친구끼리만', sendLink: '링크 보내기', withEveryone: '게임을 하는 모두와 날아요.\n친구는 링크로 들어와요.', withFriends: '링크를 받은 친구만 만나요.\n같은 지역을 골라 주세요.', inviteFriends: place => `${place}에서 우리끼리만 날자! 링크를 누르면 친구끼리만 나는 하늘로 들어와.`, invitedFriends: place => `친구가 부른 곳은 ${place}! 링크를 받은 친구끼리만 나는 하늘이에요.`, inviteText: place => `${place}에서 같이 날자! 링크를 누르면 같은 하늘로 바로 들어와.`, invited: place => `친구가 부른 곳은 ${place}! 같은 하늘을 날며 3분 동안 별을 모아 보세요.`,
       share: '친구에게 자랑하기', card: '자랑 사진', photoSend: '사진 보내기', photoCopy: '사진 복사', photoSave: '사진 저장', photoSaved: '저장했어요!', photoAlt: '내 비행기와 별 개수가 담긴 사진', cardDare: '3분 동안 이만큼! 이길 수 있어?', cardKills: n => `격추 ${n}대`, cardPlace: n => `이번 주 ${n}위`, copied: '복사했어요!', notCopied: '복사 실패',
@@ -710,7 +718,7 @@
       newYear: '🎉 Happy New Year! Collect stars under the fireworks for three minutes.', newYearCard: '🎉 Happy New Year!', intro: 'Collect as many stars as you can in three minutes, and watch out for enemy planes.',
       turn: 'Turn',
       climb: 'Climb and dive',
-      boost: 'Boost, uses fuel', ammo: 'Ammo', health: 'Health', fire: 'Shoot', fireButton: 'Fire', fireMouse: 'Left button', fireTouch: 'Fire button', reloaded: 'Reloaded!', locked: name => name ? `⚠ ${name} is aiming at you!` : '⚠ Enemy lock! Turn away', noAmmo: 'Fly through a pink ring to reload', downed: brand => brand ? `Got one with ${brand.product}!` : 'Got one!', shotDown: 'Try again! −10 s', kills: n => ` You shot down ${n} enemy plane${n > 1 ? 's' : ''}.`, fuel: 'Fuel', refuelled: 'Full tank!', wear: (brand, n, all) => `${brand.en}! ${n}/${all}`, gold: 'Golden plane!',
+      boost: 'Boost, uses fuel', ammo: 'Ammo', health: 'Health', fire: 'Shoot', fireButton: 'Fire', fireMouse: 'Left button', fireTouch: 'Fire button', reloaded: 'Reloaded!', locked: name => name ? `⚠ ${name} is aiming at you!` : '⚠ Enemy lock! Turn away', noAmmo: 'Fly through a pink ring to reload', downed: brand => brand ? `Got one with ${brand.product}!` : 'Got one!', shotDown: 'Try again! −10 s', enemy: 'Enemy', wanted: n => `bounty ★${n}`, kills: n => ` You shot down ${n} plane${n > 1 ? 's' : ''}.`, fuel: 'Fuel', refuelled: 'Full tank!', wear: (brand, n, all) => `${brand.en}! ${n}/${all}`, gold: 'Golden plane!',
       today: 'Today\'s challenge', todayDone: streak => `done!${streak > 1 ? ` ${streak} days in a row` : ''}`,
       goals: { downs: (n, brand) => `Shoot down ${n} planes with ${brand.en}`, stars: (n, brand) => `Collect ${n} stars wearing ${brand.en}`, boards: n => `Fly past ${n} billboards` },
       guide: { steer: 'Move the mouse to steer', steerTouch: 'Hold the left side and slide to steer', shoot: 'Press the left button to shoot', shootTouch: 'Press Fire to shoot', board: 'Follow the yellow arrow past a billboard', star: 'Follow the arrow to a shining star', done: 'Ready! Collect many stars' }, empty: 'Fly through a teal ring to refuel', pause: 'Pause and settings',
@@ -719,20 +727,20 @@
       turnTouch: 'Drag left, right', climbTouch: 'Drag up, down', boostTouch: 'Boost button',
       pauseMouse: 'Esc', pauseTouch: 'Gear button',
       loading: 'Loading…', start: 'Take off', pick: 'Choose a place', pickTitle: 'Where to?', stamps: (n, all) => n < all ? `Stamps ${n}/${all}` : '🌍 All around the world!', stampHow: 'Collect one star here for its stamp', stampOnly: '✓ Stamp', troveHides: '🎁 Treasure hidden', troveAway: m => `🎁 Treasure ${m} m away`, troveFound: (name, n) => `${name}!\n+${n} stars in all`, newStamp: (place, n, all) => n < all ? `✓ ${place} stamp! ${n}/${all}` : '🌍 All around the world!', nextPlace: 'Next place', lastPlace: 'Previous place',
-      gives: { dash: 'You fly faster', slow: 'Enemies slow down', power: 'One hit is enough!', heal: 'All hearts are back', magnet: 'Stars come closer' }, giftRing: 'Purple rings', ship: 'Airship!', shipHint: 'Shoot it together for stars', shipDown: n => `${n} stars!`, rain: 'Star rain!', rainHint: 'Catch the falling stars', streak: n => `${n} in a row!`,
+      gives: { dash: 'You fly faster', triple: 'Three shots at once', power: 'One hit is enough!', shield: 'A shield guards you', magnet: 'Stars come closer' }, giftRing: 'Purple rings', ship: 'Airship!', shipHint: 'Shoot it together for stars', shipDown: n => `${n} stars!`, rain: 'Star rain!', rainHint: 'Catch the falling stars', streak: n => `${n} in a row!`,
       hangar: 'Pick a plane', hangarTitle: 'Your planes', hangarNote: 'They only look different.\nAll are equally fast and strong.', riding: 'Flying this', ride: 'Tap to fly', newPlane: name => `New plane: ${name}!`, planes: 'Planes', paints: 'Colours', smokes: 'Smoke', paintNote: 'Opened by all your stars.\nBillboards dress you in brands.', smokeNote: 'Opened by all your stars.\nIt stays when you wear a brand.', wearing: 'In use', use: 'Tap to use', lookGoal: n => `${n} stars in all`, newLook: name => `New: ${name}!`,
       planeGoals: { stamps: n => `${n} stamps`, stars: n => `${n} stars in a round`, downs: n => `${n} shot down in a round`, days: n => n > 1 ? `${n}-day streak` : 'One daily challenge' },
       privacy: 'Privacy', privacyText: [
         ['What we never ask', 'There is no account. The game does not ask for your phone number, email, location or photos. It uses no cookies and no advertising trackers.'],
         ['What goes in the ranking', 'After a round with a star, your name, flag, stars, planes shot down, your plane and the time are saved. Anyone can see them, so use a nickname, not your real name. The flag comes from the time zone and language of your device.'],
-        ['What is sent in flight', 'Your name, flag, score, rank, position and greetings are sent, and removed when the flight ends. A sky for friends only is not fully secret either.'],
+        ['What is sent in flight', 'Your name, flag, score, rank, planes shot down, the look and position of your plane and greetings are sent, and removed when the flight ends. A sky for friends only is not fully secret either.'],
         ['Keeping your name', 'So that nobody else can use it, your name is saved with the number of this device. When you change it, the old name is removed. After clearing the data of your browser you cannot use that name again.'],
         ['What is only counted', 'Rounds played and advertisements passed. These numbers do not say who did it.'],
         ['Against fake records', 'When you start, this device gets a number without a name. With it the game keeps your name, when your last round began, its row in the ranking and the advertisements you passed, until the next round replaces them. It is only used against fakes and to keep your name.'],
         ['What stays on this device', 'Your name, settings, best rounds, stars, stamps, treasures, planes, colours, smoke and your first three rounds. They are gone when you clear the data of this site in your browser.'],
         ['Clearing records', 'Clear mine in the ranking clears the records on this device only. Rounds in the online ranking stay there.'],
         ['Services the game uses', 'The game loads from GitHub and jsDelivr. The ranking and flying together use Google Firebase (Singapore). These companies receive your internet address (IP) when you connect.'],
-        ['Last changed', '30 December 2026'],
+        ['Last changed', '31 December 2026'],
       ],
       invite: 'Call a friend', inFriends: '🔒 Friends', everyone: 'Everyone', friends: 'Friends only', sendLink: 'Send link', withEveryone: 'Fly with everyone in the game.\nFriends join with the link.', withFriends: 'Only friends with the link.\nChoose the same place to meet.', inviteFriends: place => `Fly with me, just us! The place is ${place}. The link takes you to our own sky.`, invitedFriends: place => `A friend called you to ${place}! Only friends with the link fly in this sky.`, inviteText: place => `Fly with me! The place is ${place}. The link takes you to the same sky.`, invited: place => `A friend called you to ${place}! Share the sky and collect stars for three minutes.`,
       share: 'Challenge a friend', card: 'Your picture', photoSend: 'Send picture', photoCopy: 'Copy picture', photoSave: 'Save picture', photoSaved: 'Saved!', photoAlt: 'A picture of your plane and your stars', cardDare: 'All in 3 minutes! Can you beat me?', cardKills: n => `${n} shot down`, cardPlace: n => `No. ${n} this week`, copied: 'Copied!', notCopied: 'Not copied',
@@ -1317,7 +1325,7 @@ const REGIONS = [
       spread(16, 87, 860, 90, (x, z, h) => h > 10 && h < 50 && Math.max(Math.abs(x), Math.abs(z - Z)) > 205, (x, z, h, i) => { parts.push([box(24, 8, 24), stone[1], x, h + 1, z]); lotus(x, h + 5, z, .8); });
       stand(group, parts);
     } },
-  { ko: ['발리', '계단식 논과 물 위의 사원'], en: ['Bali', 'Rice terraces and a lake temple'], icon: '🌾', at: [-8, 115], sea: '#2a9db0',
+  { ko: ['발리', '계단식 논과 물 위의 사원'], en: ['Bali', 'Rice terraces, lake temple'], icon: '🌾', at: [-8, 115], sea: '#2a9db0',
     height: (x, z, n, f) => {
       const step = Math.max(0, ((n * .72 + .24) * f - .28) * 165) / 14, land = (Math.floor(step) + smoothstep(step % 1, .5, 1)) * 14 + (step ? 4 : -18 * (1 - f) - 6);
       return Math.max(lerp(land, -14, 1 - smoothstep(Math.hypot(x - 30, z - 70), 62, 96)), Math.min(190, 214 - Math.hypot(x + 130, z + 210) * 1.05) + (n - .5) * 36);
@@ -1633,38 +1641,38 @@ const REGIONS = [
 const LOCAL = [
   { ko: '꽃바람', en: 'Blossoms', icon: '🌸', gives: 'magnet', air: ['#ffc4dc', .55, 5, -3, 2] },
   { ko: '모래바람', en: 'Sandstorm', icon: '🌪️', gives: 'dash', air: ['#f0cf94', .4, 34, -1, 9] },
-  { ko: '눈바람', en: 'Snowdrift', icon: '❄️', gives: 'slow', air: ['#ffffff', .5, 3, -7, 1] },
+  { ko: '눈바람', en: 'Snowdrift', icon: '❄️', gives: 'triple', air: ['#ffffff', .5, 3, -7, 1] },
   { ko: '독수리', en: 'Eagle', icon: '🦅', gives: 'power', air: ['#e8a273', .35, 14, 0, 4] },
-  { ko: '단비', en: 'Warm rain', icon: '🌧️', gives: 'heal', air: ['#cfe6ff', 2.6, 2, -60, 0, true] },
+  { ko: '단비', en: 'Warm rain', icon: '🌧️', gives: 'shield', air: ['#cfe6ff', 2.6, 2, -60, 0, true] },
   { ko: '돌고래', en: 'Dolphin', icon: '🐬', gives: 'dash', air: ['#d9fbff', .35, 4, 5, 1] },
-  { ko: '얼음바람', en: 'Icy wind', icon: '🧊', gives: 'slow', air: ['#ffffff', .55, 26, -8, 8] },
+  { ko: '얼음바람', en: 'Icy wind', icon: '🧊', gives: 'triple', air: ['#ffffff', .55, 26, -8, 8] },
   { ko: '도시 불빛', en: 'City lights', icon: '🌃', gives: 'magnet', air: ['#ffe2a0', .4, 2, 2, 1] },
   { ko: '용암', en: 'Lava', icon: '🔥', gives: 'power', air: ['#ff8a4a', .45, 3, 9, 2] },
-  { ko: '오로라', en: 'Aurora', icon: '🌌', gives: 'heal', air: ['#b8ffe0', .45, 3, -3, 1] },
+  { ko: '오로라', en: 'Aurora', icon: '🌌', gives: 'shield', air: ['#b8ffe0', .45, 3, -3, 1] },
   { ko: '산바람', en: 'Mountain wind', icon: '🎐', gives: 'dash', air: ['#ffffff', .5, 20, -5, 5] },
   { ko: '사자', en: 'Lion', icon: '🦁', gives: 'power', air: ['#ffdf9a', .35, 7, 1, 3] },
-  { ko: '대나무 숲', en: 'Bamboo', icon: '🎋', gives: 'slow', air: ['#a9dc8c', .55, 6, -3, 2] },
-  { ko: '모아이', en: 'Moai', icon: '🗿', gives: 'heal', air: ['#eafcff', .35, 10, 1, 3] },
+  { ko: '대나무 숲', en: 'Bamboo', icon: '🎋', gives: 'triple', air: ['#a9dc8c', .55, 6, -3, 2] },
+  { ko: '모아이', en: 'Moai', icon: '🗿', gives: 'shield', air: ['#eafcff', .35, 10, 1, 3] },
   { ko: '별똥별', en: 'Shooting star', icon: '🌠', gives: 'magnet', air: ['#f0a07a', .35, 16, 0, 5] },
-  { ko: '태양의 돌', en: 'Sun stone', icon: '☀️', gives: 'heal', air: ['#f3f7ff', .6, 8, 1, 3] },
-  { ko: '열기구', en: 'Balloon', icon: '🎈', gives: 'slow', air: ['#ffe6c4', .35, 5, 2, 2] },
+  { ko: '태양의 돌', en: 'Sun stone', icon: '☀️', gives: 'shield', air: ['#f3f7ff', .6, 8, 1, 3] },
+  { ko: '열기구', en: 'Balloon', icon: '🎈', gives: 'triple', air: ['#ffe6c4', .35, 5, 2, 2] },
   { ko: '단풍바람', en: 'Maple wind', icon: '🍁', gives: 'magnet', air: ['#ff8a4a', .65, 7, -4, 2] },
   { ko: '보석', en: 'Jewel', icon: '💎', gives: 'power', air: ['#ffe6b0', .35, 14, 0, 5] },
   { ko: '삼바', en: 'Samba', icon: '🥁', gives: 'dash', air: ['#ffe27a', .5, 5, -2, 2] },
-  { ko: '홍차 시간', en: 'Tea time', icon: '☕', gives: 'heal', air: ['#cfe0ee', 1.6, 2, -40, 1, true] },
+  { ko: '홍차 시간', en: 'Tea time', icon: '☕', gives: 'shield', air: ['#cfe0ee', 1.6, 2, -40, 1, true] },
   { ko: '간헐천', en: 'Geyser', icon: '💨', gives: 'dash', air: ['#ffffff', .55, 6, 6, 2] },
-  { ko: '종소리', en: 'Bells', icon: '🔔', gives: 'slow', air: ['#ffffff', .55, 3, -7, 1] },
+  { ko: '종소리', en: 'Bells', icon: '🔔', gives: 'triple', air: ['#ffffff', .55, 3, -7, 1] },
   { ko: '초원의 말', en: 'Wild horse', icon: '🐎', gives: 'dash', air: ['#f4f0c9', .35, 14, 1, 4] },
   { ko: '연꽃', en: 'Lotus', icon: '🌺', gives: 'magnet', air: ['#ffc4dc', .5, 4, -2, 2] },
-  { ko: '꽃바구니', en: 'Flower basket', icon: '🌼', gives: 'heal', air: ['#fff0a8', .5, 4, -2, 2] },
+  { ko: '꽃바구니', en: 'Flowers', icon: '🌼', gives: 'shield', air: ['#fff0a8', .5, 4, -2, 2] },
   { ko: '코끼리', en: 'Elephant', icon: '🐘', gives: 'power', air: ['#ffc98a', .4, 6, -2, 3] },
-  { ko: '카멜레온', en: 'Chameleon', icon: '🦎', gives: 'slow', air: ['#ffb08a', .35, 8, 1, 3] },
+  { ko: '카멜레온', en: 'Chameleon', icon: '🦎', gives: 'triple', air: ['#ffb08a', .35, 8, 1, 3] },
   { ko: '고래', en: 'Whale', icon: '🐋', gives: 'power', air: ['#eafcff', .4, 12, 1, 3] },
   { ko: '요술 등불', en: 'Magic lamp', icon: '✨', gives: 'power', air: ['#f4bf7a', .4, 18, 0, 5] },
   { ko: '콘도르', en: 'Condor', icon: '🦅', gives: 'dash', air: ['#ffffff', .4, 30, -2, 6] },
-  { ko: '카카오', en: 'Cacao', icon: '🍫', gives: 'heal', air: ['#ffe9a0', .4, 4, 3, 2] },
+  { ko: '카카오', en: 'Cacao', icon: '🍫', gives: 'shield', air: ['#ffe9a0', .4, 4, 3, 2] },
   { ko: '보물', en: 'Treasure', icon: '💰', gives: 'magnet', air: ['#fff0b8', .35, 9, 1, 3] },
-  { ko: '양털 구름', en: 'Woolly cloud', icon: '☁️', gives: 'slow', air: ['#ffffff', .45, 7, 1, 2] },
+  { ko: '양털 구름', en: 'Woolly cloud', icon: '☁️', gives: 'triple', air: ['#ffffff', .45, 7, 1, 2] },
   { ko: '선물', en: 'Present', icon: '🎁', gives: 'magnet', air: ['#ffffff', .6, 4, -7, 2] },
   { ko: '파도타기', en: 'Surf', icon: '🏄', gives: 'dash', air: ['#e6fbff', .35, 9, 2, 3] },
 ];
@@ -2044,33 +2052,92 @@ function dress(brand) {
 }
 
 // ---------- Plane (nose points to -Z) ----------
-const shapes = (() => { // the same for every plane; the colours differ
+const cone = (r, h) => cyl(0, r, h, 12), RAINBOW = ['#ff7d9c', '#ffb35c', '#ffe46b', '#7fe0a0', '#74c4ff', '#b79bff'];
+// A wing of any outline: where it begins and ends, from the middle to the tip; the brand's picture follows it on both sides.
+function wing(span, lead, trail, y = .1, tip = .8) {
+  const half = span / 2, N = 40, at = x => {
+    const d = Math.abs(x), a = lead(d), b = trail(d), round = d > half - tip ? Math.sqrt(Math.max(.02, 1 - ((d - half + tip) / tip) ** 2)) : 1;
+    return [(a + b) / 2 - (b - a) / 2 * round, (a + b) / 2 + (b - a) / 2 * round];
+  };
+  const xs = Array.from({ length: N + 1 }, (_, i) => -half + span * i / N);
+  const face = up => {
+    const geo = new THREE.PlaneGeometry(1, 1, N, 4), { position, uv } = geo.attributes;
+    for (let i = 0; i < uv.count; i++) {
+      const u = uv.getX(i), v = uv.getY(i), x = (u - .5) * span, [a, b] = at(x);
+      position.setXYZ(i, x, y + (up ? .115 : -.115), up ? lerp(b, a, v) : lerp(a, b, v));
+      uv.setXY(i, WING[0] + u * WING[2], WING[1] + v * WING[3]);
+    }
+    geo.computeVertexNormals();
+    geo.pictured = true;
+    return [geo, 0, 0, 0, 0];
+  };
+  return { part: [outline(.2, ...xs.map(x => [x, -at(x)[1]]), ...xs.toReversed().map(x => [x, -at(x)[0]])).rotateX(-Math.PI / 2), '#fff', 0, y, 0], faces: [face(true), face(false)] };
+}
+// The frames: every plane has one, so that no two kinds fly alike to the eye. All have the same hull, which carries the face of the animal, but for the saucer.
+const frames = {}, frameOf = kind => frames[kind] ??= (() => {
   const hull = [[.02, -2.72], [.6, -2.7], [.84, -2.5], [.93, -1.9], [.95, -1], [.88, .3], [.68, 1.6], [.42, 2.8], [.2, 3.5], [.01, 3.6]];
   const wide = z => { const i = hull.findIndex(([, at]) => at >= z), [r0, z0] = hull[i - 1], [r1, z1] = hull[i]; return lerp(r0, r1, (z - z0) / (z1 - z0)); };
   const side = turn => onto(new THREE.LatheGeometry([.55, .9, 1.4, 1.9, 2.5].map(z => new THREE.Vector2(wide(z) + .03, z)), 8, turn - .75, 1.5).rotateX(Math.PI / 2), NAME, (u, v) => turn < 3 ? [1 - v, u] : [v, 1 - u]);
   const flatWing = () => onto(new THREE.ShapeGeometry(rounded(9.6, 2, .8)), WING);
-  const white = '#fff', dark = '#20243f', steel = '#c9d0dc';
+  const white = '#fff', dark = '#20243f', steel = '#c9d0dc', both = part => [-1, 1].flatMap(part), along = geo => geo.rotateX(Math.PI / 2);
   const blade = i => slab(.3, 1.6, .07, .14).rotateY(.5).translate(0, .85, 0).rotateZ(i * Math.PI * 2 / 3);
-  return {
-    body: solid([[lathe(...hull).rotateX(Math.PI / 2), white, 0, 0, 0], [push(rounded(3.7, 1.1, .5), .12, .04).rotateX(-Math.PI / 2), white, 0, .15, 3]]),
-    wings: solid([[push(rounded(9.6, 2, .8), .2).rotateX(-Math.PI / 2), white, 0, .1, -.6], [cyl(.98, .98, .5).rotateX(Math.PI / 2), white, 0, 0, -1.95],
-      [curved(.13, [2.15, .3], [2.75, 1.5], [3.1, 1.95], [3.65, 1.95], [3.75, 1.2], [3.65, .1]).rotateY(-Math.PI / 2), white, 0, 0, 0], ...[-1, 1].map(s => [ball(.36, .7, .9, 1.7), white, s * 1.25, -1.15, -.9])]),
-    glass: solid([[ball(.62, .85, .85, 1.45), '#16264a', 0, .78, -.1]]),
-    bits: solid([[ring(.55, .05).scale(1, 1, 1), steel, 0, .72, -.35], [cyl(.7, .7, .06).rotateX(Math.PI / 2), dark, 0, 0, -2.72],
-      ...[-1, 1].flatMap(s => [[slab(.12, 1.2, .3, .05).rotateZ(s * .45), steel, s * 1, -.65, -.9], [cyl(.38, .38, .24).rotateZ(Math.PI / 2), '#17181d', s * 1.25, -1.35, -.9], [cyl(.1, .1, .9).rotateX(Math.PI / 2), steel, s * .62, -.62, -1.6]]),
-      [ball(.12), '#ff3b3b', -4.75, .1, -.6], [ball(.12), '#3bff7a', 4.75, .1, -.6]]),
-    decals: solid([[flatWing().rotateX(-Math.PI / 2), 0, 0, .215, -.6], [flatWing().rotateX(Math.PI / 2), 0, 0, -.015, -.6], [side(Math.PI / 2), 0, 0, 0, 0], [side(Math.PI * 1.5), 0, 0, 0, 0],
-      [icon(.5).rotateY(Math.PI / 2), 0, .08, 1.15, 3.2], [icon(.5).rotateY(-Math.PI / 2), 0, -.08, 1.15, 3.2]]),
-    prop: solid([[cyl(.02, .34, .6).rotateX(-Math.PI / 2), steel, 0, 0, -.2], ...[0, 1, 2].map(i => [blade(i), dark, 0, 0, 0])]),
-    disc: new THREE.CircleGeometry(1.7, 32),
-  };
+  const fin = (k = 1) => curved(.13, [2.15, .3], [2.75, 1.5], [3.1, 1.95], [3.65, 1.95], [3.75, 1.2], [3.65, .1]).rotateY(-Math.PI / 2).scale(1, k, 1);
+  const body = [[lathe(...hull).rotateX(Math.PI / 2), white, 0, 0, 0], [push(rounded(3.7, 1.1, .5), .12, .04).rotateX(-Math.PI / 2), white, 0, .15, 3]];
+  const straight = [push(rounded(9.6, 2, .8), .2).rotateX(-Math.PI / 2), white, 0, .1, -.6], cowl = [along(cyl(.98, .98, .5)), white, 0, 0, -1.95], tail = [fin(), white, 0, 0, 0];
+  const straightFaces = [[flatWing().rotateX(-Math.PI / 2), 0, 0, .215, -.6], [flatWing().rotateX(Math.PI / 2), 0, 0, -.015, -.6]];
+  const names = [[side(Math.PI / 2), 0, 0, 0, 0], [side(Math.PI * 1.5), 0, 0, 0, 0]], icons = both(s => [[icon(.5).rotateY(s * Math.PI / 2), 0, s * .08, 1.15, 3.2]]);
+  const hub = [along(cyl(.7, .7, .06)), dark, 0, 0, -2.72], pipes = both(s => [[along(cyl(.1, .1, .9)), steel, s * .62, -.62, -1.6]]), lights = (x, z, y = .1) => [[ball(.12), '#ff3b3b', -x, y, z], [ball(.12), '#3bff7a', x, y, z]];
+  const wheels = both(s => [[slab(.12, 1.2, .3, .05).rotateZ(s * .45), steel, s, -.65, -.9], [cyl(.38, .38, .24).rotateZ(Math.PI / 2), '#17181d', s * 1.25, -1.35, -.9]]), spats = both(s => [[ball(.36, .7, .9, 1.7), white, s * 1.25, -1.15, -.9]]);
+  const seat = [ring(.55, .05), steel, 0, .72, -.35];
+  const prop = { prop: solid([[cyl(.02, .34, .6).rotateX(-Math.PI / 2), steel, 0, 0, -.2], ...[0, 1, 2].map(i => [blade(i), dark, 0, 0, 0])]), axis: 'z', at: [0, 0, -2.85], disc: new THREE.CircleGeometry(1.7, 32).translate(0, 0, -.05) };
+  const made = {
+    prop: () => ({ ...prop, tip: [4.7, .1, .4], wings: [straight, cowl, tail, ...spats], bits: [seat, hub, ...wheels, ...pipes, ...lights(4.75, -.6)], decals: [...straightFaces, ...names, ...icons] }),
+    biplane: () => ({ ...prop, tip: [4.7, .1, .4], wings: [straight, [push(rounded(8, 1.6, .75), .18).rotateX(-Math.PI / 2), white, 0, -.98, -.7], cowl, tail],
+      bits: [seat, hub, ...wheels, ...pipes, ...lights(4.75, -.6), ...both(s => [-1.15, -.2].map(z => [cyl(.06, .06, 1.02, 8), steel, s * 3.35, -.44, z]))], decals: [...straightFaces, ...names, ...icons] }),
+    seaplane: () => ({ ...prop, tip: [4.7, .1, .4], wings: [straight, cowl, tail, ...both(s => [[lathe([.01, -2.5], [.3, -2.3], [.46, -1.4], [.48, 0], [.36, 1.5], [.01, 2.4]).rotateX(Math.PI / 2).scale(1, .85, 1), white, s * 1.65, -1.62, -.5]])],
+      bits: [seat, hub, ...pipes, ...lights(4.75, -.6), ...both(s => [-1.5, .3].map(z => [cyl(.07, .07, 1.35, 8).rotateZ(s * .62), steel, s * 1.2, -.85, z])), [cyl(.06, .06, 3.3, 8).rotateZ(Math.PI / 2), steel, 0, -1.5, -1.5], [cyl(.06, .06, 3.3, 8).rotateZ(Math.PI / 2), steel, 0, -1.5, .3]], decals: [...straightFaces, ...names, ...icons] }),
+    jet: () => { // two engines instead of a propeller: the flames flicker
+      const swept = wing(8.6, x => -2.1 + x * .62, x => 1.15 + x * .13, 0, .35);
+      return { prop: solid(both(s => [[cone(.3, 1.5).rotateX(Math.PI / 2), '#ff8a1c', s * .78, 0, .7], [cone(.17, .85).rotateX(Math.PI / 2), '#fff0a0', s * .78, 0, .46]])), axis: null, at: [0, -.05, 3.55], tip: [4.2, 0, 1.6],
+        wings: [swept.part, ...both(s => [[fin(.9).rotateZ(s * -.32), white, s * .85, .1, .1], [slab(.62, .8, 2.6, .2), white, s * 1.02, -.18, -.35]])],
+        bits: [...lights(4.2, 1, 0), ...both(s => [[slab(.44, .6, .06, .15), dark, s * 1.02, -.18, -1.67], [along(cyl(.36, .42, 1.9)), steel, s * .78, -.05, 2.6], [along(cyl(.3, .3, .04)), dark, s * .78, -.05, 3.57], [along(cyl(.13, .13, 1.7, 12)), '#f4f6fb', s * 3.1, -.32, .5], [cone(.13, .4).rotateX(-Math.PI / 2), '#e4513f', s * 3.1, -.32, -.55]])],
+        decals: [...swept.faces, ...names, ...both(s => [[icon(.42).rotateY(s * Math.PI / 2).rotateZ(s * -.32), 0, s * 1.27, 1.02, 3.3]])] };
+    },
+    heli: () => { // the rotor turns above the head, a small one at the end of the tail
+      const stub = wing(7, () => -1.15, () => .75, -.05, .7);
+      return { prop: solid([[cyl(.26, .3, .3), dark, 0, 0, 0], ...[0, 1, 2, 3].map(i => [slab(.34, 3.5, .06, .12).translate(0, 1.95, 0).rotateX(Math.PI / 2).rotateY(i * Math.PI / 2), i % 2 ? dark : '#f4f6fb', 0, .08, 0])]), axis: 'y', at: [0, 3.5, 1.5], disc: new THREE.CircleGeometry(3.7, 40).rotateX(-Math.PI / 2).translate(0, .08, 0), tip: [3.4, -.05, .5],
+        wings: [stub.part, cowl, [along(cyl(.2, .4, 3.2)), white, 0, .28, 4], [curved(.13, [5, .2], [5.35, 1.2], [5.8, 1.7], [6.2, 1.6], [6, .7], [5.6, .05]).rotateY(-Math.PI / 2), white, 0, 0, 0], [slab(.5, 1.9, 1, .2).rotateX(.12), white, 0, 1.4, 1.62]],
+        bits: [...lights(3.45, -.2, -.05), [cyl(.13, .13, 1.4, 12), steel, 0, 2.75, 1.5], [cyl(.12, .12, .3, 10).rotateZ(Math.PI / 2), steel, .2, .75, 5.75], ...[0, 1].map(i => [slab(.16, 1.7, .05, .07).rotateY(Math.PI / 2).rotateX(i * Math.PI / 2 + .5), dark, .34, .75, 5.75]),
+          ...both(s => [[along(cyl(.09, .09, 4.4, 10)), steel, s * 1.05, -1.5, -.5], [ball(.09), steel, s * 1.05, -1.5, -2.7], [ball(.09), steel, s * 1.05, -1.5, 1.7], ...[-1.5, .5].map(z => [cyl(.07, .07, .95, 8).rotateZ(s * .35), steel, s * .88, -1.08, z])])],
+        decals: [...stub.faces, ...names] };
+    },
+    bird: () => { // long wings with feathers at the back
+      const long = wing(10.4, x => -1.75 + .045 * x * x, x => .55 + .3 * Math.abs(Math.sin(x * Math.PI / 1.3)) - .008 * x * x, .1, 1.1);
+      return { ...prop, tip: [5, .1, .2], wings: [long.part, cowl, tail, ...spats], bits: [seat, hub, ...wheels, ...pipes], decals: [...long.faces, ...names, ...icons] };
+    },
+    ufo: () => { // a saucer: its lights go round
+      const R = 4.3, rise = [[0, .92], [1.1, .9], [2.4, .66], [3.8, .26], [R, .02]], high = d => { const i = Math.max(1, rise.findIndex(([r]) => r >= d)), [r0, y0] = rise[i - 1], [r1, y1] = rise[i]; return lerp(y0, y1, (d - r0) / (r1 - r0)); };
+      const top = new THREE.RingGeometry(.01, R - .02, 48, 14).rotateX(-Math.PI / 2), { position, uv } = top.attributes, [z0, z1] = [1.05, 2.55]; // the names lie behind the seat, the stripes at both sides
+      for (let i = 0; i < uv.count; i++) {
+        const x = position.getX(i), z = position.getZ(i);
+        position.setY(i, high(Math.min(R, Math.hypot(x, z))) + .02);
+        uv.setXY(i, .5 + x / 2 / R, WING[1] + clamp((z1 - z) / (z1 - z0), .02, .98) * WING[3]);
+      }
+      top.computeVertexNormals();
+      top.pictured = true;
+      return { prop: solid(Array.from({ length: 12 }, (_, i) => [ball(.2), RAINBOW[i % 6], Math.sin(i * Math.PI / 6) * 3.95, 0, Math.cos(i * Math.PI / 6) * 3.95])), axis: 'y', at: [0, -.12, 0], tip: [4.1, 0, .8],
+        body: [[lathe([.01, -1.35], [1, -1.25], [1.7, -.85], [1.9, -.5]), white, 0, 0, 0]],
+        wings: [[lathe([.01, -.72], [1.9, -.62], [3.6, -.3], [R, -.02], ...rise.toReversed()), white, 0, 0, 0]],
+        bits: [[lathe([.01, -1.5], [.5, -1.45], [.62, -1.28]), '#9ff5ff', 0, 0, 0]], decals: [[top, 0, 0, 0, 0]] };
+    },
+  }[kind]();
+  return { ...made, body: solid(made.body ?? body), wings: solid(made.wings), bits: solid(made.bits), decals: solid(made.decals), glass: solid([[ball(.62, .85, .85, 1.45), '#16264a', 0, .78, -.1]]) };
 })();
 const discMat = new THREE.MeshBasicMaterial({ color: '#dfe6f5', transparent: true, opacity: .13, depthWrite: false, side: THREE.DoubleSide });
 // Your own planes: the first is there from the start, the others are won. paint: wings, trim: body; more: parts in the colour of the body, of the wings, and in their own.
 // To add one, put it at the end: its number is sent to other players, up to 49.
-const cone = (r, h) => cyl(0, r, h, 12), pair = part => [-1, 1].flatMap(part);
+const pair = part => [-1, 1].flatMap(part);
 const bead = (radius, x = 1, y = 1, z = 1) => new THREE.SphereGeometry(radius, 10, 8).scale(x, y, z), band = (radius, tube) => new THREE.TorusGeometry(radius, tube, 6, 24); // small ones, of fewer corners
-const RAINBOW = ['#ff7d9c', '#ffb35c', '#ffe46b', '#7fe0a0', '#74c4ff', '#b79bff'];
 const NOSE = color => [ball(.36, 1.15, .85, .8), color, 0, 0, -3.3], eyes = () => pair(s => [[bead(.2), '#ffffff', s * .62, .52, -2.2], [bead(.13), '#231a18', s * .68, .56, -2.32]]);
 const TEETH = s => [.35, .6, .85, 1.1].map(a => [cone(.12, .34).rotateX(Math.PI), '#ffffff', s * Math.cos(a) * .92, -Math.sin(a) * .92, -2.38]);
 const MUZZLE = (color, nose) => [[ball(.36, 1.1, .75, 1), color, 0, .84, -.66], [bead(.13, 1.2, .9, 1), nose, 0, .98, -1]];
@@ -2083,8 +2150,8 @@ const rider = (fur, cap, ...parts) => () => [
   [dome(.84, .92).rotateX(.3), cap, 0, 1.17, .02], [band(.8, .07).rotateX(Math.PI / 2 + .3), '#3a2a22', 0, 1.2, .02], // a cap with the strap of the goggles
   ...pair(s => [[cyl(.25, .25, .16, 16).rotateX(Math.PI / 2 - .3), '#3a2a22', s * .29, 1.5, -.72], [cyl(.18, .18, .18, 16).rotateX(Math.PI / 2 - .3), '#9fe0ff', s * .29, 1.505, -.74], [bead(.12, .8, 1.15, .7), '#231a18', s * .3, 1.08, -.72], [bead(.04), '#ffffff', s * .3 - .04, 1.13, -.81]]),
   [band(.5, .17).rotateX(Math.PI / 2), cap, 0, .5, 0], ...pair(s => [[slab(.3, .1, 1.2, .04).rotateX(.12).rotateY(s * .25), cap, s * .28, .5, 1]]), ...parts];
-const RIM = [[band(.66, .1).rotateX(Math.PI / 2).scale(1, 1, 1.25), '#3a2a22', 0, .86, .1], [slab(1, .5, .07, .2).rotateX(-.5), '#bfe6ff', 0, 1.12, -.95]]; // the open seat and its little window
-const HAT = solid([...[0, 1, 2, 3].map(i => [cyl(.36 - i * .09 - .09, .36 - i * .09, .22, 14), i % 2 ? '#ffe066' : '#ff5c8a', 0, i * .22, 0]), [bead(.15), '#ffffff', 0, .9, 0], [band(.36, .05).rotateX(Math.PI / 2), '#ffffff', 0, -.1, 0]]).scale(.86, .86, .86).rotateX(.42).translate(0, 1.8, .3); // for New Year
+const RIM = [[band(.66, .1).rotateX(Math.PI / 2).scale(1, 1, 1.25), '#3a2a22', 0, .86, .1], [slab(1.1, .5, .07, .2).rotateX(-.5), '#bfe6ff', 0, 1.02, -1.35]]; // the open seat and its little window
+const HAT = solid([...[0, 1, 2, 3].map(i => [cyl(.36 - i * .09 - .09, .36 - i * .09, .22, 14), i % 2 ? '#ffe066' : '#ff5c8a', 0, i * .22, 0]), [bead(.15), '#ffffff', 0, .9, 0], [band(.36, .05).rotateX(Math.PI / 2), '#ffffff', 0, -.1, 0]]).scale(1.1, 1.1, 1.1).rotateX(.42).translate(0, 2.2, .4); // for New Year
 const MODELS = [
   { names: { ko: '강아지', en: 'Dog' }, icon: '🐶', paint: '#fff0da', trim: '#e2a158', ink: '#8f5a2c',
     art: g => { for (const [x, y, r] of [[226, 82, 52], [330, 176, 44], [412, 62, 32]]) for (const at of [x, 1024 - x]) { g.beginPath(); g.ellipse(at, y, r * 1.1, r, 0, 0, 7); g.fill(); } },
@@ -2092,18 +2159,18 @@ const MODELS = [
       bits: [...RIM, ...pair(s => [[ball(.62, .3, 1.15, .75).rotateZ(s * .3), '#8f5a2c', s * 1.02, .2, -1.75], [ball(.2), '#ffffff', s * .62, .52, -2.2], [ball(.13), '#231a18', s * .68, .56, -2.32]]), [ball(.36, 1.15, .85, .8), '#2b2020', 0, 0, -3.3]] }),
     rider: rider('#e2a158', '#e4513f', [ball(.38, 1.1, .8, 1), '#fff0da', 0, .85, -.66], [ball(.14, 1.2, .9, 1), '#231a18', 0, 1, -1.02], [slab(.2, .3, .08, .09).rotateX(.2), '#ff7f93', 0, .6, -.94],
       ...pair(s => [[ball(.5, .32, 1.15, .7).rotateZ(s * .35), '#8f5a2c', s * .93, .92, .05]])) },
-  { names: { ko: '토끼', en: 'Rabbit' }, need: ['stamps', 3], icon: '🐰', paint: '#ffb9cb', trim: '#fff6f2',
+  { names: { ko: '토끼', en: 'Rabbit' }, frame: 'biplane', need: ['stamps', 3], icon: '🐰', paint: '#ffb9cb', trim: '#fff6f2',
     more: () => ({ body: [[ball(.62), '#fff', 0, .25, 3.85], ...pair(s => [[ball(.8, .36, 1.3, .28).rotateX(.45).rotateZ(s * -1.05), '#fff', s * 1.45, .98, -1.75]])],
       bits: [...RIM, ...pair(s => [[ball(.62, .3, 1.3, .2).rotateX(.45).rotateZ(s * -1.05), '#ff9db6', s * 1.45, 1.01, -1.86], [ball(.17), '#231a18', s * .66, .5, -2.25], [ball(.2, 1, .7, .6), '#ff9db6', s * .82, .1, -2.3],
         [lathe([.02, -1.5], [.2, -.9], [.36, .3], [.38, .75], [.2, .95], [.02, 1]).rotateX(Math.PI / 2), '#ff8a2b', s * 2.5, -.42, -.4], ...[-.35, 0, .35].map(a => [cone(.1, .8).rotateX(Math.PI / 2).rotateY(a), '#4fb748', s * 2.5 + Math.sin(a) * .35, -.42, .85])]), [ball(.26, 1.2, .85, .8), '#ff7f9c', 0, 0, -3.3]] }), // a carrot under each wing
     rider: rider('#ffffff', '#3f8fe0', [ball(.13, 1.2, .8, 1), '#ff7f9c', 0, .92, -.8], [slab(.2, .2, .06, .03), '#fffbe8', 0, .68, -.76],
       ...pair(s => [[ball(.2, 1.1, .8, .8), '#fff', s * .15, .82, -.68], [ball(.8, .32, 1.15, .24).rotateX(.9).rotateZ(s * -.22), '#ffffff', s * .5, 2.02, .66], [ball(.62, .26, 1.1, .16).rotateX(.9).rotateZ(s * -.22), '#ff9db6', s * .5, 2.09, .59]])) },
-  { names: { ko: '꿀벌', en: 'Bee' }, need: ['stars', 10], icon: '🐝', paint: '#ffc62e', trim: '#ffc62e', ink: '#2a2118',
+  { names: { ko: '꿀벌', en: 'Bee' }, frame: 'biplane', need: ['stars', 10], icon: '🐝', paint: '#ffc62e', trim: '#ffc62e', ink: '#2a2118',
     art: g => { for (let x = 190; x < 860; x += 120) g.fillRect(x, 0, 44, 250); },
     more: () => ({ bits: [...RIM, ...[[-1.2, .93], [1.5, .69]].map(([z, r]) => [band(r, .1), '#2a2118', 0, 0, z]), ...eyes(), ...pair(s => [[cyl(.05, .05, 1).rotateZ(s * -.4), '#2a2118', s * .55, 1.25, -2], [bead(.17), '#2a2118', s * .75, 1.75, -2]]), [cone(.2, .9).rotateX(Math.PI / 2), '#2a2118', 0, 0, 3.9]] }),
     rider: rider('#ffc62e', '#3a2c20', ...pair(s => [[cyl(.05, .05, .6, 8).rotateZ(s * -.4), '#2a2118', s * .42, 2.1, -.1], [bead(.14), '#ffc62e', s * .55, 2.42, -.1], [bead(.14, 1.2, .7, .6), '#ff9b6b', s * .52, .82, -.6],
       [ball(.62, .5, 1, .12).rotateY(s * .3).rotateZ(s * -.6), '#eaf6ff', s * .72, .75, .6]]), [band(.57, .09).rotateX(Math.PI / 2), '#2a2118', 0, .12, 0]) },
-  { names: { ko: '상어', en: 'Shark' }, need: ['downs', 3], icon: '🦈', paint: '#4c7696', trim: '#7fa6c0', ink: '#dcebf4',
+  { names: { ko: '상어', en: 'Shark' }, frame: 'jet', need: ['downs', 3], icon: '🦈', paint: '#4c7696', trim: '#7fa6c0', ink: '#dcebf4',
     more: () => ({ bits: [...RIM, ...pair(s => [[ball(.27), '#ffffff', s * .72, .5, -2.05], [bead(.14), '#14202c', s * .9, .54, -2.2], ...TEETH(s)])] }),
     rider: rider('#7fa6c0', '#e4513f', [ball(.5, 1.1, .7, .75), '#eef6fb', 0, .75, -.42], ...[-.24, -.08, .08, .24].map(x => [cyl(.07, 0, .16, 6), '#ffffff', x, .68, -.78 + Math.abs(x) * .2]), [slab(.66, .06, .05, .02), '#3a2430', 0, .77, -.8],
       [curved(.12, [0, 0], [.35, .62], [.75, .8], [.62, .35], [.72, 0]).rotateY(-Math.PI / 2), '#7fa6c0', 0, 1.9, -.2], ...FLIPPERS('#7fa6c0')) },
@@ -2111,42 +2178,42 @@ const MODELS = [
     art: g => { for (const x of [220, 300, 700, 780]) g.fillRect(x, 0, 26, 150); },
     more: () => ({ body: [...pair(s => [[cyl(0, .42, .85, 4).rotateZ(s * -.25), '#fff', s * .58, 1.15, -2]]), [cyl(.13, .2, 1.8).rotateX(.7), '#fff', 0, .8, 4]], bits: [...RIM, ...pair(s => [[cyl(0, .22, .5, 4).rotateZ(s * -.25), '#ff9fb0', s * .6, 1.12, -2.2], [bead(.2), '#2c3a2a', s * .62, .55, -2.3], ...[-.12, .12].map(y => [slab(1, .04, .04, .01).rotateZ(s * y * 1.5), '#ffffff', s * 1.2, y - .05, -2.35])])] }),
     rider: rider('#f29a4b', '#2fa39a', ...MUZZLE('#fff6ea', '#ff7f93'), ...EARS4('#f29a4b', '#ff9fb0'), ...pair(s => [-.1, .1].map(y => [slab(.6, .03, .03, .01).rotateZ(s * y * 2), '#ffffff', s * .7, .8 + y, -.72]))) },
-  { names: { ko: '여우', en: 'Fox' }, need: ['stamps', 9], icon: '🦊', paint: '#f27b35', trim: '#f27b35', ink: '#fff3e4',
+  { names: { ko: '여우', en: 'Fox' }, frame: 'biplane', need: ['stamps', 9], icon: '🦊', paint: '#f27b35', trim: '#f27b35', ink: '#fff3e4',
     more: () => ({ body: [...pair(s => [[cyl(0, .46, 1, 4).rotateZ(s * -.25), '#fff', s * .6, 1.15, -1.95]]), [ball(.6, .85, .85, 1.9), '#fff', 0, .3, 4.3]],
       bits: [...RIM, ...eyes(), [ball(.46, .82, .82, 1.4), '#fff3e4', 0, .3, 5.12], ...pair(s => [[cyl(0, .22, .48, 4).rotateZ(s * -.25), '#3a2a26', s * .67, 1.44, -1.97], [ball(.42, .5, .9, .75), '#fff3e4', s * .76, -.14, -2.44]]), NOSE('#2b2020')] }),
     rider: rider('#f27b35', '#2f8f5b', ...MUZZLE('#fff3e4', '#231a18'), ...EARS4('#f27b35', '#3a2a26'), ...pair(s => [[bead(.32), '#fff3e4', s * .44, .8, -.46]])) },
-  { names: { ko: '불새', en: 'Firebird' }, need: ['days', 3], icon: '🔥', paint: '#ff8a1c', trim: '#d3222f', ink: '#ffe066', glow: '#3a0c00',
+  { names: { ko: '불새', en: 'Firebird' }, frame: 'bird', need: ['days', 3], icon: '🔥', paint: '#ff8a1c', trim: '#d3222f', ink: '#ffe066', glow: '#3a0c00',
     art: g => { for (let x = 150; x < 900; x += 90) { g.beginPath(); g.moveTo(x, 250); g.lineTo(x + 45, 60); g.lineTo(x + 90, 250); g.fill(); } },
     more: () => ({ wings: [...pair(s => [[slab(.16, 1.5, 1.5, .06).rotateZ(s * -.35), '#fff', s * 4.95, .75, -.4]]), ...[-.5, 0, .5].map(a => [slab(.5, .12, 2, .05).rotateY(a), '#fff', Math.sin(a) * 1.6, .1, 4.4])], bits: [...RIM, ...eyes(), [cone(.34, 1).rotateX(-Math.PI / 2), '#ffb02e', 0, 0, -3.55]] }),
     rider: rider('#ff6a2a', '#a81f2d', [cone(.2, .5).rotateX(-Math.PI / 2), '#ffd23f', 0, .86, -.98], ...[-.5, 0, .5].map(a => [cone(.17, .75 - Math.abs(a) * .3).rotateX(.35).rotateZ(-a), '#ffe066', a * .55, 2.15 - Math.abs(a) * .2, .1]), ...FLIPPERS('#ffb02e')) },
-  { names: { ko: '유니콘', en: 'Unicorn' }, need: ['stamps', 15], icon: '🦄', paint: '#ffffff', trim: '#fbeeff', ink: '#c79bff',
+  { names: { ko: '유니콘', en: 'Unicorn' }, frame: 'bird', need: ['stamps', 15], icon: '🦄', paint: '#ffffff', trim: '#fbeeff', ink: '#c79bff',
     art: g => { RAINBOW.forEach((color, i) => { g.fillStyle = color; g.fillRect(0, i * 42, 1024, 42); }); },
     more: () => ({ bits: [...RIM, [cone(.24, 1.8).rotateX(-.9), '#ffce4a', 0, 1.35, -2.5], ...pair(s => [[cone(.18, .5).rotateZ(s * -.3), '#fbeeff', s * .5, 1.05, -2], [bead(.2), '#ffffff', s * .64, .52, -2.2], [bead(.14), '#5b3a94', s * .71, .56, -2.32]]), ...RAINBOW.map((color, i) => [slab(.16, .16, 1.8, .06).rotateX(.35).rotateY((i - 2.5) * .13), color, (i - 2.5) * .24, .35, 4.3])] }),
     rider: rider('#ffffff', '#9a6be0', [ball(.42, 1, .75, .9), '#ffdbe9', 0, .8, -.6], ...pair(s => [[bead(.05), '#c0708f', s * .14, .84, -.97], [cone(.17, .55).rotateZ(s * -.3), '#ffffff', s * .52, 1.95, 0]]), [cone(.15, .85).rotateX(-.35), '#ffce4a', 0, 2.2, -.35],
       ...RAINBOW.map((color, i) => [bead(.24), color, 0, 1.72 - i * .24, .62 + Math.sin(i / 5 * Math.PI) * .22])) },
-  { names: { ko: '펭귄', en: 'Penguin' }, need: ['stamps', 6], icon: '🐧', paint: '#3a5590', trim: '#3a5590', ink: '#f4f8ff',
+  { names: { ko: '펭귄', en: 'Penguin' }, frame: 'seaplane', need: ['stamps', 6], icon: '🐧', paint: '#3a5590', trim: '#3a5590', ink: '#f4f8ff',
     more: () => ({ bits: [...RIM, [ball(1, .68, .6, 2.3), '#ffffff', 0, -.56, -.2], ...pair(s => [[ball(.32), '#ffffff', s * .74, .42, -2.05], [ball(.17), '#1c2233', s * .95, .48, -2.24],
       ...[-.4, 0, .4].map(a => [ball(.3, .45, .3, 1.4).rotateY(a), '#ff9a2b', s * .55 + Math.sin(a) * .3, -.35, 3.5])]), [cone(.36, 1).rotateX(-Math.PI / 2), '#ff9a2b', 0, 0, -3.55]] }),
     rider: rider('#3a5590', '#ff7a3d', [cone(.2, .5).rotateX(-Math.PI / 2), '#ffb02e', 0, .86, -.98], [ball(.45, .9, 1, .6), '#ffffff', 0, .2, -.3],
       ...pair(s => [[ball(.42, .85, 1, .62), '#ffffff', s * .27, .98, -.5], [ball(.6, .24, 1, .5).rotateZ(s * .9), '#3a5590', s * .92, .5, .1]])) },
-  { names: { ko: '돌고래', en: 'Dolphin' }, need: ['stamps', 12], icon: '🐬', paint: '#5cb6ea', trim: '#5cb6ea', ink: '#eefaff',
+  { names: { ko: '돌고래', en: 'Dolphin' }, frame: 'seaplane', need: ['stamps', 12], icon: '🐬', paint: '#5cb6ea', trim: '#5cb6ea', ink: '#eefaff',
     art: g => { for (let x = 178; x < 850; x += 56) { g.beginPath(); g.ellipse(x + 28, 214, 28, 40, 0, Math.PI, 0); g.fill(); } g.fillRect(178, 213, 672, 28); },
     more: () => ({ body: [[ball(.36, 1.05, .62, 1.7), '#fff', 0, 0, -3.45]], bits: [...RIM, [ball(1, .68, .6, 2.3), '#f4fbff', 0, -.56, -.2], ...eyes()] }),
     rider: rider('#5cb6ea', '#ffc928', [ball(.34, .95, .62, 1.5), '#5cb6ea', 0, .84, -.92], [ball(.3, .9, .4, 1.4), '#f4fbff', 0, .74, -.92], [ball(.45, .9, 1, .6), '#f4fbff', 0, .2, -.3],
       [curved(.12, [0, 0], [.35, .5], [.75, .62], [.6, .25], [.7, 0]).rotateY(-Math.PI / 2), '#5cb6ea', 0, 1.92, -.2], ...FLIPPERS('#5cb6ea')) },
-  { names: { ko: '판다', en: 'Panda' }, need: ['stamps', 18], icon: '🐼', paint: '#353842', trim: '#ffffff', ink: '#ffffff',
+  { names: { ko: '판다', en: 'Panda' }, frame: 'heli', need: ['stamps', 18], icon: '🐼', paint: '#353842', trim: '#ffffff', ink: '#ffffff',
     more: () => ({ bits: [...RIM, ...pair(s => [[ball(.46, 1, 1, .6), '#353842', s * .78, .85, -1.7], [ball(.34, .6, 1.15, 1), '#353842', s * .72, .36, -2.05], [bead(.13), '#ffffff', s * .92, .42, -2.24], [bead(.08), '#14161c', s * 1, .43, -2.32],
         [cyl(.2, .2, 2.6, 12).rotateX(Math.PI / 2), '#7cc653', s * 2.5, -.42, -.4], ...[-1.65, -.8, 0, .85].map(z => [band(.2, .05), '#4f9a34', s * 2.5, -.42, z]), ...[-.5, .5].map(a => [bead(.4, .3, .12, 1).rotateY(a), '#4fb748', s * 2.5 + Math.sin(a) * .4, -.42, 1.15])]), NOSE('#2b2020')] }), // bamboo under each wing
     rider: rider('#ffffff', '#3fae5a', [ball(.34, 1.1, .75, .9), '#ffffff', 0, .82, -.64], [bead(.13, 1.2, .9, 1), '#231a18', 0, .95, -.95], ...pair(s => [[bead(.31), '#353842', s * .66, 1.78, .1], [bead(.24, .85, 1.15, .5).rotateZ(s * .3), '#353842', s * .32, 1.05, -.66], [bead(.05), '#ffffff', s * .3, 1.12, -.82], [bead(.24), '#353842', s * .5, .32, -.52]])) },
-  { names: { ko: '부엉이', en: 'Owl' }, need: ['stamps', 21], icon: '🦉', paint: '#c98f55', trim: '#93623a', ink: '#6f4526',
+  { names: { ko: '부엉이', en: 'Owl' }, frame: 'bird', need: ['stamps', 21], icon: '🦉', paint: '#c98f55', trim: '#93623a', ink: '#6f4526',
     art: g => { for (const [y, from] of [[52, 178], [112, 206], [172, 178]]) for (let x = from; x < 830; x += 56) { g.beginPath(); g.arc(x + 28, y, 23, 0, Math.PI); g.fill(); } },
     more: () => ({ body: pair(s => [[cone(.26, .8).rotateZ(s * -.5), '#fff', s * .66, 1.1, -1.95]]), bits: [...RIM, ...pair(s => [[ball(.44, .55, 1, 1), '#fff0d2', s * .78, .36, -2.1], [bead(.25), '#ffc928', s * .9, .39, -2.28], [bead(.15), '#1f1712', s * 1.03, .4, -2.4]]), [cone(.32, .9).rotateX(-Math.PI / 2), '#ffb02e', 0, 0, -3.5]] }),
     rider: rider('#93623a', '#3a6fd0', ...pair(s => [[ball(.36, 1, 1, .4), '#fff0d2', s * .3, 1.04, -.64], [bead(.2, 1, 1, .5), '#ffc928', s * .3, 1.06, -.74], [bead(.12, 1, 1, .6), '#1f1712', s * .3, 1.07, -.81], [cone(.2, .6).rotateZ(s * -.5), '#93623a', s * .66, 1.9, .05]]), [cone(.13, .36).rotateX(-2.3), '#ffb02e', 0, .82, -.86], [ball(.45, .9, 1, .6), '#fff0d2', 0, .2, -.3], ...FLIPPERS('#93623a')) },
-  { names: { ko: '거북이', en: 'Turtle' }, need: ['stamps', 24], icon: '🐢', paint: '#3f9150', trim: '#a3dc72', ink: '#2c6a3a',
+  { names: { ko: '거북이', en: 'Turtle' }, frame: 'seaplane', need: ['stamps', 24], icon: '🐢', paint: '#3f9150', trim: '#a3dc72', ink: '#2c6a3a',
     art: g => { for (const [y, from] of [[44, 196], [122, 235], [200, 196]]) for (let x = from; x < 845; x += 78) { g.beginPath(); for (let i = 0; i < 6; i++) g.lineTo(x + Math.sin(i * Math.PI / 3) * 34, y + Math.cos(i * Math.PI / 3) * 34); g.fill(); } },
     more: () => ({ wings: [[ball(.95, 1.12, .8, 1.35), '#fff', 0, .22, 2.05]], bits: [...RIM, [band(.95, .13).rotateX(Math.PI / 2).scale(1.12, 1, 1.35), '#f4e3a4', 0, .22, 2.05], ...eyes(), ...pair(s => [[bead(.22, 1, .7, .6), '#ff9b8a', s * .82, .08, -2.3]])] }),
     rider: rider('#a3dc72', '#ff8f33', ...pair(s => [[bead(.15, 1.2, .7, .6), '#ff9b8a', s * .5, .84, -.6], [bead(.04), '#4d7a34', s * .08, .95, -.8]]), [ball(.62, 1, 1, .5), '#3f9150', 0, .3, .42], [band(.62, .09), '#f4e3a4', 0, .3, .42]) },
-  { names: { ko: '호랑이', en: 'Tiger' }, need: ['stamps', 27], icon: '🐯', paint: '#f7a13a', trim: '#f7a13a', ink: '#2b211c',
+  { names: { ko: '호랑이', en: 'Tiger' }, frame: 'jet', need: ['stamps', 27], icon: '🐯', paint: '#f7a13a', trim: '#f7a13a', ink: '#2b211c',
     art: g => { for (let x = 180; x < 840; x += 74) for (const [y, to] of [[0, 104], [241, 137]]) { g.beginPath(); g.moveTo(x, y); g.lineTo(x + 15, to); g.lineTo(x + 30, y); g.fill(); } },
     more: () => ({ body: [...pair(s => [[ball(.38, 1, 1, .5), '#fff', s * .68, 1, -1.8]]), [cyl(.14, .19, 1.4).rotateX(.7), '#fff', 0, .7, 3.95]],
       bits: [...RIM, ...eyes(), [cyl(.16, .15, .45).rotateX(.7), '#2b211c', 0, 1.36, 4.52], ...[[-1.15, .94], [1.3, .75], [1.9, .62]].map(([z, r]) => [band(r, .07), '#2b211c', 0, 0, z]), ...pair(s => [[bead(.22, 1, 1, .5), '#fff3e4', s * .68, 1, -1.96], [ball(.42, .5, .9, .75), '#fff3e4', s * .76, -.14, -2.44]]), NOSE('#ff7f93')] }),
@@ -2154,16 +2221,25 @@ const MODELS = [
   { names: { ko: '코알라', en: 'Koala' }, need: ['stamps', 30], icon: '🐨', paint: '#c3cbd8', trim: '#9da7b8', ink: '#6f7a90',
     more: () => ({ body: pair(s => [[ball(.72, 1, .95, .5), '#fff', s * 1.12, .92, -1.65]]), bits: [...RIM, ...eyes(), ...pair(s => [[ball(.48, 1, .95, .4), '#ffd3dc', s * 1.14, .92, -1.87]]), [ball(.38, .85, 1.2, .8), '#2b2a33', 0, 0, -3.3], [ball(.42), '#f2f5fa', 0, .2, 3.75]] }),
     rider: rider('#9da7b8', '#ff6f9f', [ball(.2, .85, 1.35, .8), '#2b2a33', 0, .95, -.82], ...ROUNDEARS('#9da7b8', '#ffd3dc', .48, .96, 1.36), [ball(.45, .9, 1, .6), '#f2f5fa', 0, .2, -.3]) },
-  { names: { ko: '사자', en: 'Lion' }, need: ['stamps', 33], icon: '🦁', paint: '#ffe2a6', trim: '#f2b04a', ink: '#a8561f',
+  { names: { ko: '사자', en: 'Lion' }, frame: 'biplane', need: ['stamps', 33], icon: '🦁', paint: '#ffe2a6', trim: '#f2b04a', ink: '#a8561f',
     more: () => ({ body: [[cyl(.1, .15, 1.5).rotateX(.8), '#fff', 0, .6, 4]], bits: [...RIM, ...eyes(), [ball(.32, .8, .8, 1.2).rotateX(-.75), '#a8561f', 0, 1.2, 4.62],
       ...Array.from({ length: 14 }, (_, i) => { const a = (i + .5) / 14 * Math.PI * 2; return [bead(.36, 1, 1, .8), i % 2 ? '#a8561f' : '#c56d2b', Math.sin(a) * 1.1, Math.cos(a) * 1.1, -1.72]; }), ...pair(s => [[ball(.42, .5, .9, .75), '#fff3e4', s * .76, -.14, -2.44]]), NOSE('#2b2020')] }),
     rider: rider('#f2b04a', '#d8433a', ...MUZZLE('#fff3e4', '#231a18'), ...Array.from({ length: 13 }, (_, i) => { const a = (i - 6) / 6 * 2.2 + Math.PI; return [bead(.3), i % 2 ? '#a8561f' : '#c56d2b', Math.sin(a) * .88, 1 + Math.cos(a) * .72, .12]; }), ...[-.6, 0, .6].map(a => [bead(.34), '#a8561f', Math.sin(a) * .7, .78, Math.cos(a) * .66]), ...ROUNDEARS('#f2b04a', '#fff3e4', .24)) },
-  { names: { ko: '용', en: 'Dragon' }, need: ['stamps', 36], icon: '🐉', paint: '#8a4fd0', trim: '#3dbb6c', ink: '#ffd84a',
+  { names: { ko: '용', en: 'Dragon' }, frame: 'bird', need: ['stamps', 36], icon: '🐉', paint: '#8a4fd0', trim: '#3dbb6c', ink: '#ffd84a',
     art: g => { for (const x of [330, 694]) for (const to of [150, 270, 390, 510]) { const at = x < 512 ? to - 10 : 1034 - to; g.beginPath(); g.moveTo(x < 512 ? 500 : 524, 12); g.lineTo(at, 241); g.lineTo(at + 14, 241); g.fill(); } },
     more: () => ({ wings: pair(s => [1.7, 2.9, 4.05].map(x => [cone(.6, 1).scale(1, 1, .16).rotateX(Math.PI / 2), '#fff', s * x, .1, .75])),
       bits: [...RIM, ...eyes(), ...[1.25, 1.75].map(z => [cone(.2, .6).rotateX(.35), '#ffd84a', 0, .95 - (z - 1.25) * .3, z]), [cyl(.12, .2, 1).rotateX(1.2), '#3dbb6c', 0, .15, 3.95], [cone(.5, .8).scale(1, 1, .3).rotateX(1.2), '#ffd84a', 0, .42, 4.7],
         ...pair(s => [[cone(.16, .95).rotateX(.8).rotateZ(s * -.2), '#fff0c8', s * .5, 1.12, -1.75], ...TEETH(s)])] }),
     rider: rider('#3dbb6c', '#ff7a3d', [ball(.42, 1.05, .7, 1), '#7fdc9a', 0, .82, -.66], ...pair(s => [[bead(.06), '#1d5a34', s * .15, .96, -1.02], [cone(.13, .7).rotateX(.5).rotateZ(s * -.25), '#fff0c8', s * .42, 2.1, .15], [cone(.5, .95).scale(1, 1, .2).rotateZ(s * -1.1), '#8a4fd0', s * .95, .6, .5]]), ...[0, 1].map(i => [cone(.15, .42).rotateX(1.2), '#ffd84a', 0, .98 - i * .36, .9])) },
+  { names: { ko: '개구리', en: 'Frog' }, frame: 'heli', need: ['downs', 5], icon: '🐸', paint: '#ffd24a', trim: '#6cc644', ink: '#2f7d32',
+    more: () => ({ body: pair(s => [[ball(.5), '#fff', s * .6, .85, -1.75]]), bits: [...RIM, ...pair(s => [[bead(.34), '#ffffff', s * .68, .98, -2.03], [bead(.2), '#1d2a1a', s * .74, 1.02, -2.24], [bead(.2, 1, .7, .5), '#ff9b8a', s * .8, .1, -2.4]]), [ball(.95, .9, .55, 1.9), '#e6f7c8', 0, -.5, -.5], [curved(.06, [-.5, .05], [0, -.22], [.5, .05], [0, -.12]), '#2f7d32', 0, -.02, -2.76], ...pair(s => [[bead(.06), '#2f7d32', s * .14, .3, -2.73]])] }),
+    rider: rider('#6cc644', '#ff7a3d', ...pair(s => [[ball(.3), '#6cc644', s * .46, 1.72, -.2], [bead(.22), '#ffffff', s * .47, 1.76, -.38], [bead(.13), '#1d2a1a', s * .47, 1.78, -.54], [bead(.14, 1.1, .7, .5), '#ff9b8a', s * .5, .82, -.62]]), [slab(.6, .06, .05, .02), '#2f7d32', 0, .78, -.77], [ball(.45, .9, 1, .6), '#e6f7c8', 0, .2, -.3]) },
+  { names: { ko: '독수리', en: 'Eagle' }, frame: 'jet', need: ['downs', 8], icon: '🦅', paint: '#3b4a6b', trim: '#6b4a34', ink: '#ffd24a',
+    more: () => ({ bits: [...RIM, [lathe([.01, -2.78], [.62, -2.76], [.87, -2.5], [.965, -1.9], [.98, -1.35]).rotateX(Math.PI / 2), '#fbf7ee', 0, 0, 0], ...pair(s => [[bead(.2), '#ffd24a', s * .66, .52, -2.2], [bead(.12), '#1c1712', s * .72, .55, -2.32], [slab(.5, .12, .16, .05).rotateZ(s * .35), '#6b4a34', s * .64, .76, -2.24]]), [cone(.4, 1).rotateX(-Math.PI / 2), '#ffb02e', 0, 0, -3.2]] }),
+    rider: rider('#fbf7ee', '#c9302c', [cone(.2, .55).rotateX(-Math.PI / 2 - .3), '#ffb02e', 0, .86, -.96], ...pair(s => [[slab(.34, .09, .1, .04).rotateZ(s * .35), '#6b4a34', s * .3, 1.27, -.74], [ball(.6, .24, 1, .5).rotateZ(s * .9), '#6b4a34', s * .92, .5, .1]]), [ball(.57, 1, 1.02, .92), '#6b4a34', 0, 0, .02]) },
+  { names: { ko: '햄스터', en: 'Hamster' }, frame: 'ufo', need: ['stars', 25], icon: '🐹', paint: '#9d8cff', trim: '#ffe9c7', ink: '#fff2a8',
+    more: () => ({ bits: [...RIM, ...pair(s => [[ball(.42, 1, 1, .5), '#f0b469', s * 1.25, 1, -1.9], [bead(.26, 1, 1, .4), '#ffc2c9', s * 1.25, 1, -2.09], [bead(.24), '#231a18', s * .72, .56, -2.95], [bead(.07), '#ffffff', s * .72 - .08, .68, -3.12], [bead(.34, 1.1, .7, .6), '#ff9b8a', s * 1.5, .32, -3.1]]), [bead(.18, 1.2, .8, 1), '#ff7f93', 0, .34, -3.5]] }),
+    rider: rider('#f0b469', '#4a8fe0', ...ROUNDEARS('#f0b469', '#ffc2c9', .3), ...pair(s => [[bead(.36, 1, .85, .9), '#fff6e8', s * .34, .76, -.5]]), [bead(.1, 1.2, .9, 1), '#ff7f93', 0, .94, -.8], [slab(.16, .16, .05, .02), '#fffbe8', 0, .68, -.8], [ball(.45, .9, 1, .6), '#fff6e8', 0, .2, -.3]) },
 ];
 // In the hangar the stamps go first, from few to many.
 const HANGAR = [...MODELS].sort((a, b) => [a, b].map(({ need: [kind, n] = ['stamps', 0] }) => kind === 'stamps' ? n : 99).reduce((x, y) => x - y));
@@ -2177,6 +2253,10 @@ const PAINTS = [
   { names: { ko: '보라', en: 'Purple' }, need: 160, paint: '#8d66e3', trim: '#f0e8ff' },
   { names: { ko: '밤하늘', en: 'Night sky' }, need: 250, paint: '#24336f', trim: '#ffdf6e' },
   { names: { ko: '검정', en: 'Black' }, need: 350, paint: '#22242d', trim: '#e4513f' },
+  { names: { ko: '빨강', en: 'Red' }, need: 450, paint: '#e0342f', trim: '#fff3e2' },
+  { names: { ko: '민트', en: 'Mint' }, need: 550, paint: '#58d6b8', trim: '#fdf3ff' },
+  { names: { ko: '은색', en: 'Silver' }, need: 700, paint: '#c4ccd8', trim: '#8f9bb0', metal: true },
+  { names: { ko: '오로라', en: 'Aurora' }, need: 900, paint: '#21c7a8', trim: '#8b4df0', glow: '#1b2a6e' },
 ];
 const SMOKES = [
   { names: { ko: '원래 연기', en: 'Plain' }, need: 0 }, // white, or in the colour of the brand worn
@@ -2187,38 +2267,51 @@ const SMOKES = [
   { names: { ko: '보라', en: 'Purple' }, need: 200, smoke: '#a566ff' },
   { names: { ko: '빨강', en: 'Red' }, need: 300, smoke: '#ff4b3e' },
   { names: { ko: '무지개', en: 'Rainbow' }, need: 500, smoke: 'rainbow' },
+  { names: { ko: '주황', en: 'Orange' }, need: 600, smoke: '#ff9a2e' },
+  { names: { ko: '솜사탕', en: 'Candy' }, need: 700, smoke: ['#ff8ec7', '#ffffff', '#8fd8ff'] }, // several: one after the other
+  { names: { ko: '은하수', en: 'Galaxy' }, need: 820, smoke: ['#5a6bff', '#b04dff', '#ff7ae0', '#ffffff'] },
+  { names: { ko: '불꽃', en: 'Fire' }, need: 950, smoke: ['#ffe14a', '#ff8a1c', '#ff3b1c'] },
 ];
-const smokeColor = (smoke, brand, t) => smoke?.smoke === 'rainbow' ? new THREE.Color().setHSL(t % 1, 1, .6) : smoke?.smoke ? new THREE.Color(smoke.smoke) : new THREE.Color(brand?.paint ?? '#fff').lerp(new THREE.Color('#fff'), .35);
+const smokeColor = (smoke, brand, t) => smoke?.smoke === 'rainbow' ? new THREE.Color().setHSL(t % 1, 1, .6) : smoke?.smoke ? new THREE.Color(Array.isArray(smoke.smoke) ? smoke.smoke[Math.floor(t * smoke.smoke.length) % smoke.smoke.length] : smoke.smoke) : new THREE.Color(brand?.paint ?? '#fff').lerp(new THREE.Color('#fff'), .35);
 function painted(model, colour) { // one with a pattern on its wings gets the colour on its body too, where it shows
   if (!colour?.need) return model;
   model.painted ??= new Map();
-  if (!model.painted.has(colour)) model.painted.set(colour, { ...model, look: null, paint: colour.paint, trim: model.art ? colour.paint : colour.trim, ink: model.ink ?? colour.trim });
+  if (!model.painted.has(colour)) model.painted.set(colour, { ...model, look: null, glow: colour.glow ?? model.glow, metal: colour.metal, paint: colour.paint, trim: model.art ? colour.paint : colour.trim, ink: model.ink ?? colour.trim });
   return model.painted.get(colour);
 }
 const liveries = new Map(); // planes of the same colours share a picture
-const SEAT = .75;
+const SEAT = .75, HEAD = 1.32;
+const bigHead = parts => parts.map(([geo, color, x, y, z]) => y > .6 || y === .6 && z < -.5 ? [geo.clone().scale(HEAD, HEAD, HEAD), color, x * HEAD, .55 + (y - .55) * HEAD, z * HEAD] : [geo, color, x, y, z]); // grows from the neck; the body stays small
+const BUBBLE = new THREE.SphereGeometry(6.2, 28, 18), bubbleMat = new THREE.MeshBasicMaterial({ color: '#8fe9ff', transparent: true, opacity: .2, depthWrite: false, blending: THREE.AdditiveBlending });
 function makePlane(paint, wings) {
   const group = new THREE.Group(), bodyMat = gloss(paint), wingMat = gloss(wings);
   group.rotation.order = 'YXZ';
-  const part = (geo, mat, z = 0) => {
+  const part = (geo, mat, ...at) => {
     const mesh = new THREE.Mesh(geo, mat);
-    mesh.position.z = z;
+    mesh.position.set(0, 0, 0).add(new THREE.Vector3(...at));
     group.add(mesh);
     return mesh;
   };
   let own = liveries.get(paint + wings) ?? { paint: wings, trim: paint };
   liveries.set(paint + wings, own);
-  part(shapes.body, bodyMat); part(shapes.wings, wingMat); part(shapes.bits, productMat);
-  const glass = part(shapes.glass, productMat);
-  const decals = part(shapes.decals);
-  group.prop = part(shapes.prop, productMat, -2.85);
-  part(shapes.disc, discMat, -2.9);
+  const plain = frameOf('prop'), fixed = { body: part(plain.body, bodyMat), wings: part(plain.wings, wingMat), bits: part(plain.bits, productMat), decals: part(plain.decals) }, { decals } = fixed;
+  const glass = part(plain.glass, productMat), disc = part(plain.disc, discMat, ...plain.at);
+  group.prop = part(plain.prop, productMat, ...plain.at);
+  group.frame = plain;
+  const aura = glowSprite('#ff7a1a', 1); // whoever has shot down many shines, for all to see
+  aura.visible = false;
+  aura.material.depthTest = true;
+  group.add(aura);
+  const bubble = part(BUBBLE, bubbleMat);
+  bubble.visible = false;
+  group.tier = 0;
+  group.bubble = false;
   group.wear = brand => { // null: its own colours again
-    const { trim, paint, glow = '#000', look } = dress(brand ?? own);
+    const { trim, paint, glow = '#000', metal, look } = dress(brand ?? own);
     group.brand = brand;
     bodyMat.color.set(trim);
     wingMat.color.set(paint); // the wings are what you see most
-    for (const mat of [bodyMat, wingMat]) { mat.emissive.set(glow); mat.metalness = brand === GOLD ? .55 : .05; }
+    for (const mat of [bodyMat, wingMat]) { mat.emissive.set(glow); mat.metalness = brand === GOLD || metal ? .55 : .05; }
     decals.material = look[1];
   };
   let extras = [];
@@ -2226,10 +2319,18 @@ function makePlane(paint, wings) {
     group.model = model;
     own = painted(model, colour);
     group.remove(...extras);
+    const frame = group.frame = frameOf(model.frame ?? 'prop');
+    for (const key in fixed) fixed[key].geometry = frame[key];
+    group.prop.geometry = frame.prop;
+    group.prop.rotation.set(0, 0, 0);
+    group.prop.scale.set(1, 1, 1);
+    disc.visible = !!frame.disc;
+    if (frame.disc) disc.geometry = frame.disc;
+    for (const mesh of [group.prop, disc]) mesh.position.set(...frame.at);
     const shape = model.shape ??= Object.entries(model.more?.() ?? {}).map(([key, parts]) => [key, solid(parts)]);
     extras = shape.map(([key, geo]) => part(geo, { body: bodyMat, wings: wingMat, bits: productMat }[key]));
     glass.visible = !model.rider;
-    group.pilot = model.rider && part(model.seated ??= solid(model.rider()).scale(.87, .87, .87), productMat, .1);
+    group.pilot = model.rider && part(model.seated ??= solid(bigHead(model.rider())).scale(.87, .87, .87), productMat, .1);
     if (group.pilot) {
       extras.push(group.pilot);
       group.pilot.position.y = SEAT;
@@ -2240,7 +2341,11 @@ function makePlane(paint, wings) {
   };
   group.hop = 0; // 1 when a star is collected, 0 when the animal sits again
   group.run = dt => {
-    group.prop.rotation.z += dt * 30;
+    if (group.frame.axis) group.prop.rotation[group.frame.axis] += dt * (group.frame.disc ? 30 : 2);
+    else group.prop.scale.z = .8 + Math.random() * .4;
+    aura.visible = group.tier > 0;
+    if (group.tier) { aura.material.opacity = group === plane ? .35 : .8; aura.scale.setScalar([0, 13, 17, 22][group.tier] * (group === plane ? .7 : 1) * (1 + Math.sin(performance.now() / 130) * .1)); aura.material.color.set(['#fff', '#ff9a2e', '#ff4a2a', '#d64bff'][group.tier]); }
+    bubble.visible = group.bubble;
     group.hop = Math.max(0, group.hop - dt * 1.8);
     if (!group.pilot) return;
     group.hat.visible = festive;
@@ -2325,7 +2430,7 @@ const TROVES = [ // in the order of REGIONS
   { icon: '🔔', ko: '산타의 방울', en: 'Santa’s bell' },
   { icon: '🎺', ko: '오페라 나팔', en: 'Opera trumpet' },
 ];
-const TROVE_STARS = 20, TROVE_NEAR = 220; // from how far away the game tells how close you are
+const TROVE_STARS = 15, TROVE_NEAR = 220; // from how far away the game tells how close you are
 let troves = new Set(); // the places, by their English names
 try { troves = new Set(JSON.parse(localStorage.getItem('troves'))); } catch {}
 const troveName = i => `${TROVES[i].icon} ${TROVES[i][lang]}`;
@@ -2435,7 +2540,7 @@ const makeStar = () => {
 };
 const stars = Array.from({ length: TOTAL }, makeStar);
 // A plane you shoot down leaves a star where it was, for you alone and only for a while.
-const DROP = 10, drops = Array.from({ length: 8 }, makeStar); // seconds; more than you can win at once
+const DROP = 10, drops = Array.from({ length: 12 }, makeStar); // seconds; more than you can win at once
 function dropStar({ x, y, z }) {
   const star = drops.reduce((a, b) => a.until <= b.until ? a : b), k = Math.min(1, (EDGE - 20) / Math.hypot(x, z)); // the oldest one; never outside, where the plane turns back
   x *= k; z *= k;
@@ -2446,8 +2551,8 @@ function dropStar({ x, y, z }) {
 const clearDrops = () => drops.forEach(star => Object.assign(star, { visible: false, until: 0 }));
 clearDrops();
 
-// The last seconds of a round: stars fall ahead of the plane, for you alone, as everyone's round ends at another moment.
-const RAIN = 30, FALL = 45, rain = Array.from({ length: 5 }, () => { // seconds; metres a second
+// The last seconds of a round: stars fall all over the islands, for you and the AI pilots, as everyone's round ends at another moment.
+const RAIN = 30, FALL = 45, rain = Array.from({ length: 28 }, () => { // seconds; metres a second
   const star = makeStar(), tail = glowSprite('#ffe9a8', 1);
   tail.scale.set(5, 46, 1);
   tail.position.y = 20;
@@ -2455,14 +2560,13 @@ const RAIN = 30, FALL = 45, rain = Array.from({ length: 5 }, () => { // seconds;
   star.visible = false;
   return star;
 });
-function dropRain(star) { // it falls to about the plane's height, then sinks slowly, so that you can see it fall and still catch it
-  const pos = plane.position, a = state.yaw + (Math.random() - .5) * .7, d = 200 + Math.random() * 170;
-  let x = pos.x - Math.sin(a) * d, z = pos.z - Math.cos(a) * d;
-  const k = Math.min(1, (EDGE - 30 - Math.random() * 120) / Math.hypot(x, z)); // not all in one row along the edge
-  x *= k; z *= k;
-  star.low = groundAt(x, z) + 9;
-  star.level = Math.max(star.low, Math.min(pos.y, CEILING - 20) + (Math.random() - .5) * 40);
-  star.position.set(x, star.level + 40 + Math.random() * 80, z);
+function dropRain(star) { // anywhere over the islands, and thickest in the middle, where everyone meets
+  const a = Math.random() * Math.PI * 2, d = (EDGE - 130) * Math.random() ** .8, x = Math.sin(a) * d, z = Math.cos(a) * d, ground = groundAt(x, z);
+  star.low = ground + 9;
+  star.level = Math.max(star.low, Math.min(ground + 30 + Math.random() * 60, CEILING - 20));
+  star.position.set(x, star.level + 50 + Math.random() * 130, z);
+  star.until = state.time + 14 + Math.random() * 8; // then it falls somewhere else
+  star.no = (star.no ?? 0) + 1;
   star.visible = true;
 }
 function moveRain(dt, reach) { // reach: how close a star is yours, 0 when nobody plays
@@ -2480,7 +2584,7 @@ function moveRain(dt, reach) { // reach: how close a star is yours, 0 when nobod
     star.rotation.y += dt * 3;
     const away = star.position.distanceTo(plane.position);
     if (away < reach) collect(star, null);
-    if (away < reach || away > 380 || away > 40 && step3.subVectors(star.position, plane.position).dot(forward) < 0) dropRain(star); // caught, or passed by
+    if (away < reach || state.time > star.until && away > 120) dropRain(star); // caught, or its time is over and nobody is about to take it
   }
 }
 
@@ -2521,6 +2625,7 @@ sparks.frustumCulled = false;
 sparks.visible = false;
 scene.add(sparks);
 // A faint, thin trail in the brand's colour, or white, from both wing tips: more of it gets in the way. It is made of short pieces that taper off.
+const BLAZE = SMOKES.at(-1); // whoever is wanted flies with fire at the wing tips
 const PIECES = 400, TRAIL = .8, trail = new THREE.InstancedMesh(new THREE.CylinderGeometry(1, 1, 1, 6, 1, true).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ transparent: true, opacity: .15, depthWrite: false, fog: false }), PIECES);
 const chosen = new THREE.InstancedMesh(trail.geometry, Object.assign(trail.material.clone(), { opacity: .4 }), PIECES); // a smoke earned with stars shows a little more
 trail.frustumCulled = chosen.frustumCulled = false;
@@ -2533,15 +2638,15 @@ function moveTrail(dt, bodies) {
     trailWait = .05;
     for (const body of bodies) {
       body.updateMatrixWorld();
-      const tips = [-4.7, 4.7].map(x => body.localToWorld(new THREE.Vector3(x, .1, .4)));
+      const [tx, ty, tz] = body.frame.tip, tips = [-tx, tx].map(x => body.localToWorld(new THREE.Vector3(x, ty, tz))), blazes = body.tier && body !== plane, smoke = blazes ? BLAZE : body.smoke; // your own would be in your way
       if (body.visible && body.tips) tips.forEach((tip, i) => {
         const way = tip.clone().sub(body.tips[i]), long = way.length();
         if (long < .1 || long > 15) return; // back at the start, not flown
         const piece = pieces[nextPiece];
         piece.middle.copy(tip).addScaledVector(way, -.5);
         piece.turn.setFromUnitVectors(new THREE.Vector3(0, 0, 1), way.normalize());
-        Object.assign(piece, { age: 0, long, mesh: body.smoke?.smoke ? chosen : trail });
-        piece.mesh.setColorAt(nextPiece, smokeColor(body.smoke, body.brand, performance.now() / 400));
+        Object.assign(piece, { age: 0, long, wide: blazes ? 1 + body.tier * .5 : 1, mesh: smoke?.smoke ? chosen : trail });
+        piece.mesh.setColorAt(nextPiece, smokeColor(smoke, body.brand, performance.now() / 400));
         piece.mesh.instanceColor.needsUpdate = true;
         nextPiece = (nextPiece + 1) % PIECES;
       });
@@ -2552,7 +2657,7 @@ function moveTrail(dt, bodies) {
   pieces.forEach((piece, i) => {
     piece.age = Math.min(TRAIL, piece.age + dt);
     for (const mesh of [trail, chosen]) {
-      const thick = mesh === piece.mesh ? (mesh === trail ? .07 : .1) * (1 - piece.age / TRAIL) : 0;
+      const thick = mesh === piece.mesh ? (mesh === trail ? .07 : .1) * piece.wide * (1 - piece.age / TRAIL) : 0;
       mesh.setMatrixAt(i, m.compose(piece.middle, piece.turn, size.set(thick, thick, thick && piece.long)));
     }
   });
@@ -2891,6 +2996,7 @@ function placeFoe(foe) {
 }
 function resetFight() {
   alarm = 0;
+  $('feed').replaceChildren();
   bullets.forEach(bullet => { bullet.visible = false; });
   foes.forEach(placeFoe);
   resetBots();
@@ -2928,6 +3034,7 @@ function shootAhead(dt, fire) {
   // Aiming a whole plane is hard, so a shot at an enemy in the sight goes to where it will be.
   if (target) step3.copy(target.body.position).addScaledVector(headingOf(target), (target.speed ?? FOE_SPEED) * closest / 300).sub(plane.position).normalize();
   else step3.copy(forward);
+  if (gifted('triple')) for (const side of [-.07, .07]) shoot(plane.position, near.copy(step3).applyAxisAngle(camera.up, side).clone(), 300, false, false, plane.brand);
   shoot(plane.position, step3, 300, false, false, plane.brand);
   tone(900, 0, .08, 300, .12);
 }
@@ -3017,7 +3124,8 @@ function moveBullets(dt, playing) {
     else if (bullet.hostile) {
       if (state.shield <= 0 && hits(plane.position, 4)) {
         bullet.visible = false;
-        if (getHit() && bullet.by) { bullet.by.kills++; showCount(); }
+        const worth = bounty(state.spree);
+        if (getHit()) bullet.by ? scored(bullet.by, myName(), worth, true) : tellDown(TEXT[lang].enemy, myName(), worth, true);
       }
     } else {
       const foe = [...foes, ...bots].find(({ body }) => body.visible && hits(body.position, 7));
@@ -3028,6 +3136,34 @@ function moveBullets(dt, playing) {
     }
   }
 }
+// ---------- Wanted: whoever shoots down many without being shot down burns brighter and brighter, and is worth more stars ----------
+const WANTED = [[0, 1], [2, 2], [4, 3], [7, 5]], FIRE = '-fire'; // planes shot down in one life, stars for whoever ends it; FIRE travels among the hits, see HELLO: ten times the planes, plus one behind a shield
+const tierOf = spree => WANTED.findLastIndex(([least]) => spree >= least), bounty = spree => WANTED[tierOf(spree)][1];
+const newsRows = () => innerHeight <= 500 || innerWidth <= 500 ? 1 : 3; // a phone: the sky matters more
+function tellNews(text, mine = false) { // who shot down whom, for everyone in the sky
+  const line = document.createElement('li'), words = Object.assign(document.createElement('span'), { className: 'name', textContent: text });
+  line.className = mine ? 'mine' : '';
+  line.append(words);
+  $('feed').append(line);
+  while ($('feed').children.length > newsRows()) $('feed').firstChild.remove();
+  fitNames($('feed'));
+  setTimeout(() => line.remove(), 5000);
+}
+function tellDown(by, who, stars, mine) {
+  tellNews(`${by} 💥 ${who}${stars > 1 ? ` ★${stars}` : ''}`, mine);
+}
+function rises(name, spree, mine) { // one plane more: is that a new step?
+  const tell = () => state.mode === 'play' && tellNews(`${'🔥'.repeat(tierOf(spree))} ${name} ${TEXT[lang].wanted(bounty(spree))}`, mine);
+  if (tierOf(spree) > tierOf(spree - 1)) newsRows() > 1 ? tell() : setTimeout(tell, 1500); // with one line only, first who was shot down
+}
+function scored(bot, who, stars, mine) { // an AI pilot shot somebody down
+  bot.kills++;
+  bot.body.tier = tierOf(++bot.spree);
+  tellDown(bot.name, who, stars, mine);
+  rises(bot.name, bot.spree);
+  writeFlyer(bot);
+  showCount();
+}
 function hitFoe(foe) {
   if (foe.shield > 0) return;
   if (bots.includes(foe)) foe.shield = .7; // like a player, an AI pilot gets a moment to escape after a hit
@@ -3036,16 +3172,19 @@ function hitFoe(foe) {
   if (--foe.health > 0) return;
   foe.body.visible = false;
   foe.back = state.time + 12;
-  shotOneDown(foe.body.position);
+  shotOneDown(foe.body.position, foe.name, bounty(foe.spree ?? 0));
 }
-function shotOneDown(at) {
+function shotOneDown(at, name = TEXT[lang].enemy, stars = 1) {
   state.kills++;
+  state.spree++;
+  tellDown(myName(), name, stars, true);
+  rises(myName(), state.spree, true);
   showCount();
   const healed = state.health < HEALTH;
   Object.assign(state, { fuel: 1, spent: false, ammo: Math.min(AMMO, state.ammo + 10), health: Math.min(HEALTH, state.health + 1) }); // the reward, and a star to fetch
-  dropStar(at);
+  for (let i = 0; i < stars; i++) dropStar(i ? near.randomDirection().multiplyScalar(18).add(at) : at);
   tone(200, 0, .6, 40, .6);
-  celebrate(TEXT[lang].downed(plane.brand) + (healed ? ' ♥ +1' : ''), { color: '#ffab5e', small: true, at });
+  celebrate(TEXT[lang].downed(plane.brand) + (healed ? ' ♥ +1' : ''), { color: '#ffab5e', small: true, at, streak: stars > 1 && `★ +${stars}` });
   towardsGoal('downs');
   if (plane.brand) for (let i = 0; i < 9; i++) shoot(at, new THREE.Vector3().randomDirection(), 45, false, true, plane.brand); // the products burst out of it
 }
@@ -3060,6 +3199,7 @@ function getHit(by) { // by: the id of the player who shot, if it was one; true 
   // Shot down: the stars stay found, but the flight starts over from the edge and costs time.
   Object.assign(state, { yaw: 0, pitch: 0, roll: 0, speed: 45, health: HEALTH, fuel: 1, spent: false, ammo: Math.max(state.ammo, AMMO / 2), shield: 4 });
   state.time += PENALTY;
+  state.spree = 0;
   toRunway();
   tone(200, 0, .6, 40, .6);
   celebrate(TEXT[lang].shotDown, { color: '#ff9d86', size: 2.2, small: true, buzz: [100, 60, 200] });
@@ -3072,7 +3212,7 @@ function toRunway() {
 
 // ---------- The airship: a big advertisement that everyone in the sky shoots down together ----------
 // The clock says when it comes and where it is, so everyone sees the same. Each game tells the others how often it has hit it (see SHIP_HITS); together they bring it down, and whoever helped gets stars.
-const SHIP_EVERY = 110, SHIP_STAY = 70, SHIP_HEALTH = 80, SHIP_STARS = 3, SHIP_R = 14, SHIP_L = 36, SHIP_WAY = 280; // seconds: together one round, so each round sees a whole visit; hits, two loads of bullets and at most 99, as one player can tell no more; metres
+const SHIP_EVERY = 110, SHIP_STAY = 70, SHIP_HEALTH = 80, SHIP_STARS = 4, SHIP_R = 14, SHIP_L = 36, SHIP_WAY = 280; // seconds: together one round, so each round sees a whole visit; hits, two loads of bullets and at most 99, as one player can tell no more; metres
 const SHIP_HITS = '-ship'; // travels among the hits, like HELLO: which airship times a hundred, plus the hits
 const ship = (() => {
   const body = new THREE.Group(), hull = gloss('#fff'), fin = gloss('#fff'), picture = canvas(1024, 512);
@@ -3182,7 +3322,7 @@ function resetBots() {
     let name = i % 2 ? randomName() : names.splice(Math.floor(Math.random() * names.length), 1)[0]; // half of all people keep the name they are given
     while (crowned(name)) name = randomName();
     const skill = rounds < HELP_ROUNDS ? Math.random() * .3 : .4 + Math.random() * .6;
-    Object.assign(bot, { name, flag: i % 2 ? FLAG : /[가-힣]/.test(name) ? 'KR' : ['US', 'GB', 'CA', 'AU'][Math.floor(Math.random() * 4)], skill, level: LEVELS[Math.floor(Math.random() * (1 + skill * (LEVELS.length - 1)))][0], found: 0, kills: 0, here: false, back: botsIn + i * 2 });
+    Object.assign(bot, { name, flag: i % 2 ? FLAG : /[가-힣]/.test(name) ? 'KR' : ['US', 'GB', 'CA', 'AU'][Math.floor(Math.random() * 4)], skill, level: LEVELS[Math.floor(Math.random() * (1 + skill * (LEVELS.length - 1)))][0], found: 0, kills: 0, spree: 0, here: false, back: botsIn + i * 2 });
     bot.body.visible = bot.tag.visible = bot.aims = false;
     writeFlyer(bot);
   });
@@ -3190,7 +3330,9 @@ function resetBots() {
 function placeBot(bot) { // comes in from the edge, like a player who takes off
   const a = Math.random() * Math.PI * 2;
   bot.body.position.set(Math.sin(a) * 600, 90, Math.cos(a) * 600);
-  Object.assign(bot, { yaw: a, pitch: 0, roll: 0, health: FOE_HEALTH, gun: 0, star: null, prey: null, rest: 0, speed: BOT_SPEED, felt: FOE_HEALTH, notice: 1, dodge: 0, breath: 0, shield: 0, mood: 10 + Math.random() * 15 });
+  Object.assign(bot, { yaw: a, pitch: 0, roll: 0, health: FOE_HEALTH, gun: 0, star: null, prey: null, rest: 0, speed: BOT_SPEED, felt: FOE_HEALTH, notice: 1, dodge: 0, breath: 0, shield: 0, spree: 0, mood: 10 + Math.random() * 15 });
+  bot.body.tier = 0;
+  writeFlyer(bot);
   bot.body.become(MODELS[Math.floor(Math.random() * MODELS.length)]); // shows what there is to win
   bot.body.wear(BRANDS[Math.floor(Math.random() * BRANDS.length)]); // the sky is full of brands
   bot.body.visible = bot.tag.visible = bot.here = true; // here: also while shot down for a moment
@@ -3204,9 +3346,9 @@ function takeStar(bot, star) {
     showCount();
     bot.rest = lerp(6, 2.5, bot.skill) + Math.random() * lerp(8, 5, bot.skill); // cruises for a while, or it would outdo every human
     randomSpot(bot.wander ??= new THREE.Vector3());
-    if (star.no === no) hideStar(star, no + 1);
+    if (star.no === no) rain.includes(star) ? dropRain(star) : hideStar(star, no + 1);
   };
-  if (!link?.shared) return got();
+  if (!link?.shared || rain.includes(star)) return got();
   star.visible = false;
   claim(star).then(ok => {
     if (state.mode !== 'play') return;
@@ -3254,13 +3396,13 @@ function moveBots(dt, playing) {
     const fair = prey => prey.visible && (prey !== ship.body || shipUp()) && (prey !== plane || guided && state.shield < 2);
     if (bot.prey && (bot.mood <= 0 || !fair(bot.prey))) Object.assign(bot, { prey: null, mood: (12 + Math.random() * 15) * lerp(1, .65, bot.skill) }); // back to the stars for a while
     else if (!bot.prey && bot.mood <= 0) {
-      const near = [plane, ...foes.map(foe => foe.body)].filter(prey => fair(prey) && prey.position.distanceTo(at) < 260 && !bots.some(other => other.prey === prey));
-      bot.prey = near.sort((a, b) => a.position.distanceTo(at) - b.position.distanceTo(at))[0] ?? null;
+      const near = [plane, ...foes.map(foe => foe.body)].filter(prey => fair(prey) && prey.position.distanceTo(at) < 260 + prey.tier * 60 && !bots.some(other => other.prey === prey));
+      bot.prey = near.sort((a, b) => a.position.distanceTo(at) - a.tier * 80 - b.position.distanceTo(at) + b.tier * 80)[0] ?? null; // the wanted ones first
       if (shipUp() && ship.mine && Math.random() < .8) bot.prey = ship.body;
       bot.mood = bot.prey === ship.body ? 20 : bot.prey ? 8 : 3;
     }
     if (!bot.star?.visible || bot.star.no !== bot.no) { // the closest star that no other bot is after
-      bot.star = stars.filter(star => star.visible && !bots.some(other => other !== bot && other.star === star))
+      bot.star = [...stars, ...rain].filter(star => star.visible && !bots.some(other => other !== bot && other.star === star))
         .sort((a, b) => a.position.distanceTo(at) - b.position.distanceTo(at))[0];
       bot.no = bot.star?.no;
     }
@@ -3291,7 +3433,7 @@ function moveBots(dt, playing) {
       shoot(at, step3.normalize(), 300, false, true, bot.body.brand);
       const foe = foes.find(({ body }) => body === bot.prey);
       if (!foe) ship.help += Math.random() < .5;
-      else if (Math.random() < .5 && --foe.health <= 0) { foe.body.visible = false; foe.back = state.time + 12; bot.kills++; showCount(); }
+      else if (Math.random() < .5 && --foe.health <= 0) { foe.body.visible = false; foe.back = state.time + 12; scored(bot, TEXT[lang].enemy, 1); }
     }
     if (at.distanceTo(plane.position) < 300) tone(420, 0, .1, 180, .05);
   }
@@ -3379,15 +3521,22 @@ function hearRow(id, row, live) {
     scene.add(flyer.body, flyer.tag);
   }
   const code = at[6] ?? -1, model = MODELS[Math.floor(code / 100)], wears = SKINS[code < 100 ? code : code % 100 - 1] ?? null; // the billboard passed last
-  const look = Math.floor(Number(row.hits?.[LOOK])) || 0, colour = PAINTS[Math.floor(look / 10)];
-  flyer.body.smoke = SMOKES[look % 10];
+  const look = Math.floor(Number(row.hits?.[LOOK])) || 0, colour = PAINTS[Math.floor(look / 100)];
+  flyer.body.smoke = SMOKES[look % 100];
   if (flyer.body.model !== model && code >= 100 && model || colour && (flyer.colour ?? PAINTS[0]) !== colour) flyer.body.become(code >= 100 && model || flyer.body.model || MODELS[0], flyer.colour = colour);
   if ((flyer.body.brand ?? null) !== wears) flyer.body.wear(wears);
   const hits = Number(row.hits?.[link.id]) || 0, downs = Number(row.downs?.[link.id]) || 0, hello = Number(row.hits?.[HELLO]) || 0, level = LEVELS[row.hits?.[LEVEL]]?.[0] ?? '';
   const onShip = Math.floor(Number(row.hits?.[SHIP_HITS])) || 0;
   if (Math.floor(onShip / 100) === ship.no) ship.by[id] = Math.max(ship.by[id] ?? 0, onShip % 100); // kept when they leave
   if (!isNew && hits > flyer.hits && state.shield <= 0) getHit(id);
-  if (!isNew && downs > flyer.downs) shotOneDown(flyer.body.position);
+  const fire = Math.floor(Number(row.hits?.[FIRE])) || 0, spree = Math.floor(fire / 10), worth = bounty(flyer.spree ?? 0); // what it was worth until now
+  flyer.body.bubble = fire % 10 === 1;
+  if (!isNew && downs > flyer.downs) shotOneDown(flyer.body.position, name, worth);
+  for (const [by, n] of Object.entries(row.downs ?? {})) { // whom others shot down
+    const other = flyers.get(by);
+    if (!isNew && other && n > (flyer.by?.[by] ?? 0)) { other.told = (other.told ?? 0) + 1; tellDown(other.name, name, worth); }
+  }
+  flyer.by = row.downs;
   if (!isNew && shots > flyer.shots) flyer.burst = Math.min(3, shots - flyer.shots);
   const [x, y, z, yaw, pitch, roll, , speed = 45] = at, goal = near.set(x, y, z);
   flyer.goal.copy(goal);
@@ -3397,7 +3546,14 @@ function hearRow(id, row, live) {
   Object.assign(flyer, { speed: clamp(speed, 30, 120), t, shots, hits, downs, goalYaw: yaw, goalPitch: pitch, goalRoll: roll, silent: awake ? 0 : flyer.silent ?? 0 });
   const changed = flyer.level !== level || flyer.name !== name.slice(0, 10) || flyer.score !== score, appears = awake && !flyer.body.visible;
   if (awake) flyer.body.visible = flyer.tag.visible = true;
-  if (changed) {
+  const burns = tierOf(spree) !== flyer.body.tier;
+  if (!isNew && spree > (flyer.spree ?? 0)) rises(name, spree);
+  flyer.spree = spree;
+  flyer.body.tier = tierOf(spree);
+  if (changed || burns) {
+    const more = score % 1000 - (flyer.kills ?? 0);
+    if (!isNew && more > (flyer.told ?? 0)) tellDown(name, TEXT[lang].enemy); // not one of us, so an enemy plane of its own
+    if (more > 0) flyer.told = 0;
     if (Math.floor(score / 1000) > flyer.found) flyer.body.hop = 1;
     Object.assign(flyer, { level, name: name.slice(0, 10), flag, score, found: Math.floor(score / 1000), kills: score % 1000 });
     writeFlyer(flyer);
@@ -3456,7 +3612,7 @@ function dropFlyer(id) {
   flyer.tag.material.dispose();
   showCount();
 }
-const writeFlyer = flyer => flyer.tag.write(`${crowned(flyer.name) ? '👑 ' : flyer.level ? flyer.level + ' ' : ''}${flyer.name}  ★ ${flyer.found}`);
+const writeFlyer = flyer => flyer.tag.write(`${'🔥'.repeat(flyer.body.tier)}${crowned(flyer.name) ? '👑 ' : flyer.level ? flyer.level + ' ' : ''}${flyer.name}  ★ ${flyer.found}`);
 function makeTag() { // a name that keeps its size at any distance and shows through hills, so that players find each other
   const c = document.createElement('canvas');
   c.width = 512; c.height = 64;
@@ -3512,7 +3668,7 @@ function moveFlyers(dt) {
   mine.wait = flyers.size ? SEND.find(([far]) => nearest <= far)[1] : SEND_ALONE;
   mine.busy = true;
   const row = {
-    name: myName(), ...(flagged && { flag: FLAG }), t: { '.sv': 'timestamp' }, score: state.found * 1000 + state.kills, shots: mine.shots, hits: { ...mine.hits, [HELLO]: mine.hello, [LEVEL]: levelAt(total), [LOOK]: lookCode(), [SHIP_HITS]: ship.no * 100 + Math.min(99, ship.mine + ship.help) }, downs: mine.downs,
+    name: myName(), ...(flagged && { flag: FLAG }), t: { '.sv': 'timestamp' }, score: state.found * 1000 + state.kills, shots: mine.shots, hits: { ...mine.hits, [HELLO]: mine.hello, [LEVEL]: levelAt(total), [LOOK]: lookCode(), [FIRE]: Math.min(state.spree, 99) * 10 + plane.bubble, [SHIP_HITS]: ship.no * 100 + Math.min(99, ship.mine + ship.help) }, downs: mine.downs,
     at: [p.x, p.y, p.z].map(n => n.toFixed(1)).concat([wrapAngle(state.yaw), state.pitch, state.roll].map(n => n.toFixed(2)), skinCode(), Math.round(state.speed)).join(),
   }, { told } = mine, now = performance.now(), news = Object.fromEntries(Object.entries(row).filter(([key, value]) => key === 't' ? now - mine.told?.now > SEND_TIME * 1000 : JSON.stringify(value) !== JSON.stringify(told?.row[key])));
   putPlane(mine.path, mine.id, told ? news : row, told ? 'PATCH' : 'PUT').then(answer => {
@@ -3621,6 +3777,9 @@ const CRIES = [
   [{ ko: '쿨쿨…', en: 'Zzz…' }, 0.41, [0, .5, [75, 95, 110], 'uoo', { wobble: [22, 300, 400], hiss: .45 }], [.58, .5, [1150, 900, 620], '', { wobble: [6, 0, 80] }]],
   [{ ko: '으르렁!', en: 'Grrr!' }, 0.52, [0, .55, [105, 120, 150], 'uoo', { wobble: [27, 500, 500], hiss: .3 }], [.55, .4, [180, 300, 140], 'oau', { wobble: [27, 200, 400], hiss: .3 }]],
   [{ ko: '크아앙!', en: 'Rawr!' }, 0.38, [0, .7, [260, 460, 520, 400, 210], 'oaaao', { wobble: [30, 100, 300], hiss: .3 }], [.82, .13, [700, 1500], '']], // a small dragon playing a big one, and its hiccup
+  [{ ko: '개굴개굴!', en: 'Ribbit!' }, 0.45, [0, .1, [190, 230], 'uo', { wobble: [38, 300, 300] }], [.12, .16, [230, 420, 300], 'oai', { wobble: [38, 200, 200] }], [.42, .1, [190, 230], 'uo', { wobble: [38, 300, 300] }], [.54, .2, [230, 440, 300], 'oai', { wobble: [38, 200, 200] }]],
+  [{ ko: '슈우웅!', en: 'Whoosh!' }, 0.32, [0, .22, [900, 1700], 'ie', { hiss: .2 }], [.2, .7, [1750, 1500, 900, 520], 'ieau', { wobble: [15, 60, 160], hiss: .35 }]],
+  [{ ko: '찍찍찍!', en: 'Squeak!' }, 0.34, [0, .09, [1500, 2300, 1900], 'i'], [.14, .09, [1600, 2500, 2000], 'i'], [.3, .22, [1500, 2700, 2100], 'ie']],
 ];
 const VOWELS = { a: [1000, 1700], e: [650, 2400], i: [400, 3100], o: [600, 1050], u: [400, 850], m: [260, 900] };
 function throat([, , ...notes]) {
@@ -3763,12 +3922,12 @@ function releaseInput() {
   stickId = null;
   $('stick').hidden = true;
 }
-const state = { mode: 'start', yaw: 0, pitch: 0, roll: 0, speed: 45, time: 0, found: 0, streak: 0, starAt: -STREAK, fuel: 1, spent: false, ammo: AMMO, health: HEALTH, kills: 0, gun: 0, shield: 0, gift: 0, goal: 0, rain: false }; // goal: steps done of today's challenge; shield and gift: seconds left in which nothing hits, and of what a purple ring gave
+const state = { mode: 'start', yaw: 0, pitch: 0, roll: 0, speed: 45, time: 0, found: 0, streak: 0, starAt: -STREAK, fuel: 1, spent: false, ammo: AMMO, health: HEALTH, kills: 0, spree: 0, gun: 0, shield: 0, gift: 0, goal: 0, rain: false }; // goal: steps done of today's challenge; shield and gift: seconds left in which nothing hits, and of what a purple ring gave
 const forward = new THREE.Vector3(), camGoal = new THREE.Vector3(), look = new THREE.Vector3();
 const clockText = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
 function reset() {
-  Object.assign(state, { yaw: 0, pitch: 0, roll: 0, speed: 45, time: 0, found: 0, streak: 0, starAt: -STREAK, fuel: 1, spent: false, ammo: AMMO, health: HEALTH, kills: 0, gun: 0, shield: 0, gift: 0, goal: 0, rain: false, ping: 0, level: levelAt(total) }); // level: a treasure can raise it before the round ends
+  Object.assign(state, { yaw: 0, pitch: 0, roll: 0, speed: 45, time: 0, found: 0, streak: 0, starAt: -STREAK, fuel: 1, spent: false, ammo: AMMO, health: HEALTH, kills: 0, spree: 0, gun: 0, shield: 0, gift: 0, goal: 0, rain: false, ping: 0, level: levelAt(total) }); // level: a treasure can raise it before the round ends
   goal = goalOf(Date.now());
   plane.wear(null);
   for (const board of boards) { board.got = false; board.post.color.set(POST); }
@@ -3827,13 +3986,13 @@ function nameCell({ name, flag, tag }) { // the flag in front of the name
   return cell;
 }
 function showCrew(name, others) { // everyone in the sky, in the order of the ranking, and always your own row
-  const mine = { name, flag: FLAG, found: state.found, kills: state.kills }, most = crewRows();
+  const mine = { name, flag: FLAG, found: state.found, kills: state.kills, spree: state.spree }, most = crewRows();
   const rows = others.length ? [mine, ...others].sort((a, b) => b.found - a.found || b.kills - a.kills) : [];
   if (rows.indexOf(mine) >= most) rows[most - 1] = mine;
   $('crew').replaceChildren(...rows.slice(0, most).map(row => {
     const item = document.createElement('li');
     item.classList.toggle('me', row === mine);
-    item.append(nameCell(row), ...['★ ' + row.found, '💥 ' + row.kills].map(text => {
+    item.append(nameCell(row), ...['★ ' + row.found, (tierOf(row.spree ?? 0) ? '🔥 ' : '💥 ') + row.kills].map(text => {
       const cell = document.createElement('span');
       cell.textContent = text;
       return cell;
@@ -3983,7 +4142,7 @@ function tellTaken(name) {
 }
 const checkName = () => naming = naming.then(settleName).catch(() => {}); // one after the other, so that no name stays behind
 async function sendRound({ name, found, kills, plane }) {
-  const row = { name, score: found * 1000 + kills, flag: FLAG, plane }, pass = await ticket; // one number, as the database sorts by one only
+  const row = { name, score: Math.min(found, 60) * 1000 + Math.min(kills, 60), flag: FLAG, plane }, pass = await ticket; // one number, as the database sorts by one only
   if (pass) {
     const id = rowStart(Date.now() + pass.skew) + Array.from({ length: 12 }, () => LETTERS[Math.floor(Math.random() * 64)]).join('');
     if (await useTicket(me => ({ [`ranks/${id}`]: row, [`rounds/${me}/ranked`]: id }))) return;
@@ -4420,7 +4579,7 @@ $('call').onclick = () => { $('sky').showModal(); showSky(); };
 $('skyClose').onclick = () => $('sky').close();
 showSky(); // a link can bring you here with friends only
 // ---------- Levels: all the stars of finished rounds together. Kept on this device ----------
-const LEVELS = [['🌱', 0], ['🐣', 5], ['🛩️', 20], ['🎖️', 50], ['🦅', 100], ['🛡️', 200], ['🌟', 400]], LEVEL = '-level', LOOK = '-look'; // stars needed; LEVEL and LOOK: where they travel, see HELLO
+const LEVELS = [['🌱', 0], ['🐣', 5], ['🛩️', 20], ['🎖️', 50], ['🦅', 100], ['🛡️', 200], ['🌟', 400]], LEVEL = '-level', LOOK = '-look2'; // stars needed; LEVEL and LOOK: where they travel, see HELLO
 let total = ranks.reduce((sum, row) => sum + row.found, 0), rose = false; // the rounds known from before there were levels; rose: in the last round
 try { const kept = localStorage.getItem('total'); if (kept !== null) total = Math.max(0, Math.floor(Number(kept)) || 0); else localStorage.setItem('total', total); /* now, as the ranking can be cleared */ } catch {}
 const levelAt = stars => LEVELS.findLastIndex(([, need]) => stars >= need);
@@ -4462,7 +4621,7 @@ function showUnseen() {
 const called = ({ icon, names, smoke }) => `${icon ?? (smoke ? '💨' : '🎨')} ${names[lang]}`;
 const worn = { planes: MODELS[0], paints: PAINTS[0], smokes: SMOKES[0] }, LISTS = { planes: HANGAR, paints: PAINTS, smokes: SMOKES }, KEPT = { planes: 'plane', paints: 'paint', smokes: 'smoke' };
 let kind = 'planes'; // the list shown in the hangar
-const lookCode = () => PAINTS.indexOf(worn.paints) * 10 + SMOKES.indexOf(worn.smokes);
+const lookCode = () => PAINTS.indexOf(worn.paints) * 100 + SMOKES.indexOf(worn.smokes);
 function take(kind, one) {
   worn[kind] = one;
   plane.become(worn.planes, worn.paints);
@@ -4484,7 +4643,6 @@ function photo(model, colour, smoke) { // in a corner of the game's own picture,
     camera.lookAt(0, .4, 0);
     const puffs = Array.from({ length: 16 }, (_, i) => { // both trails, thinner towards their ends
       const n = i >> 1, puff = new THREE.Mesh(new THREE.CylinderGeometry((8 - n) * .07, (7 - n) * .07, 1.1, 10).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial());
-      puff.position.set(i % 2 ? 4.7 : -4.7, .1, 1.2 + n * 1.1);
       body.add(puff);
       return puff;
     });
@@ -4494,7 +4652,7 @@ function photo(model, colour, smoke) { // in a corner of the game's own picture,
   body.position.set(...(smoke ? [-.2, .1, -7] : [-.3, 0, -1.6]));
   body.rotation.set(...(smoke ? [.5, -.75, 0] : [.12, 2.45, .16])); // smoke is seen from behind
   body.become(model, colour);
-  puffs.forEach((puff, i) => { puff.visible = !!smoke; puff.material.color.copy(smokeColor(smoke, null, (i >> 1) / 8)); });
+  puffs.forEach((puff, i) => { const [x, y, z] = body.frame.tip; puff.position.set(i % 2 ? x : -x, y, z + .8 + (i >> 1) * 1.1); puff.visible = !!smoke; puff.material.color.copy(smokeColor(smoke, null, (i >> 1) / 8)); });
   renderer.setScissorTest(true);
   renderer.setViewport(0, 0, w, h);
   renderer.setScissor(0, 0, w, h);
@@ -4676,7 +4834,9 @@ function update(dt, input) {
   if (state.fuel === 0) state.spent = true;
   state.shield -= dt;
   state.gift -= dt;
-  plane.visible = state.shield <= 0 || Math.floor(state.shield * 8) % 2 === 0; // blinks while nothing can hit it
+  plane.bubble = gifted('shield') && state.shield > 0;
+  plane.tier = tierOf(state.spree);
+  plane.visible = plane.bubble || state.shield <= 0 || Math.floor(state.shield * 8) % 2 === 0; // blinks while nothing can hit it
   sight.visible = playing;
   if (!playing) lock.visible = false;
   const outside = Math.hypot(pos.x, pos.z) > EDGE;
@@ -4741,8 +4901,10 @@ function update(dt, input) {
     ring.back = state.time + RING_BACK;
     if (ring.kind === 'fuel') Object.assign(state, { fuel: 1, spent: false });
     else if (ring.kind === 'ammo') state.ammo = AMMO;
-    else if (LOCAL[region].gives === 'heal') Object.assign(state, { health: HEALTH, shield: GIFT / 2 });
-    else state.gift = GIFT;
+    else {
+      state.gift = GIFT;
+      if (gifted('shield')) Object.assign(state, { health: HEALTH, shield: GIFT });
+    }
     tone(330, 0, .35, 880);
     celebrate(ring.kind === 'gift' ? giftText(LOCAL[region]) : TEXT[lang][ring.kind === 'fuel' ? 'refuelled' : 'reloaded'], { color: ring.color, size: 2.2, small: true, buzz: 30 }); // small sparks keep the way ahead visible
   }
@@ -4765,7 +4927,7 @@ function update(dt, input) {
     if (isNew) towardsGoal('boards');
   }
   if (playing) shootAhead(dt, input.fire);
-  moveFoes(gifted('slow') ? dt * .3 : dt, playing);
+  moveFoes(dt, playing);
   moveShip(dt, playing);
   moveBots(dt, playing);
   if (playing) { moveFlyers(dt); warn(dt); }
@@ -5215,6 +5377,10 @@ function selfTest() {
   update(.001, steer);
   check(rain.every(({ visible, position: p }) => visible && p.y > groundAt(p.x, p.z) + 5 && Math.hypot(p.x, p.z) < EDGE), 'stars rain at the end of a round');
   rain[1].position.copy(plane.position).addScaledVector(forward, 200).setY(rain[1].level + 20); // in sight: near the edge it could be behind you, and a new one comes
+  {
+    const at = Array.from({ length: 400 }, () => { dropRain(rain[2]); return Math.hypot(rain[2].position.x, rain[2].position.z); }), middle = at.filter(d => d < EDGE / 2).length / 400;
+    check(at.every(d => d < EDGE - 100) && middle > .4 && middle < .7, 'the rain falls everywhere, and most in the middle: ' + middle);
+  }
   const before = state.found, height = rain[1].position.y;
   rain[0].position.copy(plane.position);
   rain[0].low = rain[0].level = plane.position.y; // not lifted over the hill it was meant for
@@ -5405,10 +5571,11 @@ function selfTest() {
       Object.assign(state, { health: 2, speed: 45, fuel: 1 });
       plane.position.copy(ring.position);
       update(.01, still);
-      check(!ring.visible && (gives === 'heal' ? state.health === HEALTH && state.shield > 3 && state.gift <= 0 : gifted(gives)), en[0] + ': its ring gives ' + gives);
+      check(!ring.visible && (gifted(gives) && (gives !== 'shield' || state.health === HEALTH && state.shield > 7)), en[0] + ': its ring gives ' + gives);
       const foe = foes[0];
       if (gives === 'power') { foe.health = 3; hitFoe(foe); check(!foe.body.visible, 'one hit is enough'); }
-      if (gives === 'slow') { const from = foe.body.position.clone(); moveFoes(0, false); update(.05, still); check(foe.body.position.distanceTo(from) < FOE_SPEED * .05 * .7, 'enemies are slow'); }
+      if (gives === 'triple') { bullets.forEach(bullet => { bullet.visible = false; }); state.gun = 0; const had = state.ammo; shootAhead(0, true); check(bullets.filter(bullet => bullet.visible).length === 3 && state.ammo === had - 1, 'three shots for one'); bullets.forEach(bullet => { bullet.visible = false; }); }
+      if (gives === 'shield') { update(.01, still); const had = state.health; shoot(near.copy(plane.position).add({ x: 0, y: 0, z: 5 }), step3.set(0, 0, -1), 150, true); moveBullets(.01, true); check(plane.bubble && plane.visible && state.health === had, 'nothing gets through the shield'); }
       if (gives === 'magnet') { const had = state.found; stars[0].visible = true; stars[0].position.copy(plane.position).x += 30; update(.01, still); check(state.found === had + 1, 'a star from afar'); }
       if (gives === 'dash') { for (let k = 0; k < 40; k++) update(.05, still); check(state.speed > 95 && state.fuel === 1, 'faster, without fuel'); }
       state.gift = .01; update(.05, still); check(!gifted(gives), 'and it ends');
@@ -5489,10 +5656,10 @@ function selfTest() {
     $('models').children[2].click();
     [...$('kinds').children][2].click();
     $('models').children[1].click();
-    check(plane.model === MODELS[1] && lookCode() === 21 && plane.smoke === SMOKES[1] && localStorage.getItem('paint') === 'Pink', 'a colour and smoke go on any plane');
+    check(plane.model === MODELS[1] && lookCode() === 201 && plane.smoke === SMOKES[1] && localStorage.getItem('paint') === 'Pink', 'a colour and smoke go on any plane');
     plane.wear(BRANDS[2]); plane.wear(null);
     check(painted(MODELS[1], PAINTS[2]).look && MODELS[1].paint !== PAINTS[2].paint && painted(MODELS[1], PAINTS[0]) === MODELS[1], 'and are there again after a brand');
-    check([PAINTS, SMOKES].every(list => list.length === PAINTS.length && list.length <= 10 && list.every((look, i) => look.names.ko && look.names.en && (!i || look.need > list[i - 1].need))), 'as many colours as smokes, so that the window keeps its size');
+    check([PAINTS, SMOKES].every(list => list.length === PAINTS.length && list.length === 12 && list.every((look, i) => look.names.ko && look.names.en && (!i || look.need > list[i - 1].need))), 'as many colours as smokes, so that the window keeps its size');
     $('hangar').close();
     ranks = [{ name: 'a', found: 9, kills: 0, plane: 3 }, { name: 'b', found: 8, kills: 0 }, { name: 'c', found: 7, kills: 0, plane: 'x' }];
     $('showRanks').click();
@@ -5693,6 +5860,23 @@ function selfTest() {
   tell(2000, { hits: { mine: 7 }, downs: { mine: 3 } });
   tell(2200, { hits: { mine: 7 }, downs: { mine: 3 } });
   check(state.kills === 1, 'a player shot down counts once');
+  clearDrops();
+  tell(2300, { score: 3004, hits: { mine: 7, [FIRE]: 41 }, downs: { mine: 3 } });
+  friend.body.run(.01);
+  check(friend.body.tier === 2 && friend.body.bubble && $('feed').textContent.includes('friend 💥 ' + TEXT[lang].enemy) && (newsRows() < 2 || $('feed').textContent.includes(TEXT[lang].wanted(3))), 'everyone hears who shoots down many, and sees it');
+  hear({ path: '/b', data: row(2300, { name: 'second' }) });
+  hear({ path: '/b', data: row(2301, { name: 'second', hits: {}, downs: { a: 1 } }) });
+  check($('feed').lastChild.textContent === 'friend 💥 second' && state.kills === 1, 'and whom the others shot down');
+  hear({ path: '/b', data: null });
+  tell(2400, { score: 3004, hits: { mine: 7 }, downs: { mine: 4 } });
+  check(state.kills === 2 && drops.filter(star => star.until > state.time).length === 3 && friend.body.tier === 0 && $('feed').textContent.includes('💥 friend ★3'), 'one that burns leaves more stars, and burns no more');
+  check(state.spree === 2 && (plane.run(0), update(0, steer), plane.tier) === 1, 'and you burn instead');
+  Object.assign(state, { health: 1, shield: 0 });
+  getHit('a');
+  check(state.spree === 0, 'until you are shot down');
+  Object.assign(state, { kills: 1, health: HEALTH });
+  clearDrops();
+  tell(2500, { hits: { mine: 7 }, downs: { mine: 4 } });
   foes.forEach(foe => { foe.body.visible = false; foe.back = Infinity; });
   bullets.forEach(bullet => { bullet.visible = false; });
   shoot(near.copy(friend.body.position).add({ x: 0, y: 0, z: 30 }), step3.set(0, 0, -1), 300, false);
@@ -5810,7 +5994,7 @@ fetch(location.pathname + location.search, { cache: 'no-cache' }).then(({ ok, he
   sessionStorage.setItem('newest', newest);
   location.reload();
 }).catch(() => {}); // opened as a file, or offline
-if (location.hash === '#test') { window.game = { tellTaken, CRIES, BRANDS, chest, TROVES, setTroves: names => { troves = new Set(names); globe.show(); }, setStamps: names => { stamps = new Set(names); globe.show(); }, forgetInstall: () => { install = null; }, take, PAINTS, SMOKES, helper, setRounds: n => { rounds = n; }, ship, hitShip, shipLeft, SHIP_EVERY, rain, addStars, setTotal: n => { total = n; showLevel(); }, showCrew, MODELS, openHangar, smooth, renderer, REGIONS, setRegion, globe, heightAt, teach: () => { guided = false; guideStep = 0; }, SKINS, boards, bots, hideStar, flyers, link: () => link, rings, foes, bullets, placeFoe, shoot, getHit, setSky, SKIES, sound: () => ({ audio, bus, volume }), state, plane, stars, camera, update, heightAt, render: () => renderer.render(scene, camera) }; selfTest(); }
+if (location.hash === '#test') { window.game = { tellTaken, tellDown, rises, CRIES, BRANDS, chest, TROVES, setTroves: names => { troves = new Set(names); globe.show(); }, setStamps: names => { stamps = new Set(names); globe.show(); }, forgetInstall: () => { install = null; }, take, PAINTS, SMOKES, helper, setRounds: n => { rounds = n; }, ship, hitShip, shipLeft, SHIP_EVERY, rain, addStars, setTotal: n => { total = n; showLevel(); }, showCrew, MODELS, openHangar, smooth, renderer, REGIONS, setRegion, globe, heightAt, teach: () => { guided = false; guideStep = 0; }, SKINS, boards, bots, hideStar, flyers, link: () => link, rings, foes, bullets, placeFoe, shoot, getHit, setSky, SKIES, sound: () => ({ audio, bus, volume }), state, plane, stars, camera, update, heightAt, render: () => renderer.render(scene, camera) }; selfTest(); }
 
 let last = performance.now();
 renderer.setAnimationLoop(now => {
