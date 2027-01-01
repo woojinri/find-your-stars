@@ -269,9 +269,14 @@
   #boost::before, #fire::before { content: ''; position: absolute; inset: 0; width: 54px; height: 54px; margin: auto; background: var(--picture) center / contain no-repeat; transition: scale .12s, translate .12s; }
   #fire.down::before { translate: 5px -5px; } /* off it goes */
   #boost.down::before { scale: 1.14; }
-  [data-control=touch] :is(#boostHow, #fireHow)::after { content: ''; position: relative; top: -1px; display: inline-block; width: 24px; height: 24px; margin: -8px 0 -6px 8px; vertical-align: middle; border-radius: 50%; background: var(--picture) center / 18px no-repeat #7cc8ff; }
+  [data-control=touch] :is(#turnHow, #climbHow, #boostHow, #fireHow)::after { content: ''; position: relative; top: -1px; display: inline-block; width: 24px; height: 24px; margin: -8px 0 -6px 8px; vertical-align: middle; border-radius: 50%; background: var(--picture) center / 18px no-repeat #7cc8ff; }
   [data-control=touch] #fireHow::after { background-color: #ff9fbf; } /* the buttons themselves, small */
-  @media (max-height: 500px) { [data-control=touch] :is(#boostHow, #fireHow)::after { width: 20px; height: 20px; background-size: 15px; } }
+  #turnHow, #climbHow { --picture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23fff' stroke='%2314183a' stroke-width='2.200' stroke-linejoin='round'%3E%3Cpath d='M1.500 12 8.500 5v4h7V5l7 7-7 7v-4h-7v4Z'/%3E%3C/svg%3E"); }
+  [data-control=touch] :is(#turnHow, #climbHow)::after { background-color: #8fe3b5; }
+  [data-control=touch] #climbHow::after { rotate: 90deg; }
+  [data-control=touch] #startPanel dt:lang(en):not(#pauseHow) { display: grid; grid-template-columns: 2.7em auto; justify-content: start; align-items: center; } /* the pictures under each other */
+  [data-control=touch] #startPanel dt:lang(en)::after { top: 1px; }
+  @media (max-height: 500px) { [data-control=touch] :is(#turnHow, #climbHow, #boostHow, #fireHow)::after { width: 20px; height: 20px; background-size: 15px; } }
   :lang(en) #best { padding-top: 2px; } /* the medal is taller than the letters */
   #boost.spent, #fire.spent { opacity: .4; }
 
@@ -982,7 +987,7 @@
       guide: { steer: '마우스를 움직여 비행기를 조종해 보세요', steerTouch: '화면 왼쪽을 누른 채 밀어 조종해 보세요', shoot: '왼쪽 버튼을 눌러 쏴 보세요', shootTouch: '분홍 총알 버튼을 눌러 쏴 보세요', board: '노란 화살표를 따라 광고판을 지나가 보세요', star: '화살표를 따라 별에 부딪혀 보세요', done: '준비 끝! 별을 많이 모으세요' }, empty: '손을 떼면 연료가 다시 차요', pause: '잠시 멈춤, 설정',
       musicVolume: '음악 음량', effectsVolume: '효과음 음량', engineVolume: '엔진 음량', quit: '처음 화면으로', quitTitle: '하던 판을 끝낼까요?', quitText: '지금까지 모은 별은 랭킹에 남지 않습니다.', cancel: '취소', stay: '계속 날기', boostButton: '가속', settings: '설정', full: '전체화면',
       turnMouse: '좌우로 이동', climbMouse: '위아래로 이동', boostMouse: '오른쪽 버튼',
-      turnTouch: '좌우로 끌기', climbTouch: '위아래로 끌기', boostTouch: '가속',
+      turnTouch: '끌기', climbTouch: '끌기', boostTouch: '가속',
       pauseMouse: 'Esc', pauseTouch: '톱니바퀴',
       loading: '불러오는 중…', start: '이륙하기', pick: '지역 고르기', pickTitle: '어디에서 날까요?', stamps: (n, all) => n < all ? `도장 ${n}/${all}` : '🌍 세계 일주 완성!', stampChip: '도장', troveChip: '보물', troveAway: m => `🎁 보물까지 ${m}m`, troveFound: (name, n) => `${name} 발견!\n모은 별 +${n}`, newStamp: (place, n, all) => n < all ? `✓ ${place} 도장! ${n}/${all}` : '🌍 세계 일주 완성!', nextPlace: '다음 지역', lastPlace: '이전 지역',
       gives: { dash: '빠르게 날아요', triple: '세 발씩 쏴요', power: '한 번이면 명중!', shield: '방패가 막아 줘요', magnet: '별이 끌려와요' }, giftRing: '보라색 고리', ship: brand => `${brand.ko} 비행선!`, shipHint: '함께 쏘면 별이 떨어져요', shipDown: (n, brand) => `${brand.ko}\n별 ${n}개!`, rain: '별비!', rainHint: '별이 쏟아져요', streak: n => `${n}연속!`,
@@ -1021,7 +1026,7 @@
       guide: { steer: 'Move the mouse to steer', steerTouch: 'Hold the left side and slide to steer', shoot: 'Press the left button to shoot', shootTouch: 'Press the pink bullet to shoot', board: 'Follow the yellow arrow past a billboard', star: 'Follow the arrow and fly into a star', done: 'Ready! Collect many stars' }, empty: 'Let go to refill', pause: 'Pause and settings',
       musicVolume: 'Music volume', effectsVolume: 'Effects volume', engineVolume: 'Engine volume', quit: 'Back to start', quitTitle: 'End this round?', quitText: 'The stars you collected will not be ranked.', cancel: 'Cancel', stay: 'Keep flying', boostButton: 'Boost', settings: 'Settings', full: 'Full screen',
       turnMouse: 'Move left, right', climbMouse: 'Move up, down', boostMouse: 'Right button',
-      turnTouch: 'Drag left, right', climbTouch: 'Drag up, down', boostTouch: 'Boost',
+      turnTouch: 'Drag', climbTouch: 'Drag', boostTouch: 'Boost',
       pauseMouse: 'Esc', pauseTouch: 'Gear button',
       loading: 'Loading…', start: 'Take off', pick: 'Choose a place', pickTitle: 'Where to?', stamps: (n, all) => n < all ? `Stamps ${n}/${all}` : '🌍 All around the world!', stampChip: 'Stamp', troveChip: 'Gift', troveAway: m => `🎁 Treasure ${m} m away`, troveFound: (name, n) => `${name}!\n+${n} stars in all`, newStamp: (place, n, all) => n < all ? `✓ ${place} stamp! ${n}/${all}` : '🌍 All around the world!', nextPlace: 'Next place', lastPlace: 'Previous place',
       gives: { dash: 'You fly faster', triple: 'Three shots at once', power: 'One hit is enough!', shield: 'A shield guards you', magnet: 'Stars come closer' }, giftRing: 'Purple rings', ship: brand => `${brand.en}\nairship!`, shipHint: 'Shoot it together for stars', shipDown: (n, brand) => `${brand.en}\n${n} stars!`, rain: 'Star rain!', rainHint: 'Catch the falling stars', streak: n => `${n} in a row!`,
