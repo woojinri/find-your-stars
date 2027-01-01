@@ -208,10 +208,8 @@
   #boost { position: fixed; right: 20px; bottom: 104px; width: 88px; height: 88px; padding: 0; border-radius: 50%; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
   #way { fill: var(--star); stroke: var(--ink); }
   #threat { left: -26px !important; top: -26px !important; width: 52px !important; height: 52px !important; stroke-width: 2 !important; }
-  #threat g { transform-origin: 12px 13px; }
-  #threat.new g { animation: alarm .5s ease-in-out infinite; }
-  #bang { fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; transform: rotate(var(--back, 0rad)); transform-origin: 12px 12.5px; } /* upright whichever way the arrow points */
-  @keyframes alarm { 50% { transform: scale(1.25); } }
+  #threat, #way { overflow: visible; } /* or the ends are cut */
+  #bang { fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; transform: rotate(var(--back, 0rad)); transform-origin: 12px 13.3px; } /* upright whichever way the arrow points */
   #what { position: fixed; left: -14px; top: -14px; width: 28px; height: 28px; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 50%; background: var(--picture) center / 18px no-repeat var(--star); pointer-events: none; } /* what the yellow arrow leads to */
   #what.ammo { background-color: #ff9fbf; }
   #what.fuel { background-color: #7cc8ff; }
@@ -222,7 +220,7 @@
   #fire.call:not(.spent, .down) { animation: call .7s ease-in-out infinite; }
   @keyframes low { 50% { opacity: .25; } }
   @keyframes call { 50% { box-shadow: 0 0 0 5px #fff6df, 0 0 22px 8px #ff5c93; } }
-  @media (prefers-reduced-motion: reduce) { #threat.new g, #ammo.low i, #fuel.low i, #fire.call:not(.spent, .down) { animation: none; } #fire.call:not(.spent, .down) { box-shadow: 0 0 0 5px #fff6df; } }
+  @media (prefers-reduced-motion: reduce) { #ammo.low i, #fuel.low i, #fire.call:not(.spent, .down) { animation: none; } #fire.call:not(.spent, .down) { box-shadow: 0 0 0 5px #fff6df; } }
   [data-control=touch] #warn { display: none; } /* on a phone the red arrow says it, close to where you look */
   #hint.guide { font-size: 20px; font-weight: 600; border: 2px solid var(--star); }
   #stick { position: fixed; width: 120px; height: 120px; margin: -60px 0 0 -60px; border: 2px solid rgb(255 243 226 / .6); border-radius: 50%; pointer-events: none; }
@@ -253,19 +251,19 @@
 
   #word { position: absolute; top: calc(100% + 6px); left: 50%; translate: -50% 0; font-size: 20px; font-weight: 600; line-height: 24px; white-space: nowrap; color: var(--cream); text-shadow: 0 0 4px var(--ink), 0 0 4px var(--ink), 0 2px 6px var(--ink); opacity: 0; } /* what your animal says */
   #word#word { top: 50%; right: calc(100% + 8px); left: auto; translate: 0 -50%; } /* beside, as the hint and the arrow are just below */
-  #gauges { position: fixed; left: -66px; top: 0; width: 132px; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 0 8px; padding: 4px 8px; border-radius: 8px; background: rgb(18 24 58 / .45); font-size: 12px; line-height: 15px; pointer-events: none; } /* under your plane, see followPlane() */
-  .bar { height: 6px; border-radius: 4px; background: rgb(255 243 226 / .25); overflow: hidden; }
-  .bar i { display: block; height: 100%; background: #4db8ff; transform-origin: left; } /* fuel and ammo have the colours of their buttons */
-  .bar.ammo i { background: #ff8fb3; }
-  #hearts { display: flex; justify-content: space-between; } /* drawn, not typed: as wide as the bars on every device */
-  #hearts i { width: 12px; height: 11px; background: #ff5c5c; mask: var(--heart) center / 100% 100%; -webkit-mask: var(--heart) center / 100% 100%;
-    --heart: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 22' preserveAspectRatio='none'%3E%3Cpath d='M12 22C4 15 0 11 0 6.5A6.5 6.5 0 0 1 12 3a6.5 6.5 0 0 1 12 3.5C24 11 20 15 12 22Z'/%3E%3C/svg%3E"); }
-  #hearts .lost { background: rgb(255 243 226 / .3); }
+  #gauges { position: fixed; left: -60px; top: 0; width: 120px; display: grid; grid-template-columns: 20px 1fr; align-items: center; row-gap: 4px; pointer-events: none; } /* under your plane, see followPlane(); no box behind it: each part has its own dark edge, to be seen on snow and at night */
+  #gauges > i { z-index: 1; width: 26px; height: 26px; margin: -3px; background: var(--picture) center / contain no-repeat; } /* the picture of the button that uses it; its middle is that of the first heart */
+  .bar { height: 16px; margin-left: -10px; padding-left: 6px; border: 2px solid var(--ink); border-radius: 8px; background: #3b416e; overflow: hidden; } /* it begins behind the picture, what is in it beside the picture */
+  .bar i { display: block; height: 100%; background: #3fb0ff; transform-origin: left; } /* fuel and ammo have the colours of their buttons */
+  #ammo i { background: #ff5c93; }
+  #hearts { grid-column: 1 / -1; display: flex; justify-content: space-between; }
+  #hearts i { width: 20px; height: 20px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M12 22.3C5 16.8 1.6 13 1.6 8.3A5.6 5.6 0 0 1 12 5.2 5.6 5.6 0 0 1 22.4 8.3C22.4 13 19 16.8 12 22.3Z' fill='%23ff5468' stroke='%2314183a' stroke-width='2.4'/%3E%3Cpath d='M5.8 9q.2-2.2 2.3-2.6' fill='none' stroke='%23fff' stroke-width='2.2'/%3E%3C/svg%3E") center / contain no-repeat; }
+  #hearts .lost { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M12 22.3C5 16.8 1.6 13 1.6 8.3A5.6 5.6 0 0 1 12 5.2 5.6 5.6 0 0 1 22.4 8.3C22.4 13 19 16.8 12 22.3Z' fill='%234a4f78' stroke='%2314183a' stroke-width='2.4'/%3E%3C/svg%3E"); }
   #hurt { position: fixed; inset: 0; opacity: 0; pointer-events: none; box-shadow: inset 0 0 120px 30px #ff3b2f; }
   #fire { position: fixed; right: 20px; bottom: 204px; width: 88px; height: 88px; padding: 0; border-radius: 50%; --top: #ffb3cb; --low: #ff7fa9; --edge: #bf4674; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
   [data-control=touch] :is(#pauseHow, #pauseHow + dd) { display: none; } /* the gear is in plain sight */
-  #boost, #boostHow, #what.fuel { --picture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M25 2c2 8 13 12 13 25 0 10-6 18-14 18S10 38 10 28c0-6 3-10 6-13 1 3 2 5 4 6 1-7 1-13 5-19Z' fill='%23ff7a3d' stroke='%2314183a' stroke-width='3'/%3E%3Cpath d='M25 23c1 5 6 7 6 13 0 5-3 8-7 8s-7-3-7-8c0-3 1-5 3-7 1 2 2 2 3 3 1-3 1-6 2-9Z' fill='%23ffe27a'/%3E%3C/svg%3E"); }
-  #fire, #fireHow, #what.ammo { --picture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-1 1 48 48' stroke-linejoin='round' stroke-linecap='round'%3E%3Cg transform='rotate(45 24 24)' stroke='%2314183a' stroke-width='3'%3E%3Cpath d='M15 22C15 12 19 6 24 2c5 4 9 10 9 20v10H15Z' fill='%23fff'/%3E%3Cpath d='M15 22C15 12 19 6 24 2c5 4 9 10 9 20Z' fill='%23ff5c8d'/%3E%3Cpath d='M15 27h18v7H15Z' fill='%23ffd257'/%3E%3Cpath d='M19 40v4M24 40v7M29 40v4' fill='none'/%3E%3C/g%3E%3Cpath d='M25.5 15.5q3-4 7-5.5' fill='none' stroke='%23fff' stroke-width='2.6' opacity='.85'/%3E%3C/svg%3E"); }
+  #boost, #boostHow, #what.fuel, #gauges .fuel { --picture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M25 2c2 8 13 12 13 25 0 10-6 18-14 18S10 38 10 28c0-6 3-10 6-13 1 3 2 5 4 6 1-7 1-13 5-19Z' fill='%23ff7a3d' stroke='%2314183a' stroke-width='3'/%3E%3Cpath d='M25 23c1 5 6 7 6 13 0 5-3 8-7 8s-7-3-7-8c0-3 1-5 3-7 1 2 2 2 3 3 1-3 1-6 2-9Z' fill='%23ffe27a'/%3E%3C/svg%3E"); }
+  #fire, #fireHow, #what.ammo, #gauges .ammo { --picture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-1 1 48 48' stroke-linejoin='round' stroke-linecap='round'%3E%3Cg transform='rotate(45 24 24)' stroke='%2314183a' stroke-width='3'%3E%3Cpath d='M15 22C15 12 19 6 24 2c5 4 9 10 9 20v10H15Z' fill='%23fff'/%3E%3Cpath d='M15 22C15 12 19 6 24 2c5 4 9 10 9 20Z' fill='%23ff5c8d'/%3E%3Cpath d='M15 27h18v7H15Z' fill='%23ffd257'/%3E%3Cpath d='M19 40v4M24 40v7M29 40v4' fill='none'/%3E%3C/g%3E%3Cpath d='M25.5 15.5q3-4 7-5.5' fill='none' stroke='%23fff' stroke-width='2.6' opacity='.85'/%3E%3C/svg%3E"); }
   #boost::before, #fire::before { content: ''; position: absolute; inset: 0; width: 54px; height: 54px; margin: auto; background: var(--picture) center / contain no-repeat; transition: scale .12s, translate .12s; }
   #fire.down::before { translate: 5px -5px; } /* off it goes */
   #boost.down::before { scale: 1.14; }
@@ -543,16 +541,21 @@
     #crew li { padding: 0 4px; gap: 4px; }
     #feed { top: calc(100% + 6px); font-size: 12px; line-height: 16px; }
     #feed li { padding: 1px 8px; }
-    #gauges { left: -33px; width: 66px; grid-template-columns: 1fr; gap: 3px; padding: 4px 5px; background: rgb(18 24 58 / .5); }
-    #gauges span[data-t] { display: none; }
-    #gauges .bar { height: 5px; background: rgb(18 24 58 / .8); }
-    #hearts i { width: 10px; height: 9px; }
-    #gauges .bar i { background: #4db8ff; }
-    #gauges .ammo i { background: #ff5c93; }
+    #gauges { left: -41px; width: 82px; grid-template-columns: 14px 1fr; row-gap: 2px; }
+    #gauges > i { width: 18px; height: 18px; margin: -2px; }
+    .bar { height: 11px; margin-left: -7px; padding-left: 4px; border-radius: 6px; }
+    #hearts i { width: 14px; height: 14px; }
     #hint, #hint.guide { bottom: 12px; padding: 5px 12px; font-size: 15px; }
     #warn { bottom: 20px; }
     body:not([data-control=touch]) #warn:not([hidden]) + #hint { display: none; }
   }
+  @media (max-height: 500px), (max-width: 340px) { /* lower bars: there is little room between your plane and the words */
+    #gauges { left: -36px; top: -2px; width: 72px; grid-template-columns: 12px 1fr; row-gap: 1px; }
+    #gauges > i { width: 16px; height: 16px; }
+    .bar { height: 10px; margin-left: -6px; }
+    #hearts i { width: 12px; height: 12px; }
+  }
+  @media (max-height: 330px) { #what { left: -12px; top: -12px; width: 24px; height: 24px; background-size: 15px; } }
   @media (min-height: 501px) and (max-height: 789px) { /* a laptop: the settings are in the panel, and it still fits without scrolling */
     body:not([data-control=touch]) #startPanel { --gap: 20px; padding-block: 16px; }
     body:not([data-control=touch]) #startPanel > :is(h1, p, .options, dl) { margin-bottom: 10px; }
@@ -806,11 +809,9 @@
   #crew .me { background: linear-gradient(rgb(255 223 110 / .16) 0 0), rgb(18 24 58 / .6); }
   #clock.low { color: #ffb8a8; }
   #warn { background: rgb(184 32 63 / .94); }
-  #gauges { border-radius: 12px; }
   .bar i { box-shadow: inset 0 2px 0 rgb(255 255 255 / .4); }
   #threat, #way { stroke-width: 3; }
   #stick { box-shadow: 0 0 0 2px rgb(18 24 58 / .3), inset 0 0 0 2px rgb(18 24 58 / .3); } /* seen on snow too */
-  @media (min-width: 501px) and (min-height: 501px) { #gauges { background: rgb(18 24 58 / .68); } } /* words beside the bars; a phone has only the bars */
   @media (max-width: 500px), (max-height: 500px) { [data-mode=play] #tally { background: rgb(18 24 58 / .62); } #crew .me:last-child { border-radius: 6px 6px 7px 7px; } } /* follows the round corner of the box exactly */
   #pickPanel { background: linear-gradient(rgb(58 66 137 / .94), rgb(38 44 104 / .96)); }
   @media (min-width: 501px) and (min-height: 641px) and (max-height: 819px) { body:not([data-control=touch]) #startPanel { display: flex; flex-direction: column; } body:not([data-control=touch]) #startPanel > * { flex: none; } body:not([data-control=touch]) #startPanel #start { margin-top: auto; } } /* the main button ends as far from the edge as the title begins */
@@ -839,9 +840,9 @@
   <div id="clock" class="hud"></div>
   <div id="gauges">
     <b id="word" aria-hidden="true"></b>
-    <span data-t="fuel"></span><div id="fuel" class="bar"><i></i></div>
-    <span data-t="ammo"></span><div id="ammo" class="bar ammo"><i></i></div>
-    <span data-t="health"></span><span id="hearts" role="img"><i></i><i></i><i></i><i></i><i></i></span>
+    <i class="fuel"></i><div id="fuel" class="bar" role="img" data-label="fuel"><i></i></div>
+    <i class="ammo"></i><div id="ammo" class="bar" role="img" data-label="ammo"><i></i></div>
+    <span id="hearts" role="img"><i></i><i></i><i></i><i></i><i></i></span>
   </div>
   <div id="greet" hidden><button id="greetOpen" data-label="greet" aria-expanded="false">💬</button><button class="hello" data-key="1">👋</button><button class="hello" data-key="2">😆</button><button class="hello" data-key="3">👍</button></div>
   <div id="pop" aria-hidden="true"></div>
@@ -849,7 +850,7 @@
   <button id="fire" data-label="fireButton"></button>
   <button id="boost" data-label="boostButton"></button>
   <div id="stick" hidden><div id="knob"></div></div>
-  <svg id="threat" viewBox="0 0 24 24" aria-hidden="true" hidden><g><path d="M12 2 22 21 12 18 2 21Z"/><path id="bang" d="M12 9.2v3.8M12 15.7v.01"/></g></svg>
+  <svg id="threat" viewBox="0 0 24 24" aria-hidden="true" hidden><g><path d="M12 2 22 21 12 19 2 21Z"/><path id="bang" d="M12 10.3v3.2M12 16.3v.01"/></g></svg>
   <svg id="way" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M12 2 22 21 12 16 2 21Z"/></svg>
   <i id="what" aria-hidden="true" hidden></i>
   <div id="warn" class="hud" hidden></div>
@@ -2337,7 +2338,7 @@ const BRANDS = [
     parts: () => [[curved(1.3, [-1.6, -.45], [0, -.5], [1.6, -.45], [1.65, 0], [.9, .12], [0, .16], [-1.1, .14], [-1.65, .05]), '#d42b2b', 0, 0, 0], [curved(1.1, [-1.15, .05], [.7, .05], [.35, .62], [-.2, .74], [-.85, .6]), '#18223a', 0, .02, 0], [slab(1, .1, 1, .04), '#d42b2b', -.25, .72, 0], ...[[-1, .62], [1, .62], [-1, -.62], [1, -.62]].flatMap(([x, z]) => [[lying(cyl(.36, .36, .26)), '#17171c', x, -.5, z], [lying(cyl(.2, .2, .3)), '#d5dbe4', x, -.5, z]]), [slab(.08, .14, .9, .03), '#fff6c0', 1.6, -.12, 0], ...sides(name(1.25), -.17, .665)] },
   { ko: '단단타이어', en: 'ROCK TIRE', icon: '🏁', paint: '#24262d', trim: '#ffd400', hit: '타이어로', product: 'a tire',
     parts: () => [[ring(1.05, .42), '#17181d', 0, 0, 0], ...Array.from({ length: 18 }, (_, i) => [new THREE.BoxGeometry(.14, .2, .75).translate(0, 1.44, 0).rotateZ(i * Math.PI / 9), '#26282f', 0, 0, 0]), [lying(cyl(.72, .72, .4)), '#cfd6df', 0, 0, 0], ...sides(icon(.6), 0, .215)] },
-  { ko: '슛돌이축구', en: 'GOAL SPORTS', icon: '⚽', paint: '#1c8a43', trim: '#ffffff', hit: '축구공으로', product: 'a football',
+  { ko: '슛돌이축구', en: 'GOAL SPORTS', icon: '⚽️', paint: '#1c8a43', trim: '#ffffff', hit: '축구공으로', product: 'a football',
     parts: () => { const p = new THREE.IcosahedronGeometry(1.32).attributes.position, at = new Map(); for (let i = 0; i < p.count; i++) { const v = new THREE.Vector3().fromBufferAttribute(p, i); at.set(v.toArray().map(n => n.toFixed(1)).join(), v); } return [[ball(1.3), '#ffffff', 0, 0, 0], ...[...at.values()].map(v => [new THREE.SphereGeometry(1.325, 5, 3, 0, Math.PI * 2, 0, .36).rotateX(Math.PI / 2).lookAt(v), '#17181d', 0, 0, 0]), ...sides(icon(.42), 0, 1.33)]; } },
   { ko: '레벨업게임', en: 'LEVEL UP', icon: '🎮', paint: '#4433c9', trim: '#7dffcf', hit: '게임기로', product: 'a gamepad',
     parts: () => [[curved(.6, [-1.5, -1], [-.9, -.35], [.9, -.35], [1.5, -1], [1.75, -.2], [1.3, .75], [0, .65], [-1.3, .75], [-1.75, -.2]), '#f4f5fb', 0, 0, 0], [lying(cyl(.25, .3, .3)), '#24262d', -.5, -.1, .35], [lying(cyl(.25, .3, .3)), '#24262d', .5, -.1, .35], [slab(.5, .16, .12, .04), '#24262d', -1.05, .3, .32], [slab(.16, .5, .12, .04), '#24262d', -1.05, .3, .32], ...[[1.05, .5, '#ffd400'], [1.05, .1, '#1c8a43'], [.85, .3, '#1f5fd6'], [1.25, .3, '#d8203a']].map(([x, y, color]) => [lying(cyl(.1, .1, .12)), color, x, y, .32]), [icon(.28), 0, 0, .33, .31], ...sides(name(1.6), .2, .31).slice(1)] },
@@ -3047,21 +3048,17 @@ function goalOf(now) {
   return { day, kind, n, brand: BRANDS[day * 5 % BRANDS.length] }; // steps of 5 reach all 32 brands
 }
 let goal = goalOf(Date.now());
-const SUPPLIES = { // what a billboard fills, as a badge on each of its corners: colours of the light and the dark side, and a picture 24 units wide
-  fuel: ['#4db8ff', '#1f7fe0', 'M4 22V4a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v9h1a2 2 0 0 1 2 2v3a1 1 0 0 0 2 0V9l-3-3 1.4-1.4L22 8v10a3 3 0 0 1-6 0v-3h-1v7ZM6.5 4.5v5h6v-5Z'],
-  ammo: ['#ff8fb3', '#e0406f', 'M2 22V10q0-5 2.5-8Q7 5 7 10v12ZM9.5 22V10q0-5 2.5-8 2.5 3 2.5 8v12ZM17 22V10q0-5 2.5-8Q22 5 22 10v12Z'],
-};
-function badgeOf([light, dark, icon], sign) {
+const SUPPLIES = { boost: ['#bfe6ff', '#5cb6ff'], fire: ['#ffc4d6', '#ff8db0'] }; // what a billboard fills, as a badge on each of its corners: the button that uses it, with the colours of its light and dark side
+function badgeOf(button, [light, dark], strength = 1) {
   const { g, map } = canvas(256, 256), disc = (r, fill) => { g.fillStyle = fill; g.beginPath(); g.arc(128, 128, r, 0, 7); g.fill(); };
-  const shine = g.createLinearGradient(0, 20, 0, 236);
+  const shine = g.createLinearGradient(0, 20, 0, 236), picture = new Image();
   shine.addColorStop(0, light); shine.addColorStop(1, dark);
-  disc(124, POST); disc(108, shine);
-  g.translate(60.8, 60.8); g.scale(5.6, 5.6);
-  g.fillStyle = sign;
-  g.fill(new Path2D(icon), 'evenodd');
+  disc(124, POST); disc(110, shine);
+  picture.onload = () => { g.globalAlpha = strength; g.drawImage(picture, 42, 42, 172, 172); map.needsUpdate = true; };
+  picture.src = getComputedStyle($(button)).getPropertyValue('--picture').trim().slice(5, -2).replace('%3Csvg', "%3Csvg width='172' height='172'"); // Firefox draws none without a size
   return new THREE.SpriteMaterial({ map, fog: false });
 }
-const badges = { full: Object.values(SUPPLIES).map(one => badgeOf(one, '#fff')), resting: Object.values(SUPPLIES).map(([, , icon]) => badgeOf(['#aab0c4', '#7f86a0', icon], '#d5d9e6')) };
+const badges = { full: Object.entries(SUPPLIES).map(one => badgeOf(...one)), resting: Object.keys(SUPPLIES).map(button => badgeOf(button, ['#c3c8d8', '#8f96ae'], .4)) };
 const boards = Array.from({ length: PLACES }, (_, i) => {
   const board = new THREE.Group(), post = gloss(POST), picture = canvas(1024, 512);
   const face = new THREE.MeshStandardMaterial({ map: picture.map, emissive: '#fff', emissiveMap: picture.map, emissiveIntensity: .6, roughness: .6 }); // lit, to be read at night
@@ -3988,7 +3985,6 @@ function warn(dt) {
   locked = on ? locked + dt : 0;
   const alert = on && locked < 1.5; // flash and beep at the start only: a long chase would wear you out
   $('hurt').classList.toggle('warn', alert);
-  $('threat').classList.toggle('new', alert);
   beep = alert ? beep - dt : 0;
   if (!alert || beep > 0) return;
   beep = .32;
@@ -4000,22 +3996,24 @@ function pointAt({ x, z }, arrow = $('threat')) { // an arrow around your plane,
   const at = near.copy(plane.position).project(camera), from = plane.position;
   const left = Math.atan2(from.x - x, from.z - z) - state.yaw;
   const round = (innerWidth < 360 ? .17 : .21) * Math.min(innerWidth, innerHeight), under = $('gauges').getBoundingClientRect().bottom - (1 - at.y) / 2 * innerHeight + (arrow.clientWidth || 36) / 2 + 1; // below the bars when it points back
-  const far = lerp(round, Math.max(round, under), clamp(-Math.cos(left) * 2, 0, 1));
+  let far = lerp(round, Math.max(round, under), clamp(-Math.cos(left) * 2, 0, 1));
+  const pad = $('fire').getBoundingClientRect(), half = (arrow.clientWidth || 36) / 2;
+  if (pad.width && arrow.id === 'threat') while (far > half && Math.hypot((at.x + 1) / 2 * innerWidth - far * Math.sin(left) - pad.x - pad.width / 2, (1 - at.y) / 2 * innerHeight - far * Math.cos(left) - pad.y - pad.height / 2) < pad.width / 2 + half * 1.15 + 2) far--; // nearer to the plane, never over the button
+  if (arrow.id !== 'threat') {
+    const reach = ((arrow.clientWidth || 36) + ($('what').offsetWidth || 28) + 4) / 2, bars = $('gauges').getBoundingClientRect(), pads = [pad, $('boost').getBoundingClientRect()];
+    const down = -Math.sin(left) * (innerWidth > innerHeight ? 1 - clamp(-Math.cos(left) * 3 - 1.2, 0, 1) : 1), across = Math.sign(Math.cos(left)) * Math.sqrt(1 - down * down); // on a wide screen level with the arrow when that points back: there is little room between the bars and the words
+    const place = s => [(at.x + 1) / 2 * innerWidth - far * Math.sin(left) + s * reach * across, (1 - at.y) / 2 * innerHeight - far * Math.cos(left) + s * reach * down];
+    const fromBars = ([x, y]) => Math.max(bars.left - x, x - bars.right, bars.top - y, y - bars.bottom);
+    const away = ([x, y]) => Math.min(fromBars([x, y]), ...pads.map(box => Math.hypot(x - box.left - box.width / 2, y - box.top - box.height / 2) - box.width / 2)); // how clear this side is of the buttons and the bars
+    const gain = away(place(1)) - away(place(-1));
+    if (!side || Math.abs(gain) > 6) side = gain < 0 ? -1 : 1; // the picture stands beside the arrow, on the clearer side, and does not jump to and fro
+    for (let i = 0; i < 40 && fromBars(place(side)) < ($('what').offsetWidth || 28) / 2 + 1; i++) far++; // both further out, so that the picture never lies over the bars
+    $('what').style.transform = `translate(${place(side).join('px, ')}px)`;
+  }
   arrow.style.transform = `translate(${(at.x + 1) / 2 * innerWidth}px, ${(1 - at.y) / 2 * innerHeight}px) rotate(${-left}rad) translateY(${-far}px)`;
+  if (arrow.id === 'threat' && !calm.matches) arrow.style.transform += ` scale(${1.05 - .1 * Math.cos(performance.now() / 220)})`; // it swells; drawn anew each time, as an animation in CSS would stretch one picture and roughen its edges
   arrow.left = left;
   arrow.style.setProperty('--back', left + 'rad');
-  if (arrow.id === 'threat') return;
-  const reach = ((arrow.clientWidth || 36) + ($('what').offsetWidth || 28) + 4) / 2;
-  const down = -Math.sin(left) * (innerWidth > innerHeight ? 1 - clamp(-Math.cos(left) * 3 - 1.2, 0, 1) : 1), across = Math.sign(Math.cos(left)) * Math.sqrt(1 - down * down); // on a wide screen level with the arrow when that points back: there is little room between the bars and the words
-  const place = s => [(at.x + 1) / 2 * innerWidth - far * Math.sin(left) + s * reach * across, (1 - at.y) / 2 * innerHeight - far * Math.cos(left) + s * reach * down];
-  const away = s => Math.min(...['fire', 'gauges'].map(id => { // how clear this side is of the button and the bars
-    const box = $(id).getBoundingClientRect();
-    const [x, y] = place(s);
-    return id === 'fire' ? Math.hypot(x - box.left - box.width / 2, y - box.top - box.height / 2) - box.width / 2 : Math.hypot(Math.max(box.left - x, x - box.right, 0), Math.max(box.top - y, y - box.bottom, 0));
-  }));
-  const gain = away(1) - away(-1);
-  if (!side || Math.abs(gain) > 6) side = gain < 0 ? -1 : 1; // the picture stands beside the arrow, on the clearer side, and does not jump to and fro
-  $('what').style.transform = `translate(${place(side).join('px, ')}px)`;
 }
 function followPlane() { // fuel, ammo and health hang just under your plane
   camera.updateMatrixWorld(); // it has just moved; without this they trail one frame behind
@@ -6544,7 +6542,7 @@ function update(dt, input) {
     const gift = state.chain.length === CHAIN;
     if (gift) { Object.assign(state, { chain: [], triple: GIFT }); fanfare([880, 1109], .4); }
     [440, 554, 659, 880].forEach((note, i) => tone(note, .1 + i * .08, .28));
-    if (!passed) celebrate(gift ? TEXT[lang].gives.triple : TEXT[lang].filled, { streak: gift ? TEXT[lang].chain : '', color: gift ? RING_COLOR : SUPPLIES.fuel[0], size: 2.2, small: true, buzz: 30 });
+    if (!passed) celebrate(gift ? TEXT[lang].gives.triple : TEXT[lang].filled, { streak: gift ? TEXT[lang].chain : '', color: gift ? RING_COLOR : SUPPLIES.boost[1], size: 2.2, small: true, buzz: 30 });
   }
   if (playing) shootAhead(dt, input.fire);
   moveShip(dt, playing);
@@ -6572,7 +6570,7 @@ function update(dt, input) {
   $('fire').classList.toggle('spent', state.ammo === 0);
   $('fire').classList.toggle('down', aim.fire);
   [...$('hearts').children].forEach((heart, i) => heart.classList.toggle('lost', i >= state.health));
-  $('hearts').ariaLabel = `${state.health}/${HEALTH}`;
+  $('hearts').ariaLabel = `${TEXT[lang].health} ${state.health}/${HEALTH}`;
   if (state.time >= ROUND) return win();
   if (Math.floor(state.time / REFRESH) > Math.floor((state.time - dt) / REFRESH)) syncRanks(); // others finish rounds meanwhile
 
@@ -7322,6 +7320,16 @@ function selfTest() {
   play();
   check(BRANDS.every((brand, i) => { runAds((Math.floor(i / TURNS) + .01) * AD * 1000); return boards.some(board => board.brand === brand && board.product.geometry === brand.missile && brand.missile.attributes.position.count > 100); }), 'every brand gets its turn on a billboard within a round');
   check(BRANDS.length <= TURNS * ROUND / AD, 'there is time for all of them');
+  {
+    const board = boards[0], kept = board.brand, pale = BRANDS.filter(brand => {
+      advertise(board, brand);
+      const { data } = board.picture.g.getImageData(116, 136, 160, 160), tones = {};
+      for (let i = 0; i < data.length; i += 4) { const tone = [data[i], data[i + 1], data[i + 2]].map(n => n >> 4); tones[tone] = (tones[tone] ?? 0) + 1; }
+      return Math.max(...Object.values(tones)) > .95 * 160 * 160; // one colour alone: the picture is missing
+    });
+    advertise(board, kept);
+    check(!pale.length, 'every advertisement shows its picture: ' + pale.map(({ en }) => en));
+  }
   guided = false;
   check(GUIDE.every(step => ['ko', 'en'].every(l => TEXT[l].guide[step])), 'the guide has words for each step');
   for (let i = 0; i < 20; i++) update(.05, { ...steer, turn: 1 });
@@ -7361,8 +7369,11 @@ function selfTest() {
   }
   check(nameCell({ name: 'a', flag: 'KR' }).textContent === '🇰🇷a' && ['<b>', 'kr', 5, undefined].every(flag => nameCell({ name: 'a', flag }).textContent === 'a'), 'a flag in front of the name, and nothing for a broken one');
   check(/^[A-Z]{2}$/.test(FLAG) && $('crew').querySelector('.me .flag')?.textContent !== '', 'your own flag is known');
-  const wide = ['fuel', 'ammo', 'hearts'].map(id => $(id).getBoundingClientRect()).map(({ left, right }) => [left, right].map(Math.round).join());
-  check(new Set(wide).size === 1 && $('hearts').children.length === HEALTH, 'fuel, ammo and health are equally wide');
+  {
+    const at = el => el.getBoundingClientRect(), near = (...all) => Math.max(...all) - Math.min(...all) < .1, mid = ({ left, right }) => (left + right) / 2, high = ({ top, bottom }) => (top + bottom) / 2;
+    const all = at($('gauges')), hearts = [...$('hearts').children].map(at), pics = [...document.querySelectorAll('#gauges > i')].map(at), bars = ['fuel', 'ammo'].map(id => at($(id)));
+    check(hearts.length === HEALTH && near(all.left, hearts[0].left) && near(all.right, hearts.at(-1).right, ...bars.map(bar => bar.right)) && near(mid(hearts[0]), ...pics.map(mid)) && pics.every((pic, i) => near(high(pic), high(bars[i]))) && near(high(bars[1]) - high(bars[0]), high(hearts[0]) - high(bars[1])), 'fuel, ammo and health share their edges, middles and distances');
+  }
   const noon = Date.UTC(2026, 11, 29, 3), table = adTable({ '2026-12-29': { 'blue-pop': 2 }, '2026-12-23': { 'blue-pop': 1, 'star-cola': 9 }, '2026-12-22': { 'blue-pop': 40 }, junk: 5 }, noon);
   check(adDay(Date.UTC(2026, 11, 28, 15)) === '2026-12-29', 'the day of the ads is Korean');
   check([table[0].brand.en, table[0].today, table[0].week, table[0].all, table[1].brand.en, table[1].week].join() === 'BLUE POP,2,3,43,STAR COLA,9', 'passes add up');
