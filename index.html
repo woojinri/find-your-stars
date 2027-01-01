@@ -2985,9 +2985,11 @@ const stuffed = part => { // what it is made of, for the shader: 0 fur, 1 what s
   uv.array.fill(SHINY.has(color) || radius < .15 && color !== '#ff9bb0' ? 1 : 0);
   return part;
 };
-const bigHead = parts => parts.map(([geo, color, x, y, z]) => y > .6 || y === .6 && z < -.5 ? [geo.clone().scale(HEAD, HEAD, HEAD), color, x * HEAD, .55 + (y - .55) * HEAD, z * HEAD] : [geo, color, x, y, z]); // grows from the neck; the body stays small
+const NECK = .87 * .55, ofHead = ([, , , y, z]) => y > .6 || y === .6 && z < -.5; // the head turns on its neck
+const bigHead = parts => parts.map(([geo, color, x, y, z]) => ofHead([, , x, y, z]) ? [geo.clone().scale(HEAD, HEAD, HEAD), color, x * HEAD, .55 + (y - .55) * HEAD, z * HEAD] : [geo, color, x, y, z]); // grows from the neck; the body stays small
 const BUBBLE = new THREE.SphereGeometry(6.2, 28, 18), bubbleMat = new THREE.MeshBasicMaterial({ color: '#8fe9ff', transparent: true, opacity: .2, depthWrite: false, blending: THREE.AdditiveBlending });
-const shapeOf = model => model.shape ??= Object.entries(model.more?.() ?? {}).map(([key, parts]) => [key, solid(parts.map(ofSteel))]), riderOf = (model, shut) => solid(bigHead(model.rider(shut).map(stuffed))).scale(.87, .87, .87), seatedOf = model => model.seated ??= riderOf(model), lidsOf = model => model.lids ??= riderOf(model, true); // each made once
+const shapeOf = model => model.shape ??= Object.entries(model.more?.() ?? {}).map(([key, parts]) => [key, solid(parts.map(ofSteel))]), riderOf = parts => solid(bigHead(parts.map(stuffed))).scale(.87, .87, .87), lidsOf = model => model.lids ??= riderOf(model.rider(true)),
+  seatedOf = model => model.seated ??= (parts => ({ head: riderOf(parts.filter(ofHead)), trunk: riderOf(parts.filter(part => !ofHead(part))) }))(model.rider()); // each made once
 const FAR = 110, CELL = .2; // from here on a plane is one simple shape; .2 m is one pixel there
 function simpler(parts) { // corners in the same small cube become one. parts: [shape, 0: its own colours, 1: that of the body, 2: that of the wings, how much higher it stands]
   const cubes = new Map(), corners = new Map(), at = [], normal = [], color = [], slot = [], of = [], order = [];
@@ -3017,7 +3019,19 @@ function simpler(parts) { // corners in the same small cube become one. parts: [
   geo.normalizeNormals();
   return geo;
 }
-const lowOf = model => model.low ??= (({ body, wings, bits, glass }) => simpler([[body, 1], [wings, 2], [bits, 0], ...shapeOf(model).map(([key, geo]) => [geo, { body: 1, wings: 2, bits: 0 }[key]]), model.rider ? [seatedOf(model), 0, SEAT] : [glass, 0]]))(frameOf(model.frame ?? 'prop'));
+const lowOf = model => model.low ??= (({ body, wings, bits, glass }) => simpler([[body, 1], [wings, 2], [bits, 0], ...shapeOf(model).map(([key, geo]) => [geo, { body: 1, wings: 2, bits: 0 }[key]]), ...(model.rider ? Object.values(seatedOf(model)).map(geo => [geo, 0, SEAT]) : [[glass, 0]])]))(frameOf(model.frame ?? 'prop'));
+const eyed = new THREE.Vector3();
+function noticed(group) { // what an animal looks at next, and for how many seconds. Danger first, then whatever is near, now and then you
+  const own = group === plane, a = Math.random();
+  if (state.mode !== 'play') return own && state.mode !== 'globe' && a < .6 ? [camera.position, 1.5 + a * 3] : [null, 1 + a * 1.5];
+  if (own && alarm > 0) return [threat.body.position, .5];
+  if (own && aimedAt) return [aimedAt.body.position, .5];
+  if (aimedAt?.body === group) return [plane.position, .8]; // it knows that you are after it
+  if (a < .35) return [null, 1 + a * 3];
+  if (own && a < .5) return [camera.position, 1.1];
+  const near = [...stars, ...boards, ...[plane, ...bots.map(({ body }) => body), ...[...flyers.values()].map(({ body }) => body)].filter(body => body !== group)].filter(one => one.visible && one.position.distanceTo(group.position) < 130);
+  return [near[Math.floor(Math.random() * near.length)]?.position ?? null, 1 + a];
+}
 function makePlane(paint, wings) {
   const group = new THREE.Group(), hull = new THREE.Group(), wingMat = Object.assign(gloss(wings), { onBeforeCompile: wingCoat }), bodyMat = Object.assign(gloss(paint, { roughness: .2 }), { onBeforeCompile: shader => hullCoat(shader, wingMat.color) });
   group.rotation.order = 'YXZ';
@@ -3089,19 +3103,27 @@ function makePlane(paint, wings) {
     fit(frame);
     extras = shapeOf(model).map(([key, geo]) => part(geo, { body: bodyMat, wings: wingMat, bits: bitMat }[key]));
     glass.visible = !model.rider;
-    group.pilot = model.rider && part(seatedOf(model), furMat);
+    group.pilot = model.rider && part(seatedOf(model).trunk, furMat);
     if (group.pilot) {
       extras.push(group.pilot);
       group.pilot.position.y = SEAT;
-      group.pilot.add(group.hat = new THREE.Mesh(HAT, productMat));
+      group.pilot.add(group.head = new THREE.Group());
+      group.head.position.y = NECK;
+      group.head.rotation.order = 'YXZ';
+      group.head.add(group.skull = new THREE.Mesh(seatedOf(model).head, furMat), group.hat = new THREE.Mesh(HAT, productMat), group.lids = new THREE.Mesh(lidsOf(model), productMat));
+      for (const one of group.head.children) one.position.y = -NECK;
       group.hat.visible = festive;
-      group.pilot.add(group.lids = new THREE.Mesh(lidsOf(model), productMat));
       group.lids.visible = false;
     }
     group.wear(group.brand);
   };
   group.drop = () => [bodyMat, wingMat, lowMat, aura.material.map, aura.material].forEach(one => one.dispose()); // the shapes and the rest belong to all planes
-  group.look = 0; // where the animal looks: into the turn, and back over its shoulder for a star
+  // Where the animal looks (to the side, up, and how far the head leans), how fast each of them turns, and what it has its eye on until it looks for something else.
+  const gaze = [0, 0, 0], spin = [0, 0, 0];
+  let lean = 0, aside = 0, until = Math.random() * 2;
+  group.gaze = gaze;
+  group.watch = (at, long) => { group.watched = at; until = long; }; // at: a place, or null: ahead
+  group.shake = group.nod = 0; // 1 when it is hit or greets, then back to 0
   group.blink = Math.random() * 4; // seconds until it blinks
   group.hop = 0; // 1 when a star is collected, 0 when the animal sits again
   group.run = dt => {
@@ -3120,9 +3142,29 @@ function makePlane(paint, wings) {
     group.hat.visible = festive;
     const up = Math.sin(group.hop * Math.PI);
     if ((group.blink -= dt) < -.13) group.blink = 2 + Math.random() * 3;
-    group.lids.visible = group.blink < 0 || up > .15; // closed with joy while it hops
-    group.look = lerp(group.look, group.lookBack ? 2.8 : clamp(group.rotation.z * .25, -.2, .2) + up * (group.look < 0 ? -1.1 : 1.1), Math.min(1, dt * 7));
-    group.pilot.rotation.y = group.look;
+    group.lids.visible = group.blink < 0 || up > .15 || group.shake > .4; // closed with joy while it hops
+    if ((until -= dt) < 0) {
+      const [at, long] = noticed(group);
+      if (at !== group.watched && group.blink > .2) group.blink = .04; // a blink goes with every new look
+      group.watch(at, long);
+      aside = at ? 0 : (Math.random() - .5) * 1.1;
+      lean = Math.random() < .5 ? 0 : (Math.random() - .5) * .6; // curious
+    }
+    group.shake = Math.max(0, group.shake - dt * 1.6);
+    group.nod = Math.max(0, group.nod - dt * .9);
+    let turn = aside, lift = 0;
+    if (group.watched) {
+      const { x, y, z } = group.worldToLocal(eyed.copy(group.watched));
+      turn = clamp(Math.atan2(-x, -z), -2.6, 2.6);
+      if (Math.abs(turn) > 2.2 && turn * gaze[0] < 0) turn = -turn; // right behind it: no swinging from one shoulder to the other
+      lift = clamp(Math.atan2(y, Math.hypot(x, z)), -.3, .4);
+    }
+    if (group.lookBack) { turn = 2.8; lift = 0; }
+    const goal = [turn + clamp(group.rotation.z * .25, -.2, .2) + up * (gaze[0] < 0 ? -1.1 : 1.1), lift, lean], step = Math.min(dt, .05);
+    goal.forEach((to, i) => gaze[i] += (spin[i] += ((to - gaze[i]) * 80 - spin[i] * 13) * step) * step); // like a spring: quick, and a little too far
+    const neck = clamp(gaze[0] * .75, -1.45, 1.45); // the shoulders turn with it as far as they must
+    group.pilot.rotation.y = gaze[0] - neck;
+    group.head.rotation.set(gaze[1] - Math.sin(group.nod * Math.PI * 4) * .22, neck + Math.sin(group.shake * 22) * group.shake * .5, gaze[2]);
     group.pilot.rotation.z = group.rotation.z * .35; // leans into the turn
     group.pilot.scale.set(1 - up * .05, 1 + up * .1, 1 - up * .05);
     group.pilot.position.y = SEAT + up * .4;
@@ -4110,6 +4152,7 @@ function showFoe(dt) {
   Object.assign(foeArea, { x: (area[0] + area[1]) / innerWidth - 1, y: 1 - (area[2] + area[3]) / innerHeight, w: (area[1] - area[0]) / innerWidth, h: (area[3] - area[2]) / innerHeight });
 }
 function struck(foe) { // a shot of yours has hit: seen on the ring, and heard
+  foe.body.shake = 1;
   tone(1319, 0, .05, 1760, .1);
   tone(392, 0, .09, 196, .22);
   if (foe === aimedAt) $('hit').animate([{ opacity: 1 }, { opacity: 1, offset: .5 }, { opacity: 0 }], 400);
@@ -4157,13 +4200,16 @@ function pointAt({ x, z }, arrow = $('threat')) { // an arrow around your plane,
   if (arrow.id !== 'threat') {
     const reach = ((arrow.clientWidth || 36) + ($('what').offsetWidth || 28) + 4) / 2, bars = $('gauges').getBoundingClientRect(), pads = [pad, $('boost').getBoundingClientRect()];
     const down = -Math.sin(left) * (innerWidth > innerHeight ? 1 - clamp(-Math.cos(left) * 3 - 1.2, 0, 1) : 1), across = Math.sign(Math.cos(left)) * Math.sqrt(1 - down * down); // on a wide screen level with the arrow when that points back: there is little room between the bars and the words
-    const place = s => [(at.x + 1) / 2 * innerWidth - far * Math.sin(left) + s * reach * across, (1 - at.y) / 2 * innerHeight - far * Math.cos(left) + s * reach * down];
-    const fromBars = ([x, y]) => Math.max(bars.left - x, x - bars.right, bars.top - y, y - bars.bottom);
-    const away = ([x, y]) => Math.min(fromBars([x, y]), ...pads.map(box => Math.hypot(x - box.left - box.width / 2, y - box.top - box.height / 2) - box.width / 2)); // how clear this side is of the buttons and the bars
+    const place = (s, apart = 1) => [(at.x + 1) / 2 * innerWidth - far * Math.sin(left) + s * apart * reach * across, (1 - at.y) / 2 * innerHeight - far * Math.cos(left) + s * apart * reach * down];
+    const away = ([x, y]) => Math.min(Math.max(bars.left - x, x - bars.right, bars.top - y, y - bars.bottom), ...pads.map(box => Math.hypot(x - box.left - box.width / 2, y - box.top - box.height / 2) - box.width / 2)); // how clear this side is of the buttons and the bars
     const gain = away(place(1)) - away(place(-1));
     if (!side || Math.abs(gain) > 6) side = gain < 0 ? -1 : 1; // the picture stands beside the arrow, on the clearer side, and does not jump to and fro
-    for (let i = 0; i < 40 && fromBars(place(side)) < ($('what').offsetWidth || 28) / 2 + 1; i++) far++; // both further out, so that the picture never lies over the bars
-    $('what').style.transform = `translate(${place(side).join('px, ')}px)`;
+    const start = far, need = ($('what').offsetWidth || 28) / 2 + 1, tries = Array.from({ length: 41 }, (_, i) => i < 13 ? [i, -i] : [i]).flat().flatMap(by => [[by, side], [by, -side]]);
+    if (innerWidth < 360) tries.push(...[1.25, 1.5, 1.75, 2, 2.5].flatMap(apart => tries.slice(0, 52).map(([by, s]) => [by, s, apart]))); // hardly any room between bars and buttons: further from the arrow
+    const clear = ([by, s, apart]) => { far = start + by; return away(place(s, apart)); };
+    const [by, s, apart] = tries.find(one => clear(one) >= need) ?? tries.reduce((one, other) => clear(other) > clear(one) ? other : one); // the smallest step that keeps the picture off the bars and the buttons
+    far = start + by; side = s;
+    $('what').style.transform = `translate(${place(side, apart).join('px, ')}px)`;
   }
   arrow.style.transform = `translate(${(at.x + 1) / 2 * innerWidth}px, ${(1 - at.y) / 2 * innerHeight}px) rotate(${-left}rad) translateY(${-far}px)`;
   if (arrow.id === 'threat' && !calm.matches) arrow.style.transform += ` scale(${1.05 - .1 * Math.cos(performance.now() / 220)})`; // it swells; drawn anew each time, as an animation in CSS would stretch one picture and roughen its edges
@@ -4303,6 +4349,7 @@ function shotOneDown(at, name = TEXT[lang].enemy, stars = 1) {
 }
 function getHit(by) { // by: the id of the player who shot, if it was one; true when that was the last heart
   state.health--;
+  plane.shake = 1;
   missed = 0;
   state.shield = 1; // never two hits at once
   if (state.health > 0) { // the last heart has a sound of its own
@@ -4717,6 +4764,9 @@ function greeted(flyer, hello) {
   tag.write(wordOf(body.model)); // over its plane, in the place of the name
   setTimeout(() => { if (tag.parent) writeFlyer(flyer); }, 1500);
   say(body);
+  body.nod = plane.nod = 1; // they nod to each other
+  body.watch(plane.position, 1.6);
+  plane.watch(body.position, 1.6);
 }
 function openHello(open) {
   clearTimeout(helloShut);
@@ -4732,6 +4782,7 @@ function sendHello(i) {
   setTimeout(rest, HELLO_REST * 1000, false);
   celebrate(HELLOS[i], { hello: '', size: 2.2, buzz: 30 });
   say(plane);
+  plane.nod = 1;
   if (link) {
     link.hello = Math.floor(link.hello / HELLOS.length + 1) * HELLOS.length + i;
     link.wait = 0;
@@ -6367,7 +6418,7 @@ function photo(model, colour, smoke, whole) { // whole: larger, with the face an
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
   body.become(model, colour);
-  if (body.pilot) body.pilot.material = stillMat; // no wind in a picture
+  if (body.pilot) body.pilot.material = body.skull.material = stillMat; // no wind in a picture
   body.scale.setScalar(body.frame.far);
   puffs.forEach((puff, i) => { const [x, y, z] = body.frame.tip; puff.position.set(i % 2 ? x : -x, y, z + .8 + (i >> 1) * 1.1); puff.visible = !!smoke && !whole; puff.material.color.copy(smokeColor(smoke, null, (i >> 1) / 8)); });
   clouds.forEach((cloud, i) => { const [x, y, z] = body.frame.tip; cloud.position.set(i % 2 ? x : -x, y, z + .7 + (i >> 1) * .62); cloud.visible = !!whole; cloud.material.color.copy(smokeColor(smoke, null, (i >> 1) / 12)); });
@@ -7720,6 +7771,12 @@ function selfTest() {
     check(plane.pilot.position.y > SEAT + .3 && plane.pilot.parent.visible, 'the animal hops for a star');
     plane.run(1);
     check(plane.pilot.position.y === SEAT, 'and sits down again');
+    plane.lookBack = false;
+    plane.watch(plane.localToWorld(new THREE.Vector3(-30, 1, 0)), 9);
+    const ears = plane.pilot.position.y;
+    for (let i = 0; i < 40; i++) plane.run(.03);
+    check(Math.abs(plane.gaze[0] - Math.PI / 2) < .3 && plane.head.rotation.y > .9 && plane.pilot.position.y === ears, 'the animal turns its head to what is beside it');
+    plane.watch(null, 0);
     plane.wear(BRANDS[2]);
     check(skinCode() === 103 && plane.model === MODELS[1], 'a brand goes on any plane');
     plane.wear(null);
@@ -8161,7 +8218,7 @@ fetch(location.pathname + location.search, { cache: 'no-cache' }).then(({ ok, he
   sessionStorage.setItem('newest', newest);
   location.reload();
 }).catch(() => {}); // opened as a file, or offline
-if (location.hash === '#test') { window.game = { trip: () => trip, showTrip, fitNames, boards, advertise, celebrate, TEXT, showUnseen, tellTaken, tellDown, rises, CRIES, BRANDS, chest, TROVES, setTroves: names => { troves = new Set(names); globe.show(); }, setStamps: names => { stamps = new Set(names); globe.show(); }, forgetInstall: () => { install = null; }, take, PAINTS, SMOKES, helper, setRounds: n => { rounds = n; state.flown = false; showInvited(); }, ship, hitShip, shipLeft, SHIP_EVERY, rain, addStars, setTotal: n => { total = n; showLevel(); }, showCrew, MODELS, openHangar, smooth, renderer, REGIONS, setRegion, globe, heightAt, teach: () => { guided = false; guideStep = 0; }, SKINS, boards, bots, hideStar, flyers, link: () => link, rings, bullets, shoot, getHit, setSky, SKIES, sound: () => ({ audio, bus, volume }), state, plane, stars, camera, update, heightAt, render: () => renderer.render(scene, camera) }; selfTest(); }
+if (location.hash === '#test') { window.game = { pointAt, trip: () => trip, showTrip, fitNames, boards, advertise, celebrate, TEXT, showUnseen, tellTaken, tellDown, rises, CRIES, BRANDS, chest, TROVES, setTroves: names => { troves = new Set(names); globe.show(); }, setStamps: names => { stamps = new Set(names); globe.show(); }, forgetInstall: () => { install = null; }, take, PAINTS, SMOKES, helper, setRounds: n => { rounds = n; state.flown = false; showInvited(); }, ship, hitShip, shipLeft, SHIP_EVERY, rain, addStars, setTotal: n => { total = n; showLevel(); }, showCrew, MODELS, openHangar, smooth, renderer, REGIONS, setRegion, globe, heightAt, teach: () => { guided = false; guideStep = 0; }, SKINS, boards, bots, hideStar, flyers, link: () => link, rings, bullets, shoot, getHit, setSky, SKIES, sound: () => ({ audio, bus, volume }), state, plane, stars, camera, update, heightAt, render: () => renderer.render(scene, camera) }; selfTest(); }
 
 setTimeout(startAudio, 300); // at once where the browser allows it: in an installed game, or where somebody plays often
 let last = performance.now();
