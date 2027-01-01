@@ -1783,7 +1783,7 @@ const REGIONS = [
       spread(26, 131, 330, 17, (x, z, h) => h < -9 && z > 0, (x, z, h, i) => { const s = 3 + hash(i, 132) * 6; parts.push([new THREE.OctahedronGeometry(s).scale(1.3, .9, 1).rotateY(i), ice[i % 3], x, s * .3, z]); });
       for (let i = 0; i < 26; i++) parts.push([cyl(1.4, 3, 20 + hash(i, 133) * 9, 5).rotateY(i), ice[i % 3], 100 + i * 2.05, 9, 12 + hash(i, 134) * 4]); // the wall of the glacier
       spread(60, 135, 820, 14, (x, z, h) => h > 5 && h < 46 && Math.abs(x - 125) > 45, (x, z, h, i) => parts.push(...set(animal('#c98f58', 3.6), x, h, z, .95, i)));
-      spread(24, 136, 700, 40, (x, z, h) => h > 5 && h < 40 && Math.abs(x - 125) > 45, (x, z, h, i) => parts.push(...set([[box(2, 2, 5), '#e07a34', 0, 2.8, 0], [box(2.2, 2, 2), '#e07a34', 0, 4.4, 3], [box(.8, .8, 1.4), '#fff3e2', 0, 4, 4.4], [cyl(0, .6, 1.4, 4), '#3a2a24', -.7, 6, 2.8], [cyl(0, .6, 1.4, 4), '#3a2a24', .7, 6, 2.8], [box(1.5, 1.5, 4).rotateX(.5), '#e07a34', 0, 3.8, -3.8], [box(1.3, 1.3, 1.4), '#fff3e2', 0, 5, -5.8], ...[[-.7, -1.8], [.7, -1.8], [-.7, 1.8], [.7, 1.8]].map(([a, b]) => [box(.6, 2.4, .6), '#3a2a24', a, .9, b])], x, h, z, 1.3, i)));
+      spread(24, 136, 700, 40, (x, z, h) => h > 5 && h < 40 && Math.abs(x - 125) > 45, (x, z, h, i) => parts.push(...set([[box(2, 2, 5), '#e07a34', 0, 2.8, 0], [box(2.2, 2, 2), '#e07a34', 0, 4.4, 3], [box(.8, .8, 1.4), '#fff3e2', 0, 4, 4.4], [ear(.6, 1.4), '#3a2a24', -.7, 6, 2.8], [ear(.6, 1.4), '#3a2a24', .7, 6, 2.8], [box(1.5, 1.5, 4).rotateX(.5), '#e07a34', 0, 3.8, -3.8], [box(1.3, 1.3, 1.4), '#fff3e2', 0, 5, -5.8], ...[[-.7, -1.8], [.7, -1.8], [-.7, 1.8], [.7, 1.8]].map(([a, b]) => [box(.6, 2.4, .6), '#3a2a24', a, .9, b])], x, h, z, 1.3, i)));
       spread(22, 137, 760, 45, (x, z, h) => h > 5 && h < 28 && Math.abs(x - 125) > 50, (x, z, h) => parts.push([box(13, 8, 9), '#fff3e2', x, h + 2, z], [box(2.4, 4.4, 9.5), '#4a5a6a', x, h + 1.8, z], [box(2, 2.4, 9.5), '#8fbcd0', x - 4, h + 3, z], [box(2, 2.4, 9.5), '#8fbcd0', x + 4, h + 3, z], [gable(15, 6.5, 11), '#c2382e', x, h + 9.2, z]));
       stand(group, parts);
     } },
@@ -2413,12 +2413,71 @@ function plate(g, x, y, width, height, color) {
   g.fillStyle = color; g.beginPath(); g.roundRect(x, y, width, height, 16); g.fill();
 }
 const productMat = gloss('#fff', { vertexColors: true });
+const SEAT = .75, HEAD = 1.88, SKULL = { y: .87 * (.55 + .5 * HEAD), r: .87 * .78 * HEAD }; // how high the animal sits, how many times larger its head is than its body asks for; the middle and the size of the head
+const glsl = n => n.toFixed(3);
+// Soft shade where the parts of a plane meet, worked out for each dot from two simple shapes: the hull, and the head of the animal. Nothing is stored for it.
+const shaded = (shader, pilot) => {
+  shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 spot, facing;' + (pilot ? '\nvarying float stuff;' : '')).replace('#include <begin_vertex>', '#include <begin_vertex>\nspot = position; facing = normal;' + (pilot ? ' stuff = uv.x;' : ''));
+  shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `#include <common>
+    varying vec3 spot, facing;
+    ${pilot ? 'varying float stuff;' : ''}
+    float near(vec3 way, float gap, vec3 n) { return exp(-max(gap, 0.) * 2.) * (1. - max(dot(n, normalize(way)), 0.)); }`).replace('#include <aomap_fragment>', `#include <aomap_fragment>
+    vec3 n = normalize(facing), head = spot - vec3(0., ${glsl(SKULL.y + (pilot ? 0 : SEAT))}, 0.);
+    float shade = ${pilot ? `.5 * near(head, length(head) - ${glsl(SKULL.r)}, n)` : `.42 * near(head, length(head) - ${glsl(SKULL.r)}, n);
+    vec3 off = vec3(spot.xy, max(abs(spot.z - .4) - 2.6, 0.));
+    shade += .5 * near(vec3(spot.xy, .001), length(off) - .92 + max(spot.z, 0.) * .17, n)`};
+    ${pilot ? `float brim = dot(spot - vec3(0., ${glsl(.87 * (.55 + .62 * HEAD) + .162 * HEAD)}, ${glsl(.067 * HEAD)}), vec3(0., .955, .296));
+    shade += .3 * smoothstep(-.34, 0., brim) * step(brim, -.02) * step(length(head), ${glsl(SKULL.r * 1.17)});` : ''}
+    shade = 1. - min(shade, .7);
+    vec3 tint = mix(vec3(.62, .5, .78), vec3(1.), shade); // shade is lilac, never grey
+    tint *= mix(.82, 1., shade);
+    reflectedLight.indirectDiffuse *= tint; reflectedLight.directDiffuse *= tint; reflectedLight.indirectSpecular *= shade; reflectedLight.directSpecular *= shade;`).replace('#include <opaque_fragment>', `outgoingLight = mix(outgoingLight, .68 + .3 * (1. - exp((.68 - outgoingLight) / .3)), step(.68, outgoingLight)); // white keeps its form in full light
+    #include <opaque_fragment>`);
+};
+const bitMat = productMat.clone(); // wheels, pipes and what else a plane has in its own colours
+bitMat.onBeforeCompile = shader => { // steel and glass mirror the sky, tyres are dull
+  vinyl(shader);
+  shaded(shader);
+  shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying float steel;').replace('#include <begin_vertex>', '#include <begin_vertex>\nsteel = uv.x;');
+  shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nvarying float steel;').replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor = max(metalnessFactor, steel * .85); roughnessFactor = steel < -.5 ? .8 : mix(roughnessFactor, .16, max(steel, 0.));');
+};
+const wingCoat = shader => { vinyl(shader); shaded(shader, false); };
+const hullCoat = (shader, stripe) => { // a light belly, as animals have, a stripe in the colour of the wings, and the seams of the metal
+  shader.uniforms.stripe = { value: stripe };
+  vinyl(shader);
+  shaded(shader);
+  shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 stripe;').replace('#include <color_fragment>', `#include <color_fragment>
+    if (length(spot.xy) < 1.04 - max(spot.z - .2, 0.) * .22 && abs(spot.z) < 3.7) { // the hull itself, not its tail
+      float line = spot.y + .3 - .1 * spot.z, soft = fwidth(line) + .004;
+      diffuseColor.rgb = mix(diffuseColor.rgb, mix(diffuseColor.rgb, vec3(1., .95, .86), .72), smoothstep(soft, -soft, line));
+      diffuseColor.rgb = mix(diffuseColor.rgb, stripe, smoothstep(.055 + soft, .055 - soft, abs(line - .12)));
+      vec3 seam = abs(vec3(spot.z + 1.15, spot.z - .95, spot.z - 2.2)), wide = vec3(.016 + fwidth(spot.z) * .5);
+      vec3 cut = smoothstep(wide * 1.6, wide * .6, seam);
+      diffuseColor.rgb *= 1. - .26 * max(cut.x, max(cut.y, cut.z));
+    }`);
+};
+// The animals: fur is soft and dull, with a light down at its edge; caps are of cloth; eyes, noses and goggles shine.
+const fur = shader => {
+  vinyl(shader);
+  shaded(shader, true);
+  shader.fragmentShader = shader.fragmentShader.replace('void main() {', `float grain(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
+    #define H(x, y, z) fract(sin(dot(i + vec3(x, y, z), vec3(12.99, 78.23, 37.72))) * 43758.55)
+    return mix(mix(mix(H(0, 0, 0), H(1, 0, 0), f.x), mix(H(0, 1, 0), H(1, 1, 0), f.x), f.y), mix(mix(H(0, 0, 1), H(1, 0, 1), f.x), mix(H(0, 1, 1), H(1, 1, 1), f.x), f.y), f.z); }
+    void main() {`).replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+    float hair = (1. - stuff) * clamp(1.4 - length(fwidth(spot)) * 22., 0., 1.); // nothing that flickers from afar
+    roughnessFactor = mix(.95, .2, stuff);
+    diffuseColor.rgb *= 1. + hair * .12 * (grain(spot * vec3(26., 15., 26.)) - .5);`).replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+    float down = pow(1. - saturate(dot(normal, normalize(vViewPosition))), 2.);
+    totalEmissiveRadiance += (1. - stuff) * down * .3 * diffuseColor.rgb;`);
+};
+const stillMat = productMat.clone(); // in a picture there is no wind
+stillMat.onBeforeCompile = shader => fur(shader);
 const breeze = { value: 0 }, furMat = productMat.clone(); // whatever stands out from the head flutters: ears, feathers, the ends of the scarf
 furMat.onBeforeCompile = shader => {
-  vinyl(shader);
+  fur(shader);
   shader.uniforms.breeze = breeze;
   shader.vertexShader = 'uniform float breeze;\n' + shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
-    float far = max(0., length(position - vec3(0., 1.14, 0.)) - 1.25) * smoothstep(-.6, .1, position.z) * smoothstep(.1, .35, position.y);
+    float far = max(0., length(position - vec3(0., ${glsl(SKULL.y)}, 0.)) - ${glsl(SKULL.r * 1.22)}) * smoothstep(-.6, .1, position.z) * smoothstep(.1, .35, position.y);
     transformed.z += far * (.05 + .05 * sin(breeze * 11. + position.y * .6 + abs(position.x) * 1.5));
     transformed.y += far * .06 * sin(breeze * 13. - position.z * 4. + abs(position.x));`);
 };
@@ -2456,7 +2515,9 @@ function dress(brand) {
     if (banner || emblem) put(g, banner || emblem, 896, 384, 176, 176); else write(170, icon, 896, 396);
   }
   const art = Object.assign(gloss('#fff', { map, emissive: '#fff', emissiveMap: map, emissiveIntensity: .22 }), { onBeforeCompile() {} }); // no light edge over the picture
-  brand.look = [productMat, art];
+  const sheet = gloss('#fff', { map, emissive: '#fff', emissiveMap: map, emissiveIntensity: .22 });
+  sheet.onBeforeCompile = shader => shaded(shader); // the same on the wings, with their shade
+  brand.look = [productMat, art, sheet];
   if (brand.parts) brand.missile = solid(brand.parts()).scale(1.6, 1.6, 1.6); // large, to be recognised in flight
   return brand;
 }
@@ -2487,13 +2548,14 @@ function wing(span, lead, trail, y = .1, tip = .8, puff = .075) { // puff: how m
 }
 // The frames: every plane has one, so that no two kinds fly alike to the eye. All have the same hull, which carries the face of the animal, but for the saucer.
 // spots: where its propellers, rotors or flames are; size: how large; far: how much smaller it stands in the hangar, to fit its card.
+const STEEL = new Set(['#c9d0dc', '#59627a', '#9fd4f2', '#8d96a8', '#8fe0ff']), ofSteel = part => (part[0].pictured || part[0].attributes.uv.array.fill(STEEL.has(part[1]) ? 1 : part[1] === '#bfe6ff' ? .3 : part[1] === '#33364a' ? -1 : 0), part); // for the shader of the bits
 const frames = {}, frameOf = kind => frames[kind] ??= (() => {
   const hull = [[.02, -2.72], [.6, -2.7], [.84, -2.5], [.93, -1.9], [.95, -1], [.88, .3], [.68, 1.6], [.42, 2.8], [.2, 3.5], [.01, 3.6]];
   const wide = z => { const i = hull.findIndex(([, at]) => at >= z), [r0, z0] = hull[i - 1], [r1, z1] = hull[i]; return lerp(r0, r1, (z - z0) / (z1 - z0)); };
   const side = turn => onto(new THREE.LatheGeometry([.55, .9, 1.4, 1.9, 2.5].map(z => new THREE.Vector2(wide(z) + .03, z)), 8, turn - .75, 1.5).rotateX(Math.PI / 2), NAME, (u, v) => turn < 3 ? [1 - v, u] : [v, 1 - u]);
   const plank = wing(9.6, () => -1.6, () => .4, .1, .8);
   const white = '#fff', dark = '#20243f', steel = '#c9d0dc', both = part => [-1, 1].flatMap(part), along = geo => geo.rotateX(Math.PI / 2);
-  const blade = (i, n = 3) => [[.72, '#ffe3b0', .66], [.3, '#ff8a80', 1.2]].map(([k, color, y]) => [bead(k, k < .5 ? .72 : .33, 1, k < .5 ? .3 : .11).rotateY(.45).translate(0, y, 0).rotateZ(i * Math.PI * 2 / n), color, 0, 0, 0]); // round petals of light wood with a pink tip
+  const blade = (i, n = 3) => [[.72, '#f3c98b', .7], [.27, '#ff6f6a', 1.25]].map(([k, color, y]) => [bead(k, k < .5 ? .76 : .29, 1, k < .5 ? .3 : .1).rotateY(.45).translate(0, y, 0).rotateZ(i * Math.PI * 2 / n), color, 0, 0, 0]); // round petals of light wood with a pink tip
   const fin = (k = 1, d = .22) => curved(d, [2.15, .3], [2.75, 1.5], [3.1, 1.95], [3.65, 1.95], [3.75, 1.2], [3.65, .1]).rotateY(-Math.PI / 2).scale(1, k, 1);
   const trunk = [[lathe(...hull).rotateX(Math.PI / 2), white, 0, 0, 0]], body = [...trunk, [push(rounded(3.7, 1.1, .5), .2, .06).rotateX(-Math.PI / 2), white, 0, .15, 3]];
   const snout = [ball(.7, 1, 1, .75), white, 0, 0, -2.62], spear = [cone(.62, 2.5).rotateX(-Math.PI / 2), white, 0, 0, -3.9]; // the front of those without a propeller there
@@ -2524,9 +2586,9 @@ const frames = {}, frameOf = kind => frames[kind] ??= (() => {
   const prop = { prop: solid([[cyl(.02, .34, .6).rotateX(-Math.PI / 2), steel, 0, 0, -.2], ...[0, 1, 2].flatMap(i => blade(i))]), axis: 'z', spots: [[0, 0, -2.85]], disc: blur(1.5).translate(0, 0, -.05) };
   const chopper = (blades = 4) => { // the rotor turns above the head, a small one at the end of the tail
     const stub = wing(7, () => -1.15, () => .75, -.05, .7);
-    return { ...rotor(blades), spots: [[0, 4, 1.5]], far: .8, tip: [3.4, -.05, .5],
-      wings: [stub.part, cowl, [along(cyl(.2, .4, 3.2)), white, 0, .28, 4], [curved(.13, [5, .2], [5.35, 1.2], [5.8, 1.7], [6.2, 1.6], [6, .7], [5.6, .05]).rotateY(-Math.PI / 2), white, 0, 0, 0], [slab(.5, .8, 1, .2).rotateX(.12), white, 0, .85, 1.62]],
-      bits: [...lights(3.45, -.2, -.05), [cyl(.1, .1, 2.8, 12), steel, 0, 2.55, 1.5], [cyl(.12, .12, .3, 10).rotateZ(Math.PI / 2), steel, .2, .75, 5.75], ...[0, 1].map(i => [slab(.16, 1.7, .05, .07).rotateY(Math.PI / 2).rotateX(i * Math.PI / 2 + .5), dark, .34, .75, 5.75]),
+    return { ...rotor(blades), spots: [[0, 4.4, 1.85]], far: .8, tip: [3.4, -.05, .5],
+      wings: [stub.part, cowl, [along(cyl(.2, .4, 3.2)), white, 0, .28, 4], [curved(.13, [5, .2], [5.35, 1.2], [5.8, 1.7], [6.2, 1.6], [6, .7], [5.6, .05]).rotateY(-Math.PI / 2), white, 0, 0, 0], [slab(.5, .8, 1, .2).rotateX(.12), white, 0, .8, 1.95]],
+      bits: [...lights(3.45, -.2, -.05), [cyl(.1, .1, 3.2, 12), steel, 0, 2.75, 1.85], [cyl(.12, .12, .3, 10).rotateZ(Math.PI / 2), steel, .2, .75, 5.75], ...[0, 1].map(i => [slab(.16, 1.7, .05, .07).rotateY(Math.PI / 2).rotateX(i * Math.PI / 2 + .5), dark, .34, .75, 5.75]),
         ...both(s => [[along(cyl(.09, .09, 4.4, 10)), steel, s * 1.05, -1.5, -.5], [ball(.09), steel, s * 1.05, -1.5, -2.7], [ball(.09), steel, s * 1.05, -1.5, 1.7], ...[-1.5, .5].map(z => [cyl(.07, .07, .95, 8).rotateZ(s * .35), steel, s * .88, -1.08, z])])],
       decals: [...stub.faces, ...names] };
   };
@@ -2673,18 +2735,20 @@ const frames = {}, frameOf = kind => frames[kind] ??= (() => {
         bits: [[lathe([.01, -1.5], [.5, -1.45], [.62, -1.28]), '#9ff5ff', 0, 0, 0]], decals: [[top, 0, 0, 0, 0]] };
     },
   }[kind]();
+  for (const part of made.bits) ofSteel(part);
   return { size: 1, far: 1, ...made, body: solid(made.body ?? body), wings: solid(made.wings), bits: solid(made.bits), decals: solid(made.decals), glass: solid([[ball(.62, .85, .85, 1.45), '#16264a', 0, .78, -.1]]) };
 })();
 const discMat = new THREE.MeshBasicMaterial({ color: '#f4f7ff', vertexColors: true, transparent: true, opacity: .8, depthWrite: false, side: THREE.DoubleSide }), flameMat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false });
 // Your own planes: the first is there from the start, the others are won. paint: wings, trim: body; more: parts in the colour of the body, of the wings, and in their own.
 // To add one, put it at the end: its number is sent to other players, up to 49.
 const pair = part => [-1, 1].flatMap(part);
-const bead = (radius, x = 1, y = 1, z = 1) => new THREE.SphereGeometry(radius, 10, 8).scale(x, y, z), band = (radius, tube) => new THREE.TorusGeometry(radius, tube, 6, 24); // small ones, of fewer corners
+const bead = (radius, x = 1, y = 1, z = 1) => new THREE.SphereGeometry(radius, radius < .1 ? 8 : 14, radius < .1 ? 6 : 10).scale(x, y, z), band = (radius, tube) => new THREE.TorusGeometry(radius, tube, 8, 32); // small ones, of fewer corners
+const ear = (r, h) => lathe([.001, h / 2], [r * .16, h * .47], [r * .36, h * .32], [r * .72, 0], [r * .97, -h * .36], [r, -h / 2], [.001, -h / 2]).scale(1, 1, .62); // pointed, with a round tip
 const NOSE = (color, z = -3.3) => [ball(.36, 1.15, .85, .8), color, 0, 0, z];
-const eyes = () => pair(s => [[bead(.25), '#ffffff', s * .62, .52, -2.17], [bead(.17), '#231a18', s * .68, .56, -2.32], [bead(.055), '#ffffff', s * .7 - .05, .65, -2.45], [bead(.2, 1.1, .7, .5), '#ff9bb0', s * .84, .08, -2.3]]); // large ones with a light in them, and pink cheeks
+const eyes = () => pair(s => [[bead(.25), '#ffffff', s * .62, .52, -2.17], [bead(.17), '#231a18', s * .68, .56, -2.32], [bead(.06), '#ffffff', s * .7 - .05, .65, -2.45], [bead(.03), '#ffffff', s * .72 + .05, .5, -2.47], [bead(.2, 1.1, .7, .5), '#ff9bb0', s * .84, .08, -2.3]]); // large ones with a light in them, and pink cheeks
 const TEETH = s => [.35, .6, .85, 1.1].map(a => [cone(.12, .34).rotateX(Math.PI), '#ffffff', s * Math.cos(a) * .92, -Math.sin(a) * .92, -2.38]);
 const MUZZLE = (color, nose) => [[ball(.36, 1.1, .75, 1), color, 0, .84, -.66], [bead(.13, 1.2, .9, 1), nose, 0, .98, -1], smile(.065, .87, -1.02, -.062), smile(.065, .87, -1.02, .062)];
-const EARS4 = (color, tip) => pair(s => [[cyl(0, .36, .75, 4).rotateZ(s * -.3), color, s * .56, 1.95, 0], [cyl(0, .2, .42, 4).rotateZ(s * -.3), tip, s * .6, 2.13, 0]]);
+const EARS4 = (color, tip) => pair(s => [[ear(.36, .75).rotateZ(s * -.3), color, s * .56, 1.95, 0], [ear(.2, .42).rotateZ(s * -.3), tip, s * .6, 2.13, 0]]);
 const ROUNDEARS = (color, inner, r, x = .64, y = 1.8) => pair(s => [[ball(r, 1, 1, .5), color, s * x, y, .05], [bead(r * .62, 1, 1, .4), inner, s * x, y, .05 - r * .36]]);
 const FLIPPERS = color => pair(s => [[ball(.6, .24, 1, .5).rotateZ(s * .9), color, s * .92, .5, .1]]);
 // The golden star on the back of the cap is what you see most: bent like the cap, or its points stand out at the sides.
@@ -2701,20 +2765,21 @@ const smile = (r = .15, y = .82, z = -.75, x = 0) => [new THREE.TorusGeometry(r,
 // The animal in the seat, on its own so that it can lean, look and hop: head at 1.05, looking to -Z. Seen mostly from behind, so ears and cap are large.
 // First of the parts, if it has no length: what is different. lid: x, y, z, size, colour and line of a closed eye. shut: only the closed eyes.
 const rider = (fur, cap, ...parts) => shut => {
-  const { goggles = true, face = true, star = true, strap = '#3a2a22', lid = [.33, 1.02, -.7, .21, fur] } = parts[0].length ? {} : parts[0], [x, y, z, r, skin, line = '#231a18'] = lid;
+  const { goggles = true, face = true, star = true, strap = '#3a2a22', lid = [.33, 1.02, -.7, .21, fur], eye = '#8a5a3c' } = parts[0].length ? {} : parts[0], [x, y, z, r, skin, line = '#231a18'] = lid;
   if (shut) return pair(s => [[ball(r, .95, 1.05, .8), skin, s * x, y, z], [new THREE.TorusGeometry(r * .62, .028, 5, 10, 2.5).rotateZ(.32), line, s * x, y - r * .3, z - r * .72]]); // eyes closed with joy
   return [
     [ball(.55, 1, 1.05, .9), fur, 0, .1, 0], [new THREE.SphereGeometry(.78, 28, 18).scale(1.08, .95, 1), fur, 0, 1.05, 0], ...pair(s => [[bead(.2), fur, s * .5, .3, -.55]]),
     [new THREE.SphereGeometry(.85, 28, 9, 0, Math.PI * 2, 0, 1.32).scale(1.02, .92, 1).rotateX(.3), cap, 0, 1.17, .02],
     [new THREE.TorusGeometry(.825, .06, 6, 28).rotateX(Math.PI / 2).scale(1.02, 1, 1).translate(0, .195, 0).rotateX(.3), strap, 0, 1.17, .02],
+    [new THREE.TorusGeometry(.853, .016, 5, 24, 2.5).rotateZ(.32).scale(1.02, .92, 1).rotateX(.3), strap, 0, 1.17, .02],
     ...(star ? [[capStar().rotateX(-.42), '#ffd84a', 0, 1.56, .8]] : []),
-    ...(goggles ? pair(s => [[cyl(.2, .22, .12, 16).rotateX(Math.PI / 2 + .26), '#3a2a22', s * .25, 1.53, -.785], [cyl(.15, .15, .14, 16).rotateX(Math.PI / 2 + .26), '#9fe0ff', s * .25, 1.536, -.797]]) : []),
-    ...(face ? pair(s => [[new THREE.SphereGeometry(.17, 14, 10).scale(.86, 1.12, .5), '#231a18', s * .33, 1.02, -.7], [bead(.062, 1, 1, .6), '#ffffff', s * .33 - .05, 1.1, -.775], [bead(.03), '#ffffff', s * .33 + .055, .95, -.775]]) : []),
+    ...(goggles ? pair(s => [[cyl(.2, .22, .12, 16).rotateX(Math.PI / 2 + .26), '#3a2a22', s * .25, 1.53, -.785], [cyl(.15, .15, .14, 16).rotateX(Math.PI / 2 + .26), '#9fe0ff', s * .25, 1.536, -.797], [slab(.035, .15, .02, .015).rotateZ(-.7).rotateX(.26), '#ffffff', s * .25 - .035, 1.56, -.87]]) : []),
+    ...(face ? pair(s => [[new THREE.SphereGeometry(.18, 20, 14).scale(.88, 1.14, .5), '#231a18', s * .33, 1.02, -.7], [bead(.13, .84, .8, .4), eye, s * .33, .945, -.752], [bead(.1, .84, .95, .4), '#231a18', s * .33, .99, -.776], [bead(.066, 1, 1.1, .5), '#ffffff', s * .33 - .05, 1.105, -.785], [bead(.032, 1, 1, .5), '#ffffff', s * .33 + .06, .935, -.812]]) : []),
     ...pair(s => [[bead(.13, 1.15, .7, .5), '#ff9bb0', s * .56, .82, -.545]]),
     [band(.72, .19).scale(1, 1, .8).rotateX(Math.PI / 2), cap, 0, .4, 0], ...pair(s => [[slab(.26, .08, .95, .03).rotateX(.35).rotateY(s * .45), cap, s * .3, .4, 1.12]]), ...parts.filter(p => p.length)];
 };
 const RIM = [[band(.66, .1).rotateX(Math.PI / 2).scale(1, 1, 1.25), '#3a2a22', 0, .86, .1], [slab(1.1, .5, .07, .2).rotateX(-.5), '#bfe6ff', 0, 1.02, -1.35]]; // the open seat and its little window
-const HAT = solid([...[0, 1, 2, 3].map(i => [cyl(.36 - i * .09 - .09, .36 - i * .09, .22, 14), i % 2 ? '#ffe066' : '#ff5c8a', 0, i * .22, 0]), [bead(.15), '#ffffff', 0, .9, 0], [band(.36, .05).rotateX(Math.PI / 2), '#ffffff', 0, -.1, 0]]).scale(1.1, 1.1, 1.1).rotateX(.42).translate(0, 2.46, .45); // for New Year
+const HAT = solid([...[0, 1, 2, 3].map(i => [cyl(.36 - i * .09 - .09, .36 - i * .09, .22, 14), i % 2 ? '#ffe066' : '#ff5c8a', 0, i * .22, 0]), [bead(.15), '#ffffff', 0, .9, 0], [band(.36, .05).rotateX(Math.PI / 2), '#ffffff', 0, -.1, 0]]).scale(HEAD * .72, HEAD * .72, HEAD * .72).rotateX(.42).translate(0, SKULL.y + HEAD * .87, HEAD * .3); // for New Year
 const MODELS = [
   { names: { ko: '강아지', en: 'Dog' }, level: 2, frame: 'prop', type: { ko: '경비행기', en: 'Light plane' }, icon: '🐶', paint: '#fff0da', trim: '#e2a158', ink: '#8f5a2c',
     art: g => { for (const [x, y, r] of [[226, 82, 52], [330, 176, 44], [412, 62, 32]]) for (const at of [x, 1024 - x]) { g.beginPath(); g.ellipse(at, y, r * 1.1, r, 0, 0, 7); g.fill(); } },
@@ -2739,11 +2804,11 @@ const MODELS = [
       [curved(.12, [0, 0], [.35, .62], [.75, .8], [.62, .35], [.72, 0]).rotateY(-Math.PI / 2), '#7fa6c0', 0, 1.9, -.2], ...FLIPPERS('#7fa6c0')) },
   { names: { ko: '고양이', en: 'Cat' }, level: 6, frame: 'stunt', type: { ko: '곡예비행기', en: 'Stunt plane' }, icon: '🐱', paint: '#fff1dc', trim: '#f29a4b', ink: '#f29a4b',
     art: g => { for (const x of [220, 300, 700, 780]) g.fillRect(x, 0, 26, 150); },
-    more: () => ({ body: [...pair(s => [[cyl(0, .42, .85, 4).rotateZ(s * -.25), '#fff', s * .58, 1.15, -2]]), [cyl(.13, .2, 1.8).rotateX(.7), '#fff', 0, .8, 4]], bits: [...RIM, ...pair(s => [[cyl(0, .22, .5, 4).rotateZ(s * -.25), '#ff9fb0', s * .6, 1.12, -2.2], [bead(.2), '#2c3a2a', s * .62, .55, -2.3], ...[-.12, .12].map(y => [slab(1, .04, .04, .01).rotateZ(s * y * 1.5), '#ffffff', s * 1.2, y - .05, -2.35])])] }),
+    more: () => ({ body: [...pair(s => [[ear(.42, .85).rotateZ(s * -.25), '#fff', s * .58, 1.15, -2]]), [cyl(.13, .2, 1.8).rotateX(.7), '#fff', 0, .8, 4]], bits: [...RIM, ...pair(s => [[ear(.22, .5).rotateZ(s * -.25), '#ff9fb0', s * .6, 1.12, -2.2], [bead(.2), '#2c3a2a', s * .62, .55, -2.3], ...[-.12, .12].map(y => [slab(1, .04, .04, .01).rotateZ(s * y * 1.5), '#ffffff', s * 1.2, y - .05, -2.35])])] }),
     rider: rider('#f29a4b', '#2fa39a', ...MUZZLE('#fff6ea', '#ff7f93'), ...EARS4('#f29a4b', '#ff9fb0'), ...pair(s => [-.1, .1].map(y => [slab(.6, .03, .03, .01).rotateZ(s * y * 2), '#ffffff', s * .7, .8 + y, -.72]))) },
   { names: { ko: '여우', en: 'Fox' }, level: 16, frame: 'warbird', type: { ko: '프로펠러 전투기', en: 'Old fighter' }, icon: '🦊', paint: '#f27b35', trim: '#f27b35', ink: '#fff3e4',
-    more: () => ({ body: [...pair(s => [[cyl(0, .46, 1, 4).rotateZ(s * -.25), '#fff', s * .6, 1.15, -1.95]]), [ball(.6, .85, .85, 1.9), '#fff', 0, .3, 4.3]],
-      bits: [...RIM, ...eyes(), [ball(.46, .82, .82, 1.4), '#fff3e4', 0, .3, 5.12], ...pair(s => [[cyl(0, .22, .48, 4).rotateZ(s * -.25), '#3a2a26', s * .67, 1.44, -1.97], [ball(.42, .5, .9, .75), '#fff3e4', s * .76, -.14, -2.44]]), NOSE('#2b2020')] }),
+    more: () => ({ body: [...pair(s => [[ear(.46, 1).rotateZ(s * -.25), '#fff', s * .6, 1.15, -1.95]]), [ball(.6, .85, .85, 1.9), '#fff', 0, .3, 4.3]],
+      bits: [...RIM, ...eyes(), [ball(.46, .82, .82, 1.4), '#fff3e4', 0, .3, 5.12], ...pair(s => [[ear(.22, .48).rotateZ(s * -.25), '#3a2a26', s * .67, 1.44, -1.97], [ball(.42, .5, .9, .75), '#fff3e4', s * .76, -.14, -2.44]]), NOSE('#2b2020')] }),
     rider: rider('#f27b35', '#2f8f5b', ...MUZZLE('#fff3e4', '#231a18'), ...EARS4('#f27b35', '#3a2a26'), ...pair(s => [[bead(.32), '#fff3e4', s * .44, .8, -.46]])) },
   { names: { ko: '불새', en: 'Firebird' }, level: 29, frame: 'bird', type: { ko: '전설의 불새', en: 'Fire legend' }, icon: '🔥', paint: '#ff9a2e', trim: '#e2383f', ink: '#ffe066', glow: '#240800',
     art: g => { for (let x = 150; x < 900; x += 90) { g.beginPath(); g.moveTo(x, 250); g.lineTo(x + 45, 60); g.lineTo(x + 90, 250); g.fill(); } },
@@ -2824,7 +2889,7 @@ const MODELS = [
     more: () => ({ body: pair(s => [[ball(.42, 1, 1, .5), '#fff', s * .7, .98, -1.75]]), bits: [...RIM, ...eyes(), ...pair(s => [[bead(.25, 1, 1, .4), '#f2d2a4', s * .7, .98, -1.95]]), [ball(.5, 1.1, .8, .7), '#f2d2a4', 0, -.12, -2.95], NOSE('#2b2020')] }),
     rider: rider('#b57a46', '#4f6fbf', ...MUZZLE('#f2d2a4', '#231a18'), ...ROUNDEARS('#b57a46', '#f2d2a4', .32), [ball(.45, .9, 1, .6), '#f2d2a4', 0, .2, -.3]) },
   { names: { ko: '늑대', en: 'Wolf' }, level: 21, frame: 'delta', type: { ko: '삼각날개 전투기', en: 'Delta fighter' }, icon: '🐺', paint: '#4a6bd0', trim: '#93a4bf', ink: '#ffffff',
-    more: () => ({ body: pair(s => [[cyl(0, .42, .95, 4).rotateZ(s * -.2), '#fff', s * .58, 1.15, -1.95]]), bits: [...RIM, ...eyes(), ...pair(s => [[cyl(0, .22, .5, 4).rotateZ(s * -.2), '#46536e', s * .61, 1.3, -2.1], [ball(.44, .5, .9, .8), '#eef4fc', s * .72, -.16, -2.44]]), NOSE('#231a18')] }),
+    more: () => ({ body: pair(s => [[ear(.42, .95).rotateZ(s * -.2), '#fff', s * .58, 1.15, -1.95]]), bits: [...RIM, ...eyes(), ...pair(s => [[ear(.22, .5).rotateZ(s * -.2), '#46536e', s * .61, 1.3, -2.1], [ball(.44, .5, .9, .8), '#eef4fc', s * .72, -.16, -2.44]]), NOSE('#231a18')] }),
     rider: rider('#93a4bf', '#d8433a', ...MUZZLE('#eef4fc', '#231a18'), ...EARS4('#93a4bf', '#46536e'), ...pair(s => [[bead(.32), '#eef4fc', s * .44, .8, -.46], [cone(.05, .16).rotateX(Math.PI), '#ffffff', s * .14, .66, -.88]])) },
   { names: { ko: '박쥐', en: 'Bat' }, level: 24, frame: 'flyingwing', type: { ko: '스텔스 폭격기', en: 'Stealth bomber' }, icon: '🦇', paint: '#5746a8', trim: '#7a69b0', ink: '#ffd45e',
     art: g => { for (const [x, y, k] of [[236, 60, 30], [318, 170, 20], [404, 70, 16], [620, 70, 16], [706, 170, 20], [788, 60, 30]]) { g.beginPath(); g.arc(x, y, k, 0, 7); g.fill(); g.fillStyle = '#5746a8'; g.beginPath(); g.arc(x + k * .5, y - k * .25, k * .85, 0, 7); g.fill(); g.fillStyle = '#ffd45e'; } }, // moons
@@ -2887,10 +2952,15 @@ function painted(model, colour) { // one with a pattern on its wings gets the co
   return model.painted.get(colour);
 }
 const liveries = new Map(); // planes of the same colours share a picture
-const SEAT = .75, HEAD = 1.52;
+const SHINY = new Set(['#231a18', '#2b2020', '#14202c', '#3a2a22', '#9fe0ff', '#ffd84a']);
+const stuffed = part => { // what it is made of, for the shader: 0 fur, 1 what shines
+  const [geo, color] = part, { uv } = geo.attributes, { radius = 1 } = geo.parameters ?? {};
+  uv.array.fill(SHINY.has(color) || radius < .15 && color !== '#ff9bb0' ? 1 : 0);
+  return part;
+};
 const bigHead = parts => parts.map(([geo, color, x, y, z]) => y > .6 || y === .6 && z < -.5 ? [geo.clone().scale(HEAD, HEAD, HEAD), color, x * HEAD, .55 + (y - .55) * HEAD, z * HEAD] : [geo, color, x, y, z]); // grows from the neck; the body stays small
 const BUBBLE = new THREE.SphereGeometry(6.2, 28, 18), bubbleMat = new THREE.MeshBasicMaterial({ color: '#8fe9ff', transparent: true, opacity: .2, depthWrite: false, blending: THREE.AdditiveBlending });
-const shapeOf = model => model.shape ??= Object.entries(model.more?.() ?? {}).map(([key, parts]) => [key, solid(parts)]), riderOf = (model, shut) => solid(bigHead(model.rider(shut))).scale(.87, .87, .87), seatedOf = model => model.seated ??= riderOf(model), lidsOf = model => model.lids ??= riderOf(model, true); // each made once
+const shapeOf = model => model.shape ??= Object.entries(model.more?.() ?? {}).map(([key, parts]) => [key, solid(parts.map(ofSteel))]), riderOf = (model, shut) => solid(bigHead(model.rider(shut).map(stuffed))).scale(.87, .87, .87), seatedOf = model => model.seated ??= riderOf(model), lidsOf = model => model.lids ??= riderOf(model, true); // each made once
 const FAR = 110, CELL = .2; // from here on a plane is one simple shape; .2 m is one pixel there
 function simpler(parts) { // corners in the same small cube become one. parts: [shape, 0: its own colours, 1: that of the body, 2: that of the wings, how much higher it stands]
   const cubes = new Map(), corners = new Map(), at = [], normal = [], color = [], slot = [], of = [], order = [];
@@ -2922,7 +2992,7 @@ function simpler(parts) { // corners in the same small cube become one. parts: [
 }
 const lowOf = model => model.low ??= (({ body, wings, bits, glass }) => simpler([[body, 1], [wings, 2], [bits, 0], ...shapeOf(model).map(([key, geo]) => [geo, { body: 1, wings: 2, bits: 0 }[key]]), model.rider ? [seatedOf(model), 0, SEAT] : [glass, 0]]))(frameOf(model.frame ?? 'prop'));
 function makePlane(paint, wings) {
-  const group = new THREE.Group(), hull = new THREE.Group(), bodyMat = gloss(paint), wingMat = gloss(wings);
+  const group = new THREE.Group(), hull = new THREE.Group(), wingMat = Object.assign(gloss(wings), { onBeforeCompile: wingCoat }), bodyMat = Object.assign(gloss(paint, { roughness: .2 }), { onBeforeCompile: shader => hullCoat(shader, wingMat.color) });
   group.rotation.order = 'YXZ';
   const part = (geo, mat, ...at) => {
     const mesh = new THREE.Mesh(geo, mat);
@@ -2932,7 +3002,7 @@ function makePlane(paint, wings) {
   };
   let own = liveries.get(paint + wings) ?? { paint: wings, trim: paint };
   liveries.set(paint + wings, own);
-  const plain = frameOf('prop'), fixed = { body: part(plain.body, bodyMat), wings: part(plain.wings, wingMat), bits: part(plain.bits, productMat), decals: part(plain.decals) }, { decals } = fixed;
+  const plain = frameOf('prop'), fixed = { body: part(plain.body, bodyMat), wings: part(plain.wings, wingMat), bits: part(plain.bits, bitMat), decals: part(plain.decals) }, { decals } = fixed;
   const glass = part(plain.glass, productMat), spinners = Array.from({ length: 5 }, () => { // as many propellers, rotors or flames as a frame may have
     const spinner = new THREE.Group();
     spinner.add(spinner.prop = new THREE.Mesh(plain.prop, productMat), spinner.disc = new THREE.Mesh(plain.disc, discMat));
@@ -2980,7 +3050,7 @@ function makePlane(paint, wings) {
     bodyMat.color.set(trim);
     wingMat.color.set(paint); // the wings are what you see most
     for (const mat of [bodyMat, wingMat]) { mat.emissive.set(glow); mat.metalness = brand === GOLD || metal ? .55 : .05; }
-    decals.material = look[1];
+    decals.material = look[2];
   };
   let extras = [];
   group.become = (model, colour) => { // another of your own planes; a brand worn at the time stays on
@@ -2990,7 +3060,7 @@ function makePlane(paint, wings) {
     const frame = group.frame = frameOf(model.frame ?? 'prop');
     for (const key in fixed) fixed[key].geometry = frame[key];
     fit(frame);
-    extras = shapeOf(model).map(([key, geo]) => part(geo, { body: bodyMat, wings: wingMat, bits: productMat }[key]));
+    extras = shapeOf(model).map(([key, geo]) => part(geo, { body: bodyMat, wings: wingMat, bits: bitMat }[key]));
     glass.visible = !model.rider;
     group.pilot = model.rider && part(seatedOf(model), furMat);
     if (group.pilot) {
@@ -3297,7 +3367,7 @@ const FANPROPS = [ // what a group stands around, over the ground at x, z; all o
 ];
 const swanBoat = (x, z, c, turn) => set([ // stands still on the water, as the sea has no waves
   [cyl(3.5, 2.5, 2.4, 10).scale(1, 1, 1.5), '#ffffff', 0, .5, 0], [cyl(3.65, 3.65, .3, 10).scale(1, 1, 1.5), c, 0, 1.6, 0],
-  [cyl(.42, .7, 3.6, 6).rotateX(.25), '#ffffff', 0, 3.2, 4.9], [new THREE.IcosahedronGeometry(1, 1).scale(.9, .9, 1.1), '#ffffff', 0, 5.2, 5.5], [cyl(0, .38, 1.2, 4).rotateX(1.7), '#ff9a3d', 0, 5.05, 6.9],
+  [cyl(.42, .7, 3.6, 6).rotateX(.25), '#ffffff', 0, 3.2, 4.9], [new THREE.IcosahedronGeometry(1, 1).scale(.9, .9, 1.1), '#ffffff', 0, 5.2, 5.5], [ear(.38, 1.2).rotateX(1.7), '#ff9a3d', 0, 5.05, 6.9],
   ...[-1, 1].map(s => [new THREE.OctahedronGeometry(.17), '#2a2230', s * .72, 5.45, 6.05]), [cyl(0, 1.3, 2.6, 5).rotateX(-.9), '#ffffff', 0, 2.6, -5],
 ], x, 0, z, 1, turn);
 let crowds = []; // where the groups are: x, z, and what: 0 to 2 as in FANPROPS, 3 a boat
@@ -6145,6 +6215,19 @@ try { for (const kind in LISTS) worn[kind] = LISTS[kind].find(one => has(one) &&
 plane.become(worn.planes, worn.paints);
 plane.smoke = worn.smokes;
 let stage;
+function fitted(camera, body, w, h) { // every plane as large as its card allows, in the middle, with the same room around it
+  const box = new THREE.Box2(), at = new THREE.Vector3(), dot = new THREE.Vector2();
+  body.updateMatrixWorld(true);
+  camera.updateMatrixWorld();
+  body.traverseVisible(({ isMesh, geometry, matrixWorld }) => {
+    if (!isMesh) return;
+    const { position } = geometry.attributes;
+    for (let i = 0; i < position.count; i += 2) box.expandByPoint(dot.copy(at.fromBufferAttribute(position, i).applyMatrix4(matrixWorld).project(camera)));
+  });
+  const size = box.getSize(new THREE.Vector2()), middle = box.getCenter(new THREE.Vector2());
+  camera.zoom = Math.min((2 - 24 / w) / size.x, (2 - 24 / h) / size.y);
+  camera.setViewOffset(w, h, middle.x * camera.zoom * w / 2, -middle.y * camera.zoom * h / 2, w, h); // it sets the picture anew
+}
 function photo(model, colour, smoke, whole) { // whole: larger, with the face and the smoke at once // in a corner of the game's own picture, which is drawn anew right after
   const w = whole ? Math.min(330, Math.floor(innerWidth / 11) * 11) : 240, h = whole ? w / 11 * 6 : 160, ratio = renderer.getPixelRatio(), sharp = whole ? ratio : 1;
   if (!stage) {
@@ -6167,16 +6250,18 @@ function photo(model, colour, smoke, whole) { // whole: larger, with the face an
     stage = { scene, camera, body, puffs, clouds };
   }
   const { scene, camera, body, puffs, clouds } = stage;
-  body.position.set(...(smoke ? [-.2, .1, -7] : [-.3, -.3, -1.6]));
+  body.position.set(...(smoke ? [1.5, -.5, -9] : [-.3, -.3, -1.6]));
   body.rotation.set(...(smoke ? [.5, -.75, 0] : [.12, 2.45, .16])); // smoke is seen from behind
   if (whole) { body.position.set(-1.3, -.8, -3.5); body.rotation.set(.2, 2.3, .1); }
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
   body.become(model, colour);
-  if (body.pilot) body.pilot.material = productMat; // no wind in a picture
+  if (body.pilot) body.pilot.material = stillMat; // no wind in a picture
   body.scale.setScalar(body.frame.far);
   puffs.forEach((puff, i) => { const [x, y, z] = body.frame.tip; puff.position.set(i % 2 ? x : -x, y, z + .8 + (i >> 1) * 1.1); puff.visible = !!smoke && !whole; puff.material.color.copy(smokeColor(smoke, null, (i >> 1) / 8)); });
   clouds.forEach((cloud, i) => { const [x, y, z] = body.frame.tip; cloud.position.set(i % 2 ? x : -x, y, z + .7 + (i >> 1) * .62); cloud.visible = !!whole; cloud.material.color.copy(smokeColor(smoke, null, (i >> 1) / 12)); });
+  camera.zoom = 1; camera.clearViewOffset();
+  if (!smoke && !whole) fitted(camera, body, w, h);
   renderer.setScissorTest(true);
   renderer.setViewport(0, 0, w, h);
   renderer.setScissor(0, 0, w, h);
@@ -7341,7 +7426,7 @@ function selfTest() {
   plane.position.copy(stars.reduce((a, b) => clear(b) > clear(a) ? b : a).position); // no billboard on the way
   for (let i = 0; i < 20; i++) update(.05, { ...steer, fire: true });
   check($('hint').textContent.startsWith('4/4') && !$('way').hasAttribute('hidden') && $('what').className === 'ammo', 'then shooting, then an arrow to a billboard');
-  plane.position.copy(boards[0].position);
+  plane.position.copy(boards.find(board => !board.got && state.time >= board.rest).position); // one that was not passed by chance on the way
   update(.001, steer); update(.001, steer);
   check(guided && !$('hint').textContent.includes('/4') && $('way').hasAttribute('hidden'), 'and the guide is over');
   play();
