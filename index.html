@@ -152,11 +152,13 @@
   #trip:not([hidden]) ~ * { display: none; }
   #trip p { margin: 12px 0; font-size: 20px; line-height: 28px; font-weight: 700; white-space: nowrap; }
   #tripBar { height: 8px; border-radius: 4px; background: #20275a; overflow: hidden; }
-  #tripBar i { display: block; height: 100%; border-radius: 4px; background: #ffd257; transition: width .5s; }
+  #tripBar i { display: block; height: 100%; border-radius: 4px; background: #ffd257; transition: width .8s; }
   #trip .now { outline: 3px solid var(--star); outline-offset: -3px; }
   #trip .wait { opacity: .5; }
-  #tripPhoto { display: grid; grid-template-rows: 100%; place-items: center; font-size: 56px; line-height: 1; }
-  #tripPhoto span { animation: tumble .5s linear infinite; }
+  #tripPhoto { position: relative; display: grid; grid-template-rows: 100%; place-items: center; font-size: 56px; line-height: 1; }
+  #tripPhoto canvas { animation-duration: .7s; }
+  #tripPhoto i { position: absolute; top: calc(50% - 12px); left: calc(50% - 12px); width: 24px; font: 24px/24px sans-serif; text-align: center; color: #fff3a8; opacity: 0; pointer-events: none; }
+  #tripPhoto span { animation: tumble .8s linear infinite; }
   @keyframes tumble { to { transform: rotate(1turn); } }
   #looks, #tripLooks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 10px 0 16px; text-align: center; }
   #tripLooks { margin-bottom: 0; }
@@ -6784,9 +6786,9 @@ const globe = (() => {
   $('nextPlace').onclick = () => pick(chosen + 1);
   $('lastPlace').onclick = () => pick(chosen - 1);
   function draw(dt) {
-    if (trip && !trip.step && !calm.matches) lon += dt * 7; // once round, until the place is chosen
+    if (trip && !trip.step && !calm.matches) lon += dt * 4.5; // once round, until the place is chosen
     else if (aim) {
-      const ease = calm.matches ? 1 : 1 - Math.exp(-5 * dt);
+      const ease = calm.matches ? 1 : 1 - Math.exp((trip ? -3 : -5) * dt);
       lat = lerp(lat, aim[0], ease);
       lon += wrapAngle(aim[1] - lon) * ease;
     }
@@ -6852,9 +6854,31 @@ function nextStep() {
     if (trip.step === 3) return flyTrip();
     if (++trip.step === 1) globe.go(trip.to);
     showTrip();
+    feelTrip();
     if (trip.step === 2) audio?.resume().then(() => say(plane));
   }
-  trip.timer = setTimeout(nextStep, 750);
+  trip.timer = setTimeout(nextStep, 1200);
+}
+// Each choice is heard, felt in the hand and seen: a hop, a few stars, and at the end the plane flies out of its picture.
+const TRIP_NOTES = [[], [554, 880], [659, 1109], [659, 880, 1109, 1319]];
+function feelTrip() {
+  const { step } = trip, move = calm.matches ? () => {} : (one, frames, options) => one?.animate(frames, { duration: 500, easing: 'ease-out', ...options });
+  audio?.resume().then(() => {
+    if (!step) for (let i = 0; i < 7; i++) tone(620 + i % 2 * 120, i * .17, .05, 520, .07); // the dice roll
+    TRIP_NOTES[step].forEach((note, i) => tone(note, i * .09, .22, note, .11));
+  });
+  navigator.vibrate?.([20, 35, 35, [40, 50, 90]][step]);
+  if (!step) return;
+  const hop = [{ scale: 1 }, { scale: 1.12, offset: .35 }, { scale: 1 }];
+  move($('tripLooks').children[step - 1], hop);
+  move($('trip').querySelector('p'), [{ scale: .5, opacity: 0 }, { scale: 1.12, opacity: 1, offset: .6 }, { scale: 1 }]);
+  if (step === 1) move(document.querySelector('.pin[aria-pressed=true]'), [{ scale: 1 }, { scale: 1.5, offset: .5 }, { scale: 1 }], { delay: 500 });
+  if (step > 1 && !calm.matches) for (let i = 0; i < 12; i++) {
+    const star = $('tripPhoto').appendChild(document.createElement('i')), a = i * Math.PI / 6, far = i % 2 ? 1 : .7;
+    star.textContent = '★';
+    move(star, [{ opacity: 1, scale: .3 }, { opacity: 1, offset: .6 }, { opacity: 0, translate: `${Math.cos(a) * 130 * far}px ${Math.sin(a) * 72 * far}px`, scale: 1 }], { duration: 900 }).onfinish = () => star.remove();
+  }
+  if (step === 3) move($('tripPhoto').querySelector('canvas'), [{ translate: '0' }, { translate: '6%', offset: .3 }, { translate: '-110%' }], { delay: 600, duration: 600, easing: 'ease-in', fill: 'forwards' });
 }
 function endTrip() {
   clearTimeout(trip?.timer);
@@ -6878,7 +6902,8 @@ $('quick').onclick = () => {
   $('trip').hidden = false;
   openGlobe();
   showTrip();
-  trip.timer = setTimeout(nextStep, 900);
+  feelTrip();
+  trip.timer = setTimeout(nextStep, 1400);
 };
 addEventListener('click', e => { // anywhere but on the buttons in the corners
   if (!trip || !$('settings').hidden || e.target.closest('#bar, #settings, #back')) return;
