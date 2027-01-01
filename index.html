@@ -110,32 +110,73 @@
   #kinds button { height: 38px; padding: 0 8px; font-size: 16px; }
   #hangarTop h2 { margin: 0; }
   @media (min-width: 600px) { #models { grid-template-columns: repeat(4, 1fr); } }
-  #models button { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; height: auto; white-space: normal; word-break: keep-all; padding: 6px 6px 10px; font-size: 16px; line-height: 22px; --top: #4a548f; --low: #38417a; --edge: #20275a; color: var(--cream); }
+  #models button { display: grid; grid-template: minmax(0, 1fr) 32px / minmax(0, 1fr) 32px; gap: 6px 4px; align-items: center; height: auto; padding: 6px; text-align: left; --top: #4a548f; --low: #38417a; --edge: #20275a; color: var(--cream); } /* the picture, and under it the words and a round button */
   #models button { position: relative; }
   #models button::before { content: attr(data-level); position: absolute; left: 10px; top: 10px; z-index: 1; padding: 0 7px; border-radius: 8px; background: var(--badge); color: #14183a; font-size: 13px; line-height: 20px; font-weight: 700; }
   #models .fresh::after { content: attr(data-new); position: absolute; right: 10px; top: 10px; z-index: 1; padding: 0 7px; border-radius: 10px; background: #ff8a78; color: #14183a; font-size: 13px; line-height: 20px; font-weight: 700; }
   @media (max-height: 500px) { #models .fresh::after { content: ''; right: 8px; top: 8px; width: 9px; height: 9px; padding: 0; border-radius: 50%; background: #ff6b57; } } /* a low card has no room for the word */
   #models .blue { --badge: #a8dcff; } #models .green { --badge: #a9ecb4; } #models .red { --badge: #ffb3a6; } #models .gold { --badge: #ffd95e; }
-  #models canvas { display: block; width: 100%; height: 0; flex: 1; object-fit: contain; background: #6fa9dc; margin-bottom: 6px; border-radius: 8px; }
+  #models canvas { display: block; grid-column: 1 / 3; width: 100%; height: 100%; min-height: 0; object-fit: contain; background: #6fa9dc; border-radius: 8px; }
+  #models .words { min-width: 0; }
+  #models .name { display: block; font-size: 16px; line-height: 20px; white-space: nowrap; } /* fitNames() makes a long one smaller */
+  #models small.name { font-size: 12px; line-height: 16px; font-weight: 400; }
+  #models .short small { display: none; } /* the button says it */
+  #models .act { display: grid; place-items: center; box-sizing: border-box; width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(#fff0b0, #ffd257); color: var(--ink); } /* to fly it, flying, or locked */
+  #models .act svg { display: block; width: 16px; height: 16px; fill: currentColor; }
+  #models [aria-pressed=true] .act { background: #5fd68a; }
+  #models :disabled .act { background: #1f2555; color: #c3c8ea; }
   @media (max-height: 500px) { /* one row and a half have to fit: the picture stands beside the words */
     #hangar p, #hangarTop h2 { display: none; }
     #models { grid-template-columns: repeat(2, 1fr); }
-    #models button { display: grid; grid-template: 1fr 1fr / 80px 1fr; align-items: end; gap: 0 6px; padding: 0 6px; } /* the name in the upper half, which is all that shows of the next row */
-    #models canvas { grid-row: 1 / 3; align-self: stretch; height: auto; min-height: 0; margin: 6px 0; }
+    #models button { grid-template: minmax(0, 1fr) / 80px minmax(0, 1fr) 32px; gap: 0 8px; padding: 6px 8px 6px 6px; }
+    #models canvas { grid-column: 1; }
+    #models .short small { display: block; } /* two lines on every card, so that the half row below shows whole names */
   }
   @media (max-height: 500px) and (min-width: 740px) { #models { grid-template-columns: repeat(3, 1fr); } }
   @media (max-height: 340px) { #kinds button { height: 32px; } }
-  #models small { min-height: 38px; line-height: 19px; /* two lines, so that all cards are as tall */ display: block; font-size: 14px; font-weight: 400; }
   @media (max-height: 500px) { #models button::before { left: 6px; top: 6px; padding: 0 5px; border-radius: 8px 0; font-size: 11px; line-height: 16px; } } /* in the corner of the small picture, clear of the face */
-  @media (max-height: 500px) { #models small { align-self: start; min-height: 0; padding-top: 3px; line-height: 16px; } }
-  @media (max-height: 340px) { #models small { font-size: 12px; line-height: 15px; } }
-  @media (max-width: 340px) { #models small { font-size: 12px; } } /* room for four digits beside the lock */
   #models [aria-pressed=true] { outline: 3px solid var(--star); outline-offset: -3px; }
   #models button:focus-visible { outline: 3px solid var(--cream); outline-offset: -3px; } /* inside, as the list would cut it off */
-  #models [aria-pressed=true] small { color: var(--star); }
   #models button:disabled { opacity: 1; --top: #262e5c; --low: #262e5c; --edge: #1b2148; }
   #models :disabled canvas { filter: brightness(.35); }
-  #hangarClose { width: 100%; flex: none; }
+  #hangarEnd { flex: none; display: grid; grid-template-columns: 48px 1fr; gap: 10px; }
+  #mixOpen { padding: 0; font-size: 22px; line-height: 1; }
+  #mixTop { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  #mixTop h2 { margin: 0; }
+  #mixClose { display: grid; place-content: center; width: 40px; height: 40px; padding: 0; }
+  #mixClose svg { display: block; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; }
+  #mixPhoto, #tripPhoto { height: 180px; border-radius: 12px; background: #7cbcf0; overflow: hidden; }
+  :is(#mixPhoto, #tripPhoto) canvas { display: block; width: 100%; height: 100%; object-fit: contain; animation: rolled .35s ease-out; }
+  @keyframes rolled { from { opacity: 0; transform: scale(.6) rotate(-12deg); } 60% { opacity: 1; transform: scale(1.06) rotate(2deg); } }
+  @media (prefers-reduced-motion: reduce) { :is(#mixPhoto canvas, #tripPhoto *) { animation: none; } #tripBar i { transition: none; } }
+  #trip:not([hidden]) ~ * { display: none; }
+  #trip p { margin: 12px 0; font-size: 20px; line-height: 28px; font-weight: 700; white-space: nowrap; }
+  #tripBar { height: 8px; border-radius: 4px; background: #20275a; overflow: hidden; }
+  #tripBar i { display: block; height: 100%; border-radius: 4px; background: #ffd257; transition: width .5s; }
+  #trip .now { outline: 3px solid var(--star); outline-offset: -3px; }
+  #trip .wait { opacity: .5; }
+  #tripPhoto { display: grid; grid-template-rows: 100%; place-items: center; font-size: 56px; line-height: 1; }
+  #tripPhoto span { animation: tumble .5s linear infinite; }
+  @keyframes tumble { to { transform: rotate(1turn); } }
+  #looks, #tripLooks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 10px 0 16px; text-align: center; }
+  #tripLooks { margin-bottom: 0; }
+  @media (max-width: 359px), (max-width: 621px) and (max-height: 500px) { #tripLooks { grid-template-columns: 1.4fr 1fr 1fr; } } /* room for the long names of places */
+  :is(#looks, #tripLooks) span { min-width: 0; padding: 8px 4px 6px; border-radius: 12px; background: #38417a; }
+  :is(#looks, #tripLooks) small { display: block; font-size: 12px; line-height: 16px; color: var(--star); }
+  :is(#looks, #tripLooks) .name { display: block; font-size: 15px; line-height: 20px; white-space: nowrap; }
+  @media (max-width: 380px) { #mixPhoto, #tripPhoto { height: 152px; } }
+  @media (max-width: 359px) { #mixPhoto, #tripPhoto { height: 130px; } :is(#looks, #tripLooks) .name { font-size: 14px; } }
+  #mixAgain { display: flex; align-items: center; justify-content: center; gap: 8px; }
+  @media (max-height: 500px) and (min-width: 501px) { /* the picture stands beside the words */
+    #mix { width: min(500px, calc(100vw - 40px)); }
+    #mixed { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px; }
+    #mixPhoto { height: 120px; }
+    #tripPhoto { height: 96px; font-size: 48px; }
+    #trip p { margin: 8px 0; }
+    #looks { grid-template-columns: none; gap: 6px; margin: 0; }
+    #looks span { display: grid; grid-template-columns: 72px minmax(0, 1fr); align-items: center; padding: 0 12px; text-align: left; }
+  }
+  @media (max-height: 340px) { #tripPhoto { height: 84px; } #trip p { margin: 6px 0; font-size: 18px; line-height: 24px; } #mixTop { margin-bottom: 6px; } #mixed { margin-bottom: 10px; } }
   #extras { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
   #extras button { width: 100%; }
   #extras svg { width: 24px; margin: auto; }
@@ -322,11 +363,29 @@
   #spans { flex: 0 0 170px; display: flex; gap: 10px; }
   @media (max-width: 480px) { #spans { flex-basis: 100%; } } /* always under the title, so that they stay in place when it changes */
   #spans button { flex: 1 1 0; height: 38px; padding: 0 8px; font-size: 16px; }
-  #sky p { display: grid; margin: 16px 0; font-size: 16px; line-height: 24px; white-space: pre-line; }
-  #sky p span:not(#meet) { grid-area: 1 / 1; } /* both in one place, so that the window keeps its size */
-  #sky:has(#everyone[aria-pressed=true]) p :nth-child(2), #sky:has(#friends[aria-pressed=true]) p :first-child { visibility: hidden; }
+  #ways { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .way { position: relative; display: grid; gap: 6px; height: auto; padding: 6px; color: var(--cream); }
+  .way .scene { display: grid; place-content: center; height: 64px; border-radius: 10px; background: #7cbcf0; font-size: 20px; line-height: 26px; } /* many animals, or just the two of you; two above three, clear of the tick */
+  #friends .scene { font-size: 30px; line-height: 36px; }
+  .way b { display: block; font-size: 16px; line-height: 20px; }
+  .way small { display: block; font-size: 13px; line-height: 16px; font-weight: 400; }
+  .way::after { content: ''; position: absolute; right: 10px; top: 10px; box-sizing: border-box; width: 18px; height: 18px; border: 2px solid #14183a; border-radius: 50%; background: #fff; }
+  .way[aria-pressed=true] { --top: #5e56ac; --low: #4a4498; outline: 3px solid var(--star); outline-offset: -3px; }
+  .way[aria-pressed=true]::after { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2314183a' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.500 10 17.500 19.500 7.500'/%3E%3C/svg%3E") center / 12px no-repeat, #5fd68a; }
+  #meeting { display: flex; gap: 8px; margin: 10px 0 16px; padding: 8px 16px; border-radius: 12px; background: rgb(255 217 94 / .16); font-size: 16px; line-height: 24px; white-space: nowrap; }
+  #meeting b { color: var(--star); }
+  #meeting .name { flex: 1; min-width: 0; } /* fitNames() makes a long one smaller */
+  @media (max-width: 359px) { #friends .scene { font-size: 24px; } .way b { font-size: 15px; } }
+  @media (max-height: 500px) and (min-width: 501px) { /* the picture stands beside the words */
+    #sky { width: min(500px, calc(100vw - 40px)); }
+    #ways { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .way { grid-template-columns: 64px 1fr; align-items: center; padding-right: 26px; text-align: left; white-space: nowrap; }
+    .way .scene { height: 52px; font-size: 15px; line-height: 21px; }
+    #friends .scene { font-size: 20px; }
+    .way b { font-size: 15px; }
+    .way::after { right: 8px; top: calc(50% - 9px); }
+  }
   #sky .pair { margin: 0; }
-  @media (max-height: 340px) { #sky p { margin: 10px 0; } }
   #card { width: min(380px, calc(100vw - 40px), calc(var(--screen) - 202px)); } /* as tall as the screen allows with a square picture in it */
   #card .pair { grid-template-columns: 1fr 1fr; margin: 0; }
   #card .pair button { padding: 0; font-size: 16px; }
@@ -377,6 +436,11 @@
   #name::placeholder { color: inherit; opacity: .7; }
   /* Take off stays in reach if the panel scrolls. */
   [data-control=touch] #startPanel .options { display: none; }
+  #start[data-t=pick]::after, #send[data-t=sendLink]::after { content: ''; position: relative; top: -1px; display: inline-block; width: 20px; height: 20px; margin: 0 0 0 8px; vertical-align: -4px; background: currentColor; -webkit-mask: var(--icon); mask: var(--icon); }
+  @media (max-width: 500px) { #send[data-t=sendLink]::after { width: 18px; height: 18px; margin-left: 6px; } #sky .pair button { font-size: 16px; } }
+  @media (max-width: 359px) { #sky #send { font-size: 14px; } #send[data-t=sendLink]::after { width: 14px; height: 14px; margin-left: 4px; vertical-align: -2px; } }
+  #start { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20ZM2.500 12h19M12 2c-3 2.700-4.300 6-4.300 10s1.300 7.300 4.300 10c3-2.700 4.300-6 4.300-10S15 4.700 12 2Z'/%3E%3C/svg%3E") center / contain no-repeat; }
+  #send { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 14a5 5 0 0 0 7 0l3.500-3.500a5 5 0 0 0-7-7L12 5M14 10a5 5 0 0 0-7 0l-3.500 3.500a5 5 0 0 0 7 7L12 19'/%3E%3C/svg%3E") center / contain no-repeat; }
   #start { position: sticky; bottom: -24px; }
   #settings:not([hidden]) ~ #hud :is(#boost, #fire) { display: none; }
   #settings:not([hidden]) ~ :is(.panel, #globe) { visibility: hidden; } /* nothing peeks out from behind them */
@@ -539,12 +603,16 @@
   #picker { display: grid; grid-template-columns: 48px 1fr 48px; gap: 10px; align-items: center; margin-bottom: 10px; }
   #picker button { display: grid; place-content: center; padding: 0; }
   #picker svg { display: block; width: 24px; height: 24px; fill: currentColor; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; } /* drawn: as letters the arrows sit too low */
-  #pickPanel #launch { grid-template-columns: 48px 1fr 1fr; } /* the house stands under the arrow */
-  #back { display: grid; place-content: center; }
-  :is(#solo, #teams) { display: flex; align-items: center; justify-content: center; gap: 8px; } /* off at once; the golden one is what you flew last */
-  :is(#solo, #teams) svg { flex: none; width: 16px; height: 16px; fill: currentColor; }
+  #pickPanel #ready { grid-template-columns: 48px 1fr 1fr; } /* the dice stand under the arrow */
+  #luck { font-size: 20px; line-height: 1; }
+  #back, #quick { display: none; place-content: center; position: fixed; z-index: 1; left: 20px; top: 20px; width: 48px; padding: 0; } /* level with the gear */
+  #quick svg { display: block; width: 28px; height: 28px; fill: currentColor; }
+  [data-mode=globe] #back, [data-mode=start][data-control=touch] #quick { display: grid; } /* on a PC the start window stands there */
+  #settings:not([hidden]) ~ :is(#back, #quick) { display: none; }
+  :is(#solo, #teams, #hangarOpen, #call) { display: flex; align-items: center; justify-content: center; gap: 8px; } /* off at once; the golden one is what you flew last */
+  :is(#solo, #teams, #hangarOpen, #call) svg { flex: none; width: 16px; height: 16px; fill: currentColor; }
   #back svg { display: block; width: 24px; height: 24px; fill: currentColor; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
-  @media (max-width: 359px), (max-height: 357px) and (min-width: 501px) { #pickPanel #launch { grid-template-columns: 40px 1fr 1fr; } }
+  @media (max-width: 359px), (max-height: 357px) and (min-width: 501px) { #pickPanel #ready { grid-template-columns: 40px 1fr 1fr; } }
   #placeName { display: contents; } /* the name between the arrows, the words under all three: one line each, so that the card never changes its height */
   #local { margin: 0; color: #d9c0ff; }
   #stamp { margin: 0 0 10px; }
@@ -731,8 +799,8 @@
 
 <dialog id="sky" aria-labelledby="skyTitle">
   <h2 id="skyTitle" data-t="invite"></h2>
-  <div class="pair"><button id="everyone" data-t="everyone" aria-pressed="true"></button><button id="friends" data-t="friends" aria-pressed="false"></button></div>
-  <p id="skyHow" aria-live="polite"><span data-t="withEveryone"></span><span data-t="withFriends"></span><span id="meet" data-t="meetTeams"></span></p>
+  <div id="ways"><button id="everyone" class="way" aria-pressed="true"><span class="scene" aria-hidden="true">🐼🦊<br>🐧🐰🐸</span><span class="words"><b data-t="everyone"></b><small data-t="withEveryone"></small></span></button><button id="friends" class="way" aria-pressed="false"><span class="scene" aria-hidden="true">🐰🐶</span><span class="words"><b data-t="friends"></b><small data-t="withFriends"></small></span></button></div>
+  <p id="meeting"><b data-t="meetAt"></b><span id="where" class="name"></span></p>
   <div class="pair"><button id="skyClose" class="quiet" data-t="close"></button><button id="send" data-t="sendLink" autofocus></button></div>
 </dialog>
 
@@ -764,7 +832,13 @@
   <div id="hangarTop"><h2 id="hangarTitle" data-t="hangarTitle"></h2><div id="kinds"><button value="planes" data-t="planes"></button><button value="paints" data-t="paints"></button><button value="smokes" data-t="smokes"></button></div></div>
   <p id="hangarNote"></p>
   <div id="models"></div>
-  <button id="hangarClose" data-t="close" autofocus></button>
+  <div id="hangarEnd"><button id="mixOpen" class="quiet" data-label="mix">🎲</button><button id="hangarClose" data-t="close" autofocus></button></div>
+</dialog>
+
+<dialog id="mix" aria-labelledby="mixTitle">
+  <div id="mixTop"><h2 id="mixTitle" data-t="mix"></h2><button id="mixClose" class="quiet" data-label="close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button></div>
+  <div id="mixed" aria-live="polite"><div id="mixPhoto"></div><div id="looks"><span><small data-t="onePlane"></small><b class="name"></b></span><span><small data-t="oneColour"></small><b class="name"></b></span><span><small data-t="smokes"></small><b class="name"></b></span></div></div>
+  <div class="pair"><button id="mixAgain" class="quiet"><span aria-hidden="true">🎲</span><span data-t="mixAgain"></span></button><button id="mixTake" data-t="mixTake" autofocus></button></div>
 </dialog>
 
 <dialog id="ladder" aria-labelledby="ladderTitle" aria-describedby="ladderText">
@@ -806,15 +880,18 @@
   <button id="start" data-t="loading" disabled></button>
 </main>
 
+<button id="quick" data-label="quick"><svg viewBox="1 1 22 22" aria-hidden="true"><g transform="translate(3.300 -.300) scale(.88)" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path fill="#9db7ff" d="M21.5 2.500 9 13.600l.800 6.400 3.400-4.600Z"/><path fill="#fff" d="M21.500 2.500 2.500 9.700 9 13.600ZM21.500 2.500 13.200 15.400l4.800 2.800Z"/></g><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M2.600 20.800l4-4M2.400 15.600l1.600-1.600M8.400 21.600l1.400-1.400"/></svg></button>
+<button id="back" data-label="quit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5V20h-5.5v-5.5h-5V20H4Z"/></svg></button>
 <section id="globe" tabindex="-1" aria-labelledby="pickTitle" hidden>
   <div id="pins"></div>
   <div id="pickPanel">
+    <div id="trip" aria-live="polite" hidden><div id="tripPhoto"></div><div id="tripLooks"><span><small data-t="tripPlace"></small><b class="name"></b></span><span><small data-t="onePlane"></small><b class="name"></b></span><span><small data-t="tripMatch"></small><b class="name"></b></span></div><p class="name"></p><div id="tripBar"><i></i></div></div>
     <h2><span id="pickTitle" data-t="pickTitle" hidden></span><span id="stamps"></span> <span id="troves"></span></h2>
     <div id="picker"><button id="lastPlace" class="quiet" data-label="lastPlace"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 6v12L8 12Z"/></svg></button><p id="placeName" aria-live="polite"><b></b><span></span></p><button id="nextPlace" class="quiet" data-label="nextPlace"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6v12l8-6Z"/></svg></button></div>
     <p id="local"></p>
     <p id="stamp"></p>
-    <div id="ready" class="pair"><button id="hangarOpen" class="quiet" data-t="hangar"></button><button id="call" class="quiet" data-t="invite"></button></div>
-    <div id="launch" class="pair"><button id="back" class="quiet" data-label="quit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5V20h-5.5v-5.5h-5V20H4Z"/></svg></button><button id="solo"><span data-t="solo"></span><svg viewBox="2.5 2.5 19 19" aria-hidden="true"><path d="M21.5 2.5 2.5 10.2l6.7 3.2ZM21.5 2.5 13.8 21.5l-3.2-6.7Z"/></svg></button><button id="teams"><span data-t="teams"></span><svg viewBox="2.5 2.5 19 19" aria-hidden="true"><path d="M21.5 2.5 2.5 10.2l6.7 3.2ZM21.5 2.5 13.8 21.5l-3.2-6.7Z"/></svg></button></div>
+    <div id="ready" class="pair"><button id="luck" class="quiet" data-label="luck">🎲</button><button id="hangarOpen" class="quiet" data-label="hangar"><svg viewBox="2 2 20 20" aria-hidden="true"><path d="M12 2c1 0 1.7 1 1.7 2.4v4.3L22 13.500v2.200l-8.300-2.300v4.400l2.300 1.800V21.500L12 20.300 8 21.500v-1.900l2.300-1.800v-4.400L2 15.700v-2.200l8.300-4.800V4.400C10.300 3 11 2 12 2Z"/></svg><span data-t="planes"></span></button><button id="call" class="quiet" data-label="invite"><svg viewBox="1.5 3 21 18" aria-hidden="true"><path d="M8.500 11.500a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM1.500 20.500c0-4.300 3-7 7-7s7 2.700 7 7ZM16.300 11.500a3.500 3.500 0 1 0-1.600-6.600 6 6 0 0 1-.3 6ZM17.500 20.500h5c0-4-2.400-6.600-6-6.600-.6 0-1.200.1-1.700.3 1.700 1.500 2.700 3.700 2.700 6.300Z"/></svg><span id="callText" data-t="friend"></span></button></div>
+    <div id="launch" class="pair"><button id="solo"><span data-t="solo"></span><svg viewBox="2.5 2.5 19 19" aria-hidden="true"><path d="M21.5 2.5 2.5 10.2l6.7 3.2ZM21.5 2.5 13.8 21.5l-3.2-6.7Z"/></svg></button><button id="teams"><span data-t="teams"></span><svg viewBox="2.5 2.5 19 19" aria-hidden="true"><path d="M21.5 2.5 2.5 10.2l6.7 3.2ZM21.5 2.5 13.8 21.5l-3.2-6.7Z"/></svg></button></div>
   </div>
 </section>
 
@@ -847,7 +924,7 @@
       pauseMouse: 'Esc', pauseTouch: '톱니바퀴',
       loading: '불러오는 중…', start: '이륙하기', pick: '지역 고르기', pickTitle: '어디에서 날까요?', stamps: (n, all) => n < all ? `도장 ${n}/${all}` : '🌍 세계 일주 완성!', stampHow: '별을 하나 모으면 도장을 받아요', stampOnly: '✓ 도장', troveHides: '🎁 보물이 숨어 있어요', troveAway: m => `🎁 보물까지 ${m}m`, troveFound: (name, n) => `${name} 발견!\n모은 별 +${n}`, newStamp: (place, n, all) => n < all ? `✓ ${place} 도장! ${n}/${all}` : '🌍 세계 일주 완성!', nextPlace: '다음 지역', lastPlace: '이전 지역',
       gives: { dash: '빠르게 날아요', triple: '세 발씩 쏴요', power: '한 번이면 명중!', shield: '방패가 막아 줘요', magnet: '별이 끌려와요' }, giftRing: '보라색 고리', ship: '비행선!', shipHint: '함께 쏘면 별이 떨어져요', shipDown: n => `별 ${n}개!`, rain: '별비!', rainHint: '별이 쏟아져요', streak: n => `${n}연속!`,
-      hangar: '비행기 고르기', hangarTitle: '내 비행기', hangarNote: '진짜 비행기의 힘 순서로 모아요.\n게임 속 힘은 모두 같아요.', riding: '타는 중', ride: '눌러서 타기', newPlane: (name, more) => `새 비행기 ${name}${more ? ` 외 ${more}개` : ''}!`, fresh: '새것', planes: '비행기', paints: '색', smokes: '연기', paintNote: '레벨이 오르면 열려요.\n광고판을 지나면 광고 옷을 입어요.', smokeNote: '레벨이 오르면 열려요.\n광고 옷을 입어도 그대로 나와요.', wearing: '쓰는 중', use: '눌러서 쓰기', newLook: (name, more) => `새로 열림: ${name}${more ? ` 외 ${more}개` : ''}!`,
+      hangar: '비행기 고르기', hangarTitle: '내 비행기', hangarNote: '진짜 비행기의 힘 순서로 모아요.\n게임 속 힘은 모두 같아요.', riding: '타는 중', mix: '주사위 비행기', onePlane: '비행기', oneColour: '색', quick: '바로 날기', tripPlace: '지역', tripMatch: '대결', tripWhere: '어디로 갈까요?', tripPlane: name => `${name} 비행기!`, tripGo: match => `${match} 출발!`, mixAgain: '다시', mixTake: '이걸로 타기', ride: '타기', newPlane: (name, more) => `새 비행기 ${name}${more ? ` 외 ${more}개` : ''}!`, fresh: '새것', planes: '비행기', paints: '색', smokes: '연기', paintNote: '레벨이 오르면 열려요.\n광고판을 지나면 광고 옷을 입어요.', smokeNote: '레벨이 오르면 열려요.\n광고 옷을 입어도 그대로 나와요.', wearing: '쓰는 중', opened: '열림', use: '쓰기', newLook: (name, more) => `새로 열림: ${name}${more ? ` 외 ${more}개` : ''}!`,
       privacy: '개인정보 안내', privacyText: [ // keep true: whatever the game starts to keep or send belongs here
         ['묻지 않는 것', '회원 가입이 없습니다. 전화번호, 이메일, 위치, 사진을 묻지 않습니다. 쿠키와 광고 추적 도구도 쓰지 않습니다.'],
         ['랭킹에 올라가는 것', '별을 모은 판이 끝나면 이름, 국기, 별과 명중 수, 비행기, 시각이 저장됩니다. 누구나 볼 수 있으니 진짜 이름 대신 별명을 써 주세요. 국기는 기기의 시간대와 언어로 정합니다.'],
@@ -860,7 +937,7 @@
         ['게임이 쓰는 서비스', '게임은 GitHub와 jsDelivr에서 불러오고, 랭킹과 함께 날기는 Google Firebase(싱가포르)를 씁니다. 접속하면 인터넷 주소(IP)가 이 회사들에 전해집니다.'],
         ['바뀐 날', '2026년 12월 31일'],
       ],
-      invite: '친구 부르기', inFriends: '🔒 친구 하늘', solo: '개인전', teams: '팀전', meetSolo: '링크로 온 친구와 개인전을 해요.', meetTeams: '링크로 온 친구와 팀전을 해요.', everyone: '모두와 함께', friends: '친구끼리만', sendLink: '링크 보내기', withEveryone: '게임을 하는 모두와 날아요.\n친구는 링크로 들어와요.', withFriends: '링크를 받은 친구만 만나요.\n같은 지역을 골라 주세요.', inviteFriends: place => `${place}에서 우리끼리만 날자! 링크를 누르면 친구끼리만 나는 하늘로 들어와.`, invitedFriends: place => `친구가 부른 곳은 ${place}! 링크를 받은 친구끼리만 나는 하늘이에요.`, inviteText: place => `${place}에서 같이 날자! 링크를 누르면 같은 하늘로 바로 들어와.`, invited: place => `친구가 부른 곳은 ${place}! 같은 하늘을 날며 3분 동안 별을 모아 보세요.`,
+      invite: '친구 부르기', inFriends: '🔒 친구', solo: '개인전', teams: '팀전', friend: '친구', meetAt: '만나는 곳', luck: '아무 데나 고르기', everyone: '모두와 함께', friends: '🔒 친구끼리만', sendLink: '링크 보내기', withEveryone: '누구나 만나요', withFriends: '우리만 날아요', inviteFriends: place => `${place}에서 우리끼리만 날자! 링크를 누르면 친구끼리만 나는 하늘로 들어와.`, invitedFriends: place => `친구가 부른 곳은 ${place}! 링크를 받은 친구끼리만 나는 하늘이에요.`, inviteText: place => `${place}에서 같이 날자! 링크를 누르면 같은 하늘로 바로 들어와.`, invited: place => `친구가 부른 곳은 ${place}! 같은 하늘을 날며 3분 동안 별을 모아 보세요.`,
       share: '친구에게 자랑하기', card: '자랑 사진', photoSend: '사진 보내기', photoCopy: '사진 복사', photoSave: '사진 저장', photoSaved: '저장했어요!', photoAlt: '내 비행기와 별 개수가 담긴 사진', cardDare: '3분 동안 이만큼! 이길 수 있어?', cardKills: n => `명중 ${n}대`, cardPlace: n => `이번 주 ${n}위`, copied: '복사했어요!', notCopied: '복사 실패',
       brag: (found, kills, place) => `나는 3분 동안 별 ${found}개${kills ? `, 명중 ${kills}대` : ''}!${place ? ` 이번 주 랭킹 ${place}위!` : ''} 이길 수 있어?`,
       winTitle: '비행 끝!', sides: ['빨강 팀!', '파랑 팀!'], us: n => `우리 ${n}`, them: n => `${n} 상대`, ends: ['비겼어요', '승리!', '아쉬워요'], again: '다시 비행하기',
@@ -888,7 +965,7 @@
       pauseMouse: 'Esc', pauseTouch: 'Gear button',
       loading: 'Loading…', start: 'Take off', pick: 'Choose a place', pickTitle: 'Where to?', stamps: (n, all) => n < all ? `Stamps ${n}/${all}` : '🌍 All around the world!', stampHow: 'Collect one star here for its stamp', stampOnly: '✓ Stamp', troveHides: '🎁 Treasure hidden', troveAway: m => `🎁 Treasure ${m} m away`, troveFound: (name, n) => `${name}!\n+${n} stars in all`, newStamp: (place, n, all) => n < all ? `✓ ${place} stamp! ${n}/${all}` : '🌍 All around the world!', nextPlace: 'Next place', lastPlace: 'Previous place',
       gives: { dash: 'You fly faster', triple: 'Three shots at once', power: 'One hit is enough!', shield: 'A shield guards you', magnet: 'Stars come closer' }, giftRing: 'Purple rings', ship: 'Airship!', shipHint: 'Shoot it together for stars', shipDown: n => `${n} stars!`, rain: 'Star rain!', rainHint: 'Catch the falling stars', streak: n => `${n} in a row!`,
-      hangar: 'Pick a plane', hangarTitle: 'Your planes', hangarNote: 'Collect them by real strength.\nIn the game all are equal.', riding: 'Flying this', ride: 'Tap to fly', newPlane: (name, more) => more ? `New: ${name} +${more}!` : `New plane: ${name}!`, fresh: 'New', planes: 'Planes', paints: 'Colours', smokes: 'Smoke', paintNote: 'Opened as your level rises.\nBillboards dress you in brands.', smokeNote: 'Opened as your level rises.\nIt stays when you wear a brand.', wearing: 'In use', use: 'Tap to use', newLook: (name, more) => `New: ${name}${more ? ` +${more}` : ''}!`,
+      hangar: 'Pick a plane', hangarTitle: 'Your planes', hangarNote: 'Collect them by real strength.\nIn the game all are equal.', riding: 'Flying this', mix: 'Lucky plane', onePlane: 'Plane', oneColour: 'Colour', quick: 'Fly now', tripPlace: 'Place', tripMatch: 'Match', tripWhere: 'Where to?', tripPlane: name => `${name} plane!`, tripGo: match => `${match}, go!`, mixAgain: 'Again', mixTake: 'Fly this', ride: 'Fly', newPlane: (name, more) => more ? `New: ${name} +${more}!` : `New plane: ${name}!`, fresh: 'New', planes: 'Planes', paints: 'Colours', smokes: 'Smoke', paintNote: 'Opened as your level rises.\nBillboards dress you in brands.', smokeNote: 'Opened as your level rises.\nIt stays when you wear a brand.', wearing: 'In use', opened: 'Open', use: 'Use', newLook: (name, more) => `New: ${name}${more ? ` +${more}` : ''}!`,
       privacy: 'Privacy', privacyText: [
         ['What we never ask', 'There is no account. The game does not ask for your phone number, email, location or photos. It uses no cookies and no advertising trackers.'],
         ['What goes in the ranking', 'After a round with a star, your name, flag, stars, planes tagged, your plane and the time are saved. Anyone can see them, so use a nickname, not your real name. The flag comes from the time zone and language of your device.'],
@@ -901,7 +978,7 @@
         ['Services the game uses', 'The game loads from GitHub and jsDelivr. The ranking and flying together use Google Firebase (Singapore). These companies receive your internet address (IP) when you connect.'],
         ['Last changed', '31 December 2026'],
       ],
-      invite: 'Call a friend', inFriends: '🔒 Friends', solo: 'Solo', teams: 'Teams', meetSolo: 'The link leads to a solo match.', meetTeams: 'The link leads to a team match.', everyone: 'Everyone', friends: 'Friends only', sendLink: 'Send link', withEveryone: 'Fly with everyone in the game.\nFriends join with the link.', withFriends: 'Only friends with the link.\nChoose the same place to meet.', inviteFriends: place => `Fly with me, just us! The place is ${place}. The link takes you to our own sky.`, invitedFriends: place => `A friend called you to ${place}! Only friends with the link fly in this sky.`, inviteText: place => `Fly with me! The place is ${place}. The link takes you to the same sky.`, invited: place => `A friend called you to ${place}! Share the sky and collect stars for three minutes.`,
+      invite: 'Call a friend', inFriends: '🔒 Friends', solo: 'Solo', teams: 'Teams', friend: 'Friends', meetAt: 'Meet at', luck: 'Surprise me', everyone: 'Everyone', friends: '🔒 Friends only', sendLink: 'Send link', withEveryone: 'Meet anyone', withFriends: 'Just us', inviteFriends: place => `Fly with me, just us! The place is ${place}. The link takes you to our own sky.`, invitedFriends: place => `A friend called you to ${place}! Only friends with the link fly in this sky.`, inviteText: place => `Fly with me! The place is ${place}. The link takes you to the same sky.`, invited: place => `A friend called you to ${place}! Share the sky and collect stars for three minutes.`,
       share: 'Challenge a friend', card: 'Your picture', photoSend: 'Send picture', photoCopy: 'Copy picture', photoSave: 'Save picture', photoSaved: 'Saved!', photoAlt: 'A picture of your plane and your stars', cardDare: 'All in 3 minutes! Can you beat me?', cardKills: n => `tagged ${n}`, cardPlace: n => `No. ${n} this week`, copied: 'Copied!', notCopied: 'Not copied',
       brag: (found, kills, place) => `I got ${found} star${found === 1 ? '' : 's'}${kills ? ` and tagged ${kills}` : ''} in 3 minutes!${place ? ` Number ${place} this week!` : ''} Can you beat me?`,
       winTitle: 'Time is up', sides: ['Red team!', 'Blue team!'], us: n => `Us ${n}`, them: n => `${n} Them`, ends: ['A draw!', 'We won!', 'So close!'], again: 'Fly again',
@@ -5677,7 +5754,7 @@ $('privacyOpen').onclick = () => {
 $('privacyClose').onclick = () => $('privacy').close()
 function fitRanks() {
   wholeRows();
-  fitNames($('allRanks')); fitNames($('topRanks')); fitNames($('champion')); fitNames($('crew')); fitNames($('best'));
+  fitNames($('allRanks')); fitNames($('topRanks')); fitNames($('champion')); fitNames($('crew')); fitNames($('best')); fitNames($('models'));
   onPixels();
 }
 function onPixels() { // the middle of the screen can be half a pixel off, which blurs edges: windows move to a whole one
@@ -5860,16 +5937,21 @@ sends('adSend', () => adMail);
 function showSky() {
   $('everyone').setAttribute('aria-pressed', !room);
   $('friends').setAttribute('aria-pressed', !!room);
-  setText('call', room ? 'inFriends' : 'invite');
+  setText('callText', room ? 'inFriends' : 'friend');
+  $('call').firstChild.toggleAttribute('hidden', !!room); // the lock stands there
 }
 $('everyone').onclick = () => { room = 0; showSky(); };
 $('friends').onclick = () => { room = lastRoom ||= 36 ** 4 + Math.floor(Math.random() * 35 * 36 ** 4); showSky(); }; // five letters; the same ones again after a look at the other choice
-$('call').onclick = () => { $('sky').showModal(); showSky(); };
+$('call').onclick = () => {
+  $('where').textContent = `${nameOf(REGIONS[globe.chosen])} · ${TEXT[lang][solo ? 'solo' : 'teams']}`; // where the link leads to
+  $('sky').showModal();
+  showSky();
+  fitNames($('meeting'));
+};
 $('skyClose').onclick = () => $('sky').close();
 function showMatch() {
   $('solo').classList.toggle('quiet', !solo);
   $('teams').classList.toggle('quiet', solo);
-  setText('meet', solo ? 'meetSolo' : 'meetTeams'); // the link of a friend leads to the same
   document.body.classList.toggle('solo', solo);
 }
 function setMatch(alone) {
@@ -5955,18 +6037,21 @@ let kind = 'planes'; // the list shown in the hangar
 try { for (const kept of JSON.parse(localStorage.getItem('unseen'))) for (const kind in LISTS) for (const one of LISTS[kind]) if (kept === `${kind} ${one.names.en}` && has(one)) unseen.add(one); } catch {}
 showUnseen();
 const lookCode = () => PAINTS.indexOf(worn.paints) * 100 + SMOKES.indexOf(worn.smokes);
-function take(kind, one) {
+let lent = null; // your own look, for when you come home from a flight left to chance
+function take(kind, one, keep = true) {
   worn[kind] = one;
   plane.become(worn.planes, worn.paints);
   plane.smoke = worn.smokes;
+  if (!keep) return;
+  if (lent) lent[kind] = one;
   try { localStorage.setItem(KEPT[kind], one.names.en); } catch {}
 }
 try { for (const kind in LISTS) worn[kind] = LISTS[kind].find(one => has(one) && one.names.en === renamed(localStorage.getItem(KEPT[kind]))) ?? LISTS[kind][0]; } catch {}
 plane.become(worn.planes, worn.paints);
 plane.smoke = worn.smokes;
 let stage;
-function photo(model, colour, smoke) { // in a corner of the game's own picture, which is drawn anew right after
-  const w = 240, h = 160, ratio = renderer.getPixelRatio();
+function photo(model, colour, smoke, whole) { // whole: larger, with the face and the smoke at once // in a corner of the game's own picture, which is drawn anew right after
+  const w = whole ? Math.min(330, Math.floor(innerWidth / 11) * 11) : 240, h = whole ? w / 11 * 6 : 160, ratio = renderer.getPixelRatio(), sharp = whole ? ratio : 1;
   if (!stage) {
     const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(30, 1.5, 1, 60), light = new THREE.DirectionalLight('#fff4dd', 2.2), body = makePlane('#fff', '#fff');
     scene.background = new THREE.Color('#7cbcf0');
@@ -5979,21 +6064,30 @@ function photo(model, colour, smoke) { // in a corner of the game's own picture,
       body.add(puff);
       return puff;
     });
-    stage = { scene, camera, body, puffs };
+    const clouds = Array.from({ length: 24 }, (_, i) => { // the same smoke seen from the front: soft, and lighter towards its end
+      const n = i >> 1, cloud = new THREE.Mesh(new THREE.SphereGeometry(.3 + n * .035, 12, 8), new THREE.MeshBasicMaterial({ transparent: true, opacity: .8 - n * .06 }));
+      body.add(cloud);
+      return cloud;
+    });
+    stage = { scene, camera, body, puffs, clouds };
   }
-  const { scene, camera, body, puffs } = stage;
+  const { scene, camera, body, puffs, clouds } = stage;
   body.position.set(...(smoke ? [-.2, .1, -7] : [-.3, -.3, -1.6]));
   body.rotation.set(...(smoke ? [.5, -.75, 0] : [.12, 2.45, .16])); // smoke is seen from behind
+  if (whole) { body.position.set(-1.3, -.8, -3.5); body.rotation.set(.2, 2.3, .1); }
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
   body.become(model, colour);
   if (body.pilot) body.pilot.material = productMat; // no wind in a picture
   body.scale.setScalar(body.frame.far);
-  puffs.forEach((puff, i) => { const [x, y, z] = body.frame.tip; puff.position.set(i % 2 ? x : -x, y, z + .8 + (i >> 1) * 1.1); puff.visible = !!smoke; puff.material.color.copy(smokeColor(smoke, null, (i >> 1) / 8)); });
+  puffs.forEach((puff, i) => { const [x, y, z] = body.frame.tip; puff.position.set(i % 2 ? x : -x, y, z + .8 + (i >> 1) * 1.1); puff.visible = !!smoke && !whole; puff.material.color.copy(smokeColor(smoke, null, (i >> 1) / 8)); });
+  clouds.forEach((cloud, i) => { const [x, y, z] = body.frame.tip; cloud.position.set(i % 2 ? x : -x, y, z + .7 + (i >> 1) * .62); cloud.visible = !!whole; cloud.material.color.copy(smokeColor(smoke, null, (i >> 1) / 12)); });
   renderer.setScissorTest(true);
   renderer.setViewport(0, 0, w, h);
   renderer.setScissor(0, 0, w, h);
   renderer.render(scene, camera);
-  const picture = Object.assign(document.createElement('canvas'), { width: w, height: h });
-  picture.getContext('2d').drawImage(renderer.domElement, 0, renderer.domElement.height - h * ratio, w * ratio, h * ratio, 0, 0, w, h);
+  const picture = Object.assign(document.createElement('canvas'), { width: Math.round(w * sharp), height: Math.round(h * sharp) });
+  picture.getContext('2d').drawImage(renderer.domElement, 0, renderer.domElement.height - h * ratio, w * ratio, h * ratio, 0, 0, picture.width, picture.height);
   renderer.setScissorTest(false);
   renderer.setViewport(0, 0, innerWidth, innerHeight);
   return picture;
@@ -6009,11 +6103,17 @@ function prepare() { // a small step at a time while nobody flies, so that neith
   if (steps.length) setTimeout(prepare, 60);
 }
 setTimeout(prepare, 250); // not at once: the game's picture has no size yet
-function sayOnCard(note) { // the chosen animal speaks for a moment where "flying" stands
+function sayOnCard(note) { // the chosen animal speaks for a moment where the kind of plane stands
   const { textContent } = note;
   showWord(note, wordOf(plane.model));
-  setTimeout(() => { note.textContent = textContent; }, 1300);
+  fitNames($('models'));
+  setTimeout(() => { note.textContent = textContent; fitNames($('models')); }, 1300);
 }
+const ACTS = { // the round button on a card: a paper plane, a tick, a lock
+  go: '<svg viewBox="2.5 2.5 19 19" aria-hidden="true"><path d="M21.5 2.5 2.5 10.2l6.7 3.2ZM21.5 2.5 13.8 21.5l-3.2-6.7Z"/></svg>',
+  on: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5 9.5 18 20 7" style="fill:none;stroke:currentColor;stroke-width:4;stroke-linecap:round;stroke-linejoin:round"/></svg>',
+  locked: '<svg viewBox="2 1 20 22" aria-hidden="true"><path d="M6 10V8a6 6 0 0 1 12 0v2h1a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V11a1 1 0 0 1 1-1Zm3 0h6V8a3 3 0 0 0-6 0Z"/></svg>',
+};
 function showModels() {
   photograph();
   const words = TEXT[lang], list = LISTS[kind], planes = kind === 'planes';
@@ -6021,20 +6121,23 @@ function showModels() {
   $('hangarTitle').textContent = `${words.hangarTitle} ${list.filter(has).length}/${list.length}`;
   $('hangarNote').textContent = words[{ planes: 'hangarNote', paints: 'paintNote', smokes: 'smokeNote' }[kind]];
   $('models').replaceChildren(...list.map((one, i) => {
-    const card = document.createElement('button'), note = document.createElement('small'), mine = has(one), on = worn[kind] === one;
-    const word = document.createElement('span');
-    word.textContent = on ? words[planes ? 'riding' : 'wearing'] : mine ? words[planes ? 'ride' : 'use'] : `🔒 ★ ${total}/${one.need}`;
-    note.append(...(planes ? [one.type[lang], document.createElement('br')] : []), word);
+    const card = document.createElement('button'), box = document.createElement('span'), mine = has(one), on = worn[kind] === one;
+    box.className = 'words';
+    for (const [tag, textContent] of [['b', one.names[lang]], ['small', mine ? planes ? one.type[lang] : words[on ? 'wearing' : 'opened'] : `★ ${total}/${one.need}`]]) box.append(Object.assign(document.createElement(tag), { className: 'name', textContent }));
+    const act = Object.assign(document.createElement('span'), { className: 'act', innerHTML: ACTS[on ? 'on' : mine ? 'go' : 'locked'] });
+    card.ariaLabel = [...box.children].slice(0, !planes && mine ? 1 : 2).map(line => line.textContent).concat(on ? words[planes ? 'riding' : 'wearing'] : mine ? words[planes ? 'ride' : 'use'] : '🔒').join(', ');
     card.dataset.level = `Lv.${one.level}`;
     card.className = ['blue', 'green', 'red', 'gold'][one.level < 6 ? 0 : one.level < 15 ? 1 : one.level < 27 ? 2 : 3]; // for sport, for work, for the air force, and legends
     card.classList.toggle('fresh', fresh.has(one));
     card.dataset.new = words.fresh;
+    box.classList.toggle('short', !planes && mine);
     card.disabled = !mine;
     card.setAttribute('aria-pressed', on);
-    card.append(planes ? one.photo : photo(worn.planes, kind === 'paints' ? one : worn.paints, kind === 'smokes' && one), one.names[lang], note);
-    card.onclick = () => { take(kind, one); if (planes) { startAudio(); audio?.resume().then(() => say(plane)); } const at = $('models').scrollTop; showModels(); $('models').scrollTop = at; $('models').children[i].focus(); if (planes) sayOnCard($('models').children[i].lastChild.lastChild); };
+    card.append(planes ? one.photo : photo(worn.planes, kind === 'paints' ? one : worn.paints, kind === 'smokes' && one), box, act);
+    card.onclick = () => { take(kind, one); if (planes) { startAudio(); audio?.resume().then(() => say(plane)); } const at = $('models').scrollTop; showModels(); $('models').scrollTop = at; $('models').children[i].focus(); if (planes) sayOnCard($('models').children[i].querySelector('small')); };
     return card;
   }));
+  fitNames($('models'));
 }
 function showKind(next) {
   kind = next;
@@ -6053,9 +6156,34 @@ function openHangar() {
 }
 $('hangarOpen').onclick = $('newPlane').onclick = openHangar;
 $('hangarClose').onclick = () => $('hangar').close();
+// The dice: a plane, a colour and a smoke out of those you have. Worn only when you say so.
+let mixed = worn;
+const drawLook = () => Object.fromEntries(Object.entries(LISTS).map(([kind, list]) => { const mine = list.filter(has); return [kind, mine[Math.floor(Math.random() * mine.length)]]; }));
+function rollMix() {
+  const before = mixed, several = Object.values(LISTS).some(list => list.filter(has).length > 1);
+  do mixed = drawLook();
+  while (several && Object.keys(LISTS).every(kind => mixed[kind] === before[kind]));
+  $('mixPhoto').replaceChildren(photo(mixed.planes, mixed.paints, mixed.smokes, true));
+  Object.keys(LISTS).forEach((kind, i) => { $('looks').children[i].lastChild.textContent = mixed[kind].names[lang]; });
+  fitNames($('looks'));
+  const { planes: model } = mixed;
+  startAudio();
+  audio?.resume().then(() => say({ model, position: plane.position }));
+}
+$('mixOpen').onclick = () => { mixed = worn; $('mix').showModal(); rollMix(); };
+$('mixAgain').onclick = rollMix;
+$('mixClose').onclick = () => $('mix').close();
+$('mixTake').onclick = () => {
+  for (const kind in LISTS) take(kind, mixed[kind]);
+  $('mix').close();
+  showModels();
+  const list = $('models'), card = list.querySelector('[aria-pressed=true]');
+  list.scrollTop = card.offsetTop - list.firstChild.offsetTop;
+};
 function showInvited() {
   setText('intro', festive ? 'newYear' : 'intro');
   setText('start', invited < 0 ? 'pick' : 'start');
+  $('quick').hidden = invited >= 0; // it would lead away from the friend
   if (invited >= 0) $('intro').textContent = TEXT[lang][room ? 'invitedFriends' : 'invited'](nameOf(REGIONS[invited]));
 }
 // What was nearly reached: { kind, n: how many more, what }. The nearest of the next place in the ranking, your own best round and the planes still to win.
@@ -6102,7 +6230,7 @@ function showResult() {
   brag = TEXT[lang].brag(state.found, state.kills, bragPlace);
   $('result').textContent = TEXT[lang].result(state.found, place) + kills + (state.goal >= goal.n ? ` 🎯 ${TEXT[lang].today} ${TEXT[lang].todayDone(daily.streak)}` : '');
 }
-onLang = () => { showLevel(); showInvited(); showUnseen(); globe.show(); signRings(); showCount(); showResult(); showSound(); showPaused(); };
+onLang = () => { showLevel(); showInvited(); showUnseen(); globe.show(); showTrip(); signRings(); showCount(); showResult(); showSound(); showPaused(); };
 // The first round explains itself, one thing at a time, and nobody attacks until that is done.
 const GUIDE = ['steer', 'shoot', 'board', 'star'];
 let guided = location.hash === '#test', guideStep = 0, tried = 0; // tried: seconds of steering or shooting
@@ -6450,7 +6578,10 @@ $('gear').onclick = () => {
 function toStart() {
   if (control === 'touch' && document.fullscreenElement) document.exitFullscreen().catch(() => {}); // on a PC it was the player's own choice
   if (!$('settings').hidden) $('gear').click();
+  endTrip();
   leave();
+  if (lent) for (const kind in lent) take(kind, lent[kind], false);
+  lent = null;
   reset();
   setSky(skyIndex + 1);
   state.mode = 'start';
@@ -6653,7 +6784,8 @@ const globe = (() => {
   $('nextPlace').onclick = () => pick(chosen + 1);
   $('lastPlace').onclick = () => pick(chosen - 1);
   function draw(dt) {
-    if (aim) {
+    if (trip && !trip.step && !calm.matches) lon += dt * 7; // once round, until the place is chosen
+    else if (aim) {
       const ease = calm.matches ? 1 : 1 - Math.exp(-5 * dt);
       lat = lerp(lat, aim[0], ease);
       lon += wrapAngle(aim[1] - lon) * ease;
@@ -6680,13 +6812,14 @@ const globe = (() => {
     for (const pin of pins) {
       v.copy(pin.spot).applyMatrix4(ball.matrixWorld);
       const facing = v.dot(near.copy(camera.position).sub(v)) / v.length() / near.length(), size = Math.min(1, across * .285 / 44 * facing); // smaller towards the rim, where they come closer to each other
-      pin.hidden = facing < .25; // at the rim and on the far side
       v.project(camera);
-      pin.style.setProperty('--at', pin.style.transform = `translate(${(v.x + 1) / 2 * w - 22}px, ${(1 - v.y) / 2 * h - 22}px) scale(${size})`);
+      const x = (v.x + 1) / 2 * w, y = (1 - v.y) / 2 * h;
+      pin.hidden = facing < .25 || Math.max(x, y) - 22 * size < 70; // at the rim, on the far side, or under the house
+      pin.style.setProperty('--at', pin.style.transform = `translate(${x - 22}px, ${y - 22}px) scale(${size})`);
     }
     renderer.render(scene, camera);
   }
-  return { draw, show, open() { pick(region); picked = 0; if (!lon) [lat, lon] = aim; }, get chosen() { return chosen; }, get heard() { return !picked ? TITLE : performance.now() - picked > 300 ? TUNES[chosen] : tune; } };
+  return { draw, show, luck() { pick(chosen + 1 + Math.floor(Math.random() * (REGIONS.length - 1))); }, open() { pick(region); picked = 0; if (!lon) [lat, lon] = aim; }, go: pick, get chosen() { return chosen; }, get heard() { return !picked ? TITLE : performance.now() - picked > 300 ? TUNES[chosen] : tune; } };
 })();
 function openGlobe() {
   if (!$('settings').hidden) $('gear').click();
@@ -6698,6 +6831,61 @@ function openGlobe() {
   globe.open();
 }
 $('back').onclick = toStart;
+// Off at once: everything but your name, which holds your place in the ranking, is left to chance. The globe tells what comes; a touch skips that.
+let trip = null; // { to: the place, alone, step: 0 turning, 1 the place, 2 the plane, 3 the match, timer }
+function showTrip() {
+  if (!trip) return;
+  const { to, alone, step } = trip, words = TEXT[lang], what = [REGIONS[to][lang][0], worn.planes.names[lang], words[alone ? 'solo' : 'teams']];
+  [...$('tripLooks').children].forEach((box, i) => {
+    box.lastChild.textContent = i < step ? what[i] : '?';
+    box.className = i === Math.max(0, step - 1) ? 'now' : i < step ? '' : 'wait';
+  });
+  $('trip').querySelector('p').textContent = step ? [nameOf(REGIONS[to]), words.tripPlane(what[1]), words.tripGo(what[2])][step - 1] : words.tripWhere;
+  $('tripBar').firstChild.style.width = [8, 36, 68, 100][step] + '%';
+  if (step < 2) $('tripPhoto').innerHTML = '<span>🎲</span>';
+  else if (!$('tripPhoto').querySelector('canvas')) $('tripPhoto').replaceChildren(photo(worn.planes, worn.paints, worn.smokes, true));
+  fitNames($('trip'));
+}
+function nextStep() {
+  clearTimeout(trip.timer);
+  if ($('settings').hidden && !trip.still) { // waits while the settings are open
+    if (trip.step === 3) return flyTrip();
+    if (++trip.step === 1) globe.go(trip.to);
+    showTrip();
+    if (trip.step === 2) audio?.resume().then(() => say(plane));
+  }
+  trip.timer = setTimeout(nextStep, 750);
+}
+function endTrip() {
+  clearTimeout(trip?.timer);
+  trip = null;
+  $('trip').hidden = true;
+}
+function flyTrip() {
+  const { to, alone } = trip;
+  endTrip();
+  setMatch(alone);
+  room = 0; // friends would look for you in another place
+  showSky();
+  setRegion(to);
+  takeOff();
+}
+$('quick').onclick = () => {
+  startAudio(); fullScreen();
+  lent ??= { ...worn };
+  for (const [kind, one] of Object.entries(drawLook())) take(kind, one, false);
+  trip = { to: (region + 1 + Math.floor(Math.random() * (REGIONS.length - 1))) % REGIONS.length, alone: Math.random() < .5, step: 0 };
+  $('trip').hidden = false;
+  openGlobe();
+  showTrip();
+  trip.timer = setTimeout(nextStep, 900);
+};
+addEventListener('click', e => { // anywhere but on the buttons in the corners
+  if (!trip || !$('settings').hidden || e.target.closest('#bar, #settings, #back')) return;
+  e.stopPropagation();
+  flyTrip();
+}, true);
+$('luck').onclick = () => globe.luck();
 $('solo').onclick = $('teams').onclick = e => {
   setMatch(e.currentTarget.id === 'solo');
   if (globe.chosen !== region) setRegion(globe.chosen);
@@ -6890,7 +7078,7 @@ function selfTest() {
     alone();
     state.time = 5;
     update(.001, steer);
-    for (let i = 0; i < 40 && !helper.visible; i++) update(.05, steer);
+    for (let i = 0; i < 160 && !helper.visible; i++) update(.05, steer); // a hill ahead makes it wait
     const p = helper.position, away = p.distanceTo(plane.position);
     check(helper.visible && away > 60 && away < 210 && p.y > groundAt(p.x, p.z) + 5 && Math.hypot(p.x, p.z) < EDGE && step3.subVectors(p, plane.position).normalize().dot(forward) > .8, en[0] + ': a first round has a star close ahead');
   }
@@ -7135,6 +7323,7 @@ function selfTest() {
     check(!newsOf('planes').length && unseen.size === 3 && JSON.parse(localStorage.getItem('unseen')).length === 3 && $('models').querySelectorAll('.fresh').length === 3 && [...$('kinds').children].map(tab => +tab.classList.contains('new')).join() === '0,1,1' && $('models').children.length === MODELS.length && $('models').children[7].disabled && !$('models').children[3].disabled && $('hangarTitle').textContent.endsWith(' 4/32'), 'the hangar shows won and locked planes');
     check(MODELS.every(({ photo }) => [0, 159].every(y => photo.getContext('2d').getImageData(0, y, 240, 1).data.every((v, i) => i % 4 < 3 || v === 255))), 'every picture fills its card');
     check(MODELS.every(({ photo }) => { const g = photo.getContext('2d'), [sky] = [g.getImageData(0, 0, 1, 1).data], same = (...box) => g.getImageData(...box).data.every((v, i) => Math.abs(v - sky[i % 4]) < 12); return same(0, 0, 240, 3) && same(0, 157, 240, 3) && same(0, 0, 3, 160) && same(237, 0, 3, 160); }), 'and no plane is cut by its edge');
+    check(MODELS[7].level > 4 && $('models').children[7].querySelector('small').textContent.startsWith('★ ') && $('models').querySelectorAll('.act').length === MODELS.length && $('models').querySelector('[aria-pressed=true]').ariaLabel.endsWith(TEXT[lang].riding), 'every card has a round button');
     $('models').children[3].click();
     $('hangar').close();
     check(plane.model === MODELS[1] && skinCode() === 100, 'a plane won can be flown');
@@ -7185,6 +7374,36 @@ function selfTest() {
       check(say(8, 2, rows, false) === 'all1🦈 ' + MODELS[3].names[lang], 'a plane nearly won is told');
       [planesWon, ranks, state.found, state.kills] = kept;
     }
+    {
+      const kept = [total, hadStars, planesWon], wore = { ...worn }, seen = new Set();
+      [total, hadStars, planesWon] = [starsFor(6), 0, new Set()];
+      $('hangarOpen').click();
+      $('mixOpen').click();
+      for (let i = 0; i < 20; i++) { $('mixAgain').click(); seen.add(Object.values(mixed).map(one => one.names.en).join()); check(Object.values(mixed).every(has), 'the dice give only what you have'); }
+      check(seen.size > 5 && Object.keys(wore).every(kind => worn[kind] === wore[kind]), 'the dice change nothing by themselves');
+      $('mixTake').click();
+      check(Object.keys(wore).every(kind => worn[kind] === mixed[kind]) && plane.model === mixed.planes && !$('mix').open && $('hangar').open, 'what the dice gave is flown when you say so');
+      for (const kind in wore) take(kind, wore[kind]);
+      $('hangarClose').click();
+      const before = [region, solo, state.mode, $('name').value], saved = () => String(Object.values(KEPT).map(key => localStorage.getItem(key))), look = saved();
+      toStart();
+      for (let i = 0; i < 6; i++) {
+        const from = region;
+        $('quick').click();
+        check(state.mode === 'globe' && !$('trip').hidden && region === from, 'first the globe turns');
+        const { to, alone } = trip;
+        if (i % 2) { for (let n = 0; n < 4; n++) nextStep(); } else document.body.click(); // all of it, or skipped by a touch
+        check(region === to && solo === alone && !trip && $('trip').hidden, 'it leads where it said');
+        check(state.mode === 'play' && region !== from && Object.values(worn).every(has) && $('name').value === before[3] && saved() === look, 'a flight left to chance: another place, only what you have, and your own name');
+        toStart();
+        check(Object.keys(wore).every(kind => worn[kind] === wore[kind]) && plane.model === wore.planes, 'at home you have your own plane again');
+      }
+      $('quick').click();
+      $('back').click();
+      check(state.mode === 'start' && !trip && region !== undefined, 'and it can be called off');
+      setRegion(before[0]); setMatch(before[1]);
+      [total, hadStars, planesWon] = kept;
+    }
     check(renamed('Rocket') === 'Fox' && String(HANGAR.map(({ level }) => level)) === String(HANGAR.map((_, i) => i + 1)) && HANGAR.length === 32 && HANGAR[0].frame === 'paper', 'every level opens one plane');
     check(MODELS.every(model => model.rider && frameOf(model.frame) && ['ko', 'en'].every(l => model.names[l] && model.type[l])), 'every plane has a name, a kind and a frame');
     hadStars = keptHad;
@@ -7195,13 +7414,15 @@ function selfTest() {
   $('friends').click();
   const ours = linkTo(REGIONS[3], room);
   check(skyOf(new URL(ours).searchParams.get('sky')) === room && skyNow() > 1000 && $('call').textContent === TEXT[lang].inFriends, 'friends get a sky of their own');
+  for (let i = 0; i < 40; i++) { const was = globe.chosen; $('luck').click(); check(globe.chosen !== was && REGIONS[globe.chosen], 'the dice choose another place'); }
   $('everyone').click();
   check(!linkTo(REGIONS[3], room).includes('sky') && skyNow() === region && skyOf('00000') === 0 && skyOf(null) === 0, 'and everyone shares the other one');
   invited = 7;
   showInvited();
   check($('intro').textContent.includes(REGIONS[7][lang][0]) && $('start').textContent === TEXT[lang].start, 'the start screen tells where a friend is');
+  check($('quick').hidden, 'and nothing leads away from the friend');
   $('start').click();
-  check(state.mode === 'play' && invited === -1 && $('intro').textContent === TEXT[lang].intro && $('start').textContent === TEXT[lang].pick, 'straight to the friend, once');
+  check(state.mode === 'play' && invited === -1 && !$('quick').hidden && $('intro').textContent === TEXT[lang].intro && $('start').textContent === TEXT[lang].pick, 'straight to the friend, once');
   check(langFor('Asia/Seoul', 'en-US') === 'ko' && langFor('America/New_York', 'ko-KR') === 'ko' && langFor('Asia/Tokyo', 'ja-JP') === 'en' && langFor(undefined, undefined) === 'en', 'Korean in Korea and for those who read it, English elsewhere');
   play();
   state.health = 2;
@@ -7279,8 +7500,8 @@ function selfTest() {
   bot.body.position.set(0, 200, 620);
   Object.assign(bot, { yaw: 0, breath: 9, pitch: 0, prey: null, mood: 0, gun: 0, found: 99 }); // found: a team that is behind may go for stars instead
   state.shield = 0;
-  bots.slice(1).forEach(other => { other.body.visible = false; other.back = Infinity; });
-  update(.001, steer);
+  bots.slice(1).forEach(other => { other.body.visible = false; other.back = Infinity; other.prey = null; });
+  for (let i = 0; i < 30 && bot.prey !== plane; i++) { bot.mood = 0; update(.001, steer); } // now and then it prefers the stars
   update(.001, steer);
   check(bot.prey === plane && $('warn').textContent === TEXT[lang].locked(bot.name) && bullets.some(bullet => bullet.visible && bullet.hostile), 'an AI pilot attacks, with a warning');
   bot.found = 0;
@@ -7547,7 +7768,7 @@ fetch(location.pathname + location.search, { cache: 'no-cache' }).then(({ ok, he
   sessionStorage.setItem('newest', newest);
   location.reload();
 }).catch(() => {}); // opened as a file, or offline
-if (location.hash === '#test') { window.game = { boards, advertise, celebrate, TEXT, showUnseen, tellTaken, tellDown, rises, CRIES, BRANDS, chest, TROVES, setTroves: names => { troves = new Set(names); globe.show(); }, setStamps: names => { stamps = new Set(names); globe.show(); }, forgetInstall: () => { install = null; }, take, PAINTS, SMOKES, helper, setRounds: n => { rounds = n; }, ship, hitShip, shipLeft, SHIP_EVERY, rain, addStars, setTotal: n => { total = n; showLevel(); }, showCrew, MODELS, openHangar, smooth, renderer, REGIONS, setRegion, globe, heightAt, teach: () => { guided = false; guideStep = 0; }, SKINS, boards, bots, hideStar, flyers, link: () => link, rings, bullets, shoot, getHit, setSky, SKIES, sound: () => ({ audio, bus, volume }), state, plane, stars, camera, update, heightAt, render: () => renderer.render(scene, camera) }; selfTest(); }
+if (location.hash === '#test') { window.game = { trip: () => trip, showTrip, fitNames, boards, advertise, celebrate, TEXT, showUnseen, tellTaken, tellDown, rises, CRIES, BRANDS, chest, TROVES, setTroves: names => { troves = new Set(names); globe.show(); }, setStamps: names => { stamps = new Set(names); globe.show(); }, forgetInstall: () => { install = null; }, take, PAINTS, SMOKES, helper, setRounds: n => { rounds = n; }, ship, hitShip, shipLeft, SHIP_EVERY, rain, addStars, setTotal: n => { total = n; showLevel(); }, showCrew, MODELS, openHangar, smooth, renderer, REGIONS, setRegion, globe, heightAt, teach: () => { guided = false; guideStep = 0; }, SKINS, boards, bots, hideStar, flyers, link: () => link, rings, bullets, shoot, getHit, setSky, SKIES, sound: () => ({ audio, bus, volume }), state, plane, stars, camera, update, heightAt, render: () => renderer.render(scene, camera) }; selfTest(); }
 
 setTimeout(startAudio, 300); // at once where the browser allows it: in an installed game, or where somebody plays often
 let last = performance.now();
