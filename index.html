@@ -201,7 +201,7 @@
   #warn { bottom: 84px; left: 0; right: 0; margin-inline: auto; width: max-content; max-width: calc(100vw - 40px); font-weight: 600; background: rgb(190 32 32 / .88); }
   #hurt.warn { opacity: .3; animation: alarm .5s ease-in-out infinite alternate; }
   @media (max-width: 500px) { #settings:not([hidden]) ~ #hud #score { height: 36px !important; } } /* the list is hidden then, so alone it is as tall as the clock */
-  #settings:not([hidden]) ~ #hud :is(#warn, #hurt, #threat, #way, #what, #gauges, #greet) { display: none; }
+  #settings:not([hidden]) ~ #hud :is(#warn, #hurt, #threat, #way, #what, #gauges, #greet, #foe) { display: none; }
   #threat, #way { position: fixed; left: -18px; top: -18px; width: 36px; height: 36px; pointer-events: none; fill: #ff4a3d; stroke: var(--cream); stroke-width: 2; stroke-linejoin: round; }
   @keyframes alarm { from { opacity: .1; } to { opacity: .5; } }
   @media (prefers-reduced-motion: reduce) { #hurt.warn { animation: none; } }
@@ -220,7 +220,7 @@
   #fire.call:not(.spent, .down) { animation: call .7s ease-in-out infinite; }
   @keyframes low { 50% { opacity: .25; } }
   @keyframes call { 50% { box-shadow: 0 0 0 5px #fff6df, 0 0 22px 8px #ff5c93; } }
-  @media (prefers-reduced-motion: reduce) { #ammo.low i, #fuel.low i, #fire.call:not(.spent, .down) { animation: none; } #fire.call:not(.spent, .down) { box-shadow: 0 0 0 5px #fff6df; } }
+  @media (prefers-reduced-motion: reduce) { #ammo.low i, #fuel.low i, #hearts.last i, #fire.call:not(.spent, .down) { animation: none; } #fire.call:not(.spent, .down) { box-shadow: 0 0 0 5px #fff6df; } }
   [data-control=touch] #warn { display: none; } /* on a phone the red arrow says it, close to where you look */
   #hint.guide { font-size: 20px; font-weight: 600; border: 2px solid var(--star); }
   #stick { position: fixed; width: 120px; height: 120px; margin: -60px 0 0 -60px; border: 2px solid rgb(255 243 226 / .6); border-radius: 50%; pointer-events: none; }
@@ -257,8 +257,31 @@
   .bar i { display: block; height: 100%; background: #3fb0ff; transform-origin: left; } /* fuel and ammo have the colours of their buttons */
   #ammo i { background: #ff5c93; }
   #hearts { grid-column: 1 / -1; display: flex; justify-content: space-between; }
-  #hearts i { width: 20px; height: 20px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M12 22.3C5 16.8 1.6 13 1.6 8.3A5.6 5.6 0 0 1 12 5.2 5.6 5.6 0 0 1 22.4 8.3C22.4 13 19 16.8 12 22.3Z' fill='%23ff5468' stroke='%2314183a' stroke-width='2.4'/%3E%3Cpath d='M5.8 9q.2-2.2 2.3-2.6' fill='none' stroke='%23fff' stroke-width='2.2'/%3E%3C/svg%3E") center / contain no-repeat; }
-  #hearts .lost { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M12 22.3C5 16.8 1.6 13 1.6 8.3A5.6 5.6 0 0 1 12 5.2 5.6 5.6 0 0 1 22.4 8.3C22.4 13 19 16.8 12 22.3Z' fill='%234a4f78' stroke='%2314183a' stroke-width='2.4'/%3E%3C/svg%3E"); }
+  #hearts i { width: 20px; height: 20px; }
+  :is(#hearts, #foeHearts) i { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M12 22.3C5 16.8 1.6 13 1.6 8.3A5.6 5.6 0 0 1 12 5.2 5.6 5.6 0 0 1 22.4 8.3C22.4 13 19 16.8 12 22.3Z' fill='%23ff5468' stroke='%2314183a' stroke-width='2.4'/%3E%3Cpath d='M5.8 9q.2-2.2 2.3-2.6' fill='none' stroke='%23fff' stroke-width='2.2'/%3E%3C/svg%3E") center / contain no-repeat; }
+  :is(#hearts, #foeHearts) .lost { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M12 22.3C5 16.8 1.6 13 1.6 8.3A5.6 5.6 0 0 1 12 5.2 5.6 5.6 0 0 1 22.4 8.3C22.4 13 19 16.8 12 22.3Z' fill='%234a4f78' stroke='%2314183a' stroke-width='2.4'/%3E%3C/svg%3E"); }
+  #hearts.last i:first-child { animation: low .7s ease-in-out infinite; }
+  /* The plane you aim at: a ring that fills, and a card with its animal, name and hearts. See showFoe(). */
+  #foe, #foeCard { position: fixed; left: 0; top: 0; pointer-events: none; }
+  #foe { --lock: var(--star); }
+  #foe:is(.sure, .last) { --lock: #ff5a4a; }
+  #ring { position: fixed; left: -50px; top: -50px; width: 100px; height: 100px; overflow: visible; fill: none; stroke-linecap: round; }
+  #ring circle { stroke: #fff; stroke-opacity: .4; stroke-width: 4; }
+  #ring .rim { stroke: var(--ink); stroke-opacity: .6; stroke-width: 9; }
+  #ring .fill { stroke: var(--lock); stroke-opacity: 1; stroke-width: 5; transform: rotate(-90deg); }
+  #ring .marks { fill: var(--lock); stroke: var(--ink); stroke-width: 1.5; stroke-linejoin: round; }
+  @media (max-height: 500px), (max-width: 359px) { #ring { left: -40px; top: -40px; width: 80px; height: 80px; } }
+  #hit { opacity: 0; stroke: #fff; stroke-width: 5; }
+  #hit path:first-child { stroke: var(--ink); stroke-width: 10; }
+  #foeBox { display: flex; gap: 6px; padding: 6px; border-radius: 16px; background: rgb(18 24 58 / .85); box-shadow: 0 0 0 2px var(--lock); }
+  #foeFace { width: 32px; height: 32px; border-radius: 50%; background: var(--lock); display: grid; place-items: center; font-size: 20px; line-height: 1; }
+  #foeWords { display: grid; align-content: space-between; grid-template-rows: 16px 14px; justify-items: start; }
+  #foeName { font-size: 14px; line-height: 16px; white-space: nowrap; color: #fff; }
+  #foeHearts { display: flex; gap: 2px; }
+  #foeHearts i { width: 14px; height: 14px; }
+  #foeHearts .broken { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%2314183a' stroke-width='2.4' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M12 22.3C5 16.8 1.6 13 1.6 8.3A5.6 5.6 0 0 1 12 5.2 5.6 5.6 0 0 1 22.4 8.3C22.4 13 19 16.8 12 22.3Z' fill='%23fff'/%3E%3Cpath d='M12 5.5 9 10.500l5 2.500-3 5' fill='none'/%3E%3C/svg%3E"); }
+  #finish { position: absolute; left: 50%; bottom: calc(100% + 8px); translate: -50% 0; font-size: 24px; font-weight: 800; line-height: 28px; white-space: nowrap; color: var(--star); -webkit-text-stroke: 6px var(--ink); paint-order: stroke fill; opacity: 0; }
+  .under #finish { bottom: auto; top: calc(100% + 8px); }
   #hurt { position: fixed; inset: 0; opacity: 0; pointer-events: none; box-shadow: inset 0 0 120px 30px #ff3b2f; }
   #fire { position: fixed; right: 20px; bottom: 204px; width: 88px; height: 88px; padding: 0; border-radius: 50%; --top: #ffb3cb; --low: #ff7fa9; --edge: #bf4674; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
   [data-control=touch] :is(#pauseHow, #pauseHow + dd) { display: none; } /* the gear is in plain sight */
@@ -830,6 +853,10 @@
   <div id="leaving"><button id="invite" class="quiet" data-t="invite"></button><button id="quit" data-t="quit"></button></div>
 </div>
 <div id="hud" hidden>
+  <div id="foe" aria-hidden="true" hidden>
+    <svg id="ring" viewBox="-50 -50 100 100"><circle class="rim" r="32"/><circle r="32"/><circle class="fill" r="32" pathLength="100"/><g class="marks"><path d="M0-41-5-48H5Z"/><path d="M0-41-5-48H5Z" transform="rotate(90)"/><path d="M0-41-5-48H5Z" transform="rotate(180)"/><path d="M0-41-5-48H5Z" transform="rotate(270)"/></g><g id="hit"><path d="M-22-22l11 11M22-22l-11 11M-22 22l11-11M22 22l-11-11"/><path d="M-22-22l11 11M22-22l-11 11M-22 22l11-11M22 22l-11-11"/></g></svg>
+    <div id="foeCard"><b id="finish" data-t="finish"></b><div id="foeBox"><span id="foeFace"></span><span id="foeWords"><b id="foeName"></b><span id="foeHearts"><i></i><i></i><i></i></span></span></div></div>
+  </div>
   <div id="tally" class="hud">
     <div id="score"><span id="count" aria-live="polite"></span><span id="goal" role="img"></span><span id="place"></span></div>
     <div id="others"></div>
@@ -982,7 +1009,7 @@
       newYear: '🎉 새해 복 많이 받으세요! 불꽃놀이 아래에서 3분 동안 별을 모아 주세요.', newYearCard: '🎉 새해 복 많이 받으세요!', intro: '3분 동안 별을 최대한 많이 모아 주세요. 혼자서도, 팀으로도 겨룰 수 있어요!',
       turn: '좌우 회전',
       climb: '상승, 하강',
-      boost: '가속, 연료 사용', ammo: '총알', health: '체력', fire: '총알 발사', fireButton: '발사', fireMouse: '왼쪽 버튼', fireTouch: '발사', filled: '연료·총알 가득!', chain: '3곳 연속!', locked: name => name ? `⚠ ${name}님이 조준 중!` : '⚠ 누가 조준 중! 피하세요', noAmmo: '광고판을 지나면 총알이 가득 차요', downed: brand => brand ? `${brand.hit} 명중!` : '명중!', shotDown: '다시 출발! −10초', enemy: '친구 비행기', wanted: n => `현상금 ★${n}`, fuel: '연료', wear: (brand, n, all) => `${brand.ko} 장착! ${n}/${all}`, gold: '황금 비행기 완성!',
+      boost: '가속, 연료 사용', ammo: '총알', health: '체력', fire: '총알 발사', fireButton: '발사', fireMouse: '왼쪽 버튼', fireTouch: '발사', filled: '연료·총알 가득!', chain: '3곳 연속!', locked: name => name ? `⚠ ${name}님이 조준 중!` : '⚠ 누가 조준 중! 피하세요', noAmmo: '광고판을 지나면 총알이 가득 차요', downed: brand => brand ? `${brand.hit} 명중!` : '명중!', shotDown: '다시 출발! −10초', finish: '한 방만 더!', dodged: '휴, 피했다!', enemy: '친구 비행기', wanted: n => `현상금 ★${n}`, fuel: '연료', wear: (brand, n, all) => `${brand.ko} 장착! ${n}/${all}`, gold: '황금 비행기 완성!',
       today: '오늘의 도전', todayDone: streak => `성공!${streak > 1 ? ` 연속 ${streak}일` : ''}`,
       goals: { downs: (n, brand) => `${brand.ko} ${brand.hit} ${n}대 맞히기`, stars: (n, brand) => `${brand.ko} 비행기로 별 ${n}개 모으기`, boards: n => `광고판 ${n}곳 지나기` },
       guide: { steer: '마우스를 움직여 비행기를 조종해 보세요', steerTouch: '화면 왼쪽을 누른 채 밀어 조종해 보세요', shoot: '왼쪽 버튼을 눌러 쏴 보세요', shootTouch: '분홍 총알 버튼을 눌러 쏴 보세요', board: '노란 화살표를 따라 광고판을 지나가 보세요', star: '화살표를 따라 별에 부딪혀 보세요', done: '준비 끝! 별을 많이 모으세요' }, empty: '손을 떼면 연료가 다시 차요', pause: '잠시 멈춤, 설정',
@@ -1021,7 +1048,7 @@
       newYear: '🎉 Happy New Year! Collect stars under the fireworks for three minutes.', newYearCard: '🎉 Happy New Year!', intro: 'Collect as many stars as you can in three minutes, on your own or with a team!',
       turn: 'Turn',
       climb: 'Climb and dive',
-      boost: 'Boost, uses fuel', ammo: 'Ammo', health: 'Health', fire: 'Shoot', fireButton: 'Fire', fireMouse: 'Left button', fireTouch: 'Fire', filled: 'Fuel and ammo full!', chain: '3 in a row!', locked: name => name ? `⚠ ${name} is aiming at you!` : '⚠ Look out! Turn away', noAmmo: 'Fly past a billboard to reload', downed: brand => brand ? `Got one with ${brand.product}!` : 'Got one!', shotDown: 'Try again! −10 s', enemy: 'Buddy', wanted: n => `bounty ★${n}`, fuel: 'Fuel', wear: (brand, n, all) => `${brand.en}! ${n}/${all}`, gold: 'Golden plane!',
+      boost: 'Boost, uses fuel', ammo: 'Ammo', health: 'Health', fire: 'Shoot', fireButton: 'Fire', fireMouse: 'Left button', fireTouch: 'Fire', filled: 'Fuel and ammo full!', chain: '3 in a row!', locked: name => name ? `⚠ ${name} is aiming at you!` : '⚠ Look out! Turn away', noAmmo: 'Fly past a billboard to reload', downed: brand => brand ? `Got one with ${brand.product}!` : 'Got one!', shotDown: 'Try again! −10 s', finish: 'One more hit!', dodged: 'Phew, got away!', enemy: 'Buddy', wanted: n => `bounty ★${n}`, fuel: 'Fuel', wear: (brand, n, all) => `${brand.en}! ${n}/${all}`, gold: 'Golden plane!',
       today: 'Today\'s challenge', todayDone: streak => `done!${streak > 1 ? ` ${streak} days in a row` : ''}`,
       goals: { downs: (n, brand) => `Tag ${n} planes with ${brand.en}`, stars: (n, brand) => `Collect ${n} stars wearing ${brand.en}`, boards: n => `Fly past ${n} billboards` },
       guide: { steer: 'Move the mouse to steer', steerTouch: 'Hold the left side and slide to steer', shoot: 'Press the left button to shoot', shootTouch: 'Press the pink bullet to shoot', board: 'Follow the yellow arrow past a billboard', star: 'Follow the arrow and fly into a star', done: 'Ready! Collect many stars' }, empty: 'Let go to refill', pause: 'Pause and settings',
@@ -3972,16 +3999,6 @@ const sight = marker(g => {
   g.arc(128, 128, 3, 0, 7);
 }, { opacity: .95 });
 sight.scale.setScalar(19);
-// Corners around the enemy that the bullets will home in on, the same size at any distance.
-const lock = marker(g => {
-  for (const [x, y] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
-    g.moveTo(128 + x * 58, 128 + y * 104);
-    g.lineTo(128 + x * 104, 128 + y * 104);
-    g.lineTo(128 + x * 104, 128 + y * 58);
-  }
-}, { color: '#ffffff', sizeAttenuation: false });
-lock.scale.setScalar(.13);
-lock.visible = false;
 const heading = new THREE.Vector3(), step3 = new THREE.Vector3(), path = new THREE.Line3(), near = new THREE.Vector3();
 const headingOf = foe => heading.set(-Math.sin(foe.yaw) * Math.cos(foe.pitch), Math.sin(foe.pitch), -Math.cos(foe.yaw) * Math.cos(foe.pitch));
 
@@ -4006,7 +4023,7 @@ function shoot(from, direction, speed, hostile, harmless = false, brand = null) 
   bullet.geometry = brand?.missile ?? tracer;
   bullet.scale.setScalar(1);
   bullet.material = brand?.look ?? bullet.plain;
-  Object.assign(bullet, { hostile, harmless, life: 1.3, visible: true, by: null });
+  Object.assign(bullet, { hostile, harmless, life: 1.3, visible: true, by: null, gap: 99, gone: false });
   return bullet;
 }
 const TINTS = ['#fff2b0', '#ffc4de', '#b8f0ff', '#c9ffc4', '#e2ccff', '#ffd9a8'], step2 = new THREE.Vector3(); // soft colours: violet is for the shots that hurt
@@ -4016,13 +4033,12 @@ function shootAhead(dt, fire) {
   let target = null, closest = 320;
   for (const foe of [...[...bots, ...flyers.values()].filter(foeOf), ...(shipUp() ? [ship] : [])]) {
     const d = foe.body.position.distanceTo(plane.position);
-    if (foe.body.visible && d < closest && step3.subVectors(foe.body.position, plane.position).angleTo(forward) < .22) { closest = d; target = foe; }
+    if (foe.body.visible && d * (foe === aimedAt ? .7 : 1) < closest && step3.subVectors(foe.body.position, plane.position).angleTo(forward) < .22) { closest = d; target = foe; } // the one already in the sight stays, unless another is much nearer
   }
   sight.position.copy(plane.position).addScaledVector(forward, 110);
   sight.material.color.set(target ? '#ff5a4a' : '#8dffb0');
-  lock.visible = !!target;
+  sight.material.opacity = lerp(sight.material.opacity, target ? 0 : .95, 1 - Math.exp(-14 * dt)); // the ring round the enemy takes its place
   aimedAt = target;
-  if (target) lock.position.copy(target.body.position);
   state.gun -= dt;
   if (!fire || state.gun > 0 || state.ammo === 0) return;
   state.gun = .14;
@@ -4035,6 +4051,68 @@ function shootAhead(dt, fire) {
   tinted(shoot(plane.position, step3, 300, false, false, plane.brand), plane);
   shotSound(plane);
   sprinkle(step2.copy(plane.position).addScaledVector(step3, 6), 2, { speed: 9, life: .35, carry: state.speed });
+}
+// The ring round the enemy in the sight fills while you stay on it, with quicker and higher beeps. It only builds up tension: every shot is as strong as before.
+const HEARTS = 3, LOCK = 1.2, BEEPS = [[.3, 880], [.55, 880], [.75, 1109], [.9, 1109], [1, 1319]]; // hearts on the card, seconds until the ring is full
+const heartsOf = foe => bots.includes(foe) ? foe.health : Math.ceil((foe.health ?? HEALTH) * HEARTS / HEALTH); // a person has more of them: shown as three as well, and the last one is the last
+let sure = 0, sureOf = null, lost = 0, foeText = '', boxes = [], boxesIn = 0;
+const foeArea = { x: 0, y: 0, w: 0, h: 0 }; // what ring and card cover, for clearTags
+function showFoe(dt) {
+  const foe = aimedAt, box = $('foe'), card = $('foeCard');
+  box.hidden = !foe;
+  if (!foe) { if ((lost += dt) > .5) sureOf = null; return; } // a short slip costs nothing
+  lost = 0;
+  const small = innerHeight <= 500 || innerWidth < 360, big = foe === ship, left = big ? HEARTS : heartsOf(foe);
+  if (foe !== sureOf) { sureOf = foe; sure = 0; foe.had = left; card.spot = 0; $('finish').getAnimations().forEach(one => one.cancel()); }
+  const before = sure;
+  sure = Math.min(1, sure + dt / LOCK);
+  for (const [at, note] of BEEPS) if (before < at && sure >= at) { tone(note, 0, .06, note, .07); if (at === 1) tone(1760, .07, .12, 1760, .07); }
+  document.querySelector('#ring .fill').style.strokeDasharray = `${sure * 100} 200`;
+  if (left < foe.had) {
+    foe.broken = state.time + .4;
+    if (left === 1) $('finish').animate([{ opacity: 1 }, { opacity: 1, offset: .8 }, { opacity: 0 }], 1500);
+  }
+  foe.had = left;
+  box.classList.toggle('sure', sure === 1);
+  box.classList.toggle('last', left === 1);
+  card.hidden = big;
+  const text = big ? '' : `${'🔥'.repeat(foe.body.tier)}${crowned(foe.name) ? '👑 ' : ''}${foe.name}`, face = (foe.body.model ?? MODELS[0]).icon;
+  if (foeText !== text + face) { foeText = text + face; $('foeName').textContent = text; $('foeFace').textContent = face; card.wide = 0; }
+  [...$('foeHearts').children].forEach((heart, i) => { heart.className = i < left ? '' : i === left && state.time < foe.broken ? 'broken' : 'lost'; });
+  if (!card.wide && !big) {
+    $('foeName').style.fontSize = '';
+    const long = $('foeName').offsetWidth, most = small ? 84 : 104;
+    if (long > most) $('foeName').style.fontSize = `${Math.floor(14 * most / long * 2) / 2}px`; // a long name gets smaller letters
+    card.wide = card.offsetWidth; card.high = card.offsetHeight;
+  }
+  if ((boxesIn -= dt) < 0) { // what the card must not cover
+    boxesIn = .25;
+    boxes = ['score', 'clock', 'bar', 'greet', 'feed', 'fire', 'boost', 'gauges'].map(id => $(id).getBoundingClientRect());
+    if ($('pop').getAnimations().length) { const words = document.createRange(); words.selectNodeContents($('pop')); boxes.push(words.getBoundingClientRect()); }
+  }
+  const at = near.copy(foe.body.position).project(camera), x = Math.round((at.x + 1) / 2 * innerWidth), y = Math.round((1 - at.y) / 2 * innerHeight);
+  const wide = card.wide ?? 0, high = card.high ?? 0, room = 36, half = Math.max(wide, $('finish').offsetWidth) / 2, reach = small ? 42 : 54; // room: for the words over or under the card; reach: from the middle of the ring to the card
+  const own = tagAt.copy(plane.position).project(camera), ownX = (own.x + 1) / 2 * innerWidth, ownY = (1 - own.y) / 2 * innerHeight, head = ownY - (1 - tagAt.copy(plane.position).addScaledVector(camera.up, 4.4).project(camera).y) / 2 * innerHeight;
+  boxes.own = { width: 1, left: ownX - head * .45, right: ownX + head * .45, top: ownY - head, bottom: ownY }; // your own animal
+  const clear = (cx, top, bottom, half) => top >= 8 && bottom <= innerHeight - 8 && cx - half >= 8 && cx + half <= innerWidth - 8 && [...boxes, boxes.own].every(b => !b.width || b.right < cx - half - 2 || b.left > cx + half + 2 || b.bottom < top - 2 || b.top > bottom + 2);
+  const mid = clamp(x, 20 + half, innerWidth - 20 - half), level = y - high / 2, words = $('finish').offsetWidth / 2 + 3;
+  const spots = [[mid, y - reach - high, 0], [mid, y + reach, 1], [x + reach + half, level, 0], [x - reach - half, level, 0]]; // over it, under it, or beside it on a low screen
+  const fits = ([cx, top]) => clear(cx, top, top + high, wide / 2), roomy = one => fits(one) && clear(one[0], one[1] + (one[2] ? high : -room), one[1] + (one[2] ? high + room : 0), words);
+  const last = spots[card.spot], spot = last && roomy(last) ? last : spots.find(roomy) ?? (last && fits(last) ? last : spots.find(fits)); // it stays where it is as long as it can
+  card.spot = spots.indexOf(spot);
+  $('finish').style.visibility = spot && roomy(spot) ? '' : 'hidden';
+  card.style.visibility = spot ? '' : 'hidden'; // no room: the ring alone
+  $('ring').style.transform = `translate(${x}px, ${y}px)`;
+  const shown = spot && !big, [cx, top, under] = spot ?? [x, y, 0], left2 = Math.round(cx - wide / 2), r = reach - 6;
+  card.classList.toggle('under', !!under);
+  card.style.transform = `translate(${left2}px, ${Math.round(top)}px)`;
+  const area = [Math.min(x - r, shown ? left2 : x), Math.max(x + r, shown ? left2 + wide : x), Math.min(y - r, shown ? top : y), Math.max(y + r, shown ? top + high : y)];
+  Object.assign(foeArea, { x: (area[0] + area[1]) / innerWidth - 1, y: 1 - (area[2] + area[3]) / innerHeight, w: (area[1] - area[0]) / innerWidth, h: (area[3] - area[2]) / innerHeight });
+}
+function struck(foe) { // a shot of yours has hit: seen on the ring, and heard
+  tone(1319, 0, .05, 1760, .1);
+  tone(392, 0, .09, 196, .22);
+  if (foe === aimedAt) $('hit').animate([{ opacity: 1 }, { opacity: 1, offset: .5 }, { opacity: 0 }], 400);
 }
 let alarm = 0, beep = 0, locked = 0, threat = null; // seconds the warning stays on, until the next beep, and since the lock began; who aims
 function warn(dt) {
@@ -4049,6 +4127,13 @@ function warn(dt) {
     $('warn').textContent = TEXT[lang].locked(threat.name);
   } else alarm -= dt;
   const on = alarm > 0;
+  if (!on && locked > 1.5 && missed && threat.body.visible && state.shield <= 0 && performance.now() - phewAt > 15000) { // not at every turn
+    phewAt = performance.now();
+    celebrate(TEXT[lang].dodged, { color: '#a8f5cf', size: 2.2, small: true, buzz: 30 });
+    tone(1109, 0, .12, 1109, .12);
+    tone(880, .1, .2, 880, .12);
+  }
+  if (!on) missed = 0;
   $('warn').hidden = !on;
   $('threat').toggleAttribute('hidden', !on);
   if (on) pointAt(threat.body.position);
@@ -4090,6 +4175,18 @@ function followPlane() { // fuel, ammo and health hang just under your plane
   const at = near.set(0, -2.6, 0).applyQuaternion(camera.quaternion).add(plane.position).project(camera);
   $('gauges').style.transform = `translate(${(at.x + 1) / 2 * innerWidth}px, ${(1 - at.y) / 2 * innerHeight}px)`;
 }
+function hiss(list) { if (audio?.state === 'running') notes(audio, bus.effects, audio.currentTime, list); }
+let missed = 0, missedAt = 0, phewAt = 0; // shots that went by since somebody began to aim at you; when the last one did, and when you were last told that you got away
+function passes(bullet) { // past your plane, near enough to be heard
+  const gap = path.closestPointToPoint(plane.position, true, near).distanceTo(plane.position);
+  if (gap < bullet.gap) bullet.gap = gap;
+  else if (bullet.gap >= 4 && bullet.gap < 14 && !bullet.gone) {
+    bullet.gone = true;
+    missed++;
+    if (performance.now() - missedAt > 250) hiss([['air', 3200, 500, .3, .4]]);
+    missedAt = performance.now();
+  }
+}
 function moveBullets(dt, playing) {
   for (const bullet of bullets) {
     if (!bullet.visible) continue;
@@ -4102,6 +4199,7 @@ function moveBullets(dt, playing) {
     path.end.copy(bullet.position);
     const hits = (target, reach) => path.closestPointToPoint(target, true, near).distanceTo(target) < reach; // along the whole step: bullets are fast
     bullet.life -= dt;
+    if (bullet.hostile && playing) passes(bullet);
     if (bullet.life <= 0 || !playing || bullet.position.y < groundAt(bullet.position.x, bullet.position.z)) bullet.visible = false;
     else if (bullet.harmless) continue;
     else if (bullet.hostile) {
@@ -4147,7 +4245,7 @@ function showSides() {
   }
 }
 // ---------- Wanted: whoever shoots down many without being shot down burns brighter and brighter, and is worth more stars ----------
-const WANTED = [[0, 1], [2, 2], [4, 3], [7, 5]], FIRE = '-fire'; // planes shot down in one life, stars for whoever ends it; FIRE travels among the hits, see HELLO: ten times the planes, plus one behind a shield
+const WANTED = [[0, 1], [2, 2], [4, 3], [7, 5]], FIRE = '-fire'; // planes shot down in one life, stars for whoever ends it; FIRE travels among the hits, see HELLO: ten times the planes, plus one behind a shield, or plus one more than the hearts lost
 const tierOf = spree => WANTED.findLastIndex(([least]) => spree >= least), bounty = spree => WANTED[tierOf(spree)][1];
 const newsRows = () => innerHeight <= 500 || innerWidth <= 500 ? 1 : 3; // a phone: the sky matters more
 function tellNews(text, mine = false) { // who shot down whom, for everyone in the sky
@@ -4177,8 +4275,8 @@ function scored(bot, who, stars, mine) { // an AI pilot shot somebody down
 function hitFoe(foe) {
   if (foe.shield > 0) return;
   foe.shield = .7; // like a player, an AI pilot gets a moment to escape after a hit
-  tone(700, 0, .06, 500, .2);
-  sprinkle(foe.body.position, 9);
+  struck(foe);
+  sprinkle(foe.body.position, 14);
   if (gifted('power')) foe.health = 1;
   if (--foe.health > 0) return;
   foe.body.visible = foe.aims = false;
@@ -4193,7 +4291,9 @@ function shotOneDown(at, name = TEXT[lang].enemy, stars = 1) {
   showCount();
   const healed = state.health < HEALTH;
   Object.assign(state, { fuel: 1, spent: false, ammo: Math.min(AMMO, state.ammo + 10), health: Math.min(HEALTH, state.health + 1) }); // the reward, and a star to fetch
-  sprinkle(at, 40, { speed: 34, life: 1.3 });
+  sprinkle(at, 60, { speed: 34, life: 1.4 });
+  sprinkle(at, 30, { colors: ['#ffffff', '#ffe27a'], speed: 70, life: .6 }); // a quick bright ring, then the slow stars
+  hiss([['air', 1400, 160, .5, .5]]);
   for (let i = 0; i < stars; i++) dropStar(i ? near.randomDirection().multiplyScalar(18).add(at) : at);
   tone(200, 0, .35, 60, .4);
   [880, 1109, 1319].forEach((note, i) => tone(note, .08 + i * .07, .25, note, .15)); // up: well done
@@ -4203,6 +4303,7 @@ function shotOneDown(at, name = TEXT[lang].enemy, stars = 1) {
 }
 function getHit(by) { // by: the id of the player who shot, if it was one; true when that was the last heart
   state.health--;
+  missed = 0;
   state.shield = 1; // never two hits at once
   if (state.health > 0) { // the last heart has a sound of its own
     tone(240, 0, .2, 80, .35); // and higher ones, for the small loudspeaker of a phone
@@ -4310,7 +4411,7 @@ function hitShip() {
   if (!shipUp()) return;
   if (!ship.mine) for (const bot of bots) if (!bot.prey) bot.mood = Math.random() * 3; // the AI pilots come to help
   ship.mine = Math.min(99, ship.mine + (gifted('power') ? 3 : 1));
-  tone(520, 0, .07, 380, .2);
+  struck(ship);
 }
 function winShip() {
   const { position: at, brand } = ship.body;
@@ -4353,8 +4454,8 @@ function placeBot(bot) { // comes in from the edge, like a player who takes off
   Object.assign(bot, { yaw: a, pitch: 0, roll: 0, health: FOE_HEALTH, gun: 0, star: null, prey: null, rest: 0, speed: BOT_SPEED, felt: FOE_HEALTH, notice: 1, dodge: 0, breath: 0, shield: 0, spree: 0, mood: 10 + Math.random() * 15 });
   bot.body.tier = 0;
   randomSpot(bot.wander);
-  writeFlyer(bot);
   bot.body.become(MODELS[Math.floor(Math.random() * MODELS.length)]); // shows what there is to win
+  writeFlyer(bot);
   bot.body.wear(BRANDS[Math.floor(Math.random() * BRANDS.length)]); // the sky is full of brands
   bot.body.visible = bot.tag.visible = bot.here = true; // here: also while shot down for a moment
   showCount();
@@ -4560,7 +4661,7 @@ function hearRow(id, row, live) {
     flyer.body.visible = flyer.tag.visible = false;
     scene.add(flyer.body, flyer.tag);
   }
-  const code = at[6] ?? -1, model = MODELS[Math.floor(code / 100)], wears = SKINS[code < 100 ? code : code % 100 - 1] ?? null; // the billboard passed last
+  const flown = flyer.body.model, code = at[6] ?? -1, model = MODELS[Math.floor(code / 100)], wears = SKINS[code < 100 ? code : code % 100 - 1] ?? null; // the billboard passed last
   const look = Math.floor(Number(row.hits?.[LOOK])) || 0, colour = PAINTS[Math.floor(look / 100)];
   flyer.body.smoke = SMOKES[look % 100];
   if (flyer.body.model !== model && code >= 100 && model || colour && (flyer.colour ?? PAINTS[0]) !== colour) flyer.body.become(code >= 100 && model || flyer.body.model || MODELS[0], flyer.colour = colour);
@@ -4573,6 +4674,7 @@ function hearRow(id, row, live) {
   if (!isNew && hits > flyer.hits && state.shield <= 0 && foeOf(flyer)) getHit(id);
   const fire = Math.floor(Number(row.hits?.[FIRE])) || 0, spree = Math.floor(fire / 10), worth = bounty(flyer.spree ?? 0); // what it was worth until now
   flyer.body.bubble = fire % 10 === 1;
+  flyer.health = fire % 10 > 1 ? HEALTH + 1 - fire % 10 : HEALTH;
   if (!isNew && downs > flyer.downs) shotOneDown(flyer.body.position, name, worth);
   for (const [by, n] of Object.entries(row.downs ?? {})) { // whom others shot down
     const other = flyers.get(by);
@@ -4592,7 +4694,7 @@ function hearRow(id, row, live) {
   if (!isNew && spree > (flyer.spree ?? 0)) rises(name, spree);
   flyer.spree = spree;
   flyer.body.tier = tierOf(spree);
-  if (changed || burns || moved) {
+  if (changed || burns || moved || flyer.body.model !== flown) {
     const more = score % 1000 - (flyer.kills ?? 0);
     if (!isNew && more > (flyer.told ?? 0)) tellDown(name, TEXT[lang].enemy); // not one of us, so an enemy plane of its own
     if (more > 0) flyer.told = 0;
@@ -4654,7 +4756,7 @@ function dropFlyer(id) {
   flyer.tag.material.dispose();
   showCount();
 }
-const writeFlyer = flyer => { flyer.tag.colour = solo ? '' : TEAM_TINT[flyer.team]; flyer.tag.write(`${'🔥'.repeat(flyer.body.tier)}${crowned(flyer.name) ? '👑 ' : flyer.level ? flyer.level + ' ' : ''}${flyer.name}  ★ ${flyer.found}`); };
+const writeFlyer = flyer => { flyer.tag.colour = solo ? '' : TEAM_TINT[flyer.team]; flyer.tag.write(`${'🔥'.repeat(flyer.body.tier)}${crowned(flyer.name) ? '👑' : ''}${room ? ' ' + flyer.name : ''}`, (flyer.body.model ?? MODELS[0]).icon, solo ? '#ff8a98' : ['#ff8a98', '#6fb8ff'][flyer.team]); }; // only its animal: the name stands on the card of the one you aim at; friends see names
 function makeTag() { // a name that keeps its size at any distance and shows through hills, so that players find each other
   const c = document.createElement('canvas');
   c.width = 512; c.height = 64;
@@ -4662,32 +4764,41 @@ function makeTag() { // a name that keeps its size at any distance and shows thr
   map.colorSpace = THREE.SRGBColorSpace;
   const tag = new THREE.Sprite(new THREE.SpriteMaterial({ map, transparent: true, depthTest: false, fog: false, sizeAttenuation: false }));
   tag.scale.set(.36, .045, 1);
-  tag.write = text => {
+  tag.write = (text, face = '', rim = '') => {
     g.clearRect(0, 0, 512, 64);
     g.font = '700 40px "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif';
     g.textAlign = 'center'; g.textBaseline = 'middle';
-    tag.wide = Math.min(508, g.measureText(text).width + 8) / 512; // of the picture
+    const words = g.measureText(text).width, all = face ? 56 + (words && 6) + words : words, mid = 256 + (face ? 31 + (words ? 0 : -31) : 0);
+    tag.wide = Math.min(508, all + 8) / 512; // of the picture
+    if (face) { // in a round badge of its team
+      const x = words ? 256 - all / 2 + 28 : 256;
+      for (const [r, color] of [[29, '#12183a'], [27, rim], [22, '#ffffff']]) { g.fillStyle = color; g.beginPath(); g.arc(x, 32, r, 0, 7); g.fill(); }
+      g.font = g.font.replace('40px', '30px');
+      const { actualBoundingBoxLeft: l, actualBoundingBoxRight: r, actualBoundingBoxAscent: a, actualBoundingBoxDescent: d } = g.measureText(face);
+      g.fillText(face, x + (l - r) / 2, 32 + (a - d) / 2);
+      g.font = g.font.replace('30px', '40px');
+    }
     g.lineWidth = 8; g.lineJoin = 'round';
-    g.strokeStyle = 'rgb(18 24 58 / .85)'; g.strokeText(text, 256, 34, 500);
-    g.fillStyle = tag.colour || '#ffffff'; g.fillText(text, 256, 34, 500);
+    g.strokeStyle = 'rgb(18 24 58 / .85)'; g.strokeText(text, mid, 34, 500);
+    g.fillStyle = tag.colour || '#ffffff'; g.fillText(text, mid, 34, 500);
     map.needsUpdate = true;
   };
   return tag;
 }
 const tagAt = new THREE.Vector3();
 function clearTags(dt) { // after moveFlyers in update; people count as twice as near as AI pilots
-  const { elements: p } = camera.projectionMatrix, shown = [], far = one => one.body.position.distanceTo(plane.position) * (one === aimedAt ? 0 : one.goal ? .5 : 1) * (one.named ? .8 : 1);
+  const { elements: p } = camera.projectionMatrix, shown = aimedAt ? [[foeArea.x, foeArea.y, foeArea.w, foeArea.h]] : [], far = one => one.body.position.distanceTo(plane.position) * (one.goal ? .5 : 1) * (one.named ? .8 : 1);
   for (const one of [...flyers.values(), ...bots].filter(({ tag }) => tag.visible).sort((a, b) => far(a) - far(b))) {
     const { x, y, z } = tagAt.copy(one.tag.position).project(camera), w = .18 * p[0] * (one.tag.wide ?? 1), h = .0225 * p[5], mat = one.tag.material;
-    one.named = z < 1 && Math.abs(x) < 1 + w && shown.length < 6 && shown.every(([a, b, c]) => Math.abs(a - x) > w + c || Math.abs(b - y) > h * 2);
-    if (one.named) shown.push([x, y, w]);
-    mat.opacity = lerp(mat.opacity, one.named ? 1 : 0, 1 - Math.exp(-8 * dt));
+    one.named = one !== aimedAt && z < 1 && Math.abs(x) < 1 + w && shown.length < 8 && shown.every(([a, b, c, d]) => Math.abs(a - x) > w + c || Math.abs(b - y) > h + d);
+    if (one.named) shown.push([x, y, w, h]);
+    mat.opacity = one === aimedAt ? 0 : lerp(mat.opacity, one.named ? 1 : 0, 1 - Math.exp(-8 * dt));
     mat.visible = mat.opacity > .02;
   }
 }
 function hitFlyer(flyer) {
-  tone(700, 0, .06, 500, .2);
-  sprinkle(flyer.body.position, 9);
+  struck(flyer);
+  sprinkle(flyer.body.position, 14);
   const id = [...flyers].find(([, other]) => other === flyer)[0];
   link.hits[id] = (link.hits[id] ?? 0) + 1;
   link.wait = 0;
@@ -4724,7 +4835,7 @@ function moveFlyers(dt) {
   mine.wait = flyers.size ? SEND.find(([far]) => nearest <= far)[1] : SEND_ALONE;
   mine.busy = true;
   const row = {
-    name: myName(), ...(flagged && { flag: FLAG }), t: { '.sv': 'timestamp' }, score: state.found * 1000 + state.kills, shots: mine.shots, hits: { ...mine.hits, [HELLO]: mine.hello, [LEVEL]: levelAt(total), [LOOK]: lookCode(), [TEAM]: state.team + 1, [FIRE]: Math.min(state.spree, 99) * 10 + plane.bubble, [SHIP_HITS]: ship.no * 100 + Math.min(99, ship.mine + ship.help) }, downs: mine.downs,
+    name: myName(), ...(flagged && { flag: FLAG }), t: { '.sv': 'timestamp' }, score: state.found * 1000 + state.kills, shots: mine.shots, hits: { ...mine.hits, [HELLO]: mine.hello, [LEVEL]: levelAt(total), [LOOK]: lookCode(), [TEAM]: state.team + 1, [FIRE]: Math.min(state.spree, 99) * 10 + (plane.bubble ? 1 : state.health < HEALTH && HEALTH + 1 - state.health), [SHIP_HITS]: ship.no * 100 + Math.min(99, ship.mine + ship.help) }, downs: mine.downs,
     at: [p.x, p.y, p.z].map(n => n.toFixed(1)).concat([wrapAngle(state.yaw), state.pitch, state.roll].map(n => n.toFixed(2)), skinCode(), Math.round(state.speed)).join(),
   }, { told } = mine, now = performance.now(), news = Object.fromEntries(Object.entries(row).filter(([key, value]) => key === 't' ? now - mine.told?.now > SEND_TIME * 1000 : JSON.stringify(value) !== JSON.stringify(told?.row[key])));
   putPlane(mine.path, mine.id, told ? news : row, told ? 'PATCH' : 'PUT').then(answer => {
@@ -5441,13 +5552,13 @@ function releaseInput() {
   stickId = null;
   $('stick').hidden = true;
 }
-const state = { mode: 'start', team: 0, cheered: false, yaw: 0, pitch: 0, roll: 0, speed: 45, time: 0, found: 0, streak: 0, starAt: -STREAK, fuel: 1, spent: false, ammo: AMMO, health: HEALTH, kills: 0, spree: 0, gun: 0, shield: 0, gift: 0, triple: 0, chain: [], goal: 0, rain: false }; // goal: steps done of today's challenge; shield and gift: seconds left in which nothing hits, and of what a purple ring gave
+const state = { mode: 'start', team: 0, cheered: false, yaw: 0, pitch: 0, roll: 0, speed: 45, time: 0, found: 0, streak: 0, pulse: 0, starAt: -STREAK, fuel: 1, spent: false, ammo: AMMO, health: HEALTH, kills: 0, spree: 0, gun: 0, shield: 0, gift: 0, triple: 0, chain: [], goal: 0, rain: false }; // goal: steps done of today's challenge; shield and gift: seconds left in which nothing hits, and of what a purple ring gave
 const forward = new THREE.Vector3(), camGoal = new THREE.Vector3(), look = new THREE.Vector3();
 const clockText = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
 function reset() {
   gathered = [0, 0];
-  Object.assign(state, { team: Math.random() < .5 ? 0 : 1, cheered: false, yaw: 0, pitch: 0, roll: 0, speed: 45, time: 0, found: 0, streak: 0, starAt: -STREAK, fuel: 1, spent: false, ammo: AMMO, health: HEALTH, kills: 0, spree: 0, gun: 0, shield: 0, gift: 0, triple: 0, chain: [], goal: 0, rain: false, ping: 0, level: stepAt(total) }); // level: a treasure can raise it before the round ends
+  Object.assign(state, { team: Math.random() < .5 ? 0 : 1, cheered: false, yaw: 0, pitch: 0, roll: 0, speed: 45, time: 0, found: 0, streak: 0, pulse: 0, starAt: -STREAK, fuel: 1, spent: false, ammo: AMMO, health: HEALTH, kills: 0, spree: 0, gun: 0, shield: 0, gift: 0, triple: 0, chain: [], goal: 0, rain: false, ping: 0, level: stepAt(total) }); // level: a treasure can raise it before the round ends
   goal = goalOf(Date.now());
   plane.wear(null);
   for (const board of boards) { Object.assign(board, { got: false, rest: 0 }); board.post.color.set(POST); }
@@ -6521,7 +6632,7 @@ function update(dt, input) {
   plane.tier = tierOf(state.spree);
   plane.visible = plane.bubble || state.shield <= 0 || Math.floor(state.shield * 8) % 2 === 0; // blinks while nothing can hit it
   sight.visible = playing;
-  if (!playing) lock.visible = false;
+  if (!playing) { aimedAt = null; $('foe').hidden = true; }
   if (playing && boost && !state.boosting) boostSound();
   state.boosting = playing && !!boost;
   const outside = Math.hypot(pos.x, pos.z) > EDGE;
@@ -6646,6 +6757,7 @@ function update(dt, input) {
   $('clock').textContent = clockText(left);
   $('clock').classList.toggle('low', left <= 15);
   followPlane();
+  showFoe(dt);
   document.querySelector('#fuel i').style.transform = `scaleX(${state.fuel})`;
   $('fuel').classList.toggle('low', state.fuel < .25);
   $('boost').classList.toggle('spent', state.spent);
@@ -6655,6 +6767,9 @@ function update(dt, input) {
   $('fire').classList.toggle('spent', state.ammo === 0);
   $('fire').classList.toggle('down', aim.fire);
   [...$('hearts').children].forEach((heart, i) => heart.classList.toggle('lost', i >= state.health));
+  $('hearts').classList.toggle('last', state.health === 1);
+  if (state.health > 1) state.pulse = 0;
+  else if (Math.floor((state.pulse += dt) / .9) > Math.floor((state.pulse - dt) / .9) && state.pulse < 9) { tone(147, 0, .12, 98, .3); tone(131, .17, .14, 87, .24); } // the heart beats, not for ever
   $('hearts').ariaLabel = `${TEXT[lang].health} ${state.health}/${HEALTH}`;
   if (state.time >= ROUND) return win();
   if (Math.floor(state.time / REFRESH) > Math.floor((state.time - dt) / REFRESH)) syncRanks(); // others finish rounds meanwhile
@@ -7220,11 +7335,26 @@ function selfTest() {
   plane.position.set(0, 200, 600);
   meet(480, 0);
   update(.001, steer);
-  check(lock.visible && lock.position.distanceTo(rival.body.position) < 2, 'the enemy in the sight is marked');
+  {
+    const at = rival.body.position.clone().project(camera), [x, y] = $('ring').style.transform.match(/-?\d+/g).map(Number);
+    check(!$('foe').hidden && !$('foeCard').hidden && Math.abs(x - (at.x + 1) / 2 * innerWidth) < 1 && Math.abs(y - (1 - at.y) / 2 * innerHeight) < 1 && $('foeName').textContent === rival.name && $('foeHearts').querySelectorAll('.lost').length === 0 && sure < .1, 'the enemy in the sight is marked, with its name and hearts');
+    rival.speed = 45;
+    for (let i = 0; i < 30; i++) { meet(480, 0); rival.back = 0; update(.05, steer); plane.position.set(0, 200, 600); }
+    check(sure === 1 && $('foe').classList.contains('sure'), 'the ring fills');
+    rival.shield = 0; hitFoe(rival); update(.001, steer);
+    check($('foeHearts').querySelectorAll('.broken').length === 1 && !$('finish').getAnimations().length, 'a hit breaks a heart');
+    rival.shield = 0; hitFoe(rival); update(.001, steer);
+    check($('foe').classList.contains('last') && $('finish').getAnimations().length === 1, 'one more hit is announced');
+    shoot(plane.position.clone().add({ x: 8, y: 0, z: 30 }), new THREE.Vector3(0, 0, -1), 300, true);
+    missed = 0;
+    for (let i = 0; i < 6; i++) moveBullets(.05, true);
+    check(missed === 1, 'a shot that goes by is heard once');
+    play(); alone(); plane.position.set(0, 200, 600); meet(480, 0); update(.001, steer);
+  }
   for (let i = 0; i < 90 && !state.kills; i++) update(.05, { ...steer, fire: true });
   check(state.kills === 1 && !rival.body.visible && state.ammo < AMMO + 1, 'an enemy in the sight can be shot down');
   update(.001, steer);
-  check(!lock.visible, 'no mark without an enemy in the sight');
+  check($('foe').hidden, 'no mark without an enemy in the sight');
   play();
   alone();
   state.found = 3;
