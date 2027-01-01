@@ -1063,7 +1063,7 @@ const REGIONS = [
       return ((ridge ** 2 * .8 + n * .42) * f - .37) * 235;
     },
     bands: [[3, '#b9b08f'], [26, '#79ad62'], [48, '#4d8a58'], [72, '#7d8290'], [Infinity, '#f7fbff']], trees: ['pine', '#24543f', .38, 5, 50] },
-  { ko: ['그랜드캐니언', '붉은 절벽과 깊은 골짜기'], en: ['Grand Canyon', 'Red cliffs and deep gorges'], icon: '🏜️', at: [37, -112], sea: '#3f7f86',
+  { ko: ['그랜드캐니언', '붉은 절벽과 깊은 골짜기'], en: ['Grand Canyon', 'Red cliffs and deep gorges'], icon: '🌵', at: [37, -112], sea: '#3f7f86',
     height: (x, z, n, f) => {
       const high = ((n * .75 + .32) * f - .3) * 235, bed = x - 130 * Math.sin(z / 125) - 50 * Math.sin(z / 47), side = z + 140 - 90 * Math.sin(x / 95);
       const h = lerp(high, -14, Math.max(river(bed, 14, 100), river(side, 8, 75))), step = h / 24;
@@ -1255,7 +1255,7 @@ const REGIONS = [
       });
       group.add(new THREE.Mesh(solid(parts), scenery()));
     } },
-  { ko: ['두바이', '사막 옆 하늘 높은 도시'], en: ['Dubai', 'A city of towers by the desert'], icon: '🏙️', at: [25, 55], sea: '#1f9fb4',
+  { ko: ['두바이', '사막 옆 하늘 높은 도시'], en: ['Dubai', 'A city of towers by the desert'], icon: '🌴', at: [25, 55], sea: '#1f9fb4',
     height: (x, z, n, f) => {
       const dunes = ((n * .4 + .4) * f - .25) * 120 + 13 * (1 - Math.abs(Math.sin(x / 40 + noise(x / 90, z / 90) * 5))) * f;
       const land = lerp(lerp(dunes, 8, smoothstep(z, -230, -165) * (1 - smoothstep(x, 330, 390))), -16, Math.max(smoothstep(z - 22 * Math.sin(x / 90) - Math.max(0, x - 170), 62, 92), 1 - smoothstep(f, .05, .35)));
@@ -1808,14 +1808,14 @@ const LOCAL = [
   { ko: '단비', en: 'Warm rain', icon: '🌧️', gives: 'shield', air: ['#cfe6ff', 2.6, 2, -60, 0, true] },
   { ko: '돌고래', en: 'Dolphin', icon: '🐬', gives: 'dash', air: ['#d9fbff', .35, 4, 5, 1] },
   { ko: '얼음바람', en: 'Icy wind', icon: '🧊', gives: 'triple', air: ['#ffffff', .55, 26, -8, 8] },
-  { ko: '도시 불빛', en: 'City lights', icon: '🌃', gives: 'magnet', air: ['#ffe2a0', .4, 2, 2, 1] },
+  { ko: '도시 불빛', en: 'City lights', icon: '💡', gives: 'magnet', air: ['#ffe2a0', .4, 2, 2, 1] },
   { ko: '용암', en: 'Lava', icon: '🔥', gives: 'power', air: ['#ff8a4a', .45, 3, 9, 2] },
-  { ko: '오로라', en: 'Aurora', icon: '🌌', gives: 'shield', air: ['#b8ffe0', .45, 3, -3, 1] },
+  { ko: '오로라', en: 'Aurora', icon: '🌈', gives: 'shield', air: ['#b8ffe0', .45, 3, -3, 1] },
   { ko: '산바람', en: 'Mountain wind', icon: '🎐', gives: 'dash', air: ['#ffffff', .5, 20, -5, 5] },
   { ko: '사자', en: 'Lion', icon: '🦁', gives: 'power', air: ['#ffdf9a', .35, 7, 1, 3] },
   { ko: '대나무 숲', en: 'Bamboo', icon: '🎋', gives: 'triple', air: ['#a9dc8c', .55, 6, -3, 2] },
   { ko: '모아이', en: 'Moai', icon: '🗿', gives: 'shield', air: ['#eafcff', .35, 10, 1, 3] },
-  { ko: '별똥별', en: 'Shooting star', icon: '🌠', gives: 'magnet', air: ['#f0a07a', .35, 16, 0, 5] },
+  { ko: '별똥별', en: 'Shooting star', icon: '☄️', gives: 'magnet', air: ['#f0a07a', .35, 16, 0, 5] },
   { ko: '태양의 돌', en: 'Sun stone', icon: '☀️', gives: 'shield', air: ['#f3f7ff', .6, 8, 1, 3] },
   { ko: '열기구', en: 'Balloon', icon: '🎈', gives: 'triple', air: ['#ffe6c4', .35, 5, 2, 2] },
   { ko: '단풍바람', en: 'Maple wind', icon: '🍁', gives: 'magnet', air: ['#ff8a4a', .65, 7, -4, 2] },
@@ -3337,7 +3337,7 @@ function moveRain(dt, reach) { // reach: how close a star is yours, 0 when nobod
   if (raining && !state.rain) {
     state.rain = true;
     rain.forEach(dropRain);
-    celebrate(`🌠 ${TEXT[lang].rain}`, { size: 3, small: true, buzz: [60, 60, 200] });
+    celebrate(`☄️ ${TEXT[lang].rain}`, { size: 3, small: true, buzz: [60, 60, 200] });
     fanfare([1319, 1109, 880, 1319]);
   }
   for (const star of rain) {
@@ -5880,7 +5880,7 @@ function setMatch(alone) {
 showMatch();
 showSky(); // a link can bring you here with friends only
 // ---------- Levels: all the stars of finished rounds together. Kept on this device ----------
-const LEVELS = ['🌱', '🐣', '🧭', '🛩️', '🎖️', '🏹', '🦅', '🛡️', '⚡', '🚀', '🌙', '☀️', '🏆', '💎', '🌌', '🌟'], LEVEL = '-level', LOOK = '-look2'; // the ranks, a new one every second level; LEVEL and LOOK: where they travel, see HELLO
+const LEVELS = ['🌱', '🐣', '🧭', '🛩️', '🎖️', '🏹', '🦅', '🛡️', '⚡', '🚀', '🌙', '☀️', '🏆', '💎', '🌀', '🌟'], LEVEL = '-level', LOOK = '-look2'; // the ranks, a new one every second level; LEVEL and LOOK: where they travel, see HELLO
 let total = ranks.reduce((sum, row) => sum + row.found, 0), rose = false; // the rounds known from before there were levels; rose: in the last round
 try { const kept = localStorage.getItem('total'); if (kept !== null) total = Math.max(0, Math.floor(Number(kept)) || 0); else localStorage.setItem('total', total); /* now, as the ranking can be cleared */ } catch {}
 const rankOf = step => Math.floor((step - 1) / 2), levelAt = stars => rankOf(stepAt(stars));
@@ -6342,7 +6342,7 @@ function update(dt, input) {
 
   const lesson = guide(dt, input), urgent = outside ? TEXT[lang].outside : state.spent ? TEXT[lang].empty : state.ammo === 0 ? TEXT[lang].noAmmo : '';
   const here = LOCAL[region], gift = state.triple > 0 ? `✨ ${TEXT[lang].gives.triple} ${Math.ceil(state.triple)}` : state.gift > 0 ? `${here.icon} ${TEXT[lang].gives[here.gives]} ${Math.ceil(state.gift)}` : guided && state.time < 11 ? `${here.icon} ${TEXT[lang].giftRing}: ${TEXT[lang].gives[here.gives]}` : '';
-  const falls = state.rain && state.time < ROUND - RAIN + 5 ? `🌠 ${TEXT[lang].rainHint}` : '';
+  const falls = state.rain && state.time < ROUND - RAIN + 5 ? `☄️ ${TEXT[lang].rainHint}` : '';
   const flies = guided && shipUp() && ship.told && ship.seen < 6 ? `🎈 ${TEXT[lang].shipHint}` : '';
   const near = trove ? TEXT[lang].troveAway(trove) : '';
   if (flies && !isDry()) { $('way').toggleAttribute('hidden', false); pointAt(ship.body.position, $('way')); }
@@ -7051,6 +7051,7 @@ function selfTest() {
   }
   check(BRANDS.every(brand => !brand.logo === !(brand.banner || brand.emblem)), 'every logo can be drawn');
   check(LOCAL.length === REGIONS.length && LOCAL.every(({ ko, en, icon, gives }) => ko && en && icon && TEXT.ko.gives[gives] && TEXT.en.gives[gives]), 'every place has a gift');
+  check(![...REGIONS, ...LOCAL, ...TROVES, ...BRANDS, ...MODELS].map(({ icon }) => icon).concat(LEVELS).some(icon => /\p{RI}|[\u{1f301}\u{1f303}-\u{1f307}\u{1f309}\u{1f30c}\u{1f320}\u{1f386}\u{1f387}\u{1f391}\u{1f3d9}\u{1f3dc}\u{1f3de}\u{1f5bc}\u{1f5fe}]/u.test(icon)), 'no picture is a square photo on phones');
   REGIONS.forEach(({ ko, en }, i) => {
     setRegion(i);
     play();
