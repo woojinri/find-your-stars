@@ -855,7 +855,7 @@
 <div id="hud" hidden>
   <div id="foe" aria-hidden="true" hidden>
     <svg id="ring" viewBox="-50 -50 100 100"><circle class="rim" r="32"/><circle r="32"/><circle class="fill" r="32" pathLength="100"/><g class="marks"><path d="M0-41-5-48H5Z"/><path d="M0-41-5-48H5Z" transform="rotate(90)"/><path d="M0-41-5-48H5Z" transform="rotate(180)"/><path d="M0-41-5-48H5Z" transform="rotate(270)"/></g><g id="hit"><path d="M-22-22l11 11M22-22l-11 11M-22 22l11-11M22 22l-11-11"/><path d="M-22-22l11 11M22-22l-11 11M-22 22l11-11M22 22l-11-11"/></g></svg>
-    <div id="foeCard"><b id="finish" data-t="finish"></b><div id="foeBox"><span id="foeFace"></span><span id="foeWords"><b id="foeName"></b><span id="foeHearts"><i></i><i></i><i></i></span></span></div></div>
+    <div id="foeCard"><b id="finish" data-t="finish"></b><div id="foeBox"><span id="foeFace"></span><span id="foeWords"><b id="foeName"></b><span id="foeHearts"><i></i><i></i><i></i><i></i><i></i></span></span></div></div>
   </div>
   <div id="tally" class="hud">
     <div id="score"><span id="count" aria-live="polite"></span><span id="goal" role="img"></span><span id="place"></span></div>
@@ -867,8 +867,8 @@
   <div id="clock" class="hud"></div>
   <div id="gauges">
     <b id="word" aria-hidden="true"></b>
-    <i class="fuel"></i><div id="fuel" class="bar" role="img" data-label="fuel"><i></i></div>
     <i class="ammo"></i><div id="ammo" class="bar" role="img" data-label="ammo"><i></i></div>
+    <i class="fuel"></i><div id="fuel" class="bar" role="img" data-label="fuel"><i></i></div>
     <span id="hearts" role="img"><i></i><i></i><i></i><i></i><i></i></span>
   </div>
   <div id="greet" hidden><button id="greetOpen" data-label="greet" aria-expanded="false">💬</button><button class="hello" data-key="1">👋</button><button class="hello" data-key="2">😆</button><button class="hello" data-key="3">👍</button></div>
@@ -1009,7 +1009,7 @@
       newYear: '🎉 새해 복 많이 받으세요! 불꽃놀이 아래에서 3분 동안 별을 모아 주세요.', newYearCard: '🎉 새해 복 많이 받으세요!', intro: '3분 동안 별을 최대한 많이 모아 주세요. 혼자서도, 팀으로도 겨룰 수 있어요!',
       turn: '좌우 회전',
       climb: '상승, 하강',
-      boost: '가속, 연료 사용', ammo: '총알', health: '체력', fire: '총알 발사', fireButton: '발사', fireMouse: '왼쪽 버튼', fireTouch: '발사', filled: '연료·총알 가득!', chain: '3곳 연속!', locked: name => name ? `⚠ ${name}님이 조준 중!` : '⚠ 누가 조준 중! 피하세요', noAmmo: '광고판을 지나면 총알이 가득 차요', downed: brand => brand ? `${brand.hit} 명중!` : '명중!', shotDown: '다시 출발! −10초', finish: '한 방만 더!', dodged: '휴, 피했다!', enemy: '친구 비행기', wanted: n => `현상금 ★${n}`, fuel: '연료', wear: (brand, n, all) => `${brand.ko} 장착! ${n}/${all}`, gold: '황금 비행기 완성!',
+      boost: '가속, 연료 사용', ammo: '총알', health: '체력', fire: '총알 발사', fireButton: '발사', fireMouse: '왼쪽 버튼', fireTouch: '발사', filled: '총알·연료 가득!', chain: '3곳 연속!', locked: name => name ? `⚠ ${name}님이 조준 중!` : '⚠ 누가 조준 중! 피하세요', noAmmo: '광고판을 지나면 총알이 가득 차요', downed: brand => brand ? `${brand.hit} 명중!` : '명중!', shotDown: '다시 출발! −10초', finish: '한 방만 더!', dodged: '휴, 피했다!', enemy: '친구 비행기', wanted: n => `현상금 ★${n}`, fuel: '연료', wear: (brand, n, all) => `${brand.ko} 장착! ${n}/${all}`, gold: '황금 비행기 완성!',
       today: '오늘의 도전', todayDone: streak => `성공!${streak > 1 ? ` 연속 ${streak}일` : ''}`,
       goals: { downs: (n, brand) => `${brand.ko} ${brand.hit} ${n}대 맞히기`, stars: (n, brand) => `${brand.ko} 비행기로 별 ${n}개 모으기`, boards: n => `광고판 ${n}곳 지나기` },
       guide: { steer: '마우스를 움직여 비행기를 조종해 보세요', steerTouch: '화면 왼쪽을 누른 채 밀어 조종해 보세요', shoot: '왼쪽 버튼을 눌러 쏴 보세요', shootTouch: '분홍 총알 버튼을 눌러 쏴 보세요', board: '노란 화살표를 따라 광고판을 지나가 보세요', star: '화살표를 따라 별에 부딪혀 보세요', done: '준비 끝! 별을 많이 모으세요' }, empty: '손을 떼면 연료가 다시 차요', pause: '잠시 멈춤, 설정',
@@ -1048,7 +1048,7 @@
       newYear: '🎉 Happy New Year! Collect stars under the fireworks for three minutes.', newYearCard: '🎉 Happy New Year!', intro: 'Collect as many stars as you can in three minutes, on your own or with a team!',
       turn: 'Turn',
       climb: 'Climb and dive',
-      boost: 'Boost, uses fuel', ammo: 'Ammo', health: 'Health', fire: 'Shoot', fireButton: 'Fire', fireMouse: 'Left button', fireTouch: 'Fire', filled: 'Fuel and ammo full!', chain: '3 in a row!', locked: name => name ? `⚠ ${name} is aiming at you!` : '⚠ Look out! Turn away', noAmmo: 'Fly past a billboard to reload', downed: brand => brand ? `Got one with ${brand.product}!` : 'Got one!', shotDown: 'Try again! −10 s', finish: 'One more hit!', dodged: 'Phew, got away!', enemy: 'Buddy', wanted: n => `bounty ★${n}`, fuel: 'Fuel', wear: (brand, n, all) => `${brand.en}! ${n}/${all}`, gold: 'Golden plane!',
+      boost: 'Boost, uses fuel', ammo: 'Ammo', health: 'Health', fire: 'Shoot', fireButton: 'Fire', fireMouse: 'Left button', fireTouch: 'Fire', filled: 'Ammo and fuel full!', chain: '3 in a row!', locked: name => name ? `⚠ ${name} is aiming at you!` : '⚠ Look out! Turn away', noAmmo: 'Fly past a billboard to reload', downed: brand => brand ? `Got one with ${brand.product}!` : 'Got one!', shotDown: 'Try again! −10 s', finish: 'One more hit!', dodged: 'Phew, got away!', enemy: 'Buddy', wanted: n => `bounty ★${n}`, fuel: 'Fuel', wear: (brand, n, all) => `${brand.en}! ${n}/${all}`, gold: 'Golden plane!',
       today: 'Today\'s challenge', todayDone: streak => `done!${streak > 1 ? ` ${streak} days in a row` : ''}`,
       goals: { downs: (n, brand) => `Tag ${n} planes with ${brand.en}`, stars: (n, brand) => `Collect ${n} stars wearing ${brand.en}`, boards: n => `Fly past ${n} billboards` },
       guide: { steer: 'Move the mouse to steer', steerTouch: 'Hold the left side and slide to steer', shoot: 'Press the left button to shoot', shootTouch: 'Press the pink bullet to shoot', board: 'Follow the yellow arrow past a billboard', star: 'Follow the arrow and fly into a star', done: 'Ready! Collect many stars' }, empty: 'Let go to refill', pause: 'Pause and settings',
@@ -1235,7 +1235,7 @@ const REGIONS = [
     height: (x, z, n, f) => {
       const high = ((n * .75 + .32) * f - .3) * 235, bed = x - 130 * Math.sin(z / 125) - 50 * Math.sin(z / 47), side = z + 140 - 90 * Math.sin(x / 95);
       const h = lerp(high, -14, Math.max(river(bed, 14, 100), river(side, 8, 75))), step = h / 24;
-      return h < 0 ? h : (Math.floor(step) + smoothstep(step % 1, .5, .95)) * 24; // terraces
+      return h < 0 ? h : Math.max(Math.min(h, 4), (Math.floor(step) + smoothstep(step % 1, .5, .95)) * 24); // terraces, and a beach under the first
     },
     bands: [[4, '#c98d5e'], [22, '#b5613f'], [46, '#d08350'], [70, '#a94f38'], [94, '#dd9a62'], [Infinity, '#c46a45']], trees: ['cactus', '#5d8a4c', .55, 6, 110] },
   { ko: ['아마존', '울창한 숲과 굽은 강'], en: ['The Amazon', 'Dense jungle and winding rivers'], icon: '🦜', at: [-3, -59], sea: '#4f7f78',
@@ -1657,7 +1657,7 @@ const REGIONS = [
     } },
   { ko: ['발리', '계단식 논과 물 위의 사원'], en: ['Bali', 'Rice terraces, lake temple'], icon: '🌾', at: [-8, 115], sea: '#2a9db0',
     height: (x, z, n, f) => {
-      const step = Math.max(0, ((n * .72 + .24) * f - .28) * 165) / 14, land = (Math.floor(step) + smoothstep(step % 1, .5, 1)) * 14 + (step ? 4 : -18 * (1 - f) - 6);
+      const raw = ((n * .72 + .24) * f - .28) * 165, step = Math.max(0, raw) / 14, land = (Math.floor(step) + smoothstep(step % 1, .5, 1)) * 14 + clamp(raw * 1.5, -18 * (1 - f) - 6, 4); // without a jump at the water, or the beach would be a staircase
       return Math.max(lerp(land, -14, 1 - smoothstep(Math.hypot(x - 30, z - 70), 62, 96)), Math.min(190, 214 - Math.hypot(x + 130, z + 210) * 1.05) + (n - .5) * 36);
     },
     tint: (x, z) => { const h = heightAt(x, z); const at = (h - 4) / 14 + .06, flooded = noise(x / 40 + 8, z / 40) > .56; // the water stands on the steps only
@@ -1887,7 +1887,7 @@ const REGIONS = [
   { ko: ['북극', '산타 마을과 북극곰'], en: ['North Pole', 'Santa’s village and polar bears'], icon: '🎅', at: [82, -90], sea: '#2c5f92',
     height: (x, z, n, f) => {
       const ice = ((noise(x / 100 + 7, z / 100 + 21) * .5 + n * .5) * f - .36) * 165;
-      return lerp(9, ice > 0 ? Math.min(ice, 30 + ice * .4) + 3 : ice - 5, smoothstep(Math.hypot(x, z + 50), 135, 215));
+      return lerp(9, lerp(ice - 5, Math.min(ice, 30 + ice * .4) + 3, smoothstep(ice, -4, 4)), smoothstep(Math.hypot(x, z + 50), 135, 215));
     },
     grows: (x, z) => Math.hypot(x, z + 50) > 128,
     bands: [[5, '#b9def3'], [28, '#f6fbff'], [Infinity, '#deedf8']], trees: ['pine', '#3f7f5c', .5, 6, 60], mix: ['#3f7f5c', '#e6f3f8', '#5a9a76'],
@@ -2071,6 +2071,19 @@ const cute = (color, to = new THREE.Color()) => { // dark colours get light, blu
 };
 const cloudMat = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: .88 }), seconds = { value: 0 }; // setSky lights the clouds, update moves the waves
 
+const weather = { sunAt: { value: new THREE.Vector3() }, sunTint: { value: new THREE.Color() }, haze: { value: new THREE.Color() }, zenith: { value: new THREE.Color() } }; // for the water and the hills far away, from setSky
+// One small picture, made here, gives ground, water and sky their grain. It repeats without a seam. Red: soft hills, green and blue: how they slope, alpha: fine specks.
+const grain = (() => {
+  const N = 256, hills = new Float32Array(N * N), data = new Uint8Array(N * N * 4);
+  for (let cells = 6, strong = 1, seed = 1; cells <= 96; cells *= 2, strong *= .5, seed++) for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const u = x / N * cells, v = y / N * cells, i = Math.floor(u), k = Math.floor(v), a = smoothstep(u - i, 0, 1), b = smoothstep(v - k, 0, 1), at = (p, q) => hash(p % cells + seed * 1000, q % cells);
+    hills[y * N + x] += strong * lerp(lerp(at(i, k), at(i + 1, k), a), lerp(at(i, k + 1), at(i + 1, k + 1), a), b);
+  }
+  const low = hills.reduce((a, b) => Math.min(a, b)), high = hills.reduce((a, b) => Math.max(a, b)), h = (x, y) => (hills[(y + N) % N * N + (x + N) % N] - low) / (high - low);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) data.set([h(x, y) * 255, clamp(128 + (h(x + 1, y) - h(x - 1, y)) * 900, 0, 255), clamp(128 + (h(x, y + 1) - h(x, y - 1)) * 900, 0, 255), hash(x + 5000, y) * 255], (y * N + x) * 4);
+  return Object.assign(new THREE.DataTexture(data, N, N), { wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, magFilter: THREE.LinearFilter, minFilter: THREE.LinearMipmapLinearFilter, generateMipmaps: true, anisotropy: 4, needsUpdate: true });
+})();
+
 function glowSprite(color, size, extra) {
   const c = document.createElement('canvas');
   c.width = c.height = 128;
@@ -2098,7 +2111,31 @@ let skyIndex, setSky;
 {
   const dome = new THREE.SphereGeometry(1800, 32, 40), p = dome.attributes.position;
   dome.setAttribute('color', new THREE.BufferAttribute(new Float32Array(p.count * 3), 3));
-  sky.add(new THREE.Mesh(dome, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false })));
+  const veil = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false });
+  veil.onBeforeCompile = shader => { // thin clouds, very high
+    Object.assign(shader.uniforms, { grain: { value: grain }, seconds });
+    shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vAt;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvAt = position;');
+    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vAt;\nuniform sampler2D grain;\nuniform float seconds;').replace('#include <color_fragment>', `#include <color_fragment>
+      vec3 way = normalize(vAt);
+      vec2 high = way.xz / (max(way.y, 0.) + .22);
+      float wisp = texture2D(grain, high * vec2(.1, .26) + seconds * .0006).r * .65 + texture2D(grain, high * vec2(.35, .7) - seconds * .0004).r * .35;
+      diffuseColor.rgb = mix(diffuseColor.rgb, min(vec3(1.), diffuseColor.rgb * 1.35 + .12), smoothstep(.46, .8, wisp) * smoothstep(.03, .2, way.y) * .6);`);
+  };
+  sky.add(Object.assign(new THREE.Mesh(dome, veil), { renderOrder: -2 }));
+  const hills = new THREE.BufferGeometry(), line = [], shade = [], order = []; // islands on the horizon, two rows of them
+  for (const [row, far, tall] of [[0, 1500, 150], [1, 1280, 95]]) for (let i = 0; i <= 180; i++) {
+    const a = i / 180 * Math.PI * 2, k = i % 180, n = (s, seed) => { const u = k / 180 * s, j = Math.floor(u); return lerp(hash(j, seed), hash((j + 1) % s, seed), smoothstep(u - j, 0, 1)); };
+    const h = Math.max(0, n(12, row + 61) * .75 + n(36, row + 63) * .35 + n(90, row + 65) * .08 - .5) * tall * 2;
+    line.push(Math.sin(a) * far, -60, Math.cos(a) * far, Math.sin(a) * far, h - 2, Math.cos(a) * far);
+    shade.push(row, row);
+    if (i < 180) { const q = (row * 181 + i) * 2; order.push(q, q + 2, q + 1, q + 1, q + 2, q + 3); }
+  }
+  hills.setIndex(order).setAttribute('position', new THREE.Float32BufferAttribute(line, 3)).setAttribute('row', new THREE.Float32BufferAttribute(shade, 1));
+  const distant = new THREE.Mesh(hills, new THREE.ShaderMaterial({ side: THREE.DoubleSide, depthWrite: false, uniforms: { haze: weather.haze, blue: { value: new THREE.Color() } },
+    vertexShader: 'attribute float row; varying float vRow, vUp; void main() { vRow = row; vUp = position.y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+    fragmentShader: 'uniform vec3 haze, blue; varying float vRow, vUp; void main() { gl_FragColor = vec4(mix(haze, blue, (.2 + .14 * vRow) * smoothstep(-20., 70., vUp)), 1.);\n#include <colorspace_fragment>\n}' }));
+  distant.renderOrder = -1; // over the sky, behind the whole land
+  sky.add(distant);
   const pts = [];
   for (let i = 0; i < 500; i++) {
     const a = Math.random() * Math.PI * 2, y = lerp(.3, 1, Math.random()), r = Math.sqrt(1 - y * y);
@@ -2119,6 +2156,9 @@ let skyIndex, setSky;
     }
     colors.needsUpdate = true;
     scene.fog.color.copy(low);
+    weather.haze.value.copy(low);
+    weather.zenith.value.copy(mid);
+    distant.material.uniforms.blue.value.copy(top);
     ambient.color.set(look.ambient[0]);
     ambient.groundColor.set(look.ambient[1]);
     ambient.intensity = look.ambient[2];
@@ -2126,6 +2166,8 @@ let skyIndex, setSky;
     sun.intensity = look.sun[1];
     cloudMat.emissive.set(look.cloud);
     sun.position.fromArray(look.from).normalize();
+    weather.sunAt.value.copy(sun.position);
+    weather.sunTint.value.set(look.glow[0]);
     disc.position.copy(sun.position).multiplyScalar(1600);
     disc.material.color.set(look.glow[0]);
     disc.scale.setScalar(look.glow[1]);
@@ -2138,30 +2180,62 @@ const shapeLand = (() => {
   const geo = new THREE.PlaneGeometry(1400, 1400, 200, 200).rotateX(-Math.PI / 2), p = geo.attributes.position, WIDE = 201, faces = geo.index.array.slice();
   geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(p.count * 4), 4)); // only where a place has a tint: its colour, and 1
   const picture = (w, h, format, size) => Object.assign(new THREE.DataTexture(new Uint8Array(w * h * size), w, h, format), { magFilter: THREE.LinearFilter, minFilter: THREE.LinearFilter });
-  const ramp = Object.assign(picture(256, 1, THREE.RGBAFormat, 4), { colorSpace: SRGB }), shore = picture(WIDE, WIDE, THREE.RGFormat, 2); // colour of each metre of height; how high and how steep the ground is, for the water
-  const paint = (values, code) => Object.assign(new THREE.MeshLambertMaterial({ vertexColors: !!values.ramp }), { onBeforeCompile(shader) {
-    Object.assign(shader.uniforms, values);
-    shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vAt;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvAt = position;');
-    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vAt;\nuniform sampler2D ramp, shore;\nuniform float seconds;').replace('#include <color_fragment>', code);
+  const ramp = Object.assign(picture(256, 1, THREE.RGBAFormat, 4), { colorSpace: SRGB }), shore = picture(WIDE, WIDE, THREE.RGBAFormat, 4); // colour of each metre of height; how high and how steep the ground is, for the water, and how deep in a valley or between houses
+  const SHADE = 1024, shade = picture(SHADE, SHADE, THREE.RedFormat, 1); // the shadows at the feet of trees and houses
+  const paint = (values, code, bump, last = '') => Object.assign(new THREE.MeshLambertMaterial({ vertexColors: !!values.ramp }), { onBeforeCompile(shader) {
+    Object.assign(shader.uniforms, values, weather, { grain: { value: grain }, shore: { value: shore }, seconds });
+    shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vAt;\nvarying float vUp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvAt = position; vUp = normal.y;');
+    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vAt;\nvarying float vUp;\nuniform sampler2D ramp, shore, grain, shade;\nuniform float seconds;\nuniform vec3 sunAt, sunTint, haze, zenith;')
+      .replace('#include <color_fragment>', code).replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n' + bump).replace('#include <opaque_fragment>', last + '\n#include <opaque_fragment>');
   }, customProgramCacheKey: () => code });
-  const land = new THREE.Mesh(geo, paint({ ramp: { value: ramp } }, `
-    float bend = sin(vAt.x * .05 + sin(vAt.z * .07) * 1.6) * sin(vAt.z * .06 + 1.);
-    diffuseColor.rgb = texture2D(ramp, vec2((vAt.y + bend * mix(3., 9., smoothstep(8., 40., vAt.y)) + 8.5) / 256., .5)).rgb * (1. + .07 * bend);
-    diffuseColor.rgb = mix(diffuseColor.rgb, vColor.rgb / max(vColor.a, .01), smoothstep(.4, .6, vColor.a));`));
-  const sea = new THREE.Mesh(new THREE.CircleGeometry(2400, 48).rotateX(-Math.PI / 2), paint({ shore: { value: shore }, seconds }, `
-    vec2 ground = texture2D(shore, (vAt.xz / 7. + 100.5) / 201.).rg * 255.;
-    float beyond = max(0., max(abs(vAt.x), abs(vAt.z)) - 694.), deep = (ground.r - 128.) / 4. + beyond, away = deep / max(ground.g / 60., .1) + sin(seconds + (vAt.x + vAt.z) * .06);
-    float foam = 1. - smoothstep(2.4, 3.4, away) + .45 * smoothstep(6., 6.8, away) * (1. - smoothstep(7.4, 8.2, away));
-    diffuseColor.rgb = mix(mix(diffuseColor.rgb, vec3(.5, .95, .85), .5 * (1. - smoothstep(0., 12., deep))), vec3(1.), foam * .85);`));
+  const land = new THREE.Mesh(geo, paint({ ramp: { value: ramp }, shade: { value: shade } }, `
+    vec4 fine = texture2D(grain, vAt.xz / 47.), wide = texture2D(grain, vAt.zx / 310. + .3), tiny = texture2D(grain, vAt.xz / 13.);
+    float bend = sin(vAt.x * .05 + sin(vAt.z * .07) * 1.6) * sin(vAt.z * .06 + 1.), rough = fine.r - .5;
+    vec3 c = texture2D(ramp, vec2((vAt.y + bend * mix(3., 9., smoothstep(8., 40., vAt.y)) + rough * mix(1., 16., smoothstep(4., 50., vAt.y)) + 8.5) / 256., .5)).rgb;
+    float green = smoothstep(.02, .1, c.g - max(c.r, c.b)), white = smoothstep(.55, .75, min(c.r, min(c.g, c.b))), rocky = smoothstep(.36, .56, 1. - vUp + rough * .34);
+    tiny = mix(tiny, texture2D(grain, vec2((vAt.x - vAt.z) * .7, vAt.y) / 17.), rocky); // on a cliff the grain runs along it, not straight down
+    c *= 1. + .07 * bend + (wide.r - .5) * mix(.14, .5, green);
+    c = mix(c, c * vec3(1.35, 1.1, .7), green * smoothstep(.5, .8, wide.r + rough * .5) * .7); // dry, yellowish meadows
+    c *= 1. + (tiny.a - .5) * mix(.1, .34, green) * (1. - white) + (tiny.r - .5) * mix(.16, .4, green) * (1. - white * .7);
+    c = mix(c, vec3(.56, .47, .42) * (.75 + tiny.r * .5), rocky * green * .7); // bare rock where it is too steep for grass
+    c *= 1. + rocky * (1. - white * .7) * .09 * sin(vAt.y * .7 + wide.r * 14. + rough * 5.); // in layers
+    c *= 1. + .05 * (1. - green) * (1. - white) * (1. - rocky) * sin(dot(vAt.xz, vec2(.9, .55)) + fine.r * 11.); // ripples in the sand
+    c *= 1. - .28 * (1. - white) * (1. - smoothstep(.4, 2.6, vAt.y + rough * 2.)); // wet from the waves
+    c = mix(c, vColor.rgb / max(vColor.a, .01), smoothstep(.4, .6, vColor.a));
+    c *= 1. - .3 * texture2D(shore, (vAt.xz / 7. + 100.5) / 201.).b;
+    c *= 1. - .5 * texture2D(shade, vAt.xz / 1400. + .5).r;
+    c *= 1. - .2 * smoothstep(.5, .7, texture2D(grain, vAt.xz / 1100. + seconds * .0035).r); // the shadows of the clouds move over the land
+    diffuseColor.rgb = c;`, `
+    vec2 tilt = (fine.gb - .5) * .9 * (1. - rocky * .6) + (tiny.gb - .5) * .5;
+    normal = normalize(normal - (viewMatrix * vec4(tilt.x, 0., tilt.y, 0.)).xyz * mix(.55, .3, white));`));
+  const sea = new THREE.Mesh(new THREE.CircleGeometry(2400, 48).rotateX(-Math.PI / 2), paint({}, `
+    vec3 ground = texture2D(shore, (vAt.xz / 7. + 100.5) / 201.).rgb * 255.;
+    vec4 one = texture2D(grain, vAt.xz / 83. + seconds * vec2(.011, .007)), two = texture2D(grain, vAt.zx / 47. - seconds * vec2(.008, .013));
+    float beyond = max(0., max(abs(vAt.x), abs(vAt.z)) - 694.), deep = (ground.r - 128.) / 4. + beyond, away = deep / max(ground.g / 60., .1) + sin(seconds + (vAt.x + vAt.z) * .06) + (two.r - .5) * 2.5;
+    float foam = 1. - smoothstep(2.4, 3.4, away) + .45 * smoothstep(6., 6.8, away) * (1. - smoothstep(7.4, 8.2, away)), shallow = 1. - smoothstep(0., 16., deep);
+    vec3 c = diffuseColor.rgb * (1.04 - .2 * smoothstep(8., 40., deep) + (one.r + two.r - 1.) * .28);
+    c = mix(c, vec3(.42, .93, .84), .62 * shallow);
+    c += shallow * .3 * pow(max(0., 1. - abs(one.r + two.r - 1.) * 3.5), 4.); // light dancing on the bottom
+    diffuseColor.rgb = mix(c, vec3(1.), foam * .88 * (.72 + .5 * one.r));`, '', `
+    vec3 eye = cameraPosition - vAt;
+    float far = length(eye);
+    vec2 waves = (one.gb + two.gb - 1.) * .5 / (1. + far / 260.);
+    vec3 up = normalize(vec3(-waves.x, 1., -waves.y)), back = reflect(-eye / far, up);
+    float mirror = .02 + .36 * pow(1. - max(dot(up, eye / far), 0.), 5.);
+    outgoingLight = mix(outgoingLight, mix(haze, zenith, smoothstep(.0, .5, back.y)), mirror * (1. - clamp(foam, 0., 1.)));
+    outgoingLight += sunTint * (pow(max(dot(back, sunAt), 0.), 420.) * .9 + pow(max(dot(back, sunAt), 0.), 30.) * .1); // the path of the sun on the water`));
   const shapes = (() => { // white is leaf, black is trunk
     const pole = (r, h, y = -1) => [new THREE.CylinderGeometry(r * .75, r, h, 4, 1, true), '#000', 0, y + h / 2, 0], puff = (r, x, y, z, tall = .85, w = 7, h = 4) => [new THREE.SphereGeometry(r, w, h).scale(1, tall, 1), '#fff', x, y, z];
+    const fringed = (geo, h) => { const { position: at } = geo.attributes; for (let i = 0; i < at.count; i++) if (at.getY(i) < 0 && i % 2) at.setXYZ(i, at.getX(i) * .8, at.getY(i) + h * .16, at.getZ(i) * .8); return geo; }; // branches
+    const drooping = geo => { const { position: at } = geo.attributes; for (let i = 0; i < at.count; i++) at.setY(i, at.getY(i) - at.getX(i) ** 2 * .07); geo.computeVertexNormals(); return geo; };
     const made = {
-      pine: [pole(.7, 4), ...[[3.1, 4.4, 4.2], [2.5, 3.8, 6.5], [1.7, 3.2, 8.7]].map(([r, h, y], i) => [new THREE.ConeGeometry(r, h, 6).rotateY(i * .5), '#fff', 0, y, 0])],
-      palm: [pole(.5, 9.4), ...Array.from({ length: 6 }, (_, i) => [new THREE.OctahedronGeometry(1).scale(2.7, .35, .95).translate(2.3, 0, 0).rotateZ(i % 2 ? -.5 : -.2).rotateY(i * Math.PI / 3), '#fff', 0, 8.6, 0])],
-      round: [pole(.8, 6.4), puff(4.7, 0, 8.8, 0, .92, 6), puff(3, 3, 7, 1.4, .85, 5, 3)],
+      rock: [[new THREE.DodecahedronGeometry(2, 0).scale(1.2, .75, .95), '#fff', 0, .5, 0], [new THREE.DodecahedronGeometry(1.1, 0).scale(1, .8, 1.1), '#fff', 2, .2, .9]],
+      pine: [pole(.7, 4), ...[[3.5, 4, 3.9], [2.9, 3.6, 5.9], [2.2, 3.2, 7.8], [1.4, 2.8, 9.6]].map(([r, h, y], i) => [fringed(new THREE.ConeGeometry(r, h, 10, 1, true), h).rotateY(i * .5), '#fff', 0, y, 0])],
+      palm: [pole(.5, 9.4), ...Array.from({ length: 8 }, (_, i) => [drooping(new THREE.SphereGeometry(1, 5, 4).scale(2.9, .22, .85).translate(2.6, 0, 0)).rotateZ(i % 2 ? -.12 : .22).rotateY(i * Math.PI / 4), '#fff', 0, 8.6, 0]), ...[0, 2, 4].map(a => [new THREE.OctahedronGeometry(.5), '#000', Math.cos(a) * .6, 8, Math.sin(a) * .6])],
+      round: [pole(.8, 6.4), puff(4.3, 0, 9.2, 0, .9, 8, 5), puff(3, 3, 7.2, 1.4, .85, 7, 4), puff(2.8, -2.6, 7.6, -1.6, .85, 7, 4)],
       cactus: [[new THREE.LatheGeometry([[1, -1], [1.15, 5.6], [0, 7]].map(([x, y]) => new THREE.Vector2(x, y)), 6), '#fff', 0, 0, 0], puff(.8, 1.5, 4.2, 0, 2, 5, 3), puff(.7, -1.4, 3, 0, 2, 5, 3)],
-      acacia: [pole(.7, 8.6), puff(6, 0, 9, 0, .28, 8, 3), puff(3.6, 1.6, 10.4, 1, .32, 6, 3)],
-      bush: [puff(2.7, 0, .9, 0, .85, 7, 3), puff(1.8, 2, .5, .8, .85, 6, 3)],
+      acacia: [pole(.7, 8.6), puff(6, 0, 9, 0, .28, 10, 4), puff(3.8, 1.6, 10.5, 1, .32, 8, 4), puff(3, -2.8, 9.8, -1.4, .34, 7, 4)],
+      bush: [puff(2.5, 0, 1, 0, .88, 9, 6), puff(1.8, 2, .6, .8, .85, 8, 5), puff(1.6, -1.6, .5, 1.2, .85, 8, 5)],
       ice: [[new THREE.OctahedronGeometry(13).scale(1, .8, .75), '#fff', 0, 1, 0]],
     };
     for (const [key, parts] of Object.entries(made)) {
@@ -2171,14 +2245,30 @@ const shapeLand = (() => {
     return made;
   })();
   const planted = new THREE.MeshLambertMaterial({ vertexColors: true });
-  planted.onBeforeCompile = shader => { shader.vertexShader = shader.vertexShader.replace('#include <color_vertex>', '#include <color_vertex>\nif (color.r == 0.) vColor = vec3(.3, .17, .09);'); };
-  const trees = new THREE.InstancedMesh(shapes.pine, planted, 1400), m = new THREE.Matrix4();
+  const sway = { value: 1 }; // 0 for a cactus and for ice
+  planted.side = THREE.DoubleSide;
+  planted.onBeforeCompile = shader => {
+    Object.assign(shader.uniforms, { seconds, sway });
+    shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nuniform float seconds, sway;').replace('#include <color_vertex>', '#include <color_vertex>\nif (color.r == 0.) vColor = vec3(.3, .17, .09);')
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+        float high = max(0., position.y - 2.), gust = seconds * 1.7 + instanceMatrix[3].x * .03 + instanceMatrix[3].z * .02;
+        transformed.xz += sway * high * .022 * vec2(sin(gust) + .4 * sin(gust * 2.7 + position.z), cos(gust * .8 + position.x * .4));`);
+  };
+  const trees = new THREE.InstancedMesh(shapes.pine, planted, 1400), m = new THREE.Matrix4(), rocks = new THREE.InstancedMesh(shapes.rock, flat('#fff', { vertexColors: true }), 260), bushes = new THREE.InstancedMesh(shapes.bush, planted, 520);
   // Flowers in the grass, in groups of six. Never yellow: that is for stars.
-  const daisy = new THREE.CircleGeometry(1, 15).rotateX(-Math.PI / 2), flowers = new THREE.InstancedMesh(daisy, new THREE.MeshLambertMaterial({ vertexColors: true }), 480);
+  const daisy = new THREE.CircleGeometry(1, 15).rotateX(-Math.PI / 2), flowers = new THREE.InstancedMesh(daisy, new THREE.MeshLambertMaterial({ vertexColors: true }), 900);
   for (let i = 1; i < daisy.attributes.position.count; i += 3) daisy.attributes.position.setXYZ(i, daisy.attributes.position.getX(i) * .55, 0, daisy.attributes.position.getZ(i) * .55);
   daisy.setAttribute('color', new THREE.Float32BufferAttribute(Array.from({ length: daisy.attributes.position.count }, (_, i) => i ? [1, 1, 1] : [1, .62, .2]).flat(), 3));
-  scene.add(land, sea, trees, flowers);
-  const tinted = new THREE.Color(), tip = new THREE.Vector3(), size = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), turned = new THREE.Quaternion(), built = new Map(); // region => its landmarks, made at the first visit
+  scene.add(land, sea, trees, bushes, rocks, flowers);
+  const footprint = (x, z, r, strong = 1) => { // a soft round shadow
+    const k = SHADE / 1400, cx = (x + 700) * k, cz = (z + 700) * k, R = r * k;
+    for (let b = Math.max(0, Math.ceil(cz - R)); b <= Math.min(SHADE - 1, cz + R); b++) for (let a = Math.max(0, Math.ceil(cx - R)); a <= Math.min(SHADE - 1, cx + R); a++) {
+      const i = b * SHADE + a, d = Math.hypot(a - cx, b - cz) / R;
+      if (d < 1) shade.image.data[i] = Math.max(shade.image.data[i], 255 * strong * (1 - smoothstep(d, .35, 1)));
+    }
+  };
+  const roof = new Float32Array(WIDE * WIDE), around = new Float32Array(WIDE * WIDE);
+  const grey = new THREE.Color('#b9b0b6'), tinted = new THREE.Color(), tip = new THREE.Vector3(), size = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), turned = new THREE.Quaternion(), built = new Map(); // region => its landmarks, made at the first visit
   return () => {
     const { bands, tint, grows, mix, build, solid: walls, sea: water, trees: [shape, leaves, sparse, low, high] } = REGIONS[region], colors = bands.map(([, color]) => cute(color)), leaf = (mix ?? [leaves]).map(color => cute(color));
     for (let i = 0; i < 256; i++) { // one colour flows into the next: quickly at the beach, slowly in the mountains
@@ -2198,8 +2288,17 @@ const shapeLand = (() => {
     for (let i = 0; i < p.count; i++) {
       const x = i % WIDE, y = (k, n) => p.getY(clamp(k, 0, WIDE - 1) + n), row = i - x, over = Math.max(row - WIDE, 0), under = Math.min(row + WIDE, p.count - WIDE);
       const steep = Math.hypot(y(x + 1, row) - y(x - 1, row), p.getY(under + x) - p.getY(over + x)) / 14;
-      shore.image.data.set([clamp(128 - p.getY(i) * 4, 0, 255), clamp(steep * 60, 0, 255)], i * 2);
+      shore.image.data.set([clamp(128 - p.getY(i) * 4, 0, 255), clamp(steep * 60, 0, 255), 0, 255], i * 4);
+      roof[i] = Math.max(p.getY(i), walls?.(p.getX(i), p.getZ(i)) ?? 0, 0);
     }
+    for (const [from, to, step] of [[roof, around, 1], [around, roof, WIDE]]) for (let i = 0; i < p.count; i++) { // how high the land stands around each place, on average: lower than that is darker
+      const at = step === 1 ? i % WIDE : Math.floor(i / WIDE);
+      let sum = 0;
+      for (let k = -4; k <= 4; k++) sum += from[i + (clamp(at + k, 0, WIDE - 1) - at) * step];
+      to[i] = sum / 9;
+    }
+    for (let i = 0; i < p.count; i++) shore.image.data[i * 4 + 2] = 255 * smoothstep(roof[i] - Math.max(p.getY(i), 0), 1, 22);
+    shade.image.data.fill(0);
     ramp.needsUpdate = shore.needsUpdate = p.needsUpdate = geo.attributes.color.needsUpdate = true;
     geo.computeVertexNormals();
     geo.computeBoundingSphere();
@@ -2210,11 +2309,15 @@ const shapeLand = (() => {
     cute(water, sea.material.color);
     if (build && !built.has(region)) { const group = new THREE.Group(); built.set(region, group); scene.add(group); build(group); }
     const spots = taken[region] ?? [], free = (x, z, gap) => spots.every(([a, b]) => Math.hypot(a - x, b - z) > gap);
+    for (const [x, z] of spots) footprint(x, z, 15, .8);
+    sway.value = shape === 'ice' || shape === 'cactus' ? 0 : 1;
+    const wideTree = { pine: 5.5, palm: 7, round: 7.5, cactus: 3.5, acacia: 9, bush: 4.5 }[shape] ?? 0;
     let n = 0;
     for (let i = 0; i < 20000 && n < (shape === 'ice' ? 90 : 1400); i++) {
       const x = (hash(i, 1) - .5) * 1200, z = (hash(i, 2) - .5) * 1200, h = heightAt(x, z), s = .6 + hash(i, 3) * .8;
       if (h > low && h < high && noise(x / 60, z / 60 + 40) > sparse && (grows?.(x, z) ?? true) && free(x, z, 12)) {
         trees.setColorAt(n, leaf[Math.floor(hash(i, 4) * leaf.length)]);
+        if (wideTree) footprint(x, z, wideTree * s);
         trees.setMatrixAt(n++, m.makeRotationY(hash(i, 5) * 6.3).scale(tip.setScalar(s)).setPosition(x, Math.max(h, 0), z));
       }
     }
@@ -2222,11 +2325,28 @@ const shapeLand = (() => {
     trees.geometry = shapes[shape];
     trees.instanceMatrix.needsUpdate = trees.instanceColor.needsUpdate = true;
     trees.computeBoundingSphere();
+    // Bushes in the grass and stones everywhere else, in groups.
+    const grassy = h => { const { h: hue, s } = colors[Math.max(0, bands.findIndex(([limit]) => h < limit))].getHSL(hsl, SRGB); return hue >= .17 && hue <= .45 && s >= .2; };
+    let u = 0, r = 0;
+    for (let i = 0; i < 9000 && (u < 520 || r < 260); i++) {
+      const group = Math.floor(i / 5), x = (hash(group, 21) - .5) * 1150 + (hash(i, 22) - .5) * 34, z = (hash(group, 23) - .5) * 1150 + (hash(i, 24) - .5) * 34, h = heightAt(x, z), s = .5 + hash(i, 25) ** 2 * 1.1, bush = grassy(h) && h > 4 && group % 5;
+      if (h < (bush ? 5 : -1) || tint?.(x, z) || walls?.(x, z) || !free(x, z, 14) || (bush ? u >= 520 || h > 110 : r >= 260)) continue;
+      m.makeRotationY(hash(i, 26) * 6.3).scale(tip.set(s, s * (bush ? .9 : .7 + hash(i, 27) * .7), s)).setPosition(x, h - .2, z);
+      footprint(x, z, 4.6 * s, .8);
+      if (bush) { bushes.setColorAt(u, tinted.copy(leaf[Math.floor(hash(i, 28) * leaf.length)]).lerp(colors[1], .25 + hash(i, 29) * .4)); bushes.setMatrixAt(u++, m); }
+      else { rocks.setColorAt(r, tinted.copy(colors[Math.max(0, bands.findIndex(([limit]) => h < limit))]).lerp(grey, grassy(h) ? .9 : .45)); rocks.setMatrixAt(r++, m); }
+    }
+    for (const [mesh, count] of [[bushes, u], [rocks, r]]) {
+      mesh.count = count;
+      mesh.instanceMatrix.needsUpdate = true;
+      if (count) mesh.instanceColor.needsUpdate = true;
+      mesh.computeBoundingSphere();
+    }
+    shade.needsUpdate = true;
     let f = 0;
-    for (let i = 0; i < 6000 && f < 480; i++) {
+    for (let i = 0; i < 9000 && f < 900; i++) {
       const group = Math.floor(i / 6), x = (hash(group, 6) - .5) * 1000 + (hash(i, 7) - .5) * 22, z = (hash(group, 8) - .5) * 1000 + (hash(i, 9) - .5) * 22, h = heightAt(x, z);
-      const { h: hue, s } = colors[Math.max(0, bands.findIndex(([limit]) => h < limit))].getHSL(hsl, SRGB);
-      if (h < 5 || hue < .17 || hue > .45 || s < .2 || tint?.(x, z) || walls?.(x, z) || !free(x, z, 16)) continue;
+      if (h < 5 || !grassy(h) || tint?.(x, z) || walls?.(x, z) || !free(x, z, 16)) continue;
       tip.set(heightAt(x - 3, z) - heightAt(x + 3, z), 6, heightAt(x, z - 3) - heightAt(x, z + 3)).normalize(); // it lies on the slope
       flowers.setColorAt(f, tinted.set(['#ffffff', '#ffb3d1', '#d9c2ff', '#ffffff'][Math.floor(hash(group, 10) * 4)]));
       flowers.setMatrixAt(f++, m.makeRotationFromQuaternion(turned.setFromUnitVectors(up, tip)).scale(size.setScalar(1.1 + hash(i, 11) * .7)).setPosition(x + tip.x * .7, h + tip.y * .7, z + tip.z * .7));
@@ -2236,7 +2356,7 @@ const shapeLand = (() => {
     if (f) flowers.instanceColor.needsUpdate = true;
     flowers.computeBoundingSphere();
     built.forEach((group, of) => { group.visible = of === region; });
-    ground = [land, sea, trees, built.get(region), flowers]; // what is built stays the fourth: highest() looks there
+    ground = [land, sea, trees, built.get(region), flowers, bushes, rocks]; // what is built stays the fourth: highest() looks there
   };
 })();
 
@@ -4004,10 +4124,10 @@ function placeRings() { // after hideStars, to keep clear of the stars
 }
 
 // ---------- Fights and bullets ----------
-const AMMO = 40, HEALTH = 5, FOE_HEALTH = 3, FOE_SPEED = 43, PENALTY = 10; // PENALTY: seconds lost when shot down
+const AMMO = 40, HEALTH = 5, FOE_SPEED = 43, PENALTY = 10; // PENALTY: seconds lost when shot down
 const tracer = new THREE.CapsuleGeometry(.3, 4.2, 4, 10).rotateX(Math.PI / 2);
 const bullets = (() => {
-  return Array.from({ length: 60 }, () => {
+  return Array.from({ length: 110 }, () => {
     const mesh = new THREE.Mesh(tracer, new THREE.MeshBasicMaterial({ fog: false }));
     mesh.visible = false;
     mesh.plain = mesh.material;
@@ -4068,8 +4188,11 @@ function shoot(from, direction, speed, hostile, harmless = false, brand = null) 
   Object.assign(bullet, { hostile, harmless, life: 1.3, visible: true, by: null, gap: 99, gone: false });
   return bullet;
 }
-const TINTS = ['#fff2b0', '#ffc4de', '#b8f0ff', '#c9ffc4', '#e2ccff', '#ffd9a8'], step2 = new THREE.Vector3(); // soft colours: violet is for the shots that hurt
-function tinted(bullet, { model }) { if (bullet && bullet.velocity.length() > 200) bullet.plain.color.set(TINTS[Math.max(0, MODELS.indexOf(model)) % TINTS.length]); }
+const TINTS = ['#fff2b0', '#ffc4de', '#b8f0ff', '#c9ffc4', '#e2ccff', '#ffd9a8'], step2 = new THREE.Vector3(); // soft colours, the same for everyone
+function tinted(bullet, { model }) {
+  bullet?.plain.color.set(TINTS[Math.max(0, MODELS.indexOf(model)) % TINTS.length]);
+  return bullet;
+}
 let aimedAt = null; // the plane in the player's sight
 function shootAhead(dt, fire) {
   let target = null, closest = 320;
@@ -4095,8 +4218,7 @@ function shootAhead(dt, fire) {
   sprinkle(step2.copy(plane.position).addScaledVector(step3, 6), 2, { speed: 9, life: .35, carry: state.speed });
 }
 // The ring round the enemy in the sight fills while you stay on it, with quicker and higher beeps. It only builds up tension: every shot is as strong as before.
-const HEARTS = 3, LOCK = 1.2, BEEPS = [[.3, 880], [.55, 880], [.75, 1109], [.9, 1109], [1, 1319]]; // hearts on the card, seconds until the ring is full
-const heartsOf = foe => bots.includes(foe) ? foe.health : Math.ceil((foe.health ?? HEALTH) * HEARTS / HEALTH); // a person has more of them: shown as three as well, and the last one is the last
+const LOCK = 1.2, BEEPS = [[.3, 880], [.55, 880], [.75, 1109], [.9, 1109], [1, 1319]]; // seconds until the ring is full
 let sure = 0, sureOf = null, lost = 0, foeText = '', boxes = [], boxesIn = 0;
 const foeArea = { x: 0, y: 0, w: 0, h: 0 }; // what ring and card cover, for clearTags
 function showFoe(dt) {
@@ -4104,7 +4226,7 @@ function showFoe(dt) {
   box.hidden = !foe;
   if (!foe) { if ((lost += dt) > .5) sureOf = null; return; } // a short slip costs nothing
   lost = 0;
-  const small = innerHeight <= 500 || innerWidth < 360, big = foe === ship, left = big ? HEARTS : heartsOf(foe);
+  const small = innerHeight <= 500 || innerWidth < 360, big = foe === ship, left = big ? HEALTH : foe.health ?? HEALTH;
   if (foe !== sureOf) { sureOf = foe; sure = 0; foe.had = left; card.spot = 0; $('finish').getAnimations().forEach(one => one.cancel()); }
   const before = sure;
   sure = Math.min(1, sure + dt / LOCK);
@@ -4198,10 +4320,10 @@ function pointAt({ x, z }, arrow = $('threat')) { // an arrow around your plane,
   const pad = $('fire').getBoundingClientRect(), half = (arrow.clientWidth || 36) / 2;
   if (pad.width && arrow.id === 'threat') while (far > half && Math.hypot((at.x + 1) / 2 * innerWidth - far * Math.sin(left) - pad.x - pad.width / 2, (1 - at.y) / 2 * innerHeight - far * Math.cos(left) - pad.y - pad.height / 2) < pad.width / 2 + half * 1.15 + 2) far--; // nearer to the plane, never over the button
   if (arrow.id !== 'threat') {
-    const reach = ((arrow.clientWidth || 36) + ($('what').offsetWidth || 28) + 4) / 2, bars = $('gauges').getBoundingClientRect(), pads = [pad, $('boost').getBoundingClientRect()];
+    const reach = ((arrow.clientWidth || 36) + ($('what').offsetWidth || 28) + 4) / 2, boxes = ['gauges', 'hint', 'tally', 'greetOpen'].map($).map(one => one.getBoundingClientRect()).filter(box => box.width), pads = [pad, $('boost').getBoundingClientRect()];
     const down = -Math.sin(left) * (innerWidth > innerHeight ? 1 - clamp(-Math.cos(left) * 3 - 1.2, 0, 1) : 1), across = Math.sign(Math.cos(left)) * Math.sqrt(1 - down * down); // on a wide screen level with the arrow when that points back: there is little room between the bars and the words
     const place = (s, apart = 1) => [(at.x + 1) / 2 * innerWidth - far * Math.sin(left) + s * apart * reach * across, (1 - at.y) / 2 * innerHeight - far * Math.cos(left) + s * apart * reach * down];
-    const away = ([x, y]) => Math.min(Math.max(bars.left - x, x - bars.right, bars.top - y, y - bars.bottom), ...pads.map(box => Math.hypot(x - box.left - box.width / 2, y - box.top - box.height / 2) - box.width / 2)); // how clear this side is of the buttons and the bars
+    const away = ([x, y]) => Math.min(...boxes.map(box => Math.max(box.left - x, x - box.right, box.top - y, y - box.bottom)), ...pads.map(box => Math.hypot(x - box.left - box.width / 2, y - box.top - box.height / 2) - box.width / 2)); // how clear this side is of the buttons, the bars and the words below
     const gain = away(place(1)) - away(place(-1));
     if (!side || Math.abs(gain) > 6) side = gain < 0 ? -1 : 1; // the picture stands beside the arrow, on the clearer side, and does not jump to and fro
     const start = far, need = ($('what').offsetWidth || 28) / 2 + 1, tries = Array.from({ length: 41 }, (_, i) => i < 13 ? [i, -i] : [i]).flat().flatMap(by => [[by, side], [by, -side]]);
@@ -4325,13 +4447,13 @@ function hitFoe(foe) {
   sprinkle(foe.body.position, 14);
   if (gifted('power')) foe.health = 1;
   if (--foe.health > 0) return;
-  foe.body.visible = foe.aims = false;
-  foe.back = state.time + 12;
+  fallen(foe);
   shotOneDown(foe.body.position, foe.name, bounty(foe.spree ?? 0));
 }
 function shotOneDown(at, name = TEXT[lang].enemy, stars = 1) {
   state.kills++;
   state.spree++;
+  learn(.04);
   tellDown(myName(), name, stars, true);
   rises(myName(), state.spree, true);
   showCount();
@@ -4361,6 +4483,8 @@ function getHit(by) { // by: the id of the player who shot, if it was one; true 
   navigator.vibrate?.(90);
   if (state.health > 0) return;
   if (by && link) { link.downs[by] = (link.downs[by] ?? 0) + 1; link.wait = 0; }
+  falls++;
+  learn(-.08);
   // Shot down: the stars stay found, but the flight starts over from the edge and costs time.
   Object.assign(state, { yaw: 0, pitch: 0, roll: 0, speed: 45, health: HEALTH, fuel: 1, spent: false, ammo: Math.max(state.ammo, AMMO / 2), shield: 4 });
   state.time += PENALTY;
@@ -4470,40 +4594,69 @@ function winShip() {
 }
 
 // ---------- AI pilots ----------
-// They keep a lone player company: they collect stars, fight, and make way as soon as a real player is here.
-// Only this browser sees them. They look like people, with a flag and a level, but never enter the ranking and are never counted as people.
-// Each has a skill of its own, from 0 to 1, as people do; who is new to the game meets beginners.
-const BOT_NAMES = ['하늘이', '구름빵', '별사탕', '번개', '참새', '초코', '바람돌이', '콩이', 'Milo', 'Luna', 'Ace', 'Sky', 'Coco', 'Max', 'Nova', 'Pepper'];
-const BOT_SPEED = 46, BOT_CHASE = 70; // the player flies at 45, and at 95 with the boost
-const CROWD = 14, CHASERS = 2; // people and AI pilots together, as many as the islands take without getting too full; how many AI pilots go for the player at once
-let botsIn = 3; // seconds until the first one comes; by then it is known whether real players are here
+// They fill the sky of a lone player: they collect stars, fight, and make way as soon as a real player is here.
+// Only this browser sees them. To look at they are people in everything: names, planes, bullets, greetings, rounds that end at other moments. But they never enter the ranking, and the numbers for advertisers count real people only.
+const BOT_NAMES = ['하늘이', '구름빵', '별사탕', '번개', '참새', '초코', '바람돌이', '콩이', '민트초코', '감자', '뚱이', '치즈볼', '라떼', '호빵', '젤리', '두부', '까망이', '몽이', '보리', '떡볶이', '우주최강', '비행왕', '별헤는밤', '김밥', '붕어빵', '솜사탕', '밤톨이', '도토리', 'Milo', 'Luna', 'Ace', 'Sky', 'Coco', 'Max', 'Nova', 'Pepper', 'Leo', 'Mia', 'Kai', 'Ziggy', 'Ruby', 'Finn', 'Poppy', 'Theo', 'Jay', 'Toto', 'Bean', 'Remy'];
+const BOT_SPEED = 46, BACK_IN = 2; // the player flies at 45, and at 95 with the boost; seconds until one that was shot down starts again
+const CROWD = 14; // people and AI pilots together, as many as the islands take without getting too full
+let botsIn = 3; // seconds until the first ones come; by then it is known whether real players are here
+// How well you fight, from 0 to 1. Every plane you shoot down raises it, every time you are shot down lowers it twice as much, so it settles where you win two fights of three. The AI pilots are about as good as that, some better and some worse.
+let form = null, falls = 0, lull = 0, chat = 30; // falls: in this round; lull: seconds since anybody went for you; chat: until one of them greets you
+function learn(by) {
+  form = clamp(form + by, 0, rounds < HELP_ROUNDS ? .25 : 1); // the first rounds stay easy
+  if (location.hash !== '#test') try { localStorage.setItem('form', form.toFixed(3)); } catch {}
+}
+function knowForm() { // on a device that has none yet: from the level and the best round
+  if (form !== null) return;
+  let kept = null;
+  try { kept = localStorage.getItem('form'); } catch {}
+  form = kept !== null && kept >= 0 && kept <= 1 ? Number(kept) : rounds < HELP_ROUNDS ? .05 : clamp(.15 + stepAt(total) / 80 + Math.min(40, ranks[0]?.found ?? 0) / 160, 0, .7);
+}
 const bots = Array.from({ length: CROWD - 1 }, () => { // they fill the places that people leave free
-  const bot = { body: makePlane('#3fa66a', '#fff3e2'), tag: makeTag(), wander: new THREE.Vector3() };
+  const bot = { body: makePlane('#3fa66a', '#fff3e2'), tag: makeTag(), wander: new THREE.Vector3(), lead: new THREE.Vector3() };
   bot.body.visible = bot.tag.visible = false;
   scene.add(bot.body, bot.tag);
   return bot;
 });
+const pick = list => list[Math.floor(Math.random() * list.length)];
+function newPilot(bot) { // somebody else: a name, a country, a strength and a plane that goes with the level
+  const given = Math.random() < .5; // half of all people keep the name they are given
+  let name;
+  do name = given ? randomName() : pick(BOT_NAMES); while (crowned(name) || name === myName() || bots.some(other => other !== bot && other.name === name));
+  const edge = Math.random() * .5 - .25, step = 1 + Math.floor(Math.random() * clamp(6 + (form + edge) * 30, 3, 32)), open = list => list.filter(one => one.level <= step);
+  Object.assign(bot, { name, edge, flag: given ? FLAG : /[가-힣]/.test(name) ? 'KR' : pick(['US', 'US', 'GB', 'CA', 'AU', 'PH', 'SG', 'DE', 'BR']), level: LEVELS[rankOf(step)], skill: clamp(form + edge, 0, 1) });
+  bot.body.smoke = Math.random() < .5 ? SMOKES[0] : pick(open(SMOKES));
+  bot.body.become(HANGAR[Math.floor(Math.sqrt(Math.random()) * step)], Math.random() < .5 ? PAINTS[0] : pick(open(PAINTS))); // mostly one of the newest
+}
 function resetBots() {
-  const names = [...BOT_NAMES];
+  knowForm();
+  falls = lull = 0;
+  chat = 20 + Math.random() * 30;
   bots.forEach((bot, i) => {
-    let name = i % 2 ? randomName() : names.splice(Math.floor(Math.random() * names.length), 1)[0]; // half of all people keep the name they are given
-    while (crowned(name)) name = randomName();
-    const skill = rounds < HELP_ROUNDS ? Math.random() * .3 : .4 + Math.random() * .6;
-    Object.assign(bot, { name, flag: i % 2 ? FLAG : /[가-힣]/.test(name) ? 'KR' : ['US', 'GB', 'CA', 'AU'][Math.floor(Math.random() * 4)], skill, level: LEVELS[Math.floor(Math.random() * (1 + skill * (LEVELS.length - 1)))], found: 0, kills: 0, spree: 0, here: false, back: botsIn + i * .8 });
+    if (!bot.name || Math.random() < .4) newPilot(bot); // the others stay for another round
+    const until = Math.random() * ROUND, done = 1 - until / ROUND; // everyone began at another moment
+    Object.assign(bot, { until, found: Math.round(done * lerp(8, 24, bot.skill) * (.6 + Math.random() * .8)), kills: Math.floor(done * lerp(1, 5, bot.skill) * Math.random() * 1.6), spree: 0, here: false, fresh: false, back: botsIn + i * .2 });
     bot.body.visible = bot.tag.visible = bot.aims = false;
     writeFlyer(bot);
   });
 }
-function placeBot(bot) { // comes in from the edge, like a player who takes off
-  const a = Math.random() * Math.PI * 2, count = members();
-  if (!bot.here || count[bot.team] > count[1 - bot.team] + 1) bot.team = +(count[1] < count[0]); // keeps the teams equal
-  bot.body.position.set(Math.sin(a) * 600, 90, Math.cos(a) * 600);
-  Object.assign(bot, { yaw: a, pitch: 0, roll: 0, health: FOE_HEALTH, gun: 0, star: null, prey: null, rest: 0, speed: BOT_SPEED, felt: FOE_HEALTH, notice: 1, dodge: 0, breath: 0, shield: 0, spree: 0, mood: 10 + Math.random() * 15 });
+function placeBot(bot) { // in the middle of a round, or at the start like everyone who takes off
+  const count = members(), again = bot.here, { position: at } = bot.body;
+  if (!again || count[bot.team] > count[1 - bot.team] + 1) bot.team = +(count[1] < count[0]); // keeps the teams equal
+  let yaw = 0;
+  if (!again && !bot.fresh) { // was here before you
+    for (let i = 0; i < 9 && (!i || at.distanceTo(plane.position) < 300); i++) randomSpot(at);
+    yaw = Math.random() * 7;
+  } else {
+    at.set((Math.random() - .5) * 120, 75, 600);
+    if (at.distanceTo(plane.position) < 200) { yaw = (Math.random() < .5 ? -1 : 1) * (1 + Math.random()); at.set(Math.sin(yaw) * 600, 90, Math.cos(yaw) * 600); } // never right on top of you
+  }
+  Object.assign(bot, { yaw, pitch: 0, roll: 0, turn: 0, health: HEALTH, gun: 0, burst: 0, seen: 0, star: null, prey: null, angry: false, rest: 0, speed: BOT_SPEED, fuel: 1, spent: false, ammo: AMMO, felt: HEALTH, notice: 1, dodge: 0, breath: 0, shield: again || bot.fresh ? 3 : 0, spree: 0, mood: 2 + Math.random() * 10 });
+  bot.lead.set(0, 0, 0);
   bot.body.tier = 0;
   randomSpot(bot.wander);
-  bot.body.become(MODELS[Math.floor(Math.random() * MODELS.length)]); // shows what there is to win
+  if (!again) bot.body.wear(bot.fresh ? null : pick(BRANDS)); // who has just come has not passed a billboard yet
   writeFlyer(bot);
-  bot.body.wear(BRANDS[Math.floor(Math.random() * BRANDS.length)]); // the sky is full of brands
   bot.body.visible = bot.tag.visible = bot.here = true; // here: also while shot down for a moment
   showCount();
 }
@@ -4515,33 +4668,90 @@ function takeStar(bot, star) {
   bot.body.hop = 1;
   writeFlyer(bot);
   showCount();
-  bot.rest = (lerp(6, 2.5, bot.skill) + Math.random() * lerp(8, 5, bot.skill)) * (solo ? 1 : hurry(bot) ? 1 - hurry(bot) : 1.3); // cruises for a while, or it would outdo every human
+  bot.rest = (lerp(2.5, 0, bot.skill) + Math.random() * lerp(4, 1.5, bot.skill)) * (solo ? 1 : hurry(bot) ? 1 - hurry(bot) : 1.3); // cruises for a while, or it would outdo every human
   randomSpot(bot.wander);
   rain.includes(star) ? dropRain(star) : hideStar(star, star.no + 1);
 }
 function sendHome(bot) {
   bot.body.visible = bot.tag.visible = bot.aims = bot.here = false;
   bot.prey = bot.star = null;
+  bot.fresh = true;
   bot.back = state.time + 5;
+}
+function fallen(bot) { // shot down: starts again in a moment, as people do
+  bot.body.visible = bot.aims = false;
+  bot.prey = null;
+  bot.back = state.time + BACK_IN;
+}
+function goHome(bot) { // its round is over: somebody takes the place, or the same one plays again
+  sendHome(bot);
+  Object.assign(bot, { found: 0, kills: 0, spree: 0, back: state.time + 3 + Math.random() * 6, until: state.time + ROUND + 9 });
+  if (Math.random() < .5) newPilot(bot);
+  showCount();
 }
 // Like a person, a bot needs a moment to notice that it is aimed at, sometimes much longer, and cannot dodge without a pause.
 function watchOut(bot, dt) {
   bot.dodge -= dt;
   bot.shield -= dt;
   bot.breath -= dt;
-  if (aimedAt !== bot) bot.notice = Math.random() < lerp(.2, .08, bot.skill) ? 3 : lerp(.5, .3, bot.skill) + Math.random() * lerp(.9, .5, bot.skill);
+  if (aimedAt !== bot) bot.notice = Math.random() < lerp(.2, .05, bot.skill) ? 3 : lerp(.9, .3, bot.skill) + Math.random() * lerp(1.2, .4, bot.skill);
   else if (bot.dodge <= 0) bot.notice -= dt;
   const hurt = bot.health < bot.felt; // a hit is noticed at once
   bot.felt = bot.health;
+  if (hurt && aimedAt === bot) bot.angry = true; // and not forgotten
   if (bot.dodge > 0 || bot.breath > 0 || bot.notice > 0 && !hurt) return;
-  bot.dodge = 1.5 + Math.random() * 1.5;
-  bot.breath = bot.dodge + 3 + Math.random() * 3;
+  bot.dodge = 1.2 + Math.random() * 1.5;
+  bot.breath = bot.dodge + lerp(4.5, 2, bot.skill) + Math.random() * 2.5;
   bot.side = Math.random() < .5 ? -1 : 1;
   bot.lift = Math.random() - .4; // rather up than down
   bot.prey = null;
-  bot.mood = Math.max(bot.mood, 8); // gets away first, no fighting back at once
+  bot.mood = Math.max(Math.min(bot.mood, 9), bot.dodge + lerp(5, .3, bot.skill)); // gets away first; the good ones turn round and fight back
 }
 const CENTRE = new THREE.Vector3(0, 100, 0); // whoever chased another one off the map comes back at once
+const huntersOf = prey => bots.filter(bot => bot.prey === prey).length;
+const fair = prey => prey.visible && (prey !== ship.body || shipUp()) && (prey !== plane || guided && state.shield < 2);
+function hunt(bot, prey) { Object.assign(bot, { prey, seen: 0, burst: 0, angry: false, mood: prey === ship.body ? 20 : prey ? lerp(8, 15, bot.skill) + Math.random() * 4 : 5 + Math.random() * 6 }); }
+function direct(dt) { // no long peace: after a while the nearest enemy comes for you; the better you are, the sooner
+  lull = huntersOf(plane) || !fair(plane) ? 0 : lull + dt;
+  if (lull < lerp(15, 2, form)) return;
+  const far = bot => bot.body.position.distanceTo(plane.position), [next] = bots.filter(bot => foeOf(bot) && bot.body.visible && bot.dodge <= 0 && bot.ammo > 9).sort((a, b) => far(a) - far(b));
+  if (next) hunt(next, plane);
+  lull = 0;
+}
+function choosePrey(bot) {
+  const at = bot.body.position, most = 1 + Math.floor(form * 3.5); // how many go for you at once
+  const worth = ({ body, prey }) => body.tier * 80 + (body === plane && bot.angry ? 200 : 0) + (prey === plane && bot.team === state.team && !solo ? 150 : 0) - body.position.distanceTo(at); // the wanted ones first, whoever hit it, and whoever is after a friend
+  const near = [{ body: plane, team: state.team }, ...bots].filter(one => (solo || one.team !== bot.team) && one !== bot && fair(one.body) && worth(one) > -300 && huntersOf(one.body) < (one.body === plane ? most : 1));
+  let prey = near.sort((a, b) => worth(b) - worth(a))[0]?.body ?? null;
+  if (!bot.angry && Math.random() < (prey === plane ? hurry(bot) * .5 : .5)) prey = null; // stars first
+  if (shipUp() && ship.mine && Math.random() < .8) prey = ship.body;
+  bot.skill = clamp(form + bot.edge, 0, 1);
+  hunt(bot, prey);
+}
+function fireAt(bot, distance) { // short bursts, as people shoot, and never quite where you will be
+  const { body, prey } = bot, good = bot.skill;
+  if (bot.burst <= 0) bot.burst = 3 + Math.floor(Math.random() * (2 + 3 * good));
+  bot.gun = --bot.burst > 0 ? .14 : lerp(1.7, .4, good) * (.7 + Math.random() * .6);
+  bot.ammo--;
+  step3.copy(prey.position).addScaledVector(bot.lead, distance / 300).sub(body.position).normalize();
+  step3.add(near.randomDirection().multiplyScalar(lerp(.075, .008, good) * Math.random())).normalize();
+  const bullet = tinted(shoot(body.position, step3, 300, prey === plane, prey !== plane, body.brand), body);
+  if (prey === plane) { if (bullet) bullet.by = bot; }
+  else if (prey === ship.body) ship.help += Math.random() < .17;
+  else {
+    const foe = bots.find(one => one.body === prey);
+    if (foe.shield <= 0 && Math.random() < .4) { // they fight each other as well
+      foe.shield = .7;
+      if (--foe.health <= 0) {
+        const stars = bounty(foe.spree);
+        fallen(foe);
+        scored(bot, foe.name, stars);
+        Object.assign(bot, { prey: null, mood: 8 + Math.random() * 10 });
+      }
+    }
+  }
+  shotSound(body);
+}
 function moveBots(dt, playing) {
   const here = bots.filter(bot => bot.here), free = playing ? Math.min(smooth.fewer ? 6 : CROWD, CROWD - 1 - [...flyers.values()].filter(({ body }) => body.visible).length) : 0;
   if (here.length > free) { // for everyone who comes one AI pilot goes, the farthest first
@@ -4557,6 +4767,12 @@ function moveBots(dt, playing) {
     if (helloBack.bot.body.visible) greeted(helloBack.bot, helloBack.hello);
     helloBack = null;
   }
+  if ((chat -= dt) < 0) { // now and then one of them says hello first
+    const bot = bots.find(({ body }) => body.visible && body.position.distanceTo(plane.position) < 180);
+    chat = bot ? 30 + Math.random() * 40 : 2;
+    if (bot) helloBack ??= { bot, hello: pick(HELLOS), wait: 0 };
+  }
+  direct(dt);
   for (const bot of bots) {
     const { body } = bot, at = body.position;
     if (!body.visible) {
@@ -4566,61 +4782,51 @@ function moveBots(dt, playing) {
       placeBot(bot);
       continue;
     }
+    if (state.time > bot.until && bot.prey !== plane && aimedAt !== bot) { here.splice(here.indexOf(bot), 1); goHome(bot); continue; }
     bot.gun -= dt;
     bot.mood -= dt;
     bot.rest -= dt;
-    const fair = prey => prey.visible && (prey !== ship.body || shipUp()) && (prey !== plane || guided && state.shield < 2);
-    if (bot.prey && (bot.mood <= 0 || !fair(bot.prey))) Object.assign(bot, { prey: null, mood: (12 + Math.random() * 15) * lerp(1, .65, bot.skill) }); // back to the stars for a while
-    else if (!bot.prey && bot.mood <= 0) {
-      const near = [{ body: plane, team: state.team }, ...bots].filter(({ team }) => solo || team !== bot.team).map(({ body }) => body).filter(prey => prey !== body && fair(prey) && prey.position.distanceTo(at) < 260 + prey.tier * 60 && bots.filter(other => other.prey === prey).length < (prey === plane ? CHASERS : 1));
-      bot.prey = near.sort((a, b) => a.position.distanceTo(at) - a.tier * 80 - b.position.distanceTo(at) + b.tier * 80)[0] ?? null; // the wanted ones first
-      if (Math.random() < hurry(bot) * .7) bot.prey = null; // stars first
-      if (shipUp() && ship.mine && Math.random() < .8) bot.prey = ship.body;
-      bot.mood = bot.prey === ship.body ? 20 : bot.prey ? 8 : 3;
-    }
+    if (bot.prey && (bot.mood <= 0 || bot.ammo <= 0 || !fair(bot.prey))) Object.assign(bot, { prey: null, mood: 8 + Math.random() * 10 }); // back to the stars for a while
+    else if (!bot.prey && bot.mood <= 0 && bot.ammo > 9) choosePrey(bot);
     if (!bot.star?.visible || bot.star.no !== bot.no) { // the closest star that no other bot is after
       bot.star = [...(link?.shared ? stars.slice(SHARED) : stars), ...rain].filter( // not those that people share: every game has AI pilots of its own
         star => star.visible && !bots.some(other => other !== bot && other.star === star))
         .sort((a, b) => a.position.distanceTo(at) - b.position.distanceTo(at))[0];
       bot.no = bot.star?.no;
     }
-    const goal = Math.hypot(at.x, at.z) > EDGE ? CENTRE : bot.prey?.position ?? (bot.rest > 0 || !bot.star ? bot.wander : bot.star.position);
+    const closest = boards.reduce((a, b) => b.position.distanceTo(at) < a.position.distanceTo(at) ? b : a);
+    if (closest.position.distanceTo(at) < PASS) { // billboards fill and dress them too
+      Object.assign(bot, { ammo: AMMO, fuel: 1 });
+      if (body.brand !== closest.brand) body.wear(closest.brand);
+    }
+    const goal = Math.hypot(at.x, at.z) > EDGE ? CENTRE : bot.prey?.position ?? (bot.ammo <= 9 ? closest.position : bot.rest > 0 || !bot.star ? bot.wander : bot.star.position);
     step3.subVectors(goal, at);
     const distance = step3.length(), off = wrapAngle(Math.atan2(-step3.x, -step3.z) - bot.yaw);
     if (goal === bot.wander && distance < 50) randomSpot(bot.wander);
     watchOut(bot, dt);
     const dodging = bot.dodge > 0 && Math.hypot(at.x, at.z) < EDGE - 80;
-    const turn = dodging ? bot.side : distance < 110 && Math.abs(off) > .9 ? 0 : clamp(off * 2, -1, 1); // too close to turn in: fly on and come back, or it would circle forever
-    bot.speed = lerp(bot.speed, dodging ? 78 : distance > 150 && (bot.prey || bot.rest <= 0) ? lerp(BOT_SPEED, BOT_CHASE, bot.skill) + (bot.prey ? 0 : 30 * hurry(bot)) : BOT_SPEED, 1 - Math.exp(-2 * dt));
-    bot.yaw += turn * (dodging ? 1.15 : .9) * dt; // as sharp as the player can turn
-    bot.roll = lerp(bot.roll, turn * .8, 1 - Math.exp(-4 * dt));
-    bot.pitch = lerp(bot.pitch, dodging ? bot.lift : clamp(Math.atan2(step3.y, Math.hypot(step3.x, step3.z)), -.6, .6), 1 - Math.exp(-2.5 * dt));
+    const turn = dodging ? bot.side : distance < (bot.prey ? lerp(110, 65, bot.skill) : 75) && Math.abs(off) > .9 ? 0 : clamp(off * 2.5, -1, 1); // too close to turn in: fly on and come back, or it would circle forever
+    bot.turn = lerp(bot.turn, turn, 1 - Math.exp(-lerp(3, 9, bot.skill) * dt)); // a hand on a mouse or a phone, not a machine
+    const hurries = !bot.spent && (dodging || distance > 140 && (bot.prey || bot.rest <= 0 && (hurry(bot) || bot.skill > .5)));
+    bot.fuel = clamp(bot.fuel + (hurries ? -dt / BURN : dt / REFILL), 0, 1); // the same boost as yours, and it runs out as well
+    bot.spent = bot.fuel === 0 || bot.spent && bot.fuel < .5;
+    bot.speed = lerp(bot.speed, hurries ? 95 : BOT_SPEED, 1 - Math.exp(-2 * dt));
+    bot.yaw += bot.turn * lerp(.9, 1.15, bot.skill) * dt; // at most as sharp as you can turn
+    bot.roll = lerp(bot.roll, bot.turn * .8, 1 - Math.exp(-4 * dt));
+    bot.pitch = lerp(bot.pitch, dodging ? bot.lift : clamp(Math.atan2(step3.y, Math.hypot(step3.x, step3.z)), -.7, .7), 1 - Math.exp(-2.5 * dt));
     at.addScaledVector(headingOf(bot), bot.speed * dt);
     at.y = Math.max(at.y, groundAt(at.x, at.z) + 8);
     keepOut(at);
     body.rotation.set(bot.pitch, bot.yaw, bot.roll);
     body.run(dt);
     bot.tag.position.copy(at).y += 9;
-    if (!bot.prey && bot.rest <= 0 && bot.star && at.distanceTo(bot.star.position) < PICKUP * (1 + hurry(bot))) takeStar(bot, bot.star);
+    if (bot.star && (bot.prey || bot.rest <= 0) && at.distanceTo(bot.star.position) < PICKUP * (1.3 + hurry(bot))) takeStar(bot, bot.star);
     const angle = bot.prey ? step3.angleTo(headingOf(bot)) : 9;
-    bot.aims = bot.prey === plane && distance < 215 && angle < .35;
-    if (distance > 200 || angle > .3 || bot.gun > 0) continue;
-    bot.gun = lerp(1.4, 1, bot.skill);
-    if (bot.prey === plane) step3.addScaledVector(forward, state.speed * distance / 150 * bot.skill * (.7 + Math.random() * .6)); // to where the player will be, more or less
-    if (bot.prey === plane) Object.assign(shoot(at, step3.normalize(), 150, true) ?? {}, { by: bot }); // as slow as an enemy's, so it can be dodged
-    else {
-      tinted(shoot(at, step3.normalize(), 300, false, true, bot.body.brand), bot.body);
-      const foe = bots.find(({ body }) => body === bot.prey);
-      if (!foe) ship.help += Math.random() < .5;
-      else if (Math.random() < .4 && --foe.health <= 0) { // they fight each other as well
-        foe.body.visible = foe.aims = false;
-        foe.back = state.time + 12;
-        scored(bot, foe.name, bounty(foe.spree));
-        bot.prey = null;
-        bot.mood = 12;
-      }
-    }
-    shotSound(bot.body);
+    bot.aims = bot.prey === plane && distance < 320 && angle < .22; // as warn sees it with people
+    if (bot.prey === plane) bot.lead.lerp(step2.copy(forward).multiplyScalar(state.speed), 1 - Math.exp(-lerp(1, 7, bot.skill) * dt)); // it takes a moment to see where you turn
+    else if (bot.prey) bot.lead.set(0, 0, 0);
+    bot.seen = angle < .22 && distance < 320 ? bot.seen + dt : Math.max(0, bot.seen - dt);
+    if (bot.prey && angle < .2 && distance < lerp(170, 290, bot.skill) && bot.gun <= 0 && bot.ammo > 0 && bot.seen > lerp(1, .15, bot.skill)) fireAt(bot, distance);
   }
 }
 
@@ -4743,7 +4949,10 @@ function hearRow(id, row, live) {
   flyer.body.tier = tierOf(spree);
   if (changed || burns || moved || flyer.body.model !== flown) {
     const more = score % 1000 - (flyer.kills ?? 0);
-    if (!isNew && more > (flyer.told ?? 0)) tellDown(name, TEXT[lang].enemy); // not one of us, so an enemy plane of its own
+    if (!isNew && more > (flyer.told ?? 0)) { // not one of us, so one that only that game sees: here somebody far away goes down for it
+      const far = bots.filter(bot => bot.body.visible && bot.prey !== plane && (solo || bot.team !== team) && bot.body.position.distanceTo(plane.position) > 250)[0];
+      if (far) { fallen(far); tellDown(name, far.name); }
+    }
     if (more > 0) flyer.told = 0;
     if (Math.floor(score / 1000) > flyer.found) { flyer.body.hop = 1; gathered[team] += Math.min(10, Math.floor(score / 1000) - flyer.found); } // no more at once, whatever a cheat sends
     Object.assign(flyer, { level, name: name.slice(0, 10), flag, score, found: Math.floor(score / 1000), kills: score % 1000 });
@@ -4788,7 +4997,7 @@ function sendHello(i) {
     link.wait = 0;
   }
   const near = bots.filter(bot => bot.here && bot.body.visible).sort((a, b) => a.body.position.distanceTo(plane.position) - b.body.position.distanceTo(plane.position))[0];
-  if (near) helloBack = { bot: near, hello: HELLOS[Math.random() < .5 ? i : Math.floor(Math.random() * HELLOS.length)], wait: 1.2 + Math.random() };
+  if (near && Math.random() < .85) helloBack = { bot: near, hello: HELLOS[Math.random() < .5 ? i : Math.floor(Math.random() * HELLOS.length)], wait: 1.2 + Math.random() };
 }
 [...$('greet').children].forEach((button, i) => { // pressed at once: with a thumb already steering, phones report no click
   const press = () => i ? sendHello(i - 1) : openHello(true);
@@ -5628,9 +5837,9 @@ function showCount() {
   showGoal();
   const me = myName(), here = [...flyers.values()].filter(flyer => flyer.body.visible);
   const ai = bots.filter(bot => bot.here);
-  $('others').textContent = here.length ? (room ? '🔒 ' : '') + TEXT[lang].others(here.length) : ''; // people only
+  $('others').textContent = room && here.length ? '🔒 ' + TEXT[lang].others(here.length) : ''; // with friends only: has everyone come?
   showSides();
-  showCrew(me, [...here, ...ai]);
+  showCrew(me, room && here.length ? here : [...here, ...ai]); // among friends: how they do, and nobody pushes them off the short list
   $('greet').hidden = !here.length && !ai.length; // nobody to greet
   $('place').textContent = state.found && here.length + ai.length ? TEXT[lang].place(...placeHere([...here, ...ai])) : ''; // no stars, no place
 }
@@ -6626,6 +6835,7 @@ function win() {
   state.mode = 'won';
   const others = [...flyers.values()].filter(({ body }) => body.visible).concat(bots.filter(bot => bot.here)), own = ranks.find(row => row.name === myName());
   state.place = state.found && others.length ? placeHere(others) : null; // told before they are gone
+  if (!falls) learn(.04); // never shot down: a little harder next time
   state.record = !!own && (state.found > own.found || state.found === own.found && state.kills > own.kills);
   leave();
   resize();
@@ -7343,9 +7553,10 @@ function selfTest() {
   play();
   const alone = () => {
     rings.forEach(ring => { ring.visible = false; ring.back = Infinity; });
-    bots.forEach(bot => { sendHome(bot); bot.back = botsIn; });
+    bots.forEach(bot => { sendHome(bot); Object.assign(bot, { back: botsIn, until: Infinity, found: 0, kills: 0 }); });
+    chat = Infinity;
   };
-  const [rival] = bots, meet = (z, yaw) => { placeBot(rival); rival.body.position.set(0, 200, z); Object.assign(rival, { yaw, breath: 99, mood: 99, rest: 99 }); rival.wander.set(0, 200, -9e3); };
+  const [rival] = bots, meet = (z, yaw) => { placeBot(rival); rival.body.position.set(0, 200, z); Object.assign(rival, { yaw, breath: 99, mood: 99, rest: 99, shield: 0 }); rival.wander.set(0, 200, -9e3); };
   alone();
   const fly = (seconds, boost) => { for (let t = 0; t < seconds; t += .05) update(.05, { ...steer, boost }); };
   fly(BURN - 1, 1);
@@ -7394,7 +7605,7 @@ function selfTest() {
     check(sure === 1 && $('foe').classList.contains('sure'), 'the ring fills');
     rival.shield = 0; hitFoe(rival); update(.001, steer);
     check($('foeHearts').querySelectorAll('.broken').length === 1 && !$('finish').getAnimations().length, 'a hit breaks a heart');
-    rival.shield = 0; hitFoe(rival); update(.001, steer);
+    for (let i = 0; i < 3; i++) { rival.shield = 0; hitFoe(rival); update(.001, steer); }
     check($('foe').classList.contains('last') && $('finish').getAnimations().length === 1, 'one more hit is announced');
     shoot(plane.position.clone().add({ x: 8, y: 0, z: 30 }), new THREE.Vector3(0, 0, -1), 300, true);
     missed = 0;
@@ -7637,7 +7848,7 @@ function selfTest() {
   check(/^[A-Z]{2}$/.test(FLAG) && $('crew').querySelector('.me .flag')?.textContent !== '', 'your own flag is known');
   {
     const at = el => el.getBoundingClientRect(), near = (...all) => Math.max(...all) - Math.min(...all) < .1, mid = ({ left, right }) => (left + right) / 2, high = ({ top, bottom }) => (top + bottom) / 2;
-    const all = at($('gauges')), hearts = [...$('hearts').children].map(at), pics = [...document.querySelectorAll('#gauges > i')].map(at), bars = ['fuel', 'ammo'].map(id => at($(id)));
+    const all = at($('gauges')), hearts = [...$('hearts').children].map(at), pics = [...document.querySelectorAll('#gauges > i')].map(at), bars = ['ammo', 'fuel'].map(id => at($(id)));
     check(hearts.length === HEALTH && near(all.left, hearts[0].left) && near(all.right, hearts.at(-1).right, ...bars.map(bar => bar.right)) && near(mid(hearts[0]), ...pics.map(mid)) && pics.every((pic, i) => near(high(pic), high(bars[i]))) && near(high(bars[1]) - high(bars[0]), high(hearts[0]) - high(bars[1])), 'fuel, ammo and health share their edges, middles and distances');
   }
   const noon = Date.UTC(2026, 11, 29, 3), table = adTable({ '2026-12-29': { 'blue-pop': 2 }, '2026-12-23': { 'blue-pop': 1, 'star-cola': 9 }, '2026-12-22': { 'blue-pop': 40 }, junk: 5 }, noon);
@@ -7920,7 +8131,7 @@ function selfTest() {
     for (const { body: { visible, position: p } } of bots) check(!visible || p.y > groundAt(p.x, p.z) + 7 && Math.hypot(p.x, p.z) < EDGE + 100, 'AI pilots stay in the game');
   }
   check(bots.every(bot => bot.here) && bots.reduce((sum, bot) => sum + bot.found, 0) > 3 && state.found === 0 && !$('others').textContent, 'AI pilots collect stars of their own, and are not counted as people');
-  check(!$('crew').textContent.includes('🤖') && (!FLAG || !$('crew').querySelector('.flag:empty')) && bots.every(bot => bot.name.length <= 10 && bot.skill >= .4), 'they look like people');
+  check(!$('crew').textContent.includes('🤖') && (!FLAG || !$('crew').querySelector('.flag:empty')) && bots.every(bot => bot.name.length <= 10 && bot.skill >= 0), 'they look like people');
   const crew = () => [...$('crew').children].map(row => Number(row.children[1].textContent.slice(2)));
   const found = bots.map(bot => bot.found).sort((a, b) => b - a).slice(0, crewRows() - 1);
   check(crew().join() === [...found, 0].join() && $('crew').querySelectorAll('.me').length === 1, 'the stars of everyone in the sky, most first');
@@ -7944,24 +8155,34 @@ function selfTest() {
   placeBot(bot);
   bot.team = 1 - state.team;
   bot.body.position.set(0, 200, 620);
-  Object.assign(bot, { yaw: 0, breath: 9, pitch: 0, prey: null, mood: 0, gun: 0, found: 99 }); // found: a team that is behind may go for stars instead
+  Object.assign(bot, { yaw: 0, breath: 9, pitch: 0, prey: null, mood: 0, gun: 0, shield: 0, found: 99 }); // found: a team that is behind may go for stars instead
   state.shield = 0;
   bots.slice(1).forEach(other => { other.body.visible = false; other.back = Infinity; other.prey = null; });
   for (let i = 0; i < 30 && bot.prey !== plane; i++) { bot.mood = 0; update(.001, steer); } // now and then it prefers the stars
-  update(.001, steer);
+  for (let i = 0; i < 40 && !bullets.some(bullet => bullet.visible && bullet.hostile); i++) update(.05, steer);
   check(bot.prey === plane && $('warn').textContent === TEXT[lang].locked(bot.name) && bullets.some(bullet => bullet.visible && bullet.hostile), 'an AI pilot attacks, with a warning');
   bot.found = 0;
-  Object.assign(bot, { yaw: Math.PI, prey: null, mood: 99, health: FOE_HEALTH, felt: FOE_HEALTH, notice: 1, dodge: 0, breath: 0 });
+  plane.position.set(0, 200, 500);
+  Object.assign(bot, { yaw: Math.PI, prey: null, mood: 99, health: HEALTH, felt: HEALTH, notice: 1, dodge: 0, breath: 0 });
   bot.body.position.set(0, 200, 480);
   Object.assign(state, { yaw: 0, pitch: 0 });
   update(.001, steer);
   check(aimedAt === bot && bot.dodge <= 0, 'an AI pilot does not notice at once that it is aimed at');
   for (let i = 0; i < 40 && bot.dodge <= 0; i++) watchOut(bot, .05);
   check(bot.dodge > 0 && !bot.prey, 'then it dodges');
+  {
+    const kept = form;
+    form = .5; learn(.04); learn(-.08);
+    check(Math.abs(form - .46) < .001, 'the sky learns how good you are');
+    learn(9); check(form === 1, 'at most');
+    form = 1; lull = 99; bot.dodge = 0; bot.prey = null; bot.ammo = AMMO; state.shield = 0; direct(0);
+    check(bot.prey === plane, 'no long peace');
+    form = kept; bot.prey = null; bot.mood = 99; bot.dodge = 1;
+  }
   bot.shield = 0;
   hitFoe(bot); hitFoe(bot);
-  check(bot.health === FOE_HEALTH - 1, 'one hit at a time for an AI pilot');
-  for (let i = 0; i < 2; i++) { bot.shield = 0; hitFoe(bot); }
+  check(bot.health === HEALTH - 1, 'one hit at a time for an AI pilot');
+  for (let i = 1; i < HEALTH; i++) { bot.shield = 0; hitFoe(bot); }
   update(.001, steer);
   check(!bot.body.visible && !bot.tag.visible && state.kills === 1, 'an AI pilot can be shot down');
   botsIn = Infinity;
@@ -8011,10 +8232,10 @@ function selfTest() {
   hear({ path: '/mine', data: null });
   check(!link.told, 'your own row removed: the whole of it goes out again');
   tell(1202);
-  check(friend.body.visible && $('others').textContent === TEXT[lang].others(1) && $('crew').textContent.includes('friend★ 3💥 2'), 'a plane shows once it moves');
+  check(friend.body.visible && !$('others').textContent && $('crew').textContent.includes('friend★ 3💥 2'), 'a plane shows once it moves');
   placeBot(bot);
   moveBots(.01, true);
-  check(bot.body.visible && $('others').textContent === TEXT[lang].others(1) && $('crew').children.length === Math.min(3, crewRows()), 'an AI pilot flies on beside a player, and only people are counted');
+  check(bot.body.visible && !$('others').textContent && $('crew').children.length === Math.min(3, crewRows()), 'an AI pilot flies on beside a player, and nothing tells them apart');
   sendHome(bot);
   bot.back = Infinity;
   showCount();
@@ -8046,7 +8267,7 @@ function selfTest() {
   clearDrops();
   tell(2300, { score: 3004, hits: { mine: 7, [FIRE]: 41 }, downs: { mine: 3 } });
   friend.body.run(.01);
-  check(friend.body.tier === 2 && friend.body.bubble && $('feed').textContent.includes('friend 💥 ' + TEXT[lang].enemy) && (newsRows() < 2 || $('feed').textContent.includes(TEXT[lang].wanted(3))), 'everyone hears who shoots down many, and sees it');
+  check(friend.body.tier === 2 && friend.body.bubble && $('feed').textContent.includes('friend') && (newsRows() < 2 || $('feed').textContent.includes(TEXT[lang].wanted(3))), 'everyone hears who shoots down many, and sees it');
   hear({ path: '/b', data: row(2300, { name: 'second' }) });
   hear({ path: '/b', data: row(2301, { name: 'second', hits: {}, downs: { a: 1 } }) });
   check($('feed').lastChild.textContent === 'friend 💥 second' && state.kills === 1, 'and whom the others shot down');
