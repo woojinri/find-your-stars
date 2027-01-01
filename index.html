@@ -41,6 +41,10 @@
   .hud { pointer-events: none; position: fixed; background: rgb(18 24 58 / .72); border-radius: 12px; padding: 10px 16px; font-variant-numeric: tabular-nums; }
   #tally { top: 20px; left: 20px; width: 260px; }
   #score { display: flex; justify-content: space-between; align-items: center; height: 28px; white-space: nowrap; } /* the tally is as tall as the clock and the buttons beside it */
+  #count { flex: none; transform-origin: left; font-size: 20px; line-height: 20px; font-weight: 700; color: var(--star); }
+  #count { position: relative; top: -1px; }
+  @media (max-width: 359px) { #count#count { font-size: 15px; } #score#score :is(#goal, #place) { font-size: 11px !important; } #threat#threat { left: -18px !important; top: -18px !important; width: 36px !important; height: 36px !important; } }
+  @media (min-width: 501px) and (min-height: 501px) { #count { top: -2px; } } /* the star hangs lower than the numbers */
   #goal { font-size: 14px; }
   #todayRow { padding: 6px 16px; border-radius: 12px; background: rgb(255 217 94 / .16); font-size: 16px; }
   #todayRow b { color: var(--star); }
@@ -98,7 +102,8 @@
   #hangarOpen, #kinds button { position: relative; }
   :is(#hangarOpen, #kinds button).new::after { content: ''; position: absolute; right: 5px; top: 5px; width: 9px; height: 9px; border-radius: 50%; background: #ff6b57; }
   #kinds button.new::after { right: 4px; top: 4px; width: 7px; height: 7px; } /* clear of the letters in a narrow one */
-  #newPlane { width: 100%; margin-bottom: 10px; }
+  #newPlane { position: relative; width: 100%; margin-bottom: 10px; }
+  #newPlane::after { content: ''; position: absolute; right: 7px; top: 7px; width: 9px; height: 9px; border-radius: 50%; background: #ff6b57; }
   @media (max-width: 340px), (max-height: 500px) { #winPanel #newPlane { font-size: 15px; } } /* the longest news in one line */
   #hangar { width: min(720px, calc(100vw - 40px)); }
   #hangar p { margin: 0 0 16px; font-size: 15px; line-height: 22px; }
@@ -196,16 +201,39 @@
   #warn { bottom: 84px; left: 0; right: 0; margin-inline: auto; width: max-content; max-width: calc(100vw - 40px); font-weight: 600; background: rgb(190 32 32 / .88); }
   #hurt.warn { opacity: .3; animation: alarm .5s ease-in-out infinite alternate; }
   @media (max-width: 500px) { #settings:not([hidden]) ~ #hud #score { height: 36px !important; } } /* the list is hidden then, so alone it is as tall as the clock */
-  #settings:not([hidden]) ~ #hud :is(#warn, #hurt, #threat, #way, #gauges, #greet) { display: none; }
+  #settings:not([hidden]) ~ #hud :is(#warn, #hurt, #threat, #way, #what, #gauges, #greet) { display: none; }
   #threat, #way { position: fixed; left: -18px; top: -18px; width: 36px; height: 36px; pointer-events: none; fill: #ff4a3d; stroke: var(--cream); stroke-width: 2; stroke-linejoin: round; }
   @keyframes alarm { from { opacity: .1; } to { opacity: .5; } }
   @media (prefers-reduced-motion: reduce) { #hurt.warn { animation: none; } }
   #boost { position: fixed; right: 20px; bottom: 104px; width: 88px; height: 88px; padding: 0; border-radius: 50%; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
   #way { fill: var(--star); stroke: var(--ink); }
+  #threat { left: -26px !important; top: -26px !important; width: 52px !important; height: 52px !important; stroke-width: 2 !important; }
+  #threat g { transform-origin: 12px 13px; }
+  #threat.new g { animation: alarm .5s ease-in-out infinite; }
+  #bang { fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; transform: rotate(var(--back, 0rad)); transform-origin: 12px 12.5px; } /* upright whichever way the arrow points */
+  @keyframes alarm { 50% { transform: scale(1.25); } }
+  #what { position: fixed; left: -14px; top: -14px; width: 28px; height: 28px; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 50%; background: var(--picture) center / 18px no-repeat var(--star); pointer-events: none; } /* what the yellow arrow leads to */
+  #what.ammo { background-color: #ff9fbf; }
+  #what.fuel { background-color: #7cc8ff; }
+  #what.star { --picture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.8l2.9 6 6.6.9-4.8 4.6 1.2 6.6L12 17.7l-5.9 3.2 1.2-6.6L2.5 9.7l6.6-.9Z' fill='%23fff' stroke='%2314183a' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+  #what.ship { --picture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%2314183a' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M8.5 15h6v4h-6ZM18 11l4-4v8Z' fill='%23fff'/%3E%3Cellipse cx='11' cy='11' rx='9' ry='5' fill='%23ff8fb3'/%3E%3C/svg%3E"); }
+  #what.goal { --picture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%2314183a' stroke-width='2'%3E%3Ccircle cx='12' cy='12' r='9' fill='%23ff6b57'/%3E%3Ccircle cx='12' cy='12' r='4' fill='%23fff'/%3E%3C/svg%3E"); }
+  #ammo.low i, #fuel.low i { animation: low .7s ease-in-out infinite; } /* they keep their colour */
+  #fire.call:not(.spent, .down) { animation: call .7s ease-in-out infinite; }
+  @keyframes low { 50% { opacity: .25; } }
+  @keyframes call { 50% { box-shadow: 0 0 0 5px #fff6df, 0 0 22px 8px #ff5c93; } }
+  @media (prefers-reduced-motion: reduce) { #threat.new g, #ammo.low i, #fuel.low i, #fire.call:not(.spent, .down) { animation: none; } #fire.call:not(.spent, .down) { box-shadow: 0 0 0 5px #fff6df; } }
+  [data-control=touch] #warn { display: none; } /* on a phone the red arrow says it, close to where you look */
   #hint.guide { font-size: 20px; font-weight: 600; border: 2px solid var(--star); }
   #stick { position: fixed; width: 120px; height: 120px; margin: -60px 0 0 -60px; border: 2px solid rgb(255 243 226 / .6); border-radius: 50%; pointer-events: none; }
   #knob { position: absolute; left: 34px; top: 34px; width: 48px; height: 48px; border-radius: 50%; background: rgb(255 243 226 / .75); }
   #pop { position: fixed; top: 24%; left: 0; right: 0; text-align: center; font-size: 76px; font-weight: 600; line-height: 1; color: var(--star); text-shadow: 0 2px 12px var(--ink), 0 0 3px var(--ink); opacity: 0; pointer-events: none; }
+  #pop.row { top: max(150px, 41vh - 136px) !important; font-size: 60px !important; } /* above the crosshair */
+  @media (max-height: 500px) and (min-width: 501px) { #pop.hello span { line-height: 20px !important; } } /* between the news and the bars */
+  @media (max-height: 500px) { #pop.row { top: max(44px, 33vh - 61px) !important; font-size: 40px !important; } #pop.hello.ship { top: 16px; font-size: 30px; line-height: 38px; } #pop.hello.ship span { font-size: 16px; line-height: 20px; white-space: nowrap; } }
+  @media (max-height: 500px) and (max-width: 640px) { #pop.hello.ship { left: 80px; } #pop.hello.ship span { font-size: 13px; line-height: 16px; white-space: pre; } #newPlane#newPlane { font-size: 14px !important; } #newPlane::after { right: 4px; top: 4px; } }
+  @media (max-width: 359px) and (min-height: 501px) { #pop.row { top: 166px !important; font-size: 46px !important; } }
+  @media (max-height: 319px) { #winPanel#winPanel { padding-block: 9px; } #hud #hint#hint { bottom: 6px; } }
   #pop.small { font-size: 46px; }
   #pop .streak { position: absolute; bottom: 100%; left: 0; right: 0; font-size: .45em; line-height: 1.25; white-space: nowrap; color: #ffab5e; } /* above the star, towards the sky: the plane is below */
   #pop.small .streak { font-size: .6em; }
@@ -224,12 +252,11 @@
   @media (max-height: 340px) { #greet { right: 118px; } #pop.hello { top: 132px; font-size: 28px; line-height: 32px; } #pop.hello span { font-size: 17px; line-height: 22px; } } /* beside the fire button, which reaches up here */
 
   #word { position: absolute; top: calc(100% + 6px); left: 50%; translate: -50% 0; font-size: 20px; font-weight: 600; line-height: 24px; white-space: nowrap; color: var(--cream); text-shadow: 0 0 4px var(--ink), 0 0 4px var(--ink), 0 2px 6px var(--ink); opacity: 0; } /* what your animal says */
-  @media (max-height: 500px) { #word { top: 50%; right: calc(100% + 8px); left: auto; translate: 0 -50%; } } /* beside, as the hint is just below */
+  #word#word { top: 50%; right: calc(100% + 8px); left: auto; translate: 0 -50%; } /* beside, as the hint and the arrow are just below */
   #gauges { position: fixed; left: -66px; top: 0; width: 132px; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 0 8px; padding: 4px 8px; border-radius: 8px; background: rgb(18 24 58 / .45); font-size: 12px; line-height: 15px; pointer-events: none; } /* under your plane, see followPlane() */
   .bar { height: 6px; border-radius: 4px; background: rgb(255 243 226 / .25); overflow: hidden; }
   .bar i { display: block; height: 100%; background: #4db8ff; transform-origin: left; } /* fuel and ammo have the colours of their buttons */
   .bar.ammo i { background: #ff8fb3; }
-  .bar.low i { background: #ff7d61; }
   #hearts { display: flex; justify-content: space-between; } /* drawn, not typed: as wide as the bars on every device */
   #hearts i { width: 12px; height: 11px; background: #ff5c5c; mask: var(--heart) center / 100% 100%; -webkit-mask: var(--heart) center / 100% 100%;
     --heart: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 22' preserveAspectRatio='none'%3E%3Cpath d='M12 22C4 15 0 11 0 6.5A6.5 6.5 0 0 1 12 3a6.5 6.5 0 0 1 12 3.5C24 11 20 15 12 22Z'/%3E%3C/svg%3E"); }
@@ -237,8 +264,8 @@
   #hurt { position: fixed; inset: 0; opacity: 0; pointer-events: none; box-shadow: inset 0 0 120px 30px #ff3b2f; }
   #fire { position: fixed; right: 20px; bottom: 204px; width: 88px; height: 88px; padding: 0; border-radius: 50%; --top: #ffb3cb; --low: #ff7fa9; --edge: #bf4674; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
   [data-control=touch] :is(#pauseHow, #pauseHow + dd) { display: none; } /* the gear is in plain sight */
-  #boost, #boostHow { --picture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M25 2c2 8 13 12 13 25 0 10-6 18-14 18S10 38 10 28c0-6 3-10 6-13 1 3 2 5 4 6 1-7 1-13 5-19Z' fill='%23ff7a3d' stroke='%2314183a' stroke-width='3'/%3E%3Cpath d='M25 23c1 5 6 7 6 13 0 5-3 8-7 8s-7-3-7-8c0-3 1-5 3-7 1 2 2 2 3 3 1-3 1-6 2-9Z' fill='%23ffe27a'/%3E%3C/svg%3E"); }
-  #fire, #fireHow { --picture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-1 1 48 48' stroke-linejoin='round' stroke-linecap='round'%3E%3Cg transform='rotate(45 24 24)' stroke='%2314183a' stroke-width='3'%3E%3Cpath d='M15 22C15 12 19 6 24 2c5 4 9 10 9 20v10H15Z' fill='%23fff'/%3E%3Cpath d='M15 22C15 12 19 6 24 2c5 4 9 10 9 20Z' fill='%23ff5c8d'/%3E%3Cpath d='M15 27h18v7H15Z' fill='%23ffd257'/%3E%3Cpath d='M19 40v4M24 40v7M29 40v4' fill='none'/%3E%3C/g%3E%3Cpath d='M25.5 15.5q3-4 7-5.5' fill='none' stroke='%23fff' stroke-width='2.6' opacity='.85'/%3E%3C/svg%3E"); }
+  #boost, #boostHow, #what.fuel { --picture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M25 2c2 8 13 12 13 25 0 10-6 18-14 18S10 38 10 28c0-6 3-10 6-13 1 3 2 5 4 6 1-7 1-13 5-19Z' fill='%23ff7a3d' stroke='%2314183a' stroke-width='3'/%3E%3Cpath d='M25 23c1 5 6 7 6 13 0 5-3 8-7 8s-7-3-7-8c0-3 1-5 3-7 1 2 2 2 3 3 1-3 1-6 2-9Z' fill='%23ffe27a'/%3E%3C/svg%3E"); }
+  #fire, #fireHow, #what.ammo { --picture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-1 1 48 48' stroke-linejoin='round' stroke-linecap='round'%3E%3Cg transform='rotate(45 24 24)' stroke='%2314183a' stroke-width='3'%3E%3Cpath d='M15 22C15 12 19 6 24 2c5 4 9 10 9 20v10H15Z' fill='%23fff'/%3E%3Cpath d='M15 22C15 12 19 6 24 2c5 4 9 10 9 20Z' fill='%23ff5c8d'/%3E%3Cpath d='M15 27h18v7H15Z' fill='%23ffd257'/%3E%3Cpath d='M19 40v4M24 40v7M29 40v4' fill='none'/%3E%3C/g%3E%3Cpath d='M25.5 15.5q3-4 7-5.5' fill='none' stroke='%23fff' stroke-width='2.6' opacity='.85'/%3E%3C/svg%3E"); }
   #boost::before, #fire::before { content: ''; position: absolute; inset: 0; width: 54px; height: 54px; margin: auto; background: var(--picture) center / contain no-repeat; transition: scale .12s, translate .12s; }
   #fire.down::before { translate: 5px -5px; } /* off it goes */
   #boost.down::before { scale: 1.14; }
@@ -306,7 +333,14 @@
   #best { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; padding: 0 10px; text-align: center; font-size: 11px; line-height: 14px; font-weight: 400; color: var(--cream); }
   #best b { font-size: 13px; line-height: 16px; font-weight: 600; color: var(--star); }
   #told { margin: 0 0 16px; }
+  #told { text-align: center; }
   #told p { margin: 0; }
+  #result { display: flex; justify-content: center; align-items: center; gap: 16px; }
+  #result b { font-size: 44px; line-height: 48px; font-weight: 700; color: var(--star); }
+  #result span { font-size: 20px; line-height: 24px; }
+  #how { font-weight: 600; }
+  #how:empty { display: none; }
+  @media (max-height: 500px) and (min-width: 501px) { #result b { font-size: 26px; line-height: 28px; } #result span { font-size: 16px; line-height: 20px; } }
   #next { padding-top: 8px; font-weight: 600; color: var(--star); }
   #next:empty { display: none; }
   #board { margin: 0 0 4px; font-size: 16px; color: var(--star); }
@@ -379,7 +413,7 @@
   #meeting { display: flex; gap: 8px; margin: 10px 0 16px; padding: 8px 16px; border-radius: 12px; background: rgb(255 217 94 / .16); font-size: 16px; line-height: 24px; white-space: nowrap; }
   #meeting b { color: var(--star); }
   #meeting .name { flex: 1; min-width: 0; } /* fitNames() makes a long one smaller */
-  @media (max-width: 359px) { #friends .scene { font-size: 24px; } .way b { font-size: 15px; } }
+  @media (max-width: 359px) { #friends .scene { font-size: 24px; } .way b { font-size: 15px; } .way b:lang(en) { font-size: 14px; } }
   @media (max-height: 500px) and (min-width: 501px) { /* the picture stands beside the words */
     #sky { width: min(500px, calc(100vw - 40px)); }
     #ways { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -427,6 +461,7 @@
   #allRanks li { scroll-snap-align: start; } /* with wholeRows(): no row is ever cut in half */
   #allRanks, #adsScroll, #privacyText { scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / .35) transparent; }
   .ranks .me { background: rgb(255 217 94 / .22); }
+  #allRanks .me { position: sticky; z-index: 1; top: 0; bottom: 0; background: #5c5864; } /* always in sight: it waits at the edge while the list scrolls */
   #clock.low { color: #ff9d86; }
   /* One box with its label inside, as tall and wide as the buttons. */
   #nameRow { gap: 14px; height: 48px; margin: 0 0 10px; padding: 0 16px; border-radius: 12px; background: rgb(255 243 226 / .12); box-shadow: inset 0 0 0 1px rgb(255 243 226 / .5); cursor: text; }
@@ -443,10 +478,14 @@
   #showRanks::before { content: ''; position: relative; top: -1px; display: inline-block; width: 22px; height: 22px; margin: -4px 6px -4px 0; vertical-align: -2px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg stroke='%2314183a' stroke-width='2' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M6.5 5H2.5c0 4.5 1.5 7 5 7.5M17.5 5h4c0 4.5-1.5 7-5 7.5' fill='none' stroke-width='5'/%3E%3Cpath d='M6.5 5H2.5c0 4.5 1.5 7 5 7.5M17.5 5h4c0 4.5-1.5 7-5 7.5' fill='none' stroke='%23ffc23d' stroke-width='2'/%3E%3Cpath d='M12 14v5' stroke-width='5'/%3E%3Cpath d='M12 14v5' stroke='%23ffb52e' stroke-width='2'/%3E%3Cpath d='M7 22v-3h10v3Z' fill='%23ffb52e'/%3E%3Cpath d='M6.5 2h11v6.5c0 4-2.5 6.5-5.5 6.5s-5.5-2.5-5.5-6.5Z' fill='%23ffd94a'/%3E%3C/g%3E%3Cpath d='M9.3 4.5v4' stroke='%23fff' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat; }
   #showRanks:lang(ko)::before { top: -3px; } /* Korean letters stand higher in their line */
   @media (max-width: 359px), (max-width: 621px) and (max-height: 500px) { #showRanks { font-size: 15px; } #showRanks::before { width: 18px; height: 18px; margin-right: 5px; vertical-align: -1px; } #showRanks:lang(ko)::before { top: -2px; margin-left: -2px; } }
-  #start[data-t=pick]::after, #send[data-t=sendLink]::after { content: ''; position: relative; top: -1px; display: inline-block; width: 20px; height: 20px; margin: 0 0 0 8px; vertical-align: -4px; background: currentColor; -webkit-mask: var(--icon); mask: var(--icon); }
+  @media (min-width: 501px) and (max-height: 500px) { .first #startPanel #intro { display: block; grid-area: 2 / 1 / span 2; align-self: center; margin: 0; } .first #startPanel #nameRow { grid-area: 4 / 1; margin: 0; } }
+  @media (min-width: 501px) and (min-height: 501px) { body.first:not([data-control=touch]) #startPanel { top: auto; } } /* no taller than what it holds */
+  .first :is(#todayRow, .best, #best, #showRanks, #quick) { display: none !important; } /* nothing to show yet */
+  #start::after, #again::after, #send[data-t=sendLink]::after { content: ''; position: relative; top: -1px; display: inline-block; width: 20px; height: 20px; margin: 0 0 0 8px; vertical-align: -4px; background: currentColor; -webkit-mask: var(--icon); mask: var(--icon); }
   @media (max-width: 500px) { #send[data-t=sendLink]::after { width: 18px; height: 18px; margin-left: 6px; } #sky .pair button { font-size: 16px; } }
   @media (max-width: 359px) { #sky #send { font-size: 14px; } #send[data-t=sendLink]::after { width: 14px; height: 14px; margin-left: 4px; vertical-align: -2px; } }
-  #start { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20ZM2.500 12h19M12 2c-3 2.700-4.300 6-4.300 10s1.300 7.300 4.300 10c3-2.700 4.300-6 4.300-10S15 4.700 12 2Z'/%3E%3C/svg%3E") center / contain no-repeat; }
+  #start, #again { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='1 1 22 22'%3E%3Cpath d='M21.5 2.5 2.5 10.2l6.7 3.2ZM21.5 2.5 13.8 21.5l-3.2-6.7Z'/%3E%3C/svg%3E") center / contain no-repeat; }
+  #start[data-t=pick] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20ZM2.500 12h19M12 2c-3 2.700-4.300 6-4.300 10s1.300 7.300 4.300 10c3-2.700 4.300-6 4.300-10S15 4.700 12 2Z'/%3E%3C/svg%3E") center / contain no-repeat; }
   #send { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 14a5 5 0 0 0 7 0l3.500-3.500a5 5 0 0 0-7-7L12 5M14 10a5 5 0 0 0-7 0l-3.500 3.500a5 5 0 0 0 7 7L12 19'/%3E%3C/svg%3E") center / contain no-repeat; }
   #start { position: sticky; bottom: -24px; }
   #settings:not([hidden]) ~ #hud :is(#boost, #fire) { display: none; }
@@ -503,11 +542,11 @@
     #gauges span[data-t] { display: none; }
     #gauges .bar { height: 5px; background: rgb(18 24 58 / .8); }
     #hearts i { width: 10px; height: 9px; }
-    #gauges .bar:not(.low) i { background: #4db8ff; }
-    #gauges .ammo:not(.low) i { background: #ff5c93; }
+    #gauges .bar i { background: #4db8ff; }
+    #gauges .ammo i { background: #ff5c93; }
     #hint, #hint.guide { bottom: 12px; padding: 5px 12px; font-size: 15px; }
     #warn { bottom: 20px; }
-    #warn:not([hidden]) + #hint { display: none; }
+    body:not([data-control=touch]) #warn:not([hidden]) + #hint { display: none; }
   }
   @media (min-height: 501px) and (max-height: 789px) { /* a laptop: the settings are in the panel, and it still fits without scrolling */
     body:not([data-control=touch]) #startPanel { --gap: 20px; padding-block: 16px; }
@@ -527,6 +566,7 @@
     body:not([data-control=touch]) #startPanel dl { flex: 1; row-gap: 0; align-content: space-between; }
   }
   @media (min-width: 501px) and (min-height: 501px) and (max-height: 620px) { #winPanel h1 { font-size: 30px; line-height: 36px; } #winPanel #winTop { margin-bottom: 14px; } #winPanel #level { font-size: 12px; line-height: 14px; } #winPanel #level b { font-size: 16px; line-height: 20px; } }
+  @media (min-width: 501px) and (min-height: 501px) and (max-height: 622px) { #topRanks li:nth-child(n+5):not(.me) { display: none; } }
   @media (min-width: 501px) and (min-height: 501px) and (max-height: 597px) { #topRanks li:nth-child(n+3):not(.me) { display: none; } }
   @media (min-width: 501px) and (min-height: 501px) and (max-height: 535px) { #topRanks li:not(.me) { display: none; } }
   @media (min-width: 501px) and (min-height: 501px) and (max-height: 592px) { body:not([data-control=touch]) dl { display: none; } } /* the first round explains the controls */
@@ -592,7 +632,7 @@
   @media (max-height: 500px) and (max-width: 600px) { #pop:not(.small, .hello) { font-size: 38px; } } /* beside the ranking */
   @media (min-width: 501px) and (max-width: 900px) { #pop.small { left: 228px; right: 190px; font-size: min(34px, (100vw - 418px) / 10.2); } } /* between the ranking and the buttons */
   @media (min-width: 501px) and (max-width: 900px) and (min-height: 501px) { #pop.small { left: 288px; font-size: min(34px, (100vw - 458px) / 10.2); } }
-  @media (max-height: 340px) { #pop.small { right: 170px; font-size: min(34px, (100vw - 398px) / 10.2); } #threat, #way { left: -11px; top: -11px; width: 22px; height: 22px; } } /* between the bars and the hint */
+  @media (max-height: 340px) { #pop.small { right: 170px; font-size: min(34px, (100vw - 398px) / 10.2); } #way { left: -11px; top: -11px; width: 22px; height: 22px; } #threat { left: -18px !important; top: -18px !important; width: 36px !important; height: 36px !important; } #what { left: -10px; top: -10px; width: 20px; height: 20px; background-size: 13px; } } /* between the bars and the hint */
   @media (max-height: 500px) and (min-width: 501px) and (max-width: 600px) { [data-control=touch] #startPanel dl { padding: 0 12px; column-gap: 8px; font-size: 14px; } }
   /* The globe: pins over the picture, and a card with the chosen place under it, or beside it on a phone held sideways. */
   #globe { outline: none; }
@@ -622,9 +662,11 @@
   @media (max-width: 359px), (max-height: 357px) and (min-width: 501px) { #pickPanel #ready { grid-template-columns: 40px 1fr 1fr; } }
   #placeName { display: contents; } /* the name between the arrows, the words under all three: one line each, so that the card never changes its height */
   #local { margin: 0; color: #d9c0ff; }
-  #stamp { margin: 0 0 10px; }
-  #local, #stamp { font-size: 15px; line-height: 22px; }
-  #stamp.done { color: #7fe3a3; }
+  #stamp { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 8px 0 10px; }
+  #stamp p { min-width: 0; margin: 0; padding: 0 8px; height: 28px; border-radius: 10px; background: rgb(18 24 58 / .45); font-size: 14px; line-height: 28px; }
+  #stamp .name { display: block; white-space: nowrap; }
+  #local { font-size: 15px; line-height: 22px; }
+  #stamp .done { background: rgb(127 227 163 / .18); color: #8ff0b3; }
   #placeName b { font-size: 22px; line-height: 30px; white-space: nowrap; }
   #placeName span { grid-area: 2 / 1 / auto / span 3; font-size: 15px; line-height: 20px; white-space: nowrap; opacity: .85; }
   #nextPlace { grid-area: 1 / 3; }
@@ -676,6 +718,8 @@
   button:hover { --top: #fff6cf; --low: #ffde78; }
   :is(.quiet, #askNo, #home, #resetRanks, #sound, #lang, #quit), #models button, #greet button, :is(#spans, #sky, #kinds) [aria-pressed=false] { --top: #565fae; --low: #434b94; --edge: #2f3678; --gloss: inset 0 2px 0 rgb(255 255 255 / .16); }
   :is(.quiet, #askNo, #home, #resetRanks, #sound, #lang, #quit):hover { --top: #5f69b6; --low: #4b54a0; }
+  .loses#ask #askNo { --top: #fff0b0; --low: #ffd257; --edge: #d9973a; --gloss: inset 0 2px 0 rgb(255 255 255 / .55); color: var(--ink); }
+  .loses#ask #askYes { --top: #565fae; --low: #434b94; --edge: #2f3678; --gloss: inset 0 2px 0 rgb(255 255 255 / .16); color: var(--cream); }
   button:active:not(:disabled) { transform: translateY(2px) scale(.97, .92); filter: brightness(.94); } /* squashed like jelly, then it springs back */
   button:disabled { opacity: .85; filter: saturate(.3); }
   #models button:active:not(:disabled) { transform: translateY(2px) scale(.97); } /* a tall card would squash the animal */
@@ -728,6 +772,13 @@
   #ladder:not(.up) :is(#cheer, #stepsOpen), #ladder.up #steps { display: none; }
   #ladder:not(.up) #ladderClose { grid-column: 1 / -1; }
   #ladder.up { text-align: center; }
+  #prize { margin: 0 0 16px; font-weight: 600; color: var(--star); font-size: 18px; line-height: 24px; }
+  #prize:empty, #ladder:not(.up) #prize { display: none; }
+  #ladder:has(#prize:not(:empty)) #ladderText { margin-bottom: 4px; }
+  #cheer:has(img) { grid-template-columns: auto auto; justify-content: center; column-gap: 16px; }
+  #cheer img { display: block; width: 132px; height: 88px; border-radius: 14px; object-fit: cover; box-shadow: 0 0 0 4px #fff6e2; animation: stamped .6s .25s cubic-bezier(.34, 1.56, .64, 1) backwards; }
+  @media (max-height: 500px) { #ladder.up:has(#prize:not(:empty)) :is(#ladderText, #prize) { display: inline-block; margin: 0 6px 10px; font-size: 16px; } }
+  @media (max-width: 359px) { #cheer img { width: 102px; height: 68px; } }
   #cheer { position: relative; display: grid; place-items: center; height: 168px; margin: 0 0 16px; border-radius: 16px; overflow: hidden; background: #4a4498; isolation: isolate; }
   #cheer::before { content: ''; position: absolute; z-index: -1; left: 50%; top: 50%; width: 600px; height: 600px; margin: -300px; border-radius: 50%; background: repeating-conic-gradient(#6a62c0 0 15deg, transparent 15deg 30deg); animation: rays 24s linear infinite; }
   #cheer span { display: grid; place-items: center; width: 104px; height: 104px; border-radius: 50%; background: radial-gradient(#fff6cf, #ffd257); box-shadow: inset 0 0 0 5px #fff6e2, 0 5px 0 #d9973a; font: 56px/104px 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif; animation: stamped .6s cubic-bezier(.34, 1.56, .64, 1) backwards; }
@@ -736,6 +787,7 @@
   @keyframes rays { to { rotate: 1turn; } }
   @keyframes stamped { from { scale: 0; } }
   @keyframes burst { from { opacity: 1; transform: rotate(var(--a)) translateY(-40px) scale(.4); } 70% { opacity: 1; } to { opacity: 0; transform: rotate(var(--a)) translateY(-150px) scale(1.2); } }
+  @media (min-width: 501px) and (min-height: 501px) and (max-height: 562px) { #steps li { padding-block: 5px; } #hud #hint#hint { bottom: 8px; } }
   @media (max-height: 500px) { #ladder { width: min(560px, calc(100vw - 40px)); } #steps { grid-template-columns: repeat(8, minmax(0, 1fr)); } #cheer { height: 128px; } #ladderText, #steps, #cheer { margin-bottom: 10px; } #ladder:not(.up) h2 { float: left; } #ladder:not(.up) #ladderText { display: flow-root; text-align: right; line-height: 32px; } }
   @media (max-height: 340px) { #ladder { padding-block: 12px; } #ladder h2 { margin-bottom: 2px; } #steps li { padding-block: 4px; } #ladder .pair button { height: 40px; } #cheer { height: 112px; } #cheer span { width: 88px; height: 88px; font-size: 48px; line-height: 88px; } }
   @media (prefers-reduced-motion: reduce) { #cheer *, #cheer::before { animation: none; } }
@@ -792,8 +844,9 @@
   <button id="fire" data-label="fireButton"></button>
   <button id="boost" data-label="boostButton"></button>
   <div id="stick" hidden><div id="knob"></div></div>
-  <svg id="threat" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M12 2 22 21 12 16 2 21Z"/></svg>
+  <svg id="threat" viewBox="0 0 24 24" aria-hidden="true" hidden><g><path d="M12 2 22 21 12 18 2 21Z"/><path id="bang" d="M12 9.2v3.8M12 15.7v.01"/></g></svg>
   <svg id="way" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M12 2 22 21 12 16 2 21Z"/></svg>
+  <i id="what" aria-hidden="true" hidden></i>
   <div id="warn" class="hud" hidden></div>
   <div id="hint" class="hud"></div>
 </div>
@@ -853,6 +906,7 @@
   <div id="cheer" aria-hidden="true"><span></span></div>
   <h2 id="ladderTitle"></h2>
   <p id="ladderText"></p>
+  <p id="prize"></p>
   <ol id="steps"></ol>
   <div class="pair"><button id="stepsOpen" class="quiet" data-t="ranksAll"></button><button id="ladderClose" autofocus></button></div>
 </dialog>
@@ -897,7 +951,7 @@
     <h2><span id="pickTitle" data-t="pickTitle" hidden></span><span id="stamps"></span> <span id="troves"></span></h2>
     <div id="picker"><button id="lastPlace" class="quiet" data-label="lastPlace"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 6v12L8 12Z"/></svg></button><p id="placeName" aria-live="polite"><b></b><span></span></p><button id="nextPlace" class="quiet" data-label="nextPlace"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6v12l8-6Z"/></svg></button></div>
     <p id="local"></p>
-    <p id="stamp"></p>
+    <div id="stamp"><p><span class="name"></span></p><p><span class="name"></span></p></div>
     <div id="ready" class="pair"><button id="luck" class="quiet" data-label="luck">🎲</button><button id="hangarOpen" class="quiet" data-label="hangar"><svg viewBox="2 2 20 20" aria-hidden="true"><path d="M12 2c1 0 1.7 1 1.7 2.4v4.3L22 13.500v2.200l-8.300-2.300v4.400l2.300 1.800V21.500L12 20.300 8 21.500v-1.900l2.300-1.800v-4.400L2 15.700v-2.200l8.300-4.800V4.400C10.300 3 11 2 12 2Z"/></svg><span data-t="planes"></span></button><button id="call" class="quiet" data-label="invite"><svg viewBox="1.5 3 21 18" aria-hidden="true"><path d="M8.500 11.500a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM1.500 20.500c0-4.300 3-7 7-7s7 2.700 7 7ZM16.300 11.500a3.500 3.500 0 1 0-1.600-6.600 6 6 0 0 1-.3 6ZM17.500 20.500h5c0-4-2.400-6.600-6-6.600-.6 0-1.200.1-1.700.3 1.700 1.500 2.700 3.700 2.700 6.300Z"/></svg><span id="callText" data-t="friend"></span></button></div>
     <div id="launch" class="pair"><button id="solo"><span data-t="solo"></span><svg viewBox="2.5 2.5 19 19" aria-hidden="true"><path d="M21.5 2.5 2.5 10.2l6.7 3.2ZM21.5 2.5 13.8 21.5l-3.2-6.7Z"/></svg></button><button id="teams"><span data-t="teams"></span><svg viewBox="2.5 2.5 19 19" aria-hidden="true"><path d="M21.5 2.5 2.5 10.2l6.7 3.2ZM21.5 2.5 13.8 21.5l-3.2-6.7Z"/></svg></button></div>
   </div>
@@ -905,11 +959,11 @@
 
 <section id="winPanel" class="panel" tabindex="-1" aria-labelledby="winTitle" hidden>
   <div id="winTop"><h1 id="winTitle" data-t="winTitle"></h1><p id="level"><b></b><span></span></p></div>
-  <div id="told"><p id="result"></p><p id="next"></p></div>
+  <div id="told"><p id="result"><b></b><span></span></p><p id="how"></p><p id="next"></p></div>
   <div id="sidesEnd" class="sides"><b></b><span><i></i></span><b></b></div>
   <p id="board"></p>
   <ol class="ranks" id="topRanks"></ol>
-  <button id="newPlane" hidden></button>
+  <button id="newPlane" class="quiet" hidden></button>
   <button id="share" class="quiet" data-t="share"></button>
   <div class="pair"><button id="home" data-t="quit"></button><button id="again" data-t="again"></button></div>
 </section>
@@ -922,16 +976,16 @@
       newYear: '🎉 새해 복 많이 받으세요! 불꽃놀이 아래에서 3분 동안 별을 모아 주세요.', newYearCard: '🎉 새해 복 많이 받으세요!', intro: '3분 동안 별을 최대한 많이 모아 주세요. 혼자서도, 팀으로도 겨룰 수 있어요!',
       turn: '좌우 회전',
       climb: '상승, 하강',
-      boost: '가속, 연료 사용', ammo: '총알', health: '체력', fire: '총알 발사', fireButton: '발사', fireMouse: '왼쪽 버튼', fireTouch: '발사', filled: '연료·총알 가득!', chain: '3곳 연속!', locked: name => name ? `⚠ ${name}님이 조준 중!` : '⚠ 누가 조준 중! 피하세요', noAmmo: '광고판을 지나면 총알이 가득 차요', downed: brand => brand ? `${brand.hit} 명중!` : '명중!', shotDown: '다시 출발! −10초', enemy: '친구 비행기', wanted: n => `현상금 ★${n}`, kills: n => ` 비행기 ${n}대를 맞혔습니다.`, fuel: '연료', wear: (brand, n, all) => `${brand.ko} 장착! ${n}/${all}`, gold: '황금 비행기 완성!',
+      boost: '가속, 연료 사용', ammo: '총알', health: '체력', fire: '총알 발사', fireButton: '발사', fireMouse: '왼쪽 버튼', fireTouch: '발사', filled: '연료·총알 가득!', chain: '3곳 연속!', locked: name => name ? `⚠ ${name}님이 조준 중!` : '⚠ 누가 조준 중! 피하세요', noAmmo: '광고판을 지나면 총알이 가득 차요', downed: brand => brand ? `${brand.hit} 명중!` : '명중!', shotDown: '다시 출발! −10초', enemy: '친구 비행기', wanted: n => `현상금 ★${n}`, fuel: '연료', wear: (brand, n, all) => `${brand.ko} 장착! ${n}/${all}`, gold: '황금 비행기 완성!',
       today: '오늘의 도전', todayDone: streak => `성공!${streak > 1 ? ` 연속 ${streak}일` : ''}`,
       goals: { downs: (n, brand) => `${brand.ko} ${brand.hit} ${n}대 맞히기`, stars: (n, brand) => `${brand.ko} 비행기로 별 ${n}개 모으기`, boards: n => `광고판 ${n}곳 지나기` },
-      guide: { steer: '마우스를 움직여 비행기를 조종해 보세요', steerTouch: '화면 왼쪽을 누른 채 밀어 조종해 보세요', shoot: '왼쪽 버튼을 눌러 쏴 보세요', shootTouch: '분홍 총알 버튼을 눌러 쏴 보세요', board: '노란 화살표를 따라 광고판을 지나가 보세요', star: '화살표를 따라 빛나는 별을 찾으세요', done: '준비 끝! 별을 많이 모으세요' }, empty: '광고판을 지나면 연료가 가득 차요', pause: '잠시 멈춤, 설정',
-      musicVolume: '음악 음량', effectsVolume: '효과음 음량', engineVolume: '엔진 음량', quit: '처음 화면으로', quitTitle: '하던 판을 끝낼까요?', quitText: '지금까지 모은 별은 랭킹에 남지 않습니다.', cancel: '취소', boostButton: '가속', settings: '설정', full: '전체화면',
+      guide: { steer: '마우스를 움직여 비행기를 조종해 보세요', steerTouch: '화면 왼쪽을 누른 채 밀어 조종해 보세요', shoot: '왼쪽 버튼을 눌러 쏴 보세요', shootTouch: '분홍 총알 버튼을 눌러 쏴 보세요', board: '노란 화살표를 따라 광고판을 지나가 보세요', star: '화살표를 따라 별에 부딪혀 보세요', done: '준비 끝! 별을 많이 모으세요' }, empty: '손을 떼면 연료가 다시 차요', pause: '잠시 멈춤, 설정',
+      musicVolume: '음악 음량', effectsVolume: '효과음 음량', engineVolume: '엔진 음량', quit: '처음 화면으로', quitTitle: '하던 판을 끝낼까요?', quitText: '지금까지 모은 별은 랭킹에 남지 않습니다.', cancel: '취소', stay: '계속 날기', boostButton: '가속', settings: '설정', full: '전체화면',
       turnMouse: '좌우로 이동', climbMouse: '위아래로 이동', boostMouse: '오른쪽 버튼',
       turnTouch: '좌우로 끌기', climbTouch: '위아래로 끌기', boostTouch: '가속',
       pauseMouse: 'Esc', pauseTouch: '톱니바퀴',
-      loading: '불러오는 중…', start: '이륙하기', pick: '지역 고르기', pickTitle: '어디에서 날까요?', stamps: (n, all) => n < all ? `도장 ${n}/${all}` : '🌍 세계 일주 완성!', stampHow: '별을 하나 모으면 도장을 받아요', stampOnly: '✓ 도장', troveHides: '🎁 보물이 숨어 있어요', troveAway: m => `🎁 보물까지 ${m}m`, troveFound: (name, n) => `${name} 발견!\n모은 별 +${n}`, newStamp: (place, n, all) => n < all ? `✓ ${place} 도장! ${n}/${all}` : '🌍 세계 일주 완성!', nextPlace: '다음 지역', lastPlace: '이전 지역',
-      gives: { dash: '빠르게 날아요', triple: '세 발씩 쏴요', power: '한 번이면 명중!', shield: '방패가 막아 줘요', magnet: '별이 끌려와요' }, giftRing: '보라색 고리', ship: '비행선!', shipHint: '함께 쏘면 별이 떨어져요', shipDown: n => `별 ${n}개!`, rain: '별비!', rainHint: '별이 쏟아져요', streak: n => `${n}연속!`,
+      loading: '불러오는 중…', start: '이륙하기', pick: '지역 고르기', pickTitle: '어디에서 날까요?', stamps: (n, all) => n < all ? `도장 ${n}/${all}` : '🌍 세계 일주 완성!', stampChip: '도장', troveChip: '보물', troveAway: m => `🎁 보물까지 ${m}m`, troveFound: (name, n) => `${name} 발견!\n모은 별 +${n}`, newStamp: (place, n, all) => n < all ? `✓ ${place} 도장! ${n}/${all}` : '🌍 세계 일주 완성!', nextPlace: '다음 지역', lastPlace: '이전 지역',
+      gives: { dash: '빠르게 날아요', triple: '세 발씩 쏴요', power: '한 번이면 명중!', shield: '방패가 막아 줘요', magnet: '별이 끌려와요' }, giftRing: '보라색 고리', ship: brand => `${brand.ko} 비행선!`, shipHint: '함께 쏘면 별이 떨어져요', shipDown: (n, brand) => `${brand.ko}\n별 ${n}개!`, rain: '별비!', rainHint: '별이 쏟아져요', streak: n => `${n}연속!`,
       hangar: '비행기 고르기', hangarTitle: '내 비행기', hangarNote: '진짜 비행기의 힘 순서로 모아요.\n게임 속 힘은 모두 같아요.', riding: '타는 중', mix: '주사위 비행기', onePlane: '비행기', oneColour: '색', quick: '바로 날기', tripPlace: '지역', tripMatch: '대결', tripWhere: '어디로 갈까요?', tripPlane: name => `${name} 비행기!`, tripGo: match => `${match} 출발!`, mixAgain: '다시', mixTake: '이걸로 타기', ride: '타기', newPlane: (name, more) => `새 비행기 ${name}${more ? ` 외 ${more}개` : ''}!`, fresh: '새것', planes: '비행기', paints: '색', smokes: '연기', paintNote: '레벨이 오르면 열려요.\n광고판을 지나면 광고 옷을 입어요.', smokeNote: '레벨이 오르면 열려요.\n광고 옷을 입어도 그대로 나와요.', wearing: '쓰는 중', opened: '열림', use: '쓰기', newLook: (name, more) => `새로 열림: ${name}${more ? ` 외 ${more}개` : ''}!`,
       privacy: '개인정보 안내', privacyText: [ // keep true: whatever the game starts to keep or send belongs here
         ['묻지 않는 것', '회원 가입이 없습니다. 전화번호, 이메일, 위치, 사진을 묻지 않습니다. 쿠키와 광고 추적 도구도 쓰지 않습니다.'],
@@ -948,14 +1002,12 @@
       invite: '친구 부르기', inFriends: '🔒 친구', solo: '개인전', teams: '팀전', friend: '친구', meetAt: '만나는 곳', luck: '아무 데나 고르기', everyone: '모두와 함께', friends: '🔒 친구끼리만', sendLink: '링크 보내기', withEveryone: '누구나 만나요', withFriends: '우리만 날아요', inviteFriends: place => `${place}에서 우리끼리만 날자! 링크를 누르면 친구끼리만 나는 하늘로 들어와.`, invitedFriends: place => `친구가 부른 곳은 ${place}! 링크를 받은 친구끼리만 나는 하늘이에요.`, inviteText: place => `${place}에서 같이 날자! 링크를 누르면 같은 하늘로 바로 들어와.`, invited: place => `친구가 부른 곳은 ${place}! 같은 하늘을 날며 3분 동안 별을 모아 보세요.`,
       share: '친구에게 자랑하기', card: '자랑 사진', photoSend: '사진 보내기', photoCopy: '사진 복사', photoSave: '사진 저장', photoSaved: '저장했어요!', photoAlt: '내 비행기와 별 개수가 담긴 사진', cardDare: '3분 동안 이만큼! 이길 수 있어?', cardKills: n => `명중 ${n}대`, cardPlace: n => `이번 주 ${n}위`, copied: '복사했어요!', notCopied: '복사 실패',
       brag: (found, kills, place) => `나는 3분 동안 별 ${found}개${kills ? `, 명중 ${kills}대` : ''}!${place ? ` 이번 주 랭킹 ${place}위!` : ''} 이길 수 있어?`,
-      winTitle: '비행 끝!', sides: ['빨강 팀!', '파랑 팀!'], us: n => `우리 ${n}`, them: n => `${n} 상대`, ends: ['비겼어요', '승리!', '아쉬워요'], again: '다시 비행하기',
+      winTitle: '비행 끝!', placeHere: n => `이번 판 ${n}위`, record: '내 최고 기록!', sides: ['빨강 팀!', '파랑 팀!'], us: n => `우리 ${n}`, them: n => `${n} 상대`, ends: ['비겼어요', '승리!', '아쉬워요'], again: '다시 비행',
       noLibrary: '3D 라이브러리를 내려받지 못했습니다. 인터넷 연결을 확인한 뒤 페이지를 새로고침해 주세요.',
       noWebgl: '이 브라우저에서 3D 그래픽을 시작하지 못했습니다. 하드웨어 가속을 켜거나 다른 브라우저를 사용해 주세요.',
-      count: found => `별 ${found}개`,
       more: (kind, n, what) => `별 ${n}개${n < 6 ? '만' : ''} 더 ${kind === 'all' ? '모으면' : '모았으면'} ${what}!`, nextPlace: n => `${n}위`, myBest: '내 최고 기록',
-      result: (found, place) => `별 ${found}개를 모았습니다.${place ? ` 랭킹 ${place}위입니다.` : ''}`,
       levels: ['훈련생', '새내기', '탐험가', '파일럿', '베테랑', '명사수', '에이스', '대장', '사령관', '우주인', '달님', '해님', '챔피언', '마스터', '은하수', '전설'], toLevel: (n, level) => `${level}까지 ★ ${n}`, levelUp: '레벨이 올랐어요!', ranksAll: '계급표', rankUp: '계급이 올랐어요!', toRank: (n, rank) => `별 ${n}개 더 모으면 ${rank}!`, topRank: '가장 높은 계급이에요!', great: '좋아요', topLevel: total => `모은 별 ★ ${total}`,
-      best: found => `최고 별 ${found}개`, noBest: '기록 없음', name: '이름', player: '조종사', ranking: '랭킹 보기', adsTitle: '플레이와 광고 숫자', adsPlays: '플레이한 판', adsBrand: '브랜드', adsToday: '오늘', adsWeek: '7일', adsAll: '전체', adsNote: (today, all) => `오늘 ${today}번, 전체 ${all}번 지나갔어요.`, adsOpen: '브랜드를 누르면 보고서가 열려요.', adSend: '보고서 보내기', adList: '목록으로', adBest: n => `최근 14일, 최고 ${n}번`, adDay: (day, n) => `${day}: ${n}번`, adSince: (day, plays, n) => `${day}부터 ${plays}판에서 ${n}번 지나갔어요.`, adWords: (brand, day, today, week, all) => `${brand} 광고 보고서 (${day})\n오늘 ${today}번, 7일 ${week}번, 전체 ${all}번`, adsLoading: '불러오는 중…', adsFailed: '숫자를 불러오지 못했습니다. 인터넷을 확인하고 다시 열어 주세요.', online: '전체 랭킹', weekly: '이번 주 랭킹', thisWeek: '이번 주', greet: '인사 보내기', champion: (name, found) => `👑 지난주 1등: ${name} ★ ${found}`, crown: '지난주 1등', crownHint: '👑 이번 주 1등은 다음 주에 왕관!', allTime: '전체', noRanks: '이번 주 첫 기록의 주인공이 되어 보세요! 월요일마다 새로 시작합니다.', onDevice: '이 기기의 랭킹', nameHint: '모두에게 보입니다', dice: '다른 이름 뽑기', nameTaken: '이미 있는 이름이에요', nameNow: name => `새 이름은 ‘${name}’\n언제든 바꿀 수 있습니다.`, nameOk: '좋아요', others: n => `함께 나는 사람 ${n}명`, late: '한발 늦었어요!', place: (n, last) => n > last ? `${last}위 밖` : `${n}위`, close: '닫기', resetBest: '내 기록 지우기', homeTitle: '홈 화면에 둘까요?', homeText: '앱처럼 바로 열려요.\n별과 비행기는 그대로예요.', homeYes: '추가하기', homeWay: '홈 화면에 두는 방법', homeHow: '공유 버튼을 누르고\n‘홈 화면에 추가’를 고르세요.\n별과 비행기는 새로 시작돼요.', homeOk: '알겠어요', resetTitle: '내 기록을 지울까요?', resetText: '이 기기에 저장된 기록만 지웁니다. 온라인 랭킹은 그대로입니다. 되돌릴 수 없습니다.', resetYes: '지우기', soundOn: '소리 켜기', soundOff: '소리 끄기',
+      best: found => `최고 별 ${found}개`, noBest: '기록 없음', name: '이름', player: '조종사', ranking: '랭킹 보기', adsTitle: '플레이와 광고 숫자', adsPlays: '플레이한 판', adsBrand: '브랜드', adsToday: '오늘', adsWeek: '7일', adsAll: '전체', ad: '광고', adsNote: (today, all) => `오늘 ${today}번, 전체 ${all}번 지나갔어요.`, adsOpen: '브랜드를 누르면 보고서가 열려요.', adSend: '보고서 보내기', adList: '목록으로', adBest: n => `최근 14일, 최고 ${n}번`, adDay: (day, n) => `${day}: ${n}번`, adSince: (day, plays, n) => `${day}부터 ${plays}판에서 ${n}번 지나갔어요.`, adWords: (brand, day, today, week, all) => `${brand} 광고 보고서 (${day})\n오늘 ${today}번, 7일 ${week}번, 전체 ${all}번`, adsLoading: '불러오는 중…', adsFailed: '숫자를 불러오지 못했습니다. 인터넷을 확인하고 다시 열어 주세요.', online: '전체 랭킹', weekly: '이번 주 랭킹', thisWeek: '이번 주', greet: '인사 보내기', champion: (name, found) => `👑 지난주 1등: ${name} ★ ${found}`, crown: '지난주 1등', crownHint: '👑 이번 주 1등은 다음 주에 왕관!', allTime: '전체', noRanks: '이번 주 첫 기록의 주인공이 되어 보세요! 월요일마다 새로 시작합니다.', onDevice: '이 기기의 랭킹', nameHint: '모두에게 보입니다', dice: '다른 이름 뽑기', nameTaken: '이미 있는 이름이에요', nameNow: name => `새 이름은 ‘${name}’\n언제든 바꿀 수 있습니다.`, nameOk: '좋아요', others: n => `함께 나는 사람 ${n}명`, late: '한발 늦었어요!', place: (n, all) => `${n}/${all}위`, close: '닫기', resetBest: '내 기록 지우기', homeTitle: '홈 화면에 둘까요?', homeText: '앱처럼 바로 열려요.\n별과 비행기는 그대로예요.', homeYes: '추가하기', homeWay: '홈 화면에 두는 방법', homeHow: '공유 버튼을 누르고\n‘홈 화면에 추가’를 고르세요.\n별과 비행기는 새로 시작돼요.', homeOk: '알겠어요', resetTitle: '내 기록을 지울까요?', resetText: '이 기기에 저장된 기록만 지웁니다. 온라인 랭킹은 그대로입니다. 되돌릴 수 없습니다.', resetYes: '지우기', soundOn: '소리 켜기', soundOff: '소리 끄기',
       outside: '섬 쪽으로 돌아가는 중', paused: '잠시 멈춤. 톱니바퀴나 Esc를 누르면 이어집니다', pausedTouch: '잠시 멈춤. 톱니바퀴를 누르면 이어집니다',
     },
     en: {
@@ -963,16 +1015,16 @@
       newYear: '🎉 Happy New Year! Collect stars under the fireworks for three minutes.', newYearCard: '🎉 Happy New Year!', intro: 'Collect as many stars as you can in three minutes, on your own or with a team!',
       turn: 'Turn',
       climb: 'Climb and dive',
-      boost: 'Boost, uses fuel', ammo: 'Ammo', health: 'Health', fire: 'Shoot', fireButton: 'Fire', fireMouse: 'Left button', fireTouch: 'Fire', filled: 'Fuel and ammo full!', chain: '3 in a row!', locked: name => name ? `⚠ ${name} is aiming at you!` : '⚠ Look out! Turn away', noAmmo: 'Fly past a billboard to reload', downed: brand => brand ? `Got one with ${brand.product}!` : 'Got one!', shotDown: 'Try again! −10 s', enemy: 'Buddy', wanted: n => `bounty ★${n}`, kills: n => ` You tagged ${n} plane${n > 1 ? 's' : ''}.`, fuel: 'Fuel', wear: (brand, n, all) => `${brand.en}! ${n}/${all}`, gold: 'Golden plane!',
+      boost: 'Boost, uses fuel', ammo: 'Ammo', health: 'Health', fire: 'Shoot', fireButton: 'Fire', fireMouse: 'Left button', fireTouch: 'Fire', filled: 'Fuel and ammo full!', chain: '3 in a row!', locked: name => name ? `⚠ ${name} is aiming at you!` : '⚠ Look out! Turn away', noAmmo: 'Fly past a billboard to reload', downed: brand => brand ? `Got one with ${brand.product}!` : 'Got one!', shotDown: 'Try again! −10 s', enemy: 'Buddy', wanted: n => `bounty ★${n}`, fuel: 'Fuel', wear: (brand, n, all) => `${brand.en}! ${n}/${all}`, gold: 'Golden plane!',
       today: 'Today\'s challenge', todayDone: streak => `done!${streak > 1 ? ` ${streak} days in a row` : ''}`,
       goals: { downs: (n, brand) => `Tag ${n} planes with ${brand.en}`, stars: (n, brand) => `Collect ${n} stars wearing ${brand.en}`, boards: n => `Fly past ${n} billboards` },
-      guide: { steer: 'Move the mouse to steer', steerTouch: 'Hold the left side and slide to steer', shoot: 'Press the left button to shoot', shootTouch: 'Press the pink bullet to shoot', board: 'Follow the yellow arrow past a billboard', star: 'Follow the arrow to a shining star', done: 'Ready! Collect many stars' }, empty: 'Fly past a billboard to refuel', pause: 'Pause and settings',
-      musicVolume: 'Music volume', effectsVolume: 'Effects volume', engineVolume: 'Engine volume', quit: 'Back to start', quitTitle: 'End this round?', quitText: 'The stars you collected will not be ranked.', cancel: 'Cancel', boostButton: 'Boost', settings: 'Settings', full: 'Full screen',
+      guide: { steer: 'Move the mouse to steer', steerTouch: 'Hold the left side and slide to steer', shoot: 'Press the left button to shoot', shootTouch: 'Press the pink bullet to shoot', board: 'Follow the yellow arrow past a billboard', star: 'Follow the arrow and fly into a star', done: 'Ready! Collect many stars' }, empty: 'Let go to refill', pause: 'Pause and settings',
+      musicVolume: 'Music volume', effectsVolume: 'Effects volume', engineVolume: 'Engine volume', quit: 'Back to start', quitTitle: 'End this round?', quitText: 'The stars you collected will not be ranked.', cancel: 'Cancel', stay: 'Keep flying', boostButton: 'Boost', settings: 'Settings', full: 'Full screen',
       turnMouse: 'Move left, right', climbMouse: 'Move up, down', boostMouse: 'Right button',
       turnTouch: 'Drag left, right', climbTouch: 'Drag up, down', boostTouch: 'Boost',
       pauseMouse: 'Esc', pauseTouch: 'Gear button',
-      loading: 'Loading…', start: 'Take off', pick: 'Choose a place', pickTitle: 'Where to?', stamps: (n, all) => n < all ? `Stamps ${n}/${all}` : '🌍 All around the world!', stampHow: 'Collect one star here for its stamp', stampOnly: '✓ Stamp', troveHides: '🎁 Treasure hidden', troveAway: m => `🎁 Treasure ${m} m away`, troveFound: (name, n) => `${name}!\n+${n} stars in all`, newStamp: (place, n, all) => n < all ? `✓ ${place} stamp! ${n}/${all}` : '🌍 All around the world!', nextPlace: 'Next place', lastPlace: 'Previous place',
-      gives: { dash: 'You fly faster', triple: 'Three shots at once', power: 'One hit is enough!', shield: 'A shield guards you', magnet: 'Stars come closer' }, giftRing: 'Purple rings', ship: 'Airship!', shipHint: 'Shoot it together for stars', shipDown: n => `${n} stars!`, rain: 'Star rain!', rainHint: 'Catch the falling stars', streak: n => `${n} in a row!`,
+      loading: 'Loading…', start: 'Take off', pick: 'Choose a place', pickTitle: 'Where to?', stamps: (n, all) => n < all ? `Stamps ${n}/${all}` : '🌍 All around the world!', stampChip: 'Stamp', troveChip: 'Gift', troveAway: m => `🎁 Treasure ${m} m away`, troveFound: (name, n) => `${name}!\n+${n} stars in all`, newStamp: (place, n, all) => n < all ? `✓ ${place} stamp! ${n}/${all}` : '🌍 All around the world!', nextPlace: 'Next place', lastPlace: 'Previous place',
+      gives: { dash: 'You fly faster', triple: 'Three shots at once', power: 'One hit is enough!', shield: 'A shield guards you', magnet: 'Stars come closer' }, giftRing: 'Purple rings', ship: brand => `${brand.en}\nairship!`, shipHint: 'Shoot it together for stars', shipDown: (n, brand) => `${brand.en}\n${n} stars!`, rain: 'Star rain!', rainHint: 'Catch the falling stars', streak: n => `${n} in a row!`,
       hangar: 'Pick a plane', hangarTitle: 'Your planes', hangarNote: 'Collect them by real strength.\nIn the game all are equal.', riding: 'Flying this', mix: 'Lucky plane', onePlane: 'Plane', oneColour: 'Colour', quick: 'Fly now', tripPlace: 'Place', tripMatch: 'Match', tripWhere: 'Where to?', tripPlane: name => `${name} plane!`, tripGo: match => `${match}, go!`, mixAgain: 'Again', mixTake: 'Fly this', ride: 'Fly', newPlane: (name, more) => more ? `New: ${name} +${more}!` : `New plane: ${name}!`, fresh: 'New', planes: 'Planes', paints: 'Colours', smokes: 'Smoke', paintNote: 'Opened as your level rises.\nBillboards dress you in brands.', smokeNote: 'Opened as your level rises.\nIt stays when you wear a brand.', wearing: 'In use', opened: 'Open', use: 'Use', newLook: (name, more) => `New: ${name}${more ? ` +${more}` : ''}!`,
       privacy: 'Privacy', privacyText: [
         ['What we never ask', 'There is no account. The game does not ask for your phone number, email, location or photos. It uses no cookies and no advertising trackers.'],
@@ -989,14 +1041,12 @@
       invite: 'Call a friend', inFriends: '🔒 Friends', solo: 'Solo', teams: 'Teams', friend: 'Friends', meetAt: 'Meet at', luck: 'Surprise me', everyone: 'Everyone', friends: '🔒 Friends only', sendLink: 'Send link', withEveryone: 'Meet anyone', withFriends: 'Just us', inviteFriends: place => `Fly with me, just us! The place is ${place}. The link takes you to our own sky.`, invitedFriends: place => `A friend called you to ${place}! Only friends with the link fly in this sky.`, inviteText: place => `Fly with me! The place is ${place}. The link takes you to the same sky.`, invited: place => `A friend called you to ${place}! Share the sky and collect stars for three minutes.`,
       share: 'Challenge a friend', card: 'Your picture', photoSend: 'Send picture', photoCopy: 'Copy picture', photoSave: 'Save picture', photoSaved: 'Saved!', photoAlt: 'A picture of your plane and your stars', cardDare: 'All in 3 minutes! Can you beat me?', cardKills: n => `tagged ${n}`, cardPlace: n => `No. ${n} this week`, copied: 'Copied!', notCopied: 'Not copied',
       brag: (found, kills, place) => `I got ${found} star${found === 1 ? '' : 's'}${kills ? ` and tagged ${kills}` : ''} in 3 minutes!${place ? ` Number ${place} this week!` : ''} Can you beat me?`,
-      winTitle: 'Time is up', sides: ['Red team!', 'Blue team!'], us: n => `Us ${n}`, them: n => `${n} Them`, ends: ['A draw!', 'We won!', 'So close!'], again: 'Fly again',
+      winTitle: 'Time is up', placeHere: n => `No. ${n} in this sky`, record: 'New best!', sides: ['Red team!', 'Blue team!'], us: n => `Us ${n}`, them: n => `${n} Them`, ends: ['A draw!', 'We won!', 'So close!'], again: 'Fly again',
       noLibrary: 'The 3D library could not be downloaded. Check your internet connection, then reload the page.',
       noWebgl: 'This browser could not start 3D graphics. Turn on hardware acceleration or try another browser.',
-      count: found => `${found} star${found === 1 ? '' : 's'}`,
       more: (kind, n, what) => `${n < 6 ? 'Only ' : ''}${n} more star${n === 1 ? '' : 's'} for ${what}!`, nextPlace: n => `place ${n}`, myBest: 'your best',
-      result: (found, place) => `You collected ${found} star${found === 1 ? '' : 's'}.${place ? ` That is number ${place} in the ranking.` : ''}`,
       levels: ['Trainee', 'Rookie', 'Explorer', 'Aviator', 'Veteran', 'Archer', 'Ace', 'Captain', 'Marshal', 'Orbiter', 'Lunar', 'Solar', 'Champ', 'Master', 'Galaxy', 'Legend'], toLevel: (n, level) => `★ ${n} to ${level}`, levelUp: 'You moved up!', ranksAll: 'All ranks', rankUp: 'A new rank!', toRank: (n, rank) => `${n} more star${n === 1 ? '' : 's'} for ${rank}!`, topRank: 'This is the highest rank!', great: 'Great', topLevel: total => `★ ${total} in all`,
-      best: found => `Best: ${found} star${found === 1 ? '' : 's'}`, noBest: 'No record yet', name: 'Name', player: 'Pilot', ranking: 'Ranking', adsTitle: 'Plays and ad passes', adsPlays: 'Rounds played', adsBrand: 'Brand', adsToday: 'Today', adsWeek: '7 days', adsAll: 'All', adsNote: (today, all) => `${today} passes today, ${all} in all.`, adsOpen: 'Tap a brand for its report.', adSend: 'Send report', adList: 'All brands', adBest: n => `Last 14 days, best day: ${n}`, adDay: (day, n) => `${day}: ${n}`, adSince: (day, plays, n) => `${n} passes in ${plays} rounds played since ${day}.`, adWords: (brand, day, today, week, all) => `${brand} ad report (${day})\nToday ${today}, 7 days ${week}, all ${all}`, adsLoading: 'Loading…', adsFailed: 'Could not load the numbers. Check the connection and open this again.', online: 'All time', weekly: 'This week', thisWeek: 'Week', greet: 'Say hello', champion: (name, found) => `👑 Last week: ${name} ★ ${found}`, crown: 'Best of last week', crownHint: '👑 Win this week, wear the crown!', allTime: 'All', noRanks: 'Be the first this week! It starts anew every Monday.', onDevice: 'Ranking on this device', nameHint: 'Everyone can see it', dice: 'Another name', nameTaken: 'This name is taken', nameNow: name => `New: ‘${name}’.\nYou can change it any time.`, nameOk: 'OK', others: n => `${n} other pilot${n > 1 ? 's' : ''} here`, late: 'Someone was faster!', place: (n, last) => n > last ? `No. ${last}+` : `No. ${n}`, close: 'Close', resetBest: 'Clear mine', homeTitle: 'Add to home screen?', homeText: 'It opens like an app.\nYour stars and planes stay.', homeYes: 'Add', homeWay: 'Add to home screen', homeHow: 'Tap the share button, then\n‘Add to Home Screen’.\nStars and planes start anew.', homeOk: 'Got it', resetTitle: 'Clear your rounds?', resetText: 'Clears the rounds saved on this device. The online ranking stays. This cannot be undone.', resetYes: 'Delete', soundOn: 'Turn sound on', soundOff: 'Turn sound off',
+      best: found => `Best: ${found} star${found === 1 ? '' : 's'}`, noBest: 'No record yet', name: 'Name', player: 'Pilot', ranking: 'Ranking', adsTitle: 'Plays and ad passes', adsPlays: 'Rounds played', adsBrand: 'Brand', adsToday: 'Today', adsWeek: '7 days', adsAll: 'All', ad: 'Ad', adsNote: (today, all) => `${today} passes today, ${all} in all.`, adsOpen: 'Tap a brand for its report.', adSend: 'Send report', adList: 'All brands', adBest: n => `Last 14 days, best day: ${n}`, adDay: (day, n) => `${day}: ${n}`, adSince: (day, plays, n) => `${n} passes in ${plays} rounds played since ${day}.`, adWords: (brand, day, today, week, all) => `${brand} ad report (${day})\nToday ${today}, 7 days ${week}, all ${all}`, adsLoading: 'Loading…', adsFailed: 'Could not load the numbers. Check the connection and open this again.', online: 'All time', weekly: 'This week', thisWeek: 'Week', greet: 'Say hello', champion: (name, found) => `👑 Last week: ${name} ★ ${found}`, crown: 'Best of last week', crownHint: '👑 Win this week, wear the crown!', allTime: 'All', noRanks: 'Be the first this week! It starts anew every Monday.', onDevice: 'Ranking on this device', nameHint: 'Everyone can see it', dice: 'Another name', nameTaken: 'This name is taken', nameNow: name => `New: ‘${name}’.\nYou can change it any time.`, nameOk: 'OK', others: n => `${n} other pilot${n > 1 ? 's' : ''} here`, late: 'Someone was faster!', place: (n, all) => `${n}/${all}`, close: 'Close', resetBest: 'Clear mine', homeTitle: 'Add to home screen?', homeText: 'It opens like an app.\nYour stars and planes stay.', homeYes: 'Add', homeWay: 'Add to home screen', homeHow: 'Tap the share button, then\n‘Add to Home Screen’.\nStars and planes start anew.', homeOk: 'Got it', resetTitle: 'Clear your rounds?', resetText: 'Clears the rounds saved on this device. The online ranking stays. This cannot be undone.', resetYes: 'Delete', soundOn: 'Turn sound on', soundOff: 'Turn sound off',
       outside: 'Turning back to the islands', paused: 'Paused. Press the gear or Esc to continue', pausedTouch: 'Paused. Tap the gear to continue',
     },
   };
@@ -3333,6 +3383,8 @@ function advertise(board, brand, daily = false) {
     write(80, ko, 344, 86, 310);
     write(36, en, 344, 154, 310);
   }
+  g.fillStyle = '#fff6df'; g.beginPath(); g.roundRect(412, 14, 84, 26, 8); g.fill(); // children play here: it says that it is advertising
+  g.fillStyle = '#12183a'; write(17, '광고 AD', 454, 28, 72);
   g.fillStyle = trim;
   g.fillRect(0, 208, 512, 48);
   g.fillStyle = paint;
@@ -3566,10 +3618,14 @@ function celebrate(text, { color = '#ffd95e', size = 4.5, small = false, hello =
   sparkAt = at?.clone();
   sparks.material.size = size;
   sparks.material.color.set(color);
+  navigator.vibrate?.(buzz); // iPhones have no vibration
+  if (!text) return; // only the sparks: whatever is being said stays
   $('pop').textContent = text;
   $('pop').style.color = small ? color : '';
   $('pop').classList.toggle('small', small);
   $('pop').classList.toggle('hello', hello !== null);
+  $('pop').classList.toggle('row', !!streak && !small);
+  $('pop').classList.toggle('ship', text === '🎈');
   if (hello) $('pop').appendChild(document.createElement('span')).textContent = hello; // who sent it
   if (streak) Object.assign($('pop').appendChild(document.createElement('span')), { className: 'streak', textContent: streak });
   $('pop').animate([
@@ -3578,7 +3634,6 @@ function celebrate(text, { color = '#ffd95e', size = 4.5, small = false, hello =
     { opacity: 1, transform: 'none', offset: .65 },
     { opacity: 0, transform: calm.matches ? 'none' : 'translateY(-30px)' },
   ], 2000);
-  navigator.vibrate?.(buzz); // iPhones have no vibration
 }
 function moveSparks(dt) {
   sparkAge = Math.min(1, sparkAge + dt / 1.6);
@@ -3735,7 +3790,8 @@ function collect(star, no) {
   const { streak } = state;
   starSound(streak);
   if (streak === 1) say(plane, .25); // not at every star of a row, that would be a racket
-  celebrate(`★ ${state.found}`, { streak: streak > 1 && TEXT[lang].streak(streak), buzz: state.found % TOTAL === 0 ? [60, 60, 60, 60, 200] : 60 });
+  if (!calm.matches) $('count').animate([{ scale: 1 }, { scale: 1.3, color: '#fff6df', offset: .25 }, { scale: 1 }], 450);
+  celebrate(streak % 5 ? '' : `★ ${state.found}`, { streak: TEXT[lang].streak(streak), buzz: state.found % TOTAL === 0 ? [60, 60, 60, 60, 200] : 60 });
   if (star.no === no) hideStar(star, no + 1); // straight on to a new place
   stampPlace();
   towardsGoal('stars');
@@ -3927,17 +3983,34 @@ function warn(dt) {
   locked = on ? locked + dt : 0;
   const alert = on && locked < 1.5; // flash and beep at the start only: a long chase would wear you out
   $('hurt').classList.toggle('warn', alert);
+  $('threat').classList.toggle('new', alert);
   beep = alert ? beep - dt : 0;
   if (!alert || beep > 0) return;
   beep = .32;
   tone(1109, 0, .09, 1109, .16);
   tone(880, .1, .12, 880, .16);
 }
+let side = 0;
 function pointAt({ x, z }, arrow = $('threat')) { // an arrow around your plane, as on a compass: up is ahead, down is behind
   const at = near.copy(plane.position).project(camera), from = plane.position;
   const left = Math.atan2(from.x - x, from.z - z) - state.yaw;
-  const round = .21 * Math.min(innerWidth, innerHeight), under = $('gauges').getBoundingClientRect().bottom - (1 - at.y) / 2 * innerHeight + (arrow.clientWidth || 36) / 2 + 1; // below the bars when it points back
-  arrow.style.transform = `translate(${(at.x + 1) / 2 * innerWidth}px, ${(1 - at.y) / 2 * innerHeight}px) rotate(${-left}rad) translateY(${-lerp(round, Math.max(round, under), clamp(-Math.cos(left) * 2, 0, 1))}px)`;
+  const round = (innerWidth < 360 ? .17 : .21) * Math.min(innerWidth, innerHeight), under = $('gauges').getBoundingClientRect().bottom - (1 - at.y) / 2 * innerHeight + (arrow.clientWidth || 36) / 2 + 1; // below the bars when it points back
+  const far = lerp(round, Math.max(round, under), clamp(-Math.cos(left) * 2, 0, 1));
+  arrow.style.transform = `translate(${(at.x + 1) / 2 * innerWidth}px, ${(1 - at.y) / 2 * innerHeight}px) rotate(${-left}rad) translateY(${-far}px)`;
+  arrow.left = left;
+  arrow.style.setProperty('--back', left + 'rad');
+  if (arrow.id === 'threat') return;
+  const reach = ((arrow.clientWidth || 36) + ($('what').offsetWidth || 28) + 4) / 2;
+  const down = -Math.sin(left) * (innerWidth > innerHeight ? 1 - clamp(-Math.cos(left) * 3 - 1.2, 0, 1) : 1), across = Math.sign(Math.cos(left)) * Math.sqrt(1 - down * down); // on a wide screen level with the arrow when that points back: there is little room between the bars and the words
+  const place = s => [(at.x + 1) / 2 * innerWidth - far * Math.sin(left) + s * reach * across, (1 - at.y) / 2 * innerHeight - far * Math.cos(left) + s * reach * down];
+  const away = s => Math.min(...['fire', 'gauges'].map(id => { // how clear this side is of the button and the bars
+    const box = $(id).getBoundingClientRect();
+    const [x, y] = place(s);
+    return id === 'fire' ? Math.hypot(x - box.left - box.width / 2, y - box.top - box.height / 2) - box.width / 2 : Math.hypot(Math.max(box.left - x, x - box.right, 0), Math.max(box.top - y, y - box.bottom, 0));
+  }));
+  const gain = away(1) - away(-1);
+  if (!side || Math.abs(gain) > 6) side = gain < 0 ? -1 : 1; // the picture stands beside the arrow, on the clearer side, and does not jump to and fro
+  $('what').style.transform = `translate(${place(side).join('px, ')}px)`;
 }
 function followPlane() { // fuel, ammo and health hang just under your plane
   camera.updateMatrixWorld(); // it has just moved; without this they trail one frame behind
@@ -4146,7 +4219,7 @@ function moveShip(dt, playing) {
   ship.seen += dt;
   if (!ship.told && guided && state.time > 11 && phase < SHIP_STAY - 12) {
     Object.assign(ship, { told: true, seen: 0 });
-    celebrate(`🎈 ${TEXT[lang].ship}`, { size: 2.2, small: true, buzz: 60 });
+    celebrate('🎈', { hello: TEXT[lang].ship(body.brand), size: 2.2, buzz: 60 }); // high up, clear of the name on its side
     fanfare([440, 554, 659], 0, .14);
   }
   if (!ship.near && at.distanceTo(plane.position) < PASS * 2.5) { ship.near = true; countOne(adKey(body.brand)); } // as near to its side as to a billboard
@@ -4171,7 +4244,7 @@ function winShip() {
   for (let i = 0; i < SHIP_STARS; i++) dropStar(near.randomDirection().multiplyScalar(20).add(at).multiply(step3.set(.8, 1, .8))); // close together, and on the inner side of the island
   tone(160, 0, 1, 40, .4);
   fanfare([554, 659, 880, 1109], .2);
-  celebrate(`🎈 ${TEXT[lang].shipDown(SHIP_STARS)}`, { small: true, buzz: [60, 60, 200], at });
+  celebrate('🎈', { hello: TEXT[lang].shipDown(SHIP_STARS, brand), buzz: [60, 60, 200], at });
   for (let i = 0; i < 9; i++) shoot(at, new THREE.Vector3().randomDirection(), 45, false, true, brand);
 }
 
@@ -5288,7 +5361,9 @@ $('sound').onclick = () => {
 const aim = { x: 0, y: 0, down: false, fire: false }; // mouse or finger: x and y from -1 to 1, down means boost
 let stickId = null, stickX, stickY; // the finger that steers, and where it first touched
 let control = 'mouse';
+const thumbs = new Map(); // fingers on the fire and boost buttons: what each presses
 function releaseInput() {
+  thumbs.clear();
   Object.assign(aim, { x: 0, y: 0, down: false, fire: false });
   stickId = null;
   $('stick').hidden = true;
@@ -5314,18 +5389,18 @@ function reset() {
   sparkAge = 1;
 }
 function showCount() {
-  $('count').textContent = TEXT[lang].count(state.found);
+  $('count').textContent = `★ ${state.found}`;
   showGoal();
-  // The place this round would take among the others if it ended now; as in the ranking, a tie goes to the earlier round.
   const me = myName(), here = [...flyers.values()].filter(flyer => flyer.body.visible);
-  const ahead = new Set([...(board ?? ranks), ...here].filter(row => row.name !== me && (row.found > state.found || row.found === state.found && row.kills >= state.kills)).map(row => row.name)).size;
   const ai = bots.filter(bot => bot.here);
   $('others').textContent = here.length ? (room ? '🔒 ' : '') + TEXT[lang].others(here.length) : ''; // people only
   showSides();
   showCrew(me, [...here, ...ai]);
   $('greet').hidden = !here.length && !ai.length; // nobody to greet
-  $('place').textContent = state.found ? TEXT[lang].place(ahead + 1, RANKS) : ''; // no stars, no place
+  $('place').textContent = state.found && here.length + ai.length ? TEXT[lang].place(...placeHere([...here, ...ai])) : ''; // no stars, no place
 }
+const ordered = (mine, others) => [mine, ...others].sort((a, b) => b.found - a.found || b.kills - a.kills);
+const placeHere = others => [ordered(state, others).indexOf(state) + 1, others.length + 1]; // your place among all the planes in this sky, and how many they are
 function crewRows() { // as many as fit under the stars
   if (innerHeight <= 500 || innerWidth <= 500) return solo ? 3 : 2; // a phone: the sky matters more
   return Math.max(4, Math.floor((innerHeight / 2 - (solo ? 122 : 146)) / 20));
@@ -5360,7 +5435,7 @@ function nameCell({ name, flag, tag }) { // the flag in front of the name
 }
 function showCrew(name, others) { // everyone in the sky, in the order of the ranking, and always your own row
   const mine = { name, flag: FLAG, found: state.found, kills: state.kills, spree: state.spree, team: state.team }, most = crewRows();
-  const rows = others.length ? [mine, ...others].sort((a, b) => b.found - a.found || b.kills - a.kills) : [];
+  const rows = others.length ? ordered(mine, others) : [];
   if (rows.indexOf(mine) >= most) rows[most - 1] = mine;
   $('crew').replaceChildren(...rows.slice(0, most).map(row => {
     const item = document.createElement('li');
@@ -5677,10 +5752,12 @@ $('dice').onclick = e => { e.preventDefault(); giveName(); showResult(); }; // t
 try { $('name').value = localStorage.getItem('name') ?? ''; } catch {}
 if ($('name').value.trim()) checkName(); else giveName();
 // Our own question box: confirm() is blocked where the game is hosted.
-function ask(title, text, yes, action) {
+function ask(title, text, yes, action, no = 'cancel', loses = false) { // loses: something is gone after a yes, so the golden button is the other one
   setText('askTitle', title);
   setText('askText', text);
   setText('askYes', yes);
+  setText('askNo', no);
+  $('ask').classList.toggle('loses', loses);
   $('askNo').hidden = !action; // nothing to decide
   $('askYes').onclick = () => { $('ask').close(); action?.(); };
   $('ask').showModal();
@@ -5713,7 +5790,7 @@ $('ranksClose').onclick = () => $('ranks').close();
 $('resetRanks').onclick = () => ask('resetTitle', 'resetText', 'resetYes', () => {
   ranks = [];
   saveRanks();
-});
+}, 'cancel', true);
 function fitNames(list) { // a name too long for its place gets smaller letters, so that every row is one line and nothing is cut off
   const names = [...list.querySelectorAll('.name')];
   for (const name of names) name.style.fontSize = '';
@@ -5899,6 +5976,7 @@ function letter(g) { // the words on the picture
   g.fillStyle = shade; g.fillRect(0, 0, PHOTO, 190);
   write(words.title, 46, 40, 76, 520);
   write(nameOf(REGIONS[region]), 46, 1040, 76, 420, '#fff6df', 'right');
+  if (plane.brand && plane.brand !== GOLD) write(`${words.ad} · ${plane.brand.icon} ${plane.brand[lang]}`, 30, 1040, 130, 460, '#fff6df', 'right'); // a friend sees who paid for the dress
   g.fillStyle = '#12183a'; g.beginPath(); g.roundRect(40, 790, 1000, 250, 32); g.fill();
   write(`★ ${state.found}`, 132, 80, 880, 400, '#ffd95e');
   write(myName(), 54, 1000, 848, 500, '#fff6df', 'right');
@@ -6002,6 +6080,12 @@ function showLadder(up) { // up: a new rank was just reached
     star.style.setProperty('--a', i * 30 + 15 + 'deg');
     return star;
   }));
+  const prize = up && [...unseen].findLast(one => one.frame); // a new plane came with it
+  if (prize) {
+    if (!prize.picture) photograph();
+    $('cheer').append(Object.assign(new Image(), { src: prize.picture, alt: '' }));
+  }
+  $('prize').textContent = prize ? words.newPlane(called(prize), 0) : '';
   $('ladderTitle').textContent = up ? words.rankUp : words.ranksAll;
   $('ladderText').textContent = up ? `Lv.${stepAt(total)} ${levelName(mine)}` : next ? words.toRank(next.need - total, levelName(mine + 1)) : words.topRank;
   $('ladderClose').textContent = up ? words.great : words.close;
@@ -6188,9 +6272,11 @@ $('mixTake').onclick = () => {
   const list = $('models'), card = list.querySelector('[aria-pressed=true]');
   list.scrollTop = card.offsetTop - list.firstChild.offsetTop;
 };
+const isFirst = () => !rounds && !state.flown && invited < 0; // nobody has flown here yet: straight up, and choosing comes later
 function showInvited() {
   setText('intro', festive ? 'newYear' : 'intro');
-  setText('start', invited < 0 ? 'pick' : 'start');
+  setText('start', invited < 0 && !isFirst() ? 'pick' : 'start');
+  document.body.classList.toggle('first', isFirst());
   $('quick').hidden = invited >= 0; // it would lead away from the friend
   if (invited >= 0) $('intro').textContent = TEXT[lang][room ? 'invitedFriends' : 'invited'](nameOf(REGIONS[invited]));
 }
@@ -6225,10 +6311,10 @@ function showResult() {
   $('noRanks').textContent = TEXT[lang].noRanks;
   $('name').placeholder = SERVER && TEXT[lang].nameHint;
   $('resetRanks').disabled = !ranks.length;
-  listRanks($('allRanks'), listed.slice(0, RANKS), listed, listed.find(row => row.name === me));
+  const mineHere = listed.find(row => row.name === me), hundred = listed.slice(0, RANKS);
+  listRanks($('allRanks'), mineHere && !hundred.includes(mineHere) ? [...hundred, mineHere] : hundred, listed, mineHere);
   const top = all.slice(0, 5);
   listRanks($('topRanks'), mine && !top.includes(mine) ? [...top.slice(0, 4), mine] : top, all, mine); // your own best always shows
-  const kills = state.kills ? TEXT[lang].kills(state.kills) : '';
   const isBest = mine?.found === state.found && mine.kills === state.kills; // the place belongs to your best round, so it is told only then
   const place = isBest ? all.indexOf(mine) + 1 : 0;
   $('share').hidden = !state.found;
@@ -6236,20 +6322,24 @@ function showResult() {
   $('next').textContent = next ? TEXT[lang].more(next.kind, next.n, next.what) : '';
   bragPlace = board && place <= RANKS ? place : 0;
   brag = TEXT[lang].brag(state.found, state.kills, bragPlace);
-  $('result').textContent = TEXT[lang].result(state.found, place) + kills + (state.goal >= goal.n ? ` 🎯 ${TEXT[lang].today} ${TEXT[lang].todayDone(daily.streak)}` : '');
+  $('result').firstChild.textContent = `★ ${state.found}`;
+  $('result').lastChild.textContent = `💥 ${state.kills}`;
+  $('how').textContent = [state.place && TEXT[lang].placeHere(...state.place), state.record && TEXT[lang].record, state.goal >= goal.n && `🎯 ${TEXT[lang].todayDone(daily.streak)}`].filter(Boolean).join(' · ');
 }
 onLang = () => { showLevel(); showInvited(); showUnseen(); globe.show(); showTrip(); signRings(); showCount(); showResult(); showSound(); showPaused(); };
 // The first round explains itself, one thing at a time, and nobody attacks until that is done.
-const GUIDE = ['steer', 'shoot', 'board', 'star'];
+const GUIDE = ['steer', 'star', 'shoot', 'board'];
 let guided = location.hash === '#test', guideStep = 0, tried = 0; // tried: seconds of steering or shooting
 try { guided ||= !!localStorage.getItem('guided'); } catch {}
-const isDry = () => state.spent || state.ammo === 0;
+const lacks = () => state.ammo < AMMO / 4 ? 'ammo' : state.spent ? 'fuel' : ''; // early enough to get to a billboard
 function guide(dt, { turn, climb, fire }) { // what to say now
   const step = GUIDE[guideStep], nearest = list => list.reduce((a, b) => b.position.distanceTo(plane.position) < a.position.distanceTo(plane.position) ? b : a);
   if (step === 'steer' && Math.hypot(turn, climb) > .3 || step === 'shoot' && fire) tried += dt;
-  const goalAhead = state.mode === 'play' && !goalDone(), dry = state.mode === 'play' && isDry(), ready = boards.filter(board => !board.resting), target = dry ? nearest(ready.length ? ready : boards) : guided ? goalAhead && !wearsGoal() && state.time < 20 ? boards[TURNS] : null : step === 'board' ? nearest(boards) : step === 'star' ? helper.visible ? helper : nearest(stars) : null;
+  const goalAhead = state.mode === 'play' && !goalDone(), dry = state.mode === 'play' && lacks(), ready = boards.filter(board => !board.resting), target = dry ? nearest(ready.length ? ready : boards) : guided ? goalAhead && !wearsGoal() && state.time < 20 ? boards[TURNS] : null : step === 'board' ? nearest(boards) : step === 'star' ? helper.visible ? helper : nearest(stars) : null;
   $('way').toggleAttribute('hidden', !target);
   if (target) pointAt(target.position, $('way'));
+  $('what').className = dry || (guided ? 'goal' : step === 'star' ? 'star' : 'ammo');
+  $('fire').classList.toggle('call', state.ammo < AMMO / 4 || !guided && step === 'shoot');
   if (guided) return goalAhead && state.time < 6 ? `🎯 ${TEXT[lang].goals[goal.kind](goal.n, goal.brand)}` : '';
   if (tried > .8 || step === 'board' && boards.some(board => board.got) || step === 'star' && state.found) {
     tried = 0;
@@ -6273,6 +6363,7 @@ function play() {
   reset();
   releaseInput();
   state.mode = 'play';
+  state.flown = true;
   ticket = takeTicket(ticket).catch(() => null);
   checkName();
   countOne(PLAYS);
@@ -6283,6 +6374,9 @@ function play() {
 }
 function win() {
   state.mode = 'won';
+  const others = [...flyers.values()].filter(({ body }) => body.visible).concat(bots.filter(bot => bot.here)), own = ranks.find(row => row.name === myName());
+  state.place = state.found && others.length ? placeHere(others) : null; // told before they are gone
+  state.record = !!own && (state.found > own.found || state.found === own.found && state.kills > own.kills);
   leave();
   resize();
   addStars(state.found, state.level); // first: a device from before levels has counted its ranking already
@@ -6424,6 +6518,7 @@ function update(dt, input) {
     if (away < PASS || away > PASS * 2) board.near = away < PASS; // circling at the edge counts once
     if (away < PASS && state.time >= board.rest) filled = board;
   }
+  const third = filled && !state.chain.includes(filled) && state.chain.length === CHAIN - 1;
   const passed = playing && plane.brand !== GOLD && boards.find(board => (board.brand !== plane.brand || !board.got) && board.position.distanceTo(pos) < PASS); // the one of the day can show the same brand as another: it counts too
   if (passed) {
     const isNew = !passed.got;
@@ -6434,7 +6529,7 @@ function update(dt, input) {
     tone(554, 0, .14);
     tone(740, .12, .3);
     if (all) fanfare([880, 1109], .4);
-    celebrate(all ? TEXT[lang].gold : TEXT[lang].wear(passed.brand, count, boards.length), { color: plane.brand.trim, size: all ? 4.5 : 2.2, small: true, streak: filled ? TEXT[lang].filled : '', buzz: all ? [60, 60, 60, 60, 200] : 30 });
+    celebrate(all ? TEXT[lang].gold : TEXT[lang].wear(passed.brand, count, boards.length), { color: plane.brand.trim, size: all ? 4.5 : 2.2, small: true, streak: third ? TEXT[lang].chain : filled ? TEXT[lang].filled : '', buzz: all ? [60, 60, 60, 60, 200] : 30 });
     if (isNew) towardsGoal('boards');
   }
   if (filled) {
@@ -6444,7 +6539,7 @@ function update(dt, input) {
     const gift = state.chain.length === CHAIN;
     if (gift) { Object.assign(state, { chain: [], triple: GIFT }); fanfare([880, 1109], .4); }
     [440, 554, 659, 880].forEach((note, i) => tone(note, .1 + i * .08, .28));
-    if (!passed || gift && plane.brand !== GOLD) celebrate(gift ? TEXT[lang].gives.triple : TEXT[lang].filled, { streak: gift ? TEXT[lang].chain : '', color: gift ? RING_COLOR : SUPPLIES.fuel[0], size: 2.2, small: true, buzz: 30 });
+    if (!passed) celebrate(gift ? TEXT[lang].gives.triple : TEXT[lang].filled, { streak: gift ? TEXT[lang].chain : '', color: gift ? RING_COLOR : SUPPLIES.fuel[0], size: 2.2, small: true, buzz: 30 });
   }
   if (playing) shootAhead(dt, input.fire);
   moveShip(dt, playing);
@@ -6481,7 +6576,9 @@ function update(dt, input) {
   const falls = state.rain && state.time < ROUND - RAIN + 5 ? `☄️ ${TEXT[lang].rainHint}` : '';
   const flies = guided && shipUp() && ship.told && ship.seen < 6 ? `🎈 ${TEXT[lang].shipHint}` : '';
   const near = trove ? TEXT[lang].troveAway(trove) : '';
-  if (flies && !isDry()) { $('way').toggleAttribute('hidden', false); pointAt(ship.body.position, $('way')); }
+  if (flies && !ship.near && !lacks()) { $('way').toggleAttribute('hidden', false); pointAt(ship.body.position, $('way')); $('what').className = 'ship'; }
+  if (!$('way').hasAttribute('hidden') && alarm > 0 && Math.cos($('way').left - $('threat').left) > .5) $('way').toggleAttribute('hidden', true); // danger first, never one arrow over the other
+  $('what').hidden = $('way').hasAttribute('hidden');
   $('hint').textContent = urgent || falls || lesson || flies || near || gift;
   $('hint').classList.toggle('picture', /^\p{Extended_Pictographic}/u.test($('hint').textContent));
   $('hint').classList.toggle('guide', !urgent && !!(falls || lesson || flies || near || gift));
@@ -6547,11 +6644,22 @@ for (const type of ['pointerup', 'pointercancel']) {
     aim.x = aim.y = 0;
     $('stick').hidden = true;
   });
-  $('boost').addEventListener(type, () => { aim.down = false; });
-  $('fire').addEventListener(type, () => { aim.fire = false; });
 }
-$('boost').addEventListener('pointerdown', () => { aim.down = true; });
-$('fire').addEventListener('pointerdown', () => { aim.fire = true; });
+// Fire and boost: a thumb slides from one to the other, and on the gap between them it presses both.
+for (const pad of [$('fire'), $('boost')]) {
+  const press = (e, on) => {
+    on ? thumbs.set(e.pointerId, on) : thumbs.delete(e.pointerId);
+    aim.fire = [...thumbs.values()].some(({ fire }) => fire);
+    aim.down = [...thumbs.values()].some(({ down }) => down);
+  };
+  pad.addEventListener('pointerdown', e => press(e, { fire: pad === $('fire'), down: pad === $('boost') }));
+  pad.addEventListener('pointermove', e => { // a finger keeps telling the button it began on
+    if (!thumbs.has(e.pointerId)) return;
+    const gap = e.clientY - ($('fire').offsetTop + $('fire').offsetHeight + $('boost').offsetTop) / 2;
+    press(e, { fire: gap < 7, down: gap > -7 });
+  });
+  for (const type of ['pointerup', 'pointercancel']) pad.addEventListener(type, e => press(e));
+}
 addEventListener('touchstart', () => {}, { passive: true }); // iPhones show :active only on pages that listen for touches
 
 const named = (prefix, name) => prefix + name[0].toUpperCase() + name.slice(1); // turn + mouse = turnMouse
@@ -6593,12 +6701,13 @@ function toStart() {
   reset();
   setSky(skyIndex + 1);
   state.mode = 'start';
+  showInvited();
   resize();
   $('hud').hidden = $('winPanel').hidden = $('globe').hidden = true;
   $('startPanel').hidden = false;
   $('startPanel').focus(); // not the button: a held Enter would take off again
 }
-$('quit').onclick = () => ask('quitTitle', 'quitText', 'quit', toStart);
+$('quit').onclick = () => ask('quitTitle', 'quitText', 'quit', toStart, 'stay', true);
 $('home').onclick = () => { toStart(); offerHome(); }; // the round is over and ranked, so nothing to ask
 function placeExtras() { // sound and language go where the settings are: spread out on the start screen, but behind the gear for touch and in a round
   const home = $(state.mode === 'start' && control !== 'touch' ? 'startOptions' : 'settings');
@@ -6644,7 +6753,7 @@ document.addEventListener('fullscreenchange', () => {
 });
 $('start').onclick = () => {
   startAudio(); fullScreen();
-  if (invited < 0) return openGlobe();
+  if (isFirst()) setMatch(true); else if (invited < 0) return openGlobe();
   invited = -1; // straight to the friend; from the next flight on you choose
   showInvited();
   takeOff();
@@ -6769,8 +6878,13 @@ const globe = (() => {
     $('stamps').textContent = TEXT[lang].stamps(stampCount(), REGIONS.length);
     $('troves').textContent = `🎁 ${REGIONS.filter(({ en }) => troves.has(en[0])).length}/${REGIONS.length}`;
     $('local').textContent = giftText(LOCAL[chosen]);
-    $('stamp').textContent = got ? `${TEXT[lang].stampOnly} · ${troves.has(REGIONS[chosen].en[0]) ? troveName(chosen) : TEXT[lang].troveHides}` : TEXT[lang].stampHow;
-    $('stamp').classList.toggle('done', got);
+    const rich = troves.has(REGIONS[chosen].en[0]), words = TEXT[lang];
+    [[got, `✓ ${words.stampChip}`, `${words.stampChip} ★ +${STAMP_STARS}`], [rich, `✓ ${TROVES[chosen][lang]}`, `🎁 ${words.troveChip} ★ +${TROVE_STARS}`]].forEach(([won, yes, no], i) => {
+      const chip = $('stamp').children[i];
+      chip.classList.toggle('done', won);
+      chip.firstChild.textContent = won ? yes : no;
+    });
+    fitNames($('stamp'));
   }
   function pick(i) {
     picked = performance.now();
@@ -7005,7 +7119,7 @@ function selfTest() {
   passBy(1);
   check(state.triple <= 0, 'two are too few');
   passBy(2);
-  check(state.triple > GIFT - 1 && !state.chain.length && $('pop').textContent === TEXT[lang].gives.triple + TEXT[lang].chain, 'three different ones bring triple shots');
+  check(state.triple > GIFT - 1 && !state.chain.length && $('pop').textContent === TEXT[lang].wear(boards[2].brand, 3, boards.length) + TEXT[lang].chain, 'three different ones bring triple shots');
   bullets.forEach(bullet => { bullet.visible = false; });
   state.gun = 0;
   shootAhead(0, true);
@@ -7041,14 +7155,14 @@ function selfTest() {
     plane.position.copy(stars[i % TOTAL].position);
     update(.001, steer);
     check(state.found === i + 1, 'each star counts once');
-    check((sparks.visible || calm.matches) && (i ? $('pop').textContent === `★ ${i + 1}${TEXT[lang].streak(i + 1)}` : $('pop').textContent), `each star is celebrated, and stars in a row: ${i} ${$('pop').textContent} ${sparks.visible}`);
+    check((sparks.visible || calm.matches) && $('count').textContent === `★ ${i + 1}` && ((i + 1) % 5 || $('pop').textContent === `★ ${i + 1}${TEXT[lang].streak(i + 1)}`), `each star is celebrated, and stars in a row: ${i} ${$('pop').textContent} ${sparks.visible}`);
     check(stars.every(star => star.visible && star.position.distanceTo(plane.position) > PICKUP), 'a found star moves to a new place');
   }
   check(state.mode === 'play', 'the round goes on after seven stars');
   state.starAt = state.time - STREAK;
   plane.position.copy(stars[0].position);
   update(.001, steer);
-  check(state.streak === 1 && state.found === TOTAL + 3 && !$('pop').querySelector('.streak'), 'a late star starts a new row');
+  check(state.streak === 1 && state.found === TOTAL + 3, 'a late star starts a new row');
   const shipClock = ship.clock, stand = { found: state.found, time: state.time };
   check(!ship.body.visible, 'no airship between two visits');
   for (let no = 0; no < 9; no++) for (let t = 0; t < SHIP_STAY; t += 5) {
@@ -7150,6 +7264,17 @@ function selfTest() {
     install = offer; setControl(was);
     told === null ? localStorage.removeItem('homeTold') : localStorage.setItem('homeTold', told);
   }
+  {
+    const kept = localStorage.getItem('solo'), keptSolo = solo, flown = state.flown;
+    rounds = 0; state.flown = false; showInvited();
+    $('start').click();
+    check(state.mode === 'play' && solo && !isFirst(), 'the first round ever starts at one press');
+    toStart(); rounds = HELP_ROUNDS; state.flown = flown; showInvited();
+    $('start').click();
+    check(state.mode === 'globe', 'later ones start with the choice');
+    $('home').click();
+    setMatch(keptSolo); kept === null ? localStorage.removeItem('solo') : localStorage.setItem('solo', kept);
+  }
   const startSky = skyIndex;
   play();
   check(startSky !== lastSky && skyIndex === startSky, 'a new sky each round, and taking off keeps it');
@@ -7168,12 +7293,12 @@ function selfTest() {
   check(ranks.filter(row => row.name === 'me').length === 1 && ranks[RANKS - 3].kills === 3, 'a worse round keeps the best of a name');
   rank('me', 6, 1);
   check(ranks.filter(row => row.name === 'me').length === 1 && ranks[RANKS - 4].name === 'me', 'a better round replaces the best of a name');
-  const placed = (found, kills) => { Object.assign(state, { found, kills }); showCount(); return $('place').textContent; };
-  check(placed(5, 0) === TEXT[lang].place(RANKS - 1, RANKS) && placed(5, 1) === TEXT[lang].place(RANKS - 2, RANKS) && placed(0, 0) === '', 'the place in flight counts the others only');
+  Object.assign(state, { found: 5, kills: 1 });
+  check([[[9, 0], [5, 2], [5, 1], [5, 0]], []].map(others => placeHere(others.map(([found, kills]) => ({ found, kills }))).join('/')).join() === '3/5,1/1', 'the place among all in this sky');
   rank('new', 1, 0);
   const monday = Date.UTC(2026, 11, 27, 15);
   check(weekStart(monday) === weekStart(monday + 7 * 864e5 - 1) && weekStart(monday - 1) < weekStart(monday) && weekStart(monday) < '-PA-B_Rv' && weekStart(monday + 7 * 864e5) > '-PA1AtgvE', 'a week of the ranking runs from Monday to Sunday in Korea');
-  check(!ranks.some(row => row.name === 'new') && placed(1, 0) === TEXT[lang].place(RANKS + 1, RANKS), 'a round below the hundred best is not ranked');
+  check(!ranks.some(row => row.name === 'new'), 'a round below the hundred best is not ranked');
   $('name').value = savedName;
   play();
   alone();
@@ -7181,7 +7306,7 @@ function selfTest() {
   boards.forEach(({ position, brand }, i) => {
     plane.position.copy(position);
     update(.001, steer);
-    if (i < boards.length - 1) check(plane.brand === brand && plane.brand === brand && ($('pop').textContent.startsWith(TEXT[lang].wear(brand, i + 1, boards.length)) || i % CHAIN === CHAIN - 1), 'flying past a billboard changes the plane');
+    if (i < boards.length - 1) check(plane.brand === brand && plane.brand === brand && $('pop').textContent.startsWith(TEXT[lang].wear(brand, i + 1, boards.length)), 'flying past a billboard changes the plane');
     bullets.forEach(bullet => { bullet.visible = false; });
     state.gun = 0;
     shootAhead(0, true);
@@ -7195,13 +7320,15 @@ function selfTest() {
   guided = false;
   check(GUIDE.every(step => ['ko', 'en'].every(l => TEXT[l].guide[step])), 'the guide has words for each step');
   for (let i = 0; i < 20; i++) update(.05, { ...steer, turn: 1 });
-  check($('hint').textContent.startsWith('2/4') && $('way').hasAttribute('hidden'), 'steering is the first lesson');
-  for (let i = 0; i < 20; i++) update(.05, { ...steer, fire: true });
-  check($('hint').textContent.startsWith('3/4') && !$('way').hasAttribute('hidden'), 'then shooting, then an arrow to a billboard');
-  plane.position.copy(boards[0].position);
-  update(.001, steer); update(.001, steer);
-  check($('hint').textContent.startsWith('4/4'), 'then a star');
+  check($('hint').textContent.startsWith('2/4') && !$('way').hasAttribute('hidden') && $('what').className === 'star', 'steering is the first lesson, then an arrow to a star');
   plane.position.copy(stars[0].position);
+  update(.001, steer); update(.001, steer);
+  check($('hint').textContent.startsWith('3/4') && $('way').hasAttribute('hidden') && $('fire').matches('.call'), 'then the fire button calls');
+  const clear = ({ position }) => Math.min(...boards.map(board => board.position.distanceTo(position)));
+  plane.position.copy(stars.reduce((a, b) => clear(b) > clear(a) ? b : a).position); // no billboard on the way
+  for (let i = 0; i < 20; i++) update(.05, { ...steer, fire: true });
+  check($('hint').textContent.startsWith('4/4') && !$('way').hasAttribute('hidden') && $('what').className === 'ammo', 'then shooting, then an arrow to a billboard');
+  plane.position.copy(boards[0].position);
   update(.001, steer); update(.001, steer);
   check(guided && !$('hint').textContent.includes('/4') && $('way').hasAttribute('hidden'), 'and the guide is over');
   play();
@@ -7723,6 +7850,9 @@ function selfTest() {
   touch('pointermove', renderer.domElement, 7, 160, 240);
   touch('pointerdown', $('boost'), 8, 0, 0);
   check(readInput().turn > 0 && readInput().climb > 0 && readInput().boost === 1, 'dragging right and up steers while another finger boosts');
+  $('hud').hidden = false;
+  const gapAt = ($('fire').offsetTop + $('fire').offsetHeight + $('boost').offsetTop) / 2;
+  check([[-30, 1, 0], [0, 1, 1], [30, 0, 1]].every(([by, fire, down]) => { touch('pointermove', $('boost'), 8, 0, gapAt + by); return +aim.fire === fire && +aim.down === down; }), 'a thumb slides between fire and boost');
   touch('pointerup', $('boost'), 8, 0, 0);
   check(readInput().turn > 0 && readInput().boost === 0, 'lifting the boost finger keeps steering');
   touch('pointerup', renderer.domElement, 7, 160, 240);
@@ -7769,6 +7899,7 @@ function selfTest() {
   check(rose && stepAt(total) === 3 && localStorage.getItem('total') === '15' && $('best').textContent.includes('Lv.3'), 'and brings it');
   check(TEXT.ko.levels.length === LEVELS.length && TEXT.en.levels.length === LEVELS.length, 'every level has its names');
   total = starsFor(5); showLadder(true);
+  check(!$('prize').textContent || $('cheer').querySelector('img'), 'with the plane it brings');
   check($('ladder').open && $('ladderText').textContent === `Lv.5 ${levelName(2)}` && $('cheer').textContent.startsWith(LEVELS[2]), 'a new rank is celebrated');
   $('stepsOpen').click();
   check($('steps').children.length === 16 && $('steps').children[2].matches('[aria-current]') && $('steps').querySelectorAll('.ahead').length === 13 && $('ladderText').textContent === TEXT[lang].toRank(starsFor(7) - starsFor(5), levelName(3)), 'and all the ranks tell the way to the next');
@@ -7799,7 +7930,7 @@ fetch(location.pathname + location.search, { cache: 'no-cache' }).then(({ ok, he
   sessionStorage.setItem('newest', newest);
   location.reload();
 }).catch(() => {}); // opened as a file, or offline
-if (location.hash === '#test') { window.game = { trip: () => trip, showTrip, fitNames, boards, advertise, celebrate, TEXT, showUnseen, tellTaken, tellDown, rises, CRIES, BRANDS, chest, TROVES, setTroves: names => { troves = new Set(names); globe.show(); }, setStamps: names => { stamps = new Set(names); globe.show(); }, forgetInstall: () => { install = null; }, take, PAINTS, SMOKES, helper, setRounds: n => { rounds = n; }, ship, hitShip, shipLeft, SHIP_EVERY, rain, addStars, setTotal: n => { total = n; showLevel(); }, showCrew, MODELS, openHangar, smooth, renderer, REGIONS, setRegion, globe, heightAt, teach: () => { guided = false; guideStep = 0; }, SKINS, boards, bots, hideStar, flyers, link: () => link, rings, bullets, shoot, getHit, setSky, SKIES, sound: () => ({ audio, bus, volume }), state, plane, stars, camera, update, heightAt, render: () => renderer.render(scene, camera) }; selfTest(); }
+if (location.hash === '#test') { window.game = { trip: () => trip, showTrip, fitNames, boards, advertise, celebrate, TEXT, showUnseen, tellTaken, tellDown, rises, CRIES, BRANDS, chest, TROVES, setTroves: names => { troves = new Set(names); globe.show(); }, setStamps: names => { stamps = new Set(names); globe.show(); }, forgetInstall: () => { install = null; }, take, PAINTS, SMOKES, helper, setRounds: n => { rounds = n; state.flown = false; showInvited(); }, ship, hitShip, shipLeft, SHIP_EVERY, rain, addStars, setTotal: n => { total = n; showLevel(); }, showCrew, MODELS, openHangar, smooth, renderer, REGIONS, setRegion, globe, heightAt, teach: () => { guided = false; guideStep = 0; }, SKINS, boards, bots, hideStar, flyers, link: () => link, rings, bullets, shoot, getHit, setSky, SKIES, sound: () => ({ audio, bus, volume }), state, plane, stars, camera, update, heightAt, render: () => renderer.render(scene, camera) }; selfTest(); }
 
 setTimeout(startAudio, 300); // at once where the browser allows it: in an installed game, or where somebody plays often
 let last = performance.now();
