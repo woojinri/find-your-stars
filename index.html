@@ -200,7 +200,7 @@
   #threat, #way { position: fixed; left: -18px; top: -18px; width: 36px; height: 36px; pointer-events: none; fill: #ff4a3d; stroke: var(--cream); stroke-width: 2; stroke-linejoin: round; }
   @keyframes alarm { from { opacity: .1; } to { opacity: .5; } }
   @media (prefers-reduced-motion: reduce) { #hurt.warn { animation: none; } }
-  #boost { position: fixed; right: 20px; bottom: 104px; width: 88px; height: 88px; padding: 0; border-radius: 50%; opacity: .9; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  #boost { position: fixed; right: 20px; bottom: 104px; width: 88px; height: 88px; padding: 0; border-radius: 50%; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
   #way { fill: var(--star); stroke: var(--ink); }
   #hint.guide { font-size: 20px; font-weight: 600; border: 2px solid var(--star); }
   #stick { position: fixed; width: 120px; height: 120px; margin: -60px 0 0 -60px; border: 2px solid rgb(255 243 226 / .6); border-radius: 50%; pointer-events: none; }
@@ -227,7 +227,7 @@
   @media (max-height: 500px) { #word { top: 50%; right: calc(100% + 8px); left: auto; translate: 0 -50%; } } /* beside, as the hint is just below */
   #gauges { position: fixed; left: -66px; top: 0; width: 132px; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 0 8px; padding: 4px 8px; border-radius: 8px; background: rgb(18 24 58 / .45); font-size: 12px; line-height: 15px; pointer-events: none; } /* under your plane, see followPlane() */
   .bar { height: 6px; border-radius: 4px; background: rgb(255 243 226 / .25); overflow: hidden; }
-  .bar i { display: block; height: 100%; background: #4fe6d2; transform-origin: left; }
+  .bar i { display: block; height: 100%; background: #4db8ff; transform-origin: left; } /* fuel and ammo have the colours of their buttons */
   .bar.ammo i { background: #ff8fb3; }
   .bar.low i { background: #ff7d61; }
   #hearts { display: flex; justify-content: space-between; } /* drawn, not typed: as wide as the bars on every device */
@@ -235,14 +235,16 @@
     --heart: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 22' preserveAspectRatio='none'%3E%3Cpath d='M12 22C4 15 0 11 0 6.5A6.5 6.5 0 0 1 12 3a6.5 6.5 0 0 1 12 3.5C24 11 20 15 12 22Z'/%3E%3C/svg%3E"); }
   #hearts .lost { background: rgb(255 243 226 / .3); }
   #hurt { position: fixed; inset: 0; opacity: 0; pointer-events: none; box-shadow: inset 0 0 120px 30px #ff3b2f; }
-  #fire { position: fixed; right: 20px; bottom: 204px; width: 88px; height: 88px; padding: 0; border-radius: 50%; opacity: .9; --top: #ffb3cb; --low: #ff7fa9; --edge: #bf4674; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  #fire { position: fixed; right: 20px; bottom: 204px; width: 88px; height: 88px; padding: 0; border-radius: 50%; --top: #ffb3cb; --low: #ff7fa9; --edge: #bf4674; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
   [data-control=touch] :is(#pauseHow, #pauseHow + dd) { display: none; } /* the gear is in plain sight */
-  #boost::before, #fire::before { content: ''; display: block; width: 30px; height: 30px; margin: 0 auto 1px; background: currentColor; mask: var(--icon) center / contain no-repeat; -webkit-mask: var(--icon) center / contain no-repeat; }
-  #boost { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 7-7 7 7M5 20l7-7 7 7'/%3E%3C/svg%3E"); }
-  #fire { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='6.5'/%3E%3Cpath d='M12 2v5M12 17v5M2 12h5M17 12h5'/%3E%3C/svg%3E"); }
-  #boost, #fire { font-size: 16px; line-height: 1.2; }
-  #boost:lang(ko)::before { margin-top: -4px; } /* its arrows have an empty edge above */
-  #fire:lang(en)::before { margin-top: 2px; }
+  #boost, #boostHow { --picture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M25 2c2 8 13 12 13 25 0 10-6 18-14 18S10 38 10 28c0-6 3-10 6-13 1 3 2 5 4 6 1-7 1-13 5-19Z' fill='%23ff7a3d' stroke='%2314183a' stroke-width='3'/%3E%3Cpath d='M25 23c1 5 6 7 6 13 0 5-3 8-7 8s-7-3-7-8c0-3 1-5 3-7 1 2 2 2 3 3 1-3 1-6 2-9Z' fill='%23ffe27a'/%3E%3C/svg%3E"); }
+  #fire, #fireHow { --picture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-1 1 48 48' stroke-linejoin='round' stroke-linecap='round'%3E%3Cg transform='rotate(45 24 24)' stroke='%2314183a' stroke-width='3'%3E%3Cpath d='M15 22C15 12 19 6 24 2c5 4 9 10 9 20v10H15Z' fill='%23fff'/%3E%3Cpath d='M15 22C15 12 19 6 24 2c5 4 9 10 9 20Z' fill='%23ff5c8d'/%3E%3Cpath d='M15 27h18v7H15Z' fill='%23ffd257'/%3E%3Cpath d='M19 40v4M24 40v7M29 40v4' fill='none'/%3E%3C/g%3E%3Cpath d='M25.5 15.5q3-4 7-5.5' fill='none' stroke='%23fff' stroke-width='2.6' opacity='.85'/%3E%3C/svg%3E"); }
+  #boost::before, #fire::before { content: ''; position: absolute; inset: 0; width: 54px; height: 54px; margin: auto; background: var(--picture) center / contain no-repeat; transition: scale .12s, translate .12s; }
+  #fire.down::before { translate: 5px -5px; } /* off it goes */
+  #boost.down::before { scale: 1.14; }
+  [data-control=touch] :is(#boostHow, #fireHow)::after { content: ''; position: relative; top: -1px; display: inline-block; width: 24px; height: 24px; margin: -8px 0 -6px 8px; vertical-align: middle; border-radius: 50%; background: var(--picture) center / 18px no-repeat #7cc8ff; }
+  [data-control=touch] #fireHow::after { background-color: #ff9fbf; } /* the buttons themselves, small */
+  @media (max-height: 500px) { [data-control=touch] :is(#boostHow, #fireHow)::after { width: 20px; height: 20px; background-size: 15px; } }
   :lang(en) #best { padding-top: 2px; } /* the medal is taller than the letters */
   #boost.spent, #fire.spent { opacity: .4; }
 
@@ -438,6 +440,9 @@
   #name::placeholder { color: inherit; opacity: .7; }
   /* Take off stays in reach if the panel scrolls. */
   [data-control=touch] #startPanel .options { display: none; }
+  #showRanks::before { content: ''; position: relative; top: -1px; display: inline-block; width: 22px; height: 22px; margin: -4px 6px -4px 0; vertical-align: -2px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg stroke='%2314183a' stroke-width='2' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M6.5 5H2.5c0 4.5 1.5 7 5 7.5M17.5 5h4c0 4.5-1.5 7-5 7.5' fill='none' stroke-width='5'/%3E%3Cpath d='M6.5 5H2.5c0 4.5 1.5 7 5 7.5M17.5 5h4c0 4.5-1.5 7-5 7.5' fill='none' stroke='%23ffc23d' stroke-width='2'/%3E%3Cpath d='M12 14v5' stroke-width='5'/%3E%3Cpath d='M12 14v5' stroke='%23ffb52e' stroke-width='2'/%3E%3Cpath d='M7 22v-3h10v3Z' fill='%23ffb52e'/%3E%3Cpath d='M6.5 2h11v6.5c0 4-2.5 6.5-5.5 6.5s-5.5-2.5-5.5-6.5Z' fill='%23ffd94a'/%3E%3C/g%3E%3Cpath d='M9.3 4.5v4' stroke='%23fff' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat; }
+  #showRanks:lang(ko)::before { top: -3px; } /* Korean letters stand higher in their line */
+  @media (max-width: 359px), (max-width: 621px) and (max-height: 500px) { #showRanks { font-size: 15px; } #showRanks::before { width: 18px; height: 18px; margin-right: 5px; vertical-align: -1px; } #showRanks:lang(ko)::before { top: -2px; margin-left: -2px; } }
   #start[data-t=pick]::after, #send[data-t=sendLink]::after { content: ''; position: relative; top: -1px; display: inline-block; width: 20px; height: 20px; margin: 0 0 0 8px; vertical-align: -4px; background: currentColor; -webkit-mask: var(--icon); mask: var(--icon); }
   @media (max-width: 500px) { #send[data-t=sendLink]::after { width: 18px; height: 18px; margin-left: 6px; } #sky .pair button { font-size: 16px; } }
   @media (max-width: 359px) { #sky #send { font-size: 14px; } #send[data-t=sendLink]::after { width: 14px; height: 14px; margin-left: 4px; vertical-align: -2px; } }
@@ -498,7 +503,7 @@
     #gauges span[data-t] { display: none; }
     #gauges .bar { height: 5px; background: rgb(18 24 58 / .8); }
     #hearts i { width: 10px; height: 9px; }
-    #gauges .bar:not(.low) i { background: #3dffe6; }
+    #gauges .bar:not(.low) i { background: #4db8ff; }
     #gauges .ammo:not(.low) i { background: #ff5c93; }
     #hint, #hint.guide { bottom: 12px; padding: 5px 12px; font-size: 15px; }
     #warn { bottom: 20px; }
@@ -680,6 +685,7 @@
   body:not([data-control=touch]) button:focus-visible { box-shadow: var(--gloss), 0 0 0 3px var(--ink); } /* dark inside the cream line: seen on snow and at night */
   #adsRows button { box-shadow: none; } /* rows of a table, not keys */
   #fire { --top: #ffc4d8; --low: #ff8fb3; --edge: #c9557f; }
+  #boost { --top: #b5e2ff; --low: #5bb8ff; --edge: #1d5a9a; }
   #boost.down, #fire.down { box-shadow: var(--gloss), 0 0 0 6px rgb(255 243 226 / .45); }
   #boost.spent.down, #fire.spent.down { box-shadow: none; }
   #greet button { opacity: 1; }
@@ -783,8 +789,8 @@
   <div id="greet" hidden><button id="greetOpen" data-label="greet" aria-expanded="false">💬</button><button class="hello" data-key="1">👋</button><button class="hello" data-key="2">😆</button><button class="hello" data-key="3">👍</button></div>
   <div id="pop" aria-hidden="true"></div>
   <div id="hurt"></div>
-  <button id="fire" data-t="fireButton"></button>
-  <button id="boost" data-t="boostButton"></button>
+  <button id="fire" data-label="fireButton"></button>
+  <button id="boost" data-label="boostButton"></button>
   <div id="stick" hidden><div id="knob"></div></div>
   <svg id="threat" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M12 2 22 21 12 16 2 21Z"/></svg>
   <svg id="way" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M12 2 22 21 12 16 2 21Z"/></svg>
@@ -916,13 +922,13 @@
       newYear: '🎉 새해 복 많이 받으세요! 불꽃놀이 아래에서 3분 동안 별을 모아 주세요.', newYearCard: '🎉 새해 복 많이 받으세요!', intro: '3분 동안 별을 최대한 많이 모아 주세요. 혼자서도, 팀으로도 겨룰 수 있어요!',
       turn: '좌우 회전',
       climb: '상승, 하강',
-      boost: '가속, 연료 사용', ammo: '총알', health: '체력', fire: '총알 발사', fireButton: '발사', fireMouse: '왼쪽 버튼', fireTouch: '발사 버튼', filled: '연료·총알 가득!', chain: '3곳 연속!', locked: name => name ? `⚠ ${name}님이 조준 중!` : '⚠ 누가 조준 중! 피하세요', noAmmo: '광고판을 지나면 총알이 가득 차요', downed: brand => brand ? `${brand.hit} 명중!` : '명중!', shotDown: '다시 출발! −10초', enemy: '친구 비행기', wanted: n => `현상금 ★${n}`, kills: n => ` 비행기 ${n}대를 맞혔습니다.`, fuel: '연료', wear: (brand, n, all) => `${brand.ko} 장착! ${n}/${all}`, gold: '황금 비행기 완성!',
+      boost: '가속, 연료 사용', ammo: '총알', health: '체력', fire: '총알 발사', fireButton: '발사', fireMouse: '왼쪽 버튼', fireTouch: '발사', filled: '연료·총알 가득!', chain: '3곳 연속!', locked: name => name ? `⚠ ${name}님이 조준 중!` : '⚠ 누가 조준 중! 피하세요', noAmmo: '광고판을 지나면 총알이 가득 차요', downed: brand => brand ? `${brand.hit} 명중!` : '명중!', shotDown: '다시 출발! −10초', enemy: '친구 비행기', wanted: n => `현상금 ★${n}`, kills: n => ` 비행기 ${n}대를 맞혔습니다.`, fuel: '연료', wear: (brand, n, all) => `${brand.ko} 장착! ${n}/${all}`, gold: '황금 비행기 완성!',
       today: '오늘의 도전', todayDone: streak => `성공!${streak > 1 ? ` 연속 ${streak}일` : ''}`,
       goals: { downs: (n, brand) => `${brand.ko} ${brand.hit} ${n}대 맞히기`, stars: (n, brand) => `${brand.ko} 비행기로 별 ${n}개 모으기`, boards: n => `광고판 ${n}곳 지나기` },
-      guide: { steer: '마우스를 움직여 비행기를 조종해 보세요', steerTouch: '화면 왼쪽을 누른 채 밀어 조종해 보세요', shoot: '왼쪽 버튼을 눌러 쏴 보세요', shootTouch: '발사 버튼을 눌러 쏴 보세요', board: '노란 화살표를 따라 광고판을 지나가 보세요', star: '화살표를 따라 빛나는 별을 찾으세요', done: '준비 끝! 별을 많이 모으세요' }, empty: '광고판을 지나면 연료가 가득 차요', pause: '잠시 멈춤, 설정',
+      guide: { steer: '마우스를 움직여 비행기를 조종해 보세요', steerTouch: '화면 왼쪽을 누른 채 밀어 조종해 보세요', shoot: '왼쪽 버튼을 눌러 쏴 보세요', shootTouch: '분홍 총알 버튼을 눌러 쏴 보세요', board: '노란 화살표를 따라 광고판을 지나가 보세요', star: '화살표를 따라 빛나는 별을 찾으세요', done: '준비 끝! 별을 많이 모으세요' }, empty: '광고판을 지나면 연료가 가득 차요', pause: '잠시 멈춤, 설정',
       musicVolume: '음악 음량', effectsVolume: '효과음 음량', engineVolume: '엔진 음량', quit: '처음 화면으로', quitTitle: '하던 판을 끝낼까요?', quitText: '지금까지 모은 별은 랭킹에 남지 않습니다.', cancel: '취소', boostButton: '가속', settings: '설정', full: '전체화면',
       turnMouse: '좌우로 이동', climbMouse: '위아래로 이동', boostMouse: '오른쪽 버튼',
-      turnTouch: '좌우로 끌기', climbTouch: '위아래로 끌기', boostTouch: '가속 버튼',
+      turnTouch: '좌우로 끌기', climbTouch: '위아래로 끌기', boostTouch: '가속',
       pauseMouse: 'Esc', pauseTouch: '톱니바퀴',
       loading: '불러오는 중…', start: '이륙하기', pick: '지역 고르기', pickTitle: '어디에서 날까요?', stamps: (n, all) => n < all ? `도장 ${n}/${all}` : '🌍 세계 일주 완성!', stampHow: '별을 하나 모으면 도장을 받아요', stampOnly: '✓ 도장', troveHides: '🎁 보물이 숨어 있어요', troveAway: m => `🎁 보물까지 ${m}m`, troveFound: (name, n) => `${name} 발견!\n모은 별 +${n}`, newStamp: (place, n, all) => n < all ? `✓ ${place} 도장! ${n}/${all}` : '🌍 세계 일주 완성!', nextPlace: '다음 지역', lastPlace: '이전 지역',
       gives: { dash: '빠르게 날아요', triple: '세 발씩 쏴요', power: '한 번이면 명중!', shield: '방패가 막아 줘요', magnet: '별이 끌려와요' }, giftRing: '보라색 고리', ship: '비행선!', shipHint: '함께 쏘면 별이 떨어져요', shipDown: n => `별 ${n}개!`, rain: '별비!', rainHint: '별이 쏟아져요', streak: n => `${n}연속!`,
@@ -957,13 +963,13 @@
       newYear: '🎉 Happy New Year! Collect stars under the fireworks for three minutes.', newYearCard: '🎉 Happy New Year!', intro: 'Collect as many stars as you can in three minutes, on your own or with a team!',
       turn: 'Turn',
       climb: 'Climb and dive',
-      boost: 'Boost, uses fuel', ammo: 'Ammo', health: 'Health', fire: 'Shoot', fireButton: 'Fire', fireMouse: 'Left button', fireTouch: 'Fire button', filled: 'Fuel and ammo full!', chain: '3 in a row!', locked: name => name ? `⚠ ${name} is aiming at you!` : '⚠ Look out! Turn away', noAmmo: 'Fly past a billboard to reload', downed: brand => brand ? `Got one with ${brand.product}!` : 'Got one!', shotDown: 'Try again! −10 s', enemy: 'Buddy', wanted: n => `bounty ★${n}`, kills: n => ` You tagged ${n} plane${n > 1 ? 's' : ''}.`, fuel: 'Fuel', wear: (brand, n, all) => `${brand.en}! ${n}/${all}`, gold: 'Golden plane!',
+      boost: 'Boost, uses fuel', ammo: 'Ammo', health: 'Health', fire: 'Shoot', fireButton: 'Fire', fireMouse: 'Left button', fireTouch: 'Fire', filled: 'Fuel and ammo full!', chain: '3 in a row!', locked: name => name ? `⚠ ${name} is aiming at you!` : '⚠ Look out! Turn away', noAmmo: 'Fly past a billboard to reload', downed: brand => brand ? `Got one with ${brand.product}!` : 'Got one!', shotDown: 'Try again! −10 s', enemy: 'Buddy', wanted: n => `bounty ★${n}`, kills: n => ` You tagged ${n} plane${n > 1 ? 's' : ''}.`, fuel: 'Fuel', wear: (brand, n, all) => `${brand.en}! ${n}/${all}`, gold: 'Golden plane!',
       today: 'Today\'s challenge', todayDone: streak => `done!${streak > 1 ? ` ${streak} days in a row` : ''}`,
       goals: { downs: (n, brand) => `Tag ${n} planes with ${brand.en}`, stars: (n, brand) => `Collect ${n} stars wearing ${brand.en}`, boards: n => `Fly past ${n} billboards` },
-      guide: { steer: 'Move the mouse to steer', steerTouch: 'Hold the left side and slide to steer', shoot: 'Press the left button to shoot', shootTouch: 'Press Fire to shoot', board: 'Follow the yellow arrow past a billboard', star: 'Follow the arrow to a shining star', done: 'Ready! Collect many stars' }, empty: 'Fly past a billboard to refuel', pause: 'Pause and settings',
+      guide: { steer: 'Move the mouse to steer', steerTouch: 'Hold the left side and slide to steer', shoot: 'Press the left button to shoot', shootTouch: 'Press the pink bullet to shoot', board: 'Follow the yellow arrow past a billboard', star: 'Follow the arrow to a shining star', done: 'Ready! Collect many stars' }, empty: 'Fly past a billboard to refuel', pause: 'Pause and settings',
       musicVolume: 'Music volume', effectsVolume: 'Effects volume', engineVolume: 'Engine volume', quit: 'Back to start', quitTitle: 'End this round?', quitText: 'The stars you collected will not be ranked.', cancel: 'Cancel', boostButton: 'Boost', settings: 'Settings', full: 'Full screen',
       turnMouse: 'Move left, right', climbMouse: 'Move up, down', boostMouse: 'Right button',
-      turnTouch: 'Drag left, right', climbTouch: 'Drag up, down', boostTouch: 'Boost button',
+      turnTouch: 'Drag left, right', climbTouch: 'Drag up, down', boostTouch: 'Boost',
       pauseMouse: 'Esc', pauseTouch: 'Gear button',
       loading: 'Loading…', start: 'Take off', pick: 'Choose a place', pickTitle: 'Where to?', stamps: (n, all) => n < all ? `Stamps ${n}/${all}` : '🌍 All around the world!', stampHow: 'Collect one star here for its stamp', stampOnly: '✓ Stamp', troveHides: '🎁 Treasure hidden', troveAway: m => `🎁 Treasure ${m} m away`, troveFound: (name, n) => `${name}!\n+${n} stars in all`, newStamp: (place, n, all) => n < all ? `✓ ${place} stamp! ${n}/${all}` : '🌍 All around the world!', nextPlace: 'Next place', lastPlace: 'Previous place',
       gives: { dash: 'You fly faster', triple: 'Three shots at once', power: 'One hit is enough!', shield: 'A shield guards you', magnet: 'Stars come closer' }, giftRing: 'Purple rings', ship: 'Airship!', shipHint: 'Shoot it together for stars', shipDown: n => `${n} stars!`, rain: 'Star rain!', rainHint: 'Catch the falling stars', streak: n => `${n} in a row!`,
@@ -2987,7 +2993,7 @@ function goalOf(now) {
 }
 let goal = goalOf(Date.now());
 const SUPPLIES = { // what a billboard fills, as a badge on each of its corners: colours of the light and the dark side, and a picture 24 units wide
-  fuel: ['#4fe6d2', '#1fb8a6', 'M4 22V4a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v9h1a2 2 0 0 1 2 2v3a1 1 0 0 0 2 0V9l-3-3 1.4-1.4L22 8v10a3 3 0 0 1-6 0v-3h-1v7ZM6.5 4.5v5h6v-5Z'],
+  fuel: ['#4db8ff', '#1f7fe0', 'M4 22V4a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v9h1a2 2 0 0 1 2 2v3a1 1 0 0 0 2 0V9l-3-3 1.4-1.4L22 8v10a3 3 0 0 1-6 0v-3h-1v7ZM6.5 4.5v5h6v-5Z'],
   ammo: ['#ff8fb3', '#e0406f', 'M2 22V10q0-5 2.5-8Q7 5 7 10v12ZM9.5 22V10q0-5 2.5-8 2.5 3 2.5 8v12ZM17 22V10q0-5 2.5-8Q22 5 22 10v12Z'],
 };
 function badgeOf([light, dark, icon], sign) {
