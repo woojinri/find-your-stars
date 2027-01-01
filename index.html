@@ -1076,7 +1076,7 @@ const REGIONS = [
       return lerp(high, -14, Math.max(river(main, 20, 75), river(side, 8, 55)));
     },
     bands: [[3, '#a98a5c'], [22, '#4f9a4a'], [52, '#37803f'], [Infinity, '#2c6a40']], trees: ['round', '#1f6b35', .2, 5, 90] },
-  { ko: ['산호섬', '맑은 바다의 작은 섬들'], en: ['Coral islands', 'Small islands in a clear sea'], icon: '🏝️', at: [-17, 147], sea: '#22a9b8',
+  { ko: ['산호섬', '맑은 바다의 작은 섬들'], en: ['Coral islands', 'Small islands in a clear sea'], icon: '🐠', at: [-17, 147], sea: '#22a9b8',
     height: (x, z, n, f) => ((noise(x / 88 + 3, z / 88 + 60) * .8 + n * .3) * f - .55) * 230,
     bands: [[9, '#f7e3b0'], [34, '#7cc268'], [60, '#4a9a5a'], [Infinity, '#8f8a86']], trees: ['palm', '#3c9a52', .3, 5, 45] },
   { ko: ['남극', '얼음 산과 빙산'], en: ['Antarctica', 'Ice mountains and icebergs'], icon: '🐧', at: [-78, 60], sea: '#3c6f9e',
@@ -1285,7 +1285,7 @@ const REGIONS = [
       for (let k = 0; k < 18; k++) parts.push([ball(2), pick3(k), 265 + Math.cos(k * Math.PI / 9) * 29, 40 + Math.sin(k * Math.PI / 9) * 29, 245]);
       group.add(new THREE.Mesh(solid(parts), scenery()));
     } },
-  { ko: ['리우', '바위산과 하얀 해변'], en: ['Rio', 'Granite peaks and white beaches'], icon: '🏖️', at: [-23, -43], sea: '#1c86b0',
+  { ko: ['리우', '바위산과 하얀 해변'], en: ['Rio', 'Granite peaks and white beaches'], icon: '🥥', at: [-23, -43], sea: '#1c86b0',
     height: (x, z, n, f) => {
       const bay = Math.hypot(x, (z - 215) * .8), land = lerp(lerp(-18, 5, smoothstep(bay, 96, 142)), ((n * .4 + .42) * f - .32) * 150, smoothstep(bay, 146, 205)); // a flat beach around the bay
       return PEAKS.reduce((h, [cx, cz, wide, top]) => {
@@ -1836,7 +1836,7 @@ const LOCAL = [
   { ko: '보물', en: 'Treasure', icon: '💰', gives: 'magnet', air: ['#fff0b8', .35, 9, 1, 3] },
   { ko: '양털 구름', en: 'Woolly cloud', icon: '☁️', gives: 'triple', air: ['#ffffff', .45, 7, 1, 2] },
   { ko: '선물', en: 'Present', icon: '🎁', gives: 'magnet', air: ['#ffffff', .6, 4, -7, 2] },
-  { ko: '파도타기', en: 'Surf', icon: '🏄', gives: 'dash', air: ['#e6fbff', .35, 9, 2, 3] },
+  { ko: '바닷바람', en: 'Sea breeze', icon: '⛵', gives: 'dash', air: ['#e6fbff', .35, 9, 2, 3] },
 ];
 let region = 0;
 try { region = Math.max(0, REGIONS.findIndex(({ en }) => en[0] === localStorage.getItem('region'))); } catch {}
@@ -7051,7 +7051,7 @@ function selfTest() {
   }
   check(BRANDS.every(brand => !brand.logo === !(brand.banner || brand.emblem)), 'every logo can be drawn');
   check(LOCAL.length === REGIONS.length && LOCAL.every(({ ko, en, icon, gives }) => ko && en && icon && TEXT.ko.gives[gives] && TEXT.en.gives[gives]), 'every place has a gift');
-  check(![...REGIONS, ...LOCAL, ...TROVES, ...BRANDS, ...MODELS].map(({ icon }) => icon).concat(LEVELS).some(icon => /\p{RI}|[\u{1f301}\u{1f303}-\u{1f307}\u{1f309}\u{1f30c}\u{1f320}\u{1f386}\u{1f387}\u{1f391}\u{1f3d9}\u{1f3dc}\u{1f3de}\u{1f5bc}\u{1f5fe}]/u.test(icon)), 'no picture is a square photo on phones');
+  check(![...REGIONS, ...LOCAL, ...TROVES, ...BRANDS, ...MODELS].map(({ icon }) => icon).concat(LEVELS).some(icon => /\p{RI}|[\u{1f301}\u{1f303}-\u{1f307}\u{1f309}\u{1f30c}\u{1f320}\u{1f386}\u{1f387}\u{1f391}\u{1f30a}\u{1f3c4}\u{1f3d6}\u{1f3d9}\u{1f3dc}\u{1f3dd}\u{1f3de}\u{1f5bc}\u{1f5fe}]/u.test(icon)), 'no picture is a square photo on phones');
   REGIONS.forEach(({ ko, en }, i) => {
     setRegion(i);
     play();
