@@ -228,6 +228,13 @@
   @media (max-width: 359px) and (min-height: 501px) { #pop.row { top: 166px !important; font-size: 46px !important; } }
   @media (max-height: 319px) { #winPanel#winPanel { padding-block: 9px; } #hud #hint#hint { bottom: 6px; } }
   #pop.small { font-size: 46px; }
+  #wheel { position: fixed; top: 24%; top: round(24vh, 1px); left: calc(50% - 110px); box-sizing: border-box; width: 220px; height: 80px; border: 3px solid var(--star); border-radius: 24px; background: var(--ink); display: flex; align-items: center; justify-content: center; gap: 12px; pointer-events: none; }
+  #wheel[hidden] { display: none; }
+  #wheel b { display: block; font: inherit; }
+  #wheel span { width: 48px; height: 48px; font: 28px/48px sans-serif; text-align: center; opacity: .45; }
+  #wheel span:nth-child(2) { width: 62px; height: 62px; font: 38px/62px sans-serif; border-radius: 16px; background: #fff6d6; opacity: 1; }
+  @media (max-height: 500px) { #wheel { top: 12px; left: calc(50% - 82px); width: 164px; height: 60px; border-radius: 18px; gap: 6px; } #wheel span { width: 40px; height: 40px; font: 22px/40px sans-serif; } #wheel span:nth-child(2) { width: 46px; height: 46px; font: 28px/46px sans-serif; border-radius: 12px; } }
+  @media (min-width: 501px) and (max-width: 640px), (min-width: 501px) and (max-width: 799px) and (min-height: 501px) { #wheel#wheel { left: calc(50% - 30px); width: 60px; height: 60px; border-radius: 18px; } #wheel#wheel span { display: none; } #wheel#wheel span:nth-child(2) { display: block; width: 46px; height: 46px; font: 28px/46px sans-serif; border-radius: 12px; } } /* beside the ranking: one picture */
   #pop .streak { position: absolute; bottom: 100%; left: 0; right: 0; font-size: .45em; line-height: 1.25; white-space: nowrap; color: #ffab5e; } /* above the star, towards the sky: the plane is below */
   #pop.small .streak { font-size: .6em; }
   @media (max-width: 500px) { #pop.small { font-size: 28px; } } /* in one line */
@@ -489,6 +496,7 @@
   #nameRow { gap: 14px; height: 48px; margin: 0 0 10px; padding: 0 16px; border-radius: 12px; background: rgb(255 243 226 / .12); box-shadow: inset 0 0 0 1px rgb(255 243 226 / .5); cursor: text; }
   #nameRow:has(#name:focus) { box-shadow: inset 0 0 0 2px var(--star); }
   #nameRow span { color: var(--star); }
+  @media (min-width: 601px) and (min-height: 501px) { #nameRow span { margin-left: -2px; } } /* as far from the edge as the dice at the other end */
   #name { flex: 1; min-width: 0; width: auto; height: 100%; font: inherit; font-weight: 600; color: var(--cream); background: none; border: 0; padding: 0; outline: none; }
   @media (max-width: 359px), (max-width: 600px) and (max-height: 500px) { #nameRow { gap: 8px; } #nameRow span { font-size: 14px; } #name { font-size: 16px; } } /* ten letters fit; under 16px an iPhone zooms in */
   #startPanel #nameRow #dice { flex: none; width: 48px; height: 100%; margin: 0 -16px 0 0; color: var(--cream); padding: 0; font-size: 20px; line-height: 1; background: none; border: 0; box-shadow: none; }
@@ -901,6 +909,7 @@
     <span id="hearts" role="img"><i></i><i></i><i></i><i></i><i></i></span>
   </div>
   <div id="greet" hidden><button id="greetOpen" data-label="greet" aria-expanded="false">💬</button><button class="hello" data-key="1">👋</button><button class="hello" data-key="2">😆</button><button class="hello" data-key="3">👍</button></div>
+  <div id="wheel" aria-hidden="true" hidden><span><b></b></span><span><b></b></span><span><b></b></span></div>
   <div id="pop" aria-hidden="true"></div>
   <div id="hurt"></div>
   <button id="fire" data-label="fireButton"></button>
@@ -1047,7 +1056,7 @@
       turnTouch: '끌기', climbTouch: '끌기', boostTouch: '가속',
       pauseMouse: 'Esc', pauseTouch: '톱니바퀴',
       loading: '불러오는 중…', start: '이륙하기', pick: '지역 고르기', pickTitle: '어디에서 날까요?', stamps: (n, all) => n < all ? `도장 ${n}/${all}` : '🌍 세계 일주 완성!', stampChip: '도장', troveChip: '보물', troveAway: m => `🎁 보물까지 ${m}m`, troveFound: (name, n) => `${name} 발견!\n모은 별 +${n}`, newStamp: (place, n, all) => n < all ? `✓ ${place} 도장! ${n}/${all}` : '🌍 세계 일주 완성!', nextPlace: '다음 지역', lastPlace: '이전 지역',
-      gives: { dash: '빠르게 날아요', triple: '세 발씩 쏴요', power: '한 번이면 명중!', shield: '방패가 막아 줘요', magnet: '별이 끌려와요' }, giftRing: '보라색 고리', ship: brand => `${brand.ko} 비행선!`, shipHint: '함께 쏘면 별이 떨어져요', shipDown: (n, brand) => `${brand.ko}\n별 ${n}개!`, rain: '별비!', rainHint: '별이 쏟아져요', streak: n => `${n}연속!`,
+      gives: { dash: '빠르게 날아요', triple: '세 발씩 쏴요', power: '한 번이면 명중!', shield: '방패가 막아 줘요', magnet: '별이 끌려와요', homing: '총알이 따라가요', rainbow: '무지개 돌진!' }, giftHint: '🎁 고리나 상자를 지나가 보세요', ship: brand => `${brand.ko} 비행선!`, shipHint: '함께 쏘면 별이 떨어져요', shipDown: (n, brand) => `${brand.ko}\n별 ${n}개!`, rain: '별비!', rainHint: '별이 쏟아져요', streak: n => `${n}연속!`,
       hangar: '비행기 고르기', hangarTitle: '내 비행기', hangarNote: '진짜 비행기의 힘 순서로 모아요.\n게임 속 힘은 모두 같아요.', riding: '타는 중', mix: '주사위 비행기', onePlane: '비행기', oneColour: '색', quick: '바로 날기', tripPlace: '지역', tripMatch: '대결', tripWhere: '어디로 갈까요?', tripPlane: name => `${name} 비행기!`, tripGo: match => `${match} 출발!`, mixAgain: '다시', mixTake: '이걸로 타기', ride: '타기', newPlane: (name, more) => `새 비행기 ${name}${more ? ` 외 ${more}개` : ''}!`, fresh: '새것', planes: '비행기', paints: '색', smokes: '연기', paintNote: '레벨이 오르면 열려요.\n광고판을 지나면 광고 옷을 입어요.', smokeNote: '레벨이 오르면 열려요.\n광고 옷을 입어도 그대로 나와요.', wearing: '쓰는 중', opened: '열림', use: '쓰기', newLook: (name, more) => `새로 열림: ${name}${more ? ` 외 ${more}개` : ''}!`,
       privacy: '개인정보 안내', privacyText: [ // keep true: whatever the game starts to keep or send belongs here
         ['묻지 않는 것', '회원 가입이 없습니다. 전화번호, 이메일, 위치, 사진을 묻지 않습니다. 쿠키와 광고 추적 도구도 쓰지 않습니다.'],
@@ -1086,7 +1095,7 @@
       turnTouch: 'Drag', climbTouch: 'Drag', boostTouch: 'Boost',
       pauseMouse: 'Esc', pauseTouch: 'Gear button',
       loading: 'Loading…', start: 'Take off', pick: 'Choose a place', pickTitle: 'Where to?', stamps: (n, all) => n < all ? `Stamps ${n}/${all}` : '🌍 All around the world!', stampChip: 'Stamp', troveChip: 'Gift', troveAway: m => `🎁 Treasure ${m} m away`, troveFound: (name, n) => `${name}!\n+${n} stars in all`, newStamp: (place, n, all) => n < all ? `✓ ${place} stamp! ${n}/${all}` : '🌍 All around the world!', nextPlace: 'Next place', lastPlace: 'Previous place',
-      gives: { dash: 'You fly faster', triple: 'Three shots at once', power: 'One hit is enough!', shield: 'A shield guards you', magnet: 'Stars come closer' }, giftRing: 'Purple rings', ship: brand => `${brand.en}\nairship!`, shipHint: 'Shoot it together for stars', shipDown: (n, brand) => `${brand.en}\n${n} stars!`, rain: 'Star rain!', rainHint: 'Catch the falling stars', streak: n => `${n} in a row!`,
+      gives: { dash: 'You fly faster', triple: 'Three shots at once', power: 'One hit is enough!', shield: 'A shield guards you', magnet: 'Stars come closer', homing: 'Shots follow planes', rainbow: 'Rainbow dash!' }, giftHint: '🎁 Fly through a ring or a box', ship: brand => `${brand.en}\nairship!`, shipHint: 'Shoot it together for stars', shipDown: (n, brand) => `${brand.en}\n${n} stars!`, rain: 'Star rain!', rainHint: 'Catch the falling stars', streak: n => `${n} in a row!`,
       hangar: 'Pick a plane', hangarTitle: 'Your planes', hangarNote: 'Collect them by real strength.\nIn the game all are equal.', riding: 'Flying this', mix: 'Lucky plane', onePlane: 'Plane', oneColour: 'Colour', quick: 'Fly now', tripPlace: 'Place', tripMatch: 'Match', tripWhere: 'Where to?', tripPlane: name => `${name} plane!`, tripGo: match => `${match}, go!`, mixAgain: 'Again', mixTake: 'Fly this', ride: 'Fly', newPlane: (name, more) => more ? `New: ${name} +${more}!` : `New plane: ${name}!`, fresh: 'New', planes: 'Planes', paints: 'Colours', smokes: 'Smoke', paintNote: 'Opened as your level rises.\nBillboards dress you in brands.', smokeNote: 'Opened as your level rises.\nIt stays when you wear a brand.', wearing: 'In use', opened: 'Open', use: 'Use', newLook: (name, more) => `New: ${name}${more ? ` +${more}` : ''}!`,
       privacy: 'Privacy', privacyText: [
         ['What we never ask', 'There is no account. The game does not ask for your phone number, email, location or photos. It uses no cookies and no advertising trackers.'],
@@ -2001,7 +2010,7 @@ const REGIONS = [
       stand(group, parts);
     } },
 ];
-// What only this place has, in the order of REGIONS: the gift of its purple rings and what that gives, and what is in the air: colour, size, speed east, up and south, streaks.
+// What only this place has, in the order of REGIONS: its own gift, which one of its rings always holds, and what is in the air: colour, size, speed east, up and south, streaks.
 const LOCAL = [
   { ko: '꽃바람', en: 'Blossoms', icon: '🌸', gives: 'magnet', air: ['#ffc4dc', .55, 5, -3, 2] },
   { ko: '모래바람', en: 'Sandstorm', icon: '🌪️', gives: 'dash', air: ['#f0cf94', .4, 34, -1, 9] },
@@ -3141,7 +3150,17 @@ const stuffed = part => { // what it is made of, for the shader: 0 fur, 1 what s
 };
 const NECK = .87 * .55, ofHead = ([, , , y, z]) => y > .6 || y === .6 && z < -.5; // the head turns on its neck
 const bigHead = parts => parts.map(([geo, color, x, y, z]) => ofHead([, , x, y, z]) ? [geo.clone().scale(HEAD, HEAD, HEAD), color, x * HEAD, .55 + (y - .55) * HEAD, z * HEAD] : [geo, color, x, y, z]); // grows from the neck; the body stays small
-const BUBBLE = new THREE.SphereGeometry(6.2, 28, 18), bubbleMat = new THREE.MeshBasicMaterial({ color: '#8fe9ff', transparent: true, opacity: .2, depthWrite: false, blending: THREE.AdditiveBlending });
+const BUBBLE = new THREE.SphereGeometry(6.2, 48, 32), bubbleMat = new THREE.MeshBasicMaterial({ color: '#8fe9ff', transparent: true, opacity: .2, depthWrite: false, blending: THREE.AdditiveBlending });
+const rainbowMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false,
+  vertexShader: 'varying vec3 vN, vV; void main() { vec4 p = modelViewMatrix * vec4(position, 1.); vN = normalMatrix * normal; vV = -p.xyz; gl_Position = projectionMatrix * p; }',
+  fragmentShader: 'varying vec3 vN, vV; void main() { vec3 n = normalize(vN); float rim = 1. - abs(dot(n, normalize(vV))), h = atan(n.y, n.x) / 6.2832 + .5; gl_FragColor = vec4(mix(vec3(1.), clamp(abs(mod(h * 6. + vec3(0., 4., 2.), 6.) - 3.) - 1., 0., 1.), .75), .05 + .8 * rim * rim * rim); }' });
+const ribbon = (() => { // the way of a rainbow dash: six stripes that fade out behind the plane
+  const { g, map } = canvas(96, 64), fade = g.createLinearGradient(0, 0, 0, 64);
+  RAINBOW.forEach((color, i) => { g.fillStyle = color; g.fillRect(i * 16, 0, 16, 64); });
+  fade.addColorStop(0, 'rgb(0 0 0 / .9)'); fade.addColorStop(1, 'rgb(0 0 0 / 0)');
+  g.globalCompositeOperation = 'destination-in'; g.fillStyle = fade; g.fillRect(0, 0, 96, 64);
+  return [new THREE.PlaneGeometry(4, 17).rotateX(-Math.PI / 2).translate(0, -.6, 11), new THREE.MeshBasicMaterial({ map, transparent: true, side: THREE.DoubleSide, depthWrite: false, fog: false })];
+})();
 const shapeOf = model => model.shape ??= Object.entries(model.more?.() ?? {}).map(([key, parts]) => [key, solid(parts.map(ofSteel))]), riderOf = parts => solid(bigHead(parts.map(stuffed))).scale(.87, .87, .87), lidsOf = model => model.lids ??= riderOf(model.rider(true)),
   seatedOf = model => model.seated ??= (parts => ({ head: riderOf(parts.filter(ofHead)), trunk: riderOf(parts.filter(part => !ofHead(part))) }))(model.rider()); // each made once
 const FAR = 110, CELL = .2; // from here on a plane is one simple shape; .2 m is one pixel there
@@ -3235,10 +3254,11 @@ function makePlane(paint, wings) {
   aura.material.depthTest = true;
   group.add(aura);
   const bubble = new THREE.Mesh(BUBBLE, bubbleMat);
-  group.add(bubble);
-  bubble.visible = false;
+  const way = new THREE.Mesh(...ribbon);
+  group.add(bubble, way);
+  bubble.visible = way.visible = false;
   group.tier = 0;
-  group.bubble = false;
+  group.bubble = false; // or 'shield', or 'rainbow'
   group.wear = brand => { // null: its own colours again
     const { trim, paint, glow = '#000', metal, look } = dress(brand ?? own);
     group.brand = brand;
@@ -3290,7 +3310,9 @@ function makePlane(paint, wings) {
     }
     aura.visible = group.tier > 0;
     if (group.tier) { aura.material.opacity = group === plane ? .35 : .8; aura.scale.setScalar([0, 13, 17, 22][group.tier] * (group === plane ? .7 : 1) * (1 + Math.sin(performance.now() / 130) * .1)); aura.material.color.set(['#fff', '#ff9a2e', '#ff4a2a', '#d64bff'][group.tier]); }
-    bubble.visible = group.bubble;
+    bubble.visible = !!group.bubble;
+    way.visible = group.bubble === 'rainbow';
+    bubble.material = way.visible ? rainbowMat : bubbleMat;
     group.hop = Math.max(0, group.hop - dt * 1.8);
     if (!group.pilot) return;
     group.hat.visible = festive;
@@ -3865,12 +3887,22 @@ function moveGlitter(dt) {
 }
 // A faint, thin trail in the brand's colour, or white, from both wing tips: more of it gets in the way. It is made of short pieces that taper off.
 const BLAZE = SMOKES.at(-1); // whoever is wanted flies with fire at the wing tips
-const PIECES = 400, TRAIL = .8, trail = new THREE.InstancedMesh(new THREE.CylinderGeometry(1, 1, 1, 6, 1, true).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ transparent: true, opacity: .15, depthWrite: false, fog: false }), PIECES);
+const PIECES = 640, TRAIL = .8, trail = new THREE.InstancedMesh(new THREE.CylinderGeometry(1, 1, 1, 6, 1, true).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ transparent: true, opacity: .15, depthWrite: false, fog: false }), PIECES);
 const chosen = new THREE.InstancedMesh(trail.geometry, Object.assign(trail.material.clone(), { opacity: .4 }), PIECES); // a smoke earned with stars shows a little more
 trail.frustumCulled = chosen.frustumCulled = false;
 scene.add(trail, chosen);
 const pieces = Array.from({ length: PIECES }, () => ({ age: TRAIL, middle: new THREE.Vector3(), turn: new THREE.Quaternion(), long: 0 }));
 let nextPiece = 0, trailWait = 0;
+function streak(from, to, color, wide, age = 0) { // one piece more
+  const way = step3.subVectors(to, from), long = way.length(), piece = pieces[nextPiece];
+  piece.middle.copy(to).addScaledVector(way, -.5);
+  piece.turn.setFromUnitVectors(near.set(0, 0, 1), way.normalize());
+  Object.assign(piece, { age, long, wide, mesh: chosen });
+  chosen.setColorAt(nextPiece, sparkColor.set(color));
+  chosen.instanceColor.needsUpdate = true;
+  nextPiece = (nextPiece + 1) % PIECES;
+}
+const sparkColor = new THREE.Color();
 function moveTrail(dt, bodies) {
   trailWait -= dt;
   if (trailWait <= 0 && !calm.matches) {
@@ -4117,48 +4149,151 @@ function hearStar(i, no) {
   if (stars[i] && Number.isInteger(no) && no >= 0 && no !== stars[i].no) hideStar(stars[i], no);
 }
 
-// ---------- Rings: each place has its own gift in them; a used ring is back after a while ----------
-const RING = 11, RING_BACK = 30, RING_COLOR = '#c9a2ff'; // radius; seconds
+// ---------- Gifts: in rings, one kind in each, and in boxes, where chance decides; both are back after a while ----------
+const RING = 11, RING_BACK = 30, BOX_BACK = 25, BOX = 14, GIFT = 8; // radius; seconds; seconds; radius; seconds
+const GIFTS = {
+  dash: { icon: '💨', ko: '빠르게', en: 'Fast', color: '#6fc0ff', glow: '#1f6fe0' },
+  triple: { icon: '✨', ko: '세 발', en: 'Triple', color: '#ffd95e', glow: '#c98a10' },
+  power: { icon: '💥', ko: '한 방', en: 'One hit', color: '#ff9a80', glow: '#d8402a' },
+  shield: { icon: '🛡️', ko: '방패', en: 'Shield', color: '#7ff0c8', glow: '#1f9f78' },
+  magnet: { icon: '🧲', ko: '별 자석', en: 'Magnet', color: '#ff9ccf', glow: '#d2468f' },
+  homing: { icon: '🎯', ko: '유도탄', en: 'Homing', color: '#8fe0ff' }, // these two only in boxes
+  rainbow: { icon: '🌈', ko: '무지개', en: 'Rainbow', color: '#ffe46b', long: 5 },
+};
+const IN_RINGS = Object.keys(GIFTS).filter(kind => GIFTS[kind].glow), IN_BOXES = [...Object.keys(GIFTS), 'homing', 'rainbow']; // the rare ones twice
 const giftText = ({ icon, gives, [lang]: name }) => `${icon} ${name}: ${TEXT[lang].gives[gives]}`;
-const GIFT = 8, gifted = kind => state.gift > 0 && LOCAL[region].gives === kind; // seconds
-const ringSign = canvas(256, 256); // the picture of the gift, and its name under it
-function signRings() {
-  const { g, map } = ringSign, word = LOCAL[region][lang];
-  const write = size => { g.font = `800 ${size}px "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif`; };
-  g.clearRect(0, 0, 256, 256);
-  g.lineJoin = 'round'; g.strokeStyle = 'rgb(18 24 58 / .85)';
-  g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.fillStyle = '#fff';
-  write(120); g.fillText(LOCAL[region].icon, 128, 88);
-  write(72);
-  write(Math.min(72, 72 * 226 / g.measureText(word).width)); // a long word gets smaller, not narrower
-  g.lineWidth = 15; g.strokeText(word, 128, 206);
-  g.fillText(word, 128, 206);
-  map.needsUpdate = true;
+const gifted = kind => state.gift > 0 && state.kind === kind;
+const fast = () => gifted('dash') || gifted('rainbow');
+function giveGift(kind) {
+  const { long = GIFT, color, icon, [lang]: name } = GIFTS[kind], own = LOCAL[region];
+  Object.assign(state, { gift: long, kind });
+  if (kind === 'shield') state.health = HEALTH;
+  if (kind === 'shield' || kind === 'rainbow') Object.assign(state, { shield: Math.max(long, state.shield), cover: kind });
+  [659, 880, 1109, 1319].forEach((note, i) => tone(note, i * .08, .28));
+  celebrate(TEXT[lang].gives[kind], { streak: own.gives === kind ? `${own.icon} ${own[lang]}` : `${icon} ${name}`, color, size: 2.2, small: true, buzz: 30 }); // small sparks keep the way ahead visible
 }
-const rings = Array.from({ length: 4 }, () => {
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(RING, .8, 8, 6).rotateZ(Math.PI / 6), flat(RING_COLOR, { emissive: '#7d4be0', emissiveIntensity: .9 }));
-  const sign = new THREE.Sprite(new THREE.SpriteMaterial({ map: ringSign.map, transparent: true, depthWrite: false, fog: false }));
+const signs = Object.fromEntries(IN_RINGS.map(kind => [kind, canvas(256, 256)])); // the picture of each gift, and its name under it
+function signRings() {
+  for (const kind of IN_RINGS) {
+    const { g, map } = signs[kind], word = GIFTS[kind][lang];
+    const write = size => { g.font = `800 ${size}px "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif`; };
+    g.clearRect(0, 0, 256, 256);
+    g.lineJoin = 'round'; g.strokeStyle = 'rgb(18 24 58 / .85)';
+    g.fillStyle = '#fff';
+    write(120); g.fillText(GIFTS[kind].icon, 128, 88);
+    write(72);
+    write(Math.min(72, 72 * 226 / g.measureText(word).width)); // a long word gets smaller, not narrower
+    g.lineWidth = 15; g.strokeText(word, 128, 206);
+    g.fillText(word, 128, 206);
+    map.needsUpdate = true;
+  }
+}
+const rings = Array.from({ length: 6 }, () => {
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(RING, .8, 8, 6).rotateZ(Math.PI / 6), flat('#fff', { emissiveIntensity: .9 }));
+  const sign = new THREE.Sprite(new THREE.SpriteMaterial({ map: signs.dash.map, transparent: true, depthWrite: false, fog: false }));
   ring.add(sign);
   return Object.assign(ring, { sign });
 });
-scene.add(...rings);
+const gifts = (() => { // a present on three balloons
+  const sides = [[0, 0], [0, Math.PI / 2]], build = (paper, tape) => solid([
+    [slab(10, 8, 10, .6), paper, 0, 0, 0], [slab(11.2, 2.4, 11.2, .5), paper, 0, 5, 0],
+    ...sides.flatMap(([, turn]) => [[slab(2.2, 8.1, 10.3, .2).rotateY(turn), tape, 0, 0, 0], [slab(2.2, 2.6, 11.5, .2).rotateY(turn), tape, 0, 5, 0]]),
+    ...[-1, 1].map(side => [ring(1.9, .7).scale(1, .75, 1).rotateZ(side * .35), tape, side * 2, 7.6, 0]), [ball(1.1), tape, 0, 6.9, 0],
+    ...[['#ff8db0', -4.6, 19.5, .8], ['#ffd95e', 0, 23.5, 0], ['#7cc8ff', 4.6, 19.5, -.8]].flatMap(([color, x, y, z]) => {
+      const foot = new THREE.Vector3(x, y - 4.3, z), top = new THREE.Vector3(0, 7.4, 0), way = foot.clone().sub(top);
+      return [[ball(3.6, 1, 1.18, 1), color, x, y, z], [cone(.8, 1), color, x, y - 4.5, z], [cyl(.08, .08, way.length(), 5).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), way.clone().normalize())), '#ffffff', x / 2, (foot.y + top.y) / 2, z / 2]];
+    }),
+  ]);
+  return [['#ff7fa8', '#fff1b8'], ['#8f7bff', '#ffe27a']].map(colors => new THREE.Mesh(build(...colors), productMat));
+})();
+scene.add(...rings, ...gifts);
+function putGift(one, room) { // somewhere in the air, clear of the stars and of each other
+  let x, z, tries = 0;
+  const clear = (other, gap) => Math.hypot(other.position.x - x, other.position.z - z) > gap;
+  do {
+    const a = Math.random() * Math.PI * 2, d = Math.sqrt(Math.random()) * 520;
+    x = Math.cos(a) * d; z = Math.sin(a) * d;
+  } while (++tries < 1000 && !(groundAt(x, z) < 80 && stars.every(star => clear(star, 60)) && [...rings, ...gifts].every(other => other === one || !other.visible || clear(other, 110))));
+  one.position.set(x, groundAt(x, z) + room + Math.random() * 30, z);
+  one.visible = true;
+}
+function fillRing(ring, kind) {
+  ring.kind = kind;
+  ring.material.color.set(GIFTS[kind].color);
+  ring.material.emissive.set(GIFTS[kind].glow);
+  ring.sign.material.map = signs[kind].map;
+}
 function placeRings() { // after hideStars, to keep clear of the stars
-  signRings(); // the gift is another one in every region
+  signRings();
+  for (const one of [...rings, ...gifts]) one.visible = false;
+  rings.forEach((ring, i) => { fillRing(ring, i ? pick(IN_RINGS) : LOCAL[region].gives); putGift(ring, 35); });
+  for (const box of gifts) putGift(box, 30);
+}
+function moveGifts(dt, playing) {
+  const { position: pos } = plane;
   rings.forEach((ring, i) => {
-    let x, z, tries = 0;
-    const clear = (other, gap) => Math.hypot(other.position.x - x, other.position.z - z) > gap;
-    do {
-      const a = Math.random() * Math.PI * 2, d = Math.sqrt(Math.random()) * 520;
-      x = Math.cos(a) * d; z = Math.sin(a) * d;
-    } while (++tries < 1000 && !(groundAt(x, z) < 80 && stars.every(star => clear(star, 60)) && rings.slice(0, i).every(other => clear(other, 120))));
-    ring.position.set(x, groundAt(x, z) + 35 + Math.random() * 30, z);
-    ring.visible = true;
+    if (!ring.visible) {
+      if (state.time < ring.back) return;
+      if (i) fillRing(ring, pick(IN_RINGS)); // the first one keeps what belongs to this place
+      ring.visible = true;
+    }
+    ring.rotation.y = Math.atan2(pos.x - ring.position.x, pos.z - ring.position.z); // always open towards the plane
+    const away = ring.position.distanceTo(pos);
+    ring.sign.scale.setScalar(clamp(away / 9, 13, 32)); // still readable from afar
+    ring.sign.material.opacity = clamp((away - 12) / 30, 0, 1) * (1 - smoothstep(away, 300, 420)); // out of the way when you fly through, and no crowd of signs on the horizon
+    if (!playing || away > RING) return;
+    ring.visible = false;
+    ring.back = state.time + RING_BACK;
+    giveGift(ring.kind);
   });
+  for (const box of gifts) {
+    if (!box.visible) {
+      if (state.time >= box.back) putGift(box, 30);
+      continue;
+    }
+    box.rotation.y += dt * .6;
+    if (!playing || box.position.distanceTo(pos) > BOX) continue;
+    box.visible = false;
+    box.back = state.time + BOX_BACK;
+    sprinkle(box.position, 24, { speed: 26, life: 1, carry: state.speed });
+    Object.assign(state, { spin: SPIN, draw: pick(IN_BOXES), shown: -1 });
+  }
+  turnWheel(dt, playing);
+  if (!playing || !fast() || calm.matches || Math.random() > dt * 40) return;
+  const a = Math.random() * 7, far = 9 + Math.random() * 16, from = new THREE.Vector3(Math.cos(a) * far, Math.sin(a) * far, -60 - Math.random() * 40).applyQuaternion(plane.quaternion).add(pos);
+  streak(from, from.clone().addScaledVector(forward, 7), gifted('rainbow') ? pick(RAINBOW) : '#ffffff', 2.4, -.5); // lines that rush past
+}
+// What a box holds: the pictures run past, slower and slower, and stop at the gift.
+const SPIN = 1.5, KINDS = Object.keys(GIFTS);
+const scales = document.createElement('canvas').getContext('2d');
+function inMiddle(one, icon) { // each phone draws its pictures higher or lower in the line: measured, and moved so that what is seen stands in the middle
+  scales.font = `${getComputedStyle(one).fontSize} sans-serif`;
+  const { actualBoundingBoxLeft: l, actualBoundingBoxRight: r, actualBoundingBoxAscent: up, actualBoundingBoxDescent: down, fontBoundingBoxAscent: top, fontBoundingBoxDescent: bottom, width } = scales.measureText(icon);
+  one.textContent = icon;
+  one.style.transform = `translate(${Math.round((width - r + l) / 2)}px, ${Math.round((up - down - top + bottom) / 2)}px)`;
+}
+function turnWheel(dt, playing) {
+  const turns = playing && state.spin > 0;
+  if ($('wheel').hidden === turns) { // written only when it changes: in every frame it would make the browser work out the whole page again
+    $('wheel').hidden = !turns;
+    $('pop').style.visibility = turns ? 'hidden' : ''; // one thing at a time in the same place
+  }
+  if (!turns) return;
+  state.spin -= dt;
+  const left = Math.round(13 * clamp((state.spin - .25) / (SPIN - .25), 0, 1) ** 2), at = KINDS.indexOf(state.draw) + left; // the last quarter of a second it stands still
+  if (left !== state.shown) {
+    state.shown = left;
+    [...$('wheel').children].forEach((one, i) => { inMiddle(one.firstChild, GIFTS[KINDS[(at + 1 - i + KINDS.length) % KINDS.length]].icon); });
+    tone(left ? 740 : 1109, 0, .07, undefined, .12);
+  }
+  if (state.spin > 0) return;
+  turnWheel(0, false);
+  giveGift(state.draw);
 }
 
 // ---------- Fights and bullets ----------
 const AMMO = 40, HEALTH = 5, FOE_SPEED = 43, PENALTY = 10; // PENALTY: seconds lost when shot down
+const shotStar = starGeo.clone().scale(.32, .32, .32);
 const tracer = new THREE.CapsuleGeometry(.3, 4.2, 4, 10).rotateX(Math.PI / 2);
 const bullets = (() => {
   return Array.from({ length: 110 }, () => {
@@ -4219,7 +4354,7 @@ function shoot(from, direction, speed, hostile, harmless = false, brand = null) 
   bullet.geometry = brand?.missile ?? tracer;
   bullet.scale.setScalar(1);
   bullet.material = brand?.look ?? bullet.plain;
-  Object.assign(bullet, { hostile, harmless, life: 1.3, visible: true, by: null, gap: 99, gone: false });
+  Object.assign(bullet, { hostile, harmless, life: 1.3, after: null, visible: true, by: null, gap: 99, gone: false });
   return bullet;
 }
 const TINTS = ['#fff2b0', '#ffc4de', '#b8f0ff', '#c9ffc4', '#e2ccff', '#ffd9a8'], step2 = new THREE.Vector3(); // soft colours, the same for everyone
@@ -4232,7 +4367,7 @@ function shootAhead(dt, fire) {
   let target = null, closest = 320;
   for (const foe of [...[...bots, ...flyers.values()].filter(foeOf), ...(shipUp() ? [ship] : [])]) {
     const d = foe.body.position.distanceTo(plane.position);
-    if (foe.body.visible && d * (foe === aimedAt ? .7 : 1) < closest && step3.subVectors(foe.body.position, plane.position).angleTo(forward) < .22) { closest = d; target = foe; } // the one already in the sight stays, unless another is much nearer
+    if (foe.body.visible && d * (foe === aimedAt ? .7 : 1) < closest && step3.subVectors(foe.body.position, plane.position).angleTo(forward) < (gifted('homing') ? .4 : .22)) { closest = d; target = foe; } // the one already in the sight stays, unless another is much nearer
   }
   sight.position.copy(plane.position).addScaledVector(forward, 110);
   sight.material.color.set(target ? '#ff5a4a' : '#8dffb0');
@@ -4246,8 +4381,16 @@ function shootAhead(dt, fire) {
   // Aiming a whole plane is hard, so a shot at an enemy in the sight goes to where it will be.
   if (target) step3.copy(target.body.position).addScaledVector(headingOf(target), (target.speed ?? FOE_SPEED) * closest / 300).sub(plane.position).normalize();
   else step3.copy(forward);
+  if (gifted('homing')) { // leaves a little to one side, and comes round to the plane in the sight
+    state.side = -(state.side ?? 1);
+    step3.applyAxisAngle(camera.up, state.side * .2);
+  }
   if (gifted('triple') || state.triple > 0) for (const side of [-.07, .07]) tinted(shoot(plane.position, near.copy(step3).applyAxisAngle(camera.up, side).clone(), 300, false, false, plane.brand), plane);
-  tinted(shoot(plane.position, step3, 300, false, false, plane.brand), plane);
+  const shot = tinted(shoot(plane.position, step3, 300, false, false, plane.brand), plane);
+  if (shot && gifted('homing')) {
+    Object.assign(shot, { after: target ?? true, colour: RAINBOW[link?.shots % 6 || state.ammo % 6] });
+    if (!plane.brand) { shot.geometry = shotStar; shot.plain.color.set(shot.colour); }
+  }
   shotSound(plane);
   sprinkle(step2.copy(plane.position).addScaledVector(step3, 6), 2, { speed: 9, life: .35, carry: state.speed });
 }
@@ -4389,16 +4532,23 @@ function passes(bullet) { // past your plane, near enough to be heard
     missedAt = performance.now();
   }
 }
+const TURN = 1.6; // radians a second
 function moveBullets(dt, playing) {
   for (const bullet of bullets) {
     if (!bullet.visible) continue;
     path.start.copy(bullet.position);
+    if (bullet.after?.body?.visible) { // turns after its plane, but no sharper than this: a good turn still shakes it off
+      const way = step3.subVectors(bullet.after.body.position, bullet.position), speed = bullet.velocity.length(), off = way.angleTo(bullet.velocity);
+      if (off > .001 && off < 1.5) bullet.velocity.normalize().lerp(way.normalize(), Math.min(1, TURN * dt / off)).setLength(speed);
+    }
     bullet.position.addScaledVector(bullet.velocity, dt);
-    if (bullet.geometry !== tracer) { // a product tumbles to be seen from all sides, and grows on its way to stay recognisable
+    if (bullet.geometry === shotStar) bullet.rotateZ(dt * 8);
+    else if (bullet.geometry !== tracer) { // a product tumbles to be seen from all sides, and grows on its way to stay recognisable
       bullet.rotateX(dt * 9);
       bullet.scale.setScalar(1 + bullet.position.distanceTo(camera.position) / 90);
     }
     path.end.copy(bullet.position);
+    if (bullet.after) streak(path.start, path.end, bullet.colour, 8, .3);
     const hits = (target, reach) => path.closestPointToPoint(target, true, near).distanceTo(target) < reach; // along the whole step: bullets are fast
     bullet.life -= dt;
     if (bullet.hostile && playing) passes(bullet);
@@ -4685,9 +4835,10 @@ function placeBot(bot) { // in the middle of a round, or at the start like every
     at.set((Math.random() - .5) * 120, 75, 600);
     if (at.distanceTo(plane.position) < 200) { yaw = (Math.random() < .5 ? -1 : 1) * (1 + Math.random()); at.set(Math.sin(yaw) * 600, 90, Math.cos(yaw) * 600); } // never right on top of you
   }
-  Object.assign(bot, { yaw, pitch: 0, roll: 0, turn: 0, health: HEALTH, gun: 0, burst: 0, seen: 0, star: null, prey: null, angry: false, rest: 0, speed: BOT_SPEED, fuel: 1, spent: false, ammo: AMMO, felt: HEALTH, notice: 1, dodge: 0, breath: 0, shield: again || bot.fresh ? 3 : 0, spree: 0, mood: 2 + Math.random() * 10 });
+  Object.assign(bot, { yaw, pitch: 0, roll: 0, turn: 0, health: HEALTH, gun: 0, burst: 0, seen: 0, star: null, prey: null, angry: false, rest: 0, speed: BOT_SPEED, fuel: 1, spent: false, ammo: AMMO, felt: HEALTH, notice: 1, dodge: 0, breath: 0, dash: 0, treat: 15 + Math.random() * 130, shield: again || bot.fresh ? 3 : 0, spree: 0, mood: 2 + Math.random() * 10 });
   bot.lead.set(0, 0, 0);
   bot.body.tier = 0;
+  bot.body.bubble = false;
   randomSpot(bot.wander);
   if (!again) bot.body.wear(bot.fresh ? null : pick(BRANDS)); // who has just come has not passed a billboard yet
   writeFlyer(bot);
@@ -4786,6 +4937,17 @@ function fireAt(bot, distance) { // short bursts, as people shoot, and never qui
   }
   shotSound(body);
 }
+function treat(bot, dt) { // they find rings and boxes too; told apart from people by nothing, so only what others would see of it
+  const { body } = bot;
+  bot.dash -= dt;
+  if (bot.shield <= 0) body.bubble = false;
+  if ((bot.treat -= dt) > 0) return;
+  bot.treat = 70 + Math.random() * 130;
+  const kind = pick(['dash', 'shield', 'rainbow']), long = GIFTS[kind].long ?? GIFT;
+  if (kind !== 'shield') bot.dash = long;
+  if (kind !== 'dash') Object.assign(bot, { shield: long }, kind === 'shield' && { health: HEALTH, felt: HEALTH });
+  if (kind !== 'dash') body.bubble = kind;
+}
 function moveBots(dt, playing) {
   const here = bots.filter(bot => bot.here), free = playing ? Math.min(smooth.fewer ? 6 : CROWD, CROWD - 1 - [...flyers.values()].filter(({ body }) => body.visible).length) : 0;
   if (here.length > free) { // for everyone who comes one AI pilot goes, the farthest first
@@ -4817,6 +4979,7 @@ function moveBots(dt, playing) {
       continue;
     }
     if (state.time > bot.until && bot.prey !== plane && aimedAt !== bot) { here.splice(here.indexOf(bot), 1); goHome(bot); continue; }
+    treat(bot, dt);
     bot.gun -= dt;
     bot.mood -= dt;
     bot.rest -= dt;
@@ -4844,7 +5007,7 @@ function moveBots(dt, playing) {
     const hurries = !bot.spent && (dodging || distance > 140 && (bot.prey || bot.rest <= 0 && (hurry(bot) || bot.skill > .5)));
     bot.fuel = clamp(bot.fuel + (hurries ? -dt / BURN : dt / REFILL), 0, 1); // the same boost as yours, and it runs out as well
     bot.spent = bot.fuel === 0 || bot.spent && bot.fuel < .5;
-    bot.speed = lerp(bot.speed, hurries ? 95 : BOT_SPEED, 1 - Math.exp(-2 * dt));
+    bot.speed = lerp(bot.speed, bot.dash > 0 && Math.hypot(at.x, at.z) < EDGE - 120 ? 115 : hurries ? 95 : BOT_SPEED, 1 - Math.exp(-2 * dt));
     bot.yaw += bot.turn * lerp(.9, 1.15, bot.skill) * dt; // at most as sharp as you can turn
     bot.roll = lerp(bot.roll, bot.turn * .8, 1 - Math.exp(-4 * dt));
     bot.pitch = lerp(bot.pitch, dodging ? bot.lift : clamp(Math.atan2(step3.y, Math.hypot(step3.x, step3.z)), -.7, .7), 1 - Math.exp(-2.5 * dt));
@@ -4960,8 +5123,8 @@ function hearRow(id, row, live) {
   if (Math.floor(onShip / 100) === ship.no) ship.by[id] = Math.max(ship.by[id] ?? 0, onShip % 100); // kept when they leave
   if (!isNew && hits > flyer.hits && state.shield <= 0 && foeOf(flyer)) getHit(id);
   const fire = Math.floor(Number(row.hits?.[FIRE])) || 0, spree = Math.floor(fire / 10), worth = bounty(flyer.spree ?? 0); // what it was worth until now
-  flyer.body.bubble = fire % 10 === 1;
-  flyer.health = fire % 10 > 1 ? HEALTH + 1 - fire % 10 : HEALTH;
+  flyer.body.bubble = { 1: 'shield', 6: 'rainbow' }[fire % 10];
+  flyer.health = fire % 10 > 1 && fire % 10 < 6 ? HEALTH + 1 - fire % 10 : HEALTH;
   if (!isNew && downs > flyer.downs) shotOneDown(flyer.body.position, name, worth);
   for (const [by, n] of Object.entries(row.downs ?? {})) { // whom others shot down
     const other = flyers.get(by);
@@ -5129,7 +5292,7 @@ function moveFlyers(dt) {
   mine.wait = flyers.size ? SEND.find(([far]) => nearest <= far)[1] : SEND_ALONE;
   mine.busy = true;
   const row = {
-    name: myName(), ...(flagged && { flag: FLAG }), t: { '.sv': 'timestamp' }, score: state.found * 1000 + state.kills, shots: mine.shots, hits: { ...mine.hits, [HELLO]: mine.hello, [LEVEL]: levelAt(total), [LOOK]: lookCode(), [TEAM]: state.team + 1, [FIRE]: Math.min(state.spree, 99) * 10 + (plane.bubble ? 1 : state.health < HEALTH && HEALTH + 1 - state.health), [SHIP_HITS]: ship.no * 100 + Math.min(99, ship.mine + ship.help) }, downs: mine.downs,
+    name: myName(), ...(flagged && { flag: FLAG }), t: { '.sv': 'timestamp' }, score: state.found * 1000 + state.kills, shots: mine.shots, hits: { ...mine.hits, [HELLO]: mine.hello, [LEVEL]: levelAt(total), [LOOK]: lookCode(), [TEAM]: state.team + 1, [FIRE]: Math.min(state.spree, 99) * 10 + (plane.bubble ? plane.bubble === 'rainbow' ? 6 : 1 : state.health < HEALTH && HEALTH + 1 - state.health), [SHIP_HITS]: ship.no * 100 + Math.min(99, ship.mine + ship.help) }, downs: mine.downs,
     at: [p.x, p.y, p.z].map(n => n.toFixed(1)).concat([wrapAngle(state.yaw), state.pitch, state.roll].map(n => n.toFixed(2)), skinCode(), Math.round(state.speed)).join(),
   }, { told } = mine, now = performance.now(), news = Object.fromEntries(Object.entries(row).filter(([key, value]) => key === 't' ? now - mine.told?.now > SEND_TIME * 1000 : JSON.stringify(value) !== JSON.stringify(told?.row[key])));
   putPlane(mine.path, mine.id, told ? news : row, told ? 'PATCH' : 'PUT').then(answer => {
@@ -5846,13 +6009,13 @@ function releaseInput() {
   stickId = null;
   $('stick').hidden = true;
 }
-const state = { mode: 'start', team: 0, cheered: false, yaw: 0, pitch: 0, roll: 0, speed: 45, time: 0, found: 0, streak: 0, pulse: 0, starAt: -STREAK, fuel: 1, spent: false, ammo: AMMO, health: HEALTH, kills: 0, spree: 0, gun: 0, shield: 0, gift: 0, triple: 0, chain: [], goal: 0, rain: false }; // goal: steps done of today's challenge; shield and gift: seconds left in which nothing hits, and of what a purple ring gave
+const state = { mode: 'start', team: 0, cheered: false, yaw: 0, pitch: 0, roll: 0, speed: 45, time: 0, found: 0, streak: 0, pulse: 0, starAt: -STREAK, fuel: 1, spent: false, ammo: AMMO, health: HEALTH, kills: 0, spree: 0, gun: 0, shield: 0, gift: 0, kind: '', cover: '', spin: 0, triple: 0, chain: [], goal: 0, rain: false }; // goal: steps done of today's challenge; shield and gift: seconds left in which nothing hits, of what a ring or a box gave; kind: which; cover: what the shield looks like; spin: until a box tells what it holds
 const forward = new THREE.Vector3(), camGoal = new THREE.Vector3(), look = new THREE.Vector3();
 const clockText = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
 function reset() {
   gathered = [0, 0];
-  Object.assign(state, { team: Math.random() < .5 ? 0 : 1, cheered: false, yaw: 0, pitch: 0, roll: 0, speed: 45, time: 0, found: 0, streak: 0, pulse: 0, starAt: -STREAK, fuel: 1, spent: false, ammo: AMMO, health: HEALTH, kills: 0, spree: 0, gun: 0, shield: 0, gift: 0, triple: 0, chain: [], goal: 0, rain: false, ping: 0, level: stepAt(total) }); // level: a treasure can raise it before the round ends
+  Object.assign(state, { team: Math.random() < .5 ? 0 : 1, cheered: false, yaw: 0, pitch: 0, roll: 0, speed: 45, time: 0, found: 0, streak: 0, pulse: 0, starAt: -STREAK, fuel: 1, spent: false, ammo: AMMO, health: HEALTH, kills: 0, spree: 0, gun: 0, shield: 0, gift: 0, kind: '', cover: '', spin: 0, triple: 0, chain: [], goal: 0, rain: false, ping: 0, level: stepAt(total) }); // level: a treasure can raise it before the round ends
   goal = goalOf(Date.now());
   plane.wear(null);
   for (const board of boards) { Object.assign(board, { got: false, rest: 0 }); board.post.color.set(POST); }
@@ -6946,7 +7109,8 @@ function update(dt, input) {
   state.shield -= dt;
   state.gift -= dt;
   state.triple -= dt;
-  plane.bubble = gifted('shield') && state.shield > 0;
+  if (state.shield <= 0) state.cover = '';
+  plane.bubble = state.cover;
   plane.tier = tierOf(state.spree);
   plane.visible = plane.bubble || state.shield <= 0 || Math.floor(state.shield * 8) % 2 === 0; // blinks while nothing can hit it
   sight.visible = playing;
@@ -6961,7 +7125,7 @@ function update(dt, input) {
   state.pitch = lerp(state.pitch, climb * .75, ease(2.6));
   if (pos.y > CEILING) state.pitch = Math.min(state.pitch, 0);
   state.roll = lerp(state.roll, -turn * .8, ease(4));
-  state.speed = lerp(state.speed, gifted('dash') ? 115 : boost ? 95 : 45, ease(2));
+  state.speed = lerp(state.speed, fast() ? 115 : boost ? 95 : 45, ease(2));
 
   forward.set(-Math.sin(state.yaw) * Math.cos(state.pitch), Math.sin(state.pitch), -Math.cos(state.yaw) * Math.cos(state.pitch));
   pos.addScaledVector(forward, state.speed * dt);
@@ -7010,23 +7174,7 @@ function update(dt, input) {
   moveRain(dt, playing && reach);
   moveHelper(dt, playing && reach);
   const trove = moveTrove(dt, playing && reach);
-  for (const ring of rings) {
-    if (!ring.visible) {
-      if (state.time >= ring.back) ring.visible = true;
-      continue;
-    }
-    ring.rotation.y = Math.atan2(pos.x - ring.position.x, pos.z - ring.position.z); // always open towards the plane
-    const away = ring.position.distanceTo(pos);
-    ring.sign.scale.setScalar(clamp(away / 9, 13, 32)); // still readable from afar
-    ring.sign.material.opacity = clamp((away - 12) / 30, 0, 1) * (1 - smoothstep(away, 300, 420)); // out of the way when you fly through, and no crowd of signs on the horizon
-    if (!playing || away > RING) continue;
-    ring.visible = false;
-    ring.back = state.time + RING_BACK;
-    state.gift = GIFT;
-    if (gifted('shield')) Object.assign(state, { health: HEALTH, shield: GIFT });
-    [659, 880, 1109, 1319].forEach((note, i) => tone(note, i * .08, .28));
-    celebrate(TEXT[lang].gives[LOCAL[region].gives], { streak: `${LOCAL[region].icon} ${LOCAL[region][lang]}`, color: RING_COLOR, size: 2.2, small: true, buzz: 30 }); // small sparks keep the way ahead visible
-  }
+  moveGifts(dt, playing);
   restBoards();
   let filled = null;
   if (playing) for (const board of boards) {
@@ -7056,7 +7204,7 @@ function update(dt, input) {
     const gift = state.chain.length === CHAIN;
     if (gift) { Object.assign(state, { chain: [], triple: GIFT }); fanfare([880, 1109], .4); }
     [440, 554, 659, 880].forEach((note, i) => tone(note, .1 + i * .08, .28));
-    if (!passed) celebrate(gift ? TEXT[lang].gives.triple : TEXT[lang].filled, { streak: gift ? TEXT[lang].chain : '', color: gift ? RING_COLOR : SUPPLIES.boost[1], size: 2.2, small: true, buzz: 30 });
+    if (!passed) celebrate(gift ? TEXT[lang].gives.triple : TEXT[lang].filled, { streak: gift ? TEXT[lang].chain : '', color: gift ? GIFTS.triple.color : SUPPLIES.boost[1], size: 2.2, small: true, buzz: 30 });
   }
   if (playing) shootAhead(dt, input.fire);
   moveShip(dt, playing);
@@ -7093,7 +7241,7 @@ function update(dt, input) {
   if (Math.floor(state.time / REFRESH) > Math.floor((state.time - dt) / REFRESH)) syncRanks(); // others finish rounds meanwhile
 
   const lesson = guide(dt, input), urgent = outside ? TEXT[lang].outside : state.spent ? TEXT[lang].empty : state.ammo === 0 ? TEXT[lang].noAmmo : '';
-  const here = LOCAL[region], gift = state.triple > 0 ? `✨ ${TEXT[lang].gives.triple} ${Math.ceil(state.triple)}` : state.gift > 0 ? `${here.icon} ${TEXT[lang].gives[here.gives]} ${Math.ceil(state.gift)}` : guided && state.time < 11 ? `${here.icon} ${TEXT[lang].giftRing}: ${TEXT[lang].gives[here.gives]}` : '';
+  const gift = state.triple > 0 ? `✨ ${TEXT[lang].gives.triple} ${Math.ceil(state.triple)}` : state.gift > 0 ? `${GIFTS[state.kind].icon} ${TEXT[lang].gives[state.kind]} ${Math.ceil(state.gift)}` : guided && state.time < 11 ? TEXT[lang].giftHint : '';
   const falls = state.rain && state.time < ROUND - RAIN + 5 ? `☄️ ${TEXT[lang].rainHint}` : '';
   const flies = guided && shipUp() && ship.told && ship.seen < 6 ? `🎈 ${TEXT[lang].shipHint}` : '';
   const near = trove ? TEXT[lang].troveAway(trove) : '';
@@ -7610,7 +7758,7 @@ function selfTest() {
   check(farthest < EDGE + 200, 'plane is turned back at the edge');
   play();
   const alone = () => {
-    rings.forEach(ring => { ring.visible = false; ring.back = Infinity; });
+    [...rings, ...gifts].forEach(one => { one.visible = false; one.back = Infinity; });
     bots.forEach(bot => { sendHome(bot); Object.assign(bot, { back: botsIn, until: Infinity, found: 0, kills: 0 }); });
     chat = Infinity;
   };
@@ -7954,12 +8102,14 @@ function selfTest() {
   }
   check(BRANDS.every(brand => !brand.logo === !(brand.banner || brand.emblem)), 'every logo can be drawn');
   check(LOCAL.length === REGIONS.length && LOCAL.every(({ ko, en, icon, gives }) => ko && en && icon && TEXT.ko.gives[gives] && TEXT.en.gives[gives]), 'every place has a gift');
-  check(![...REGIONS, ...LOCAL, ...TROVES, ...BRANDS, ...MODELS].map(({ icon }) => icon).concat(LEVELS).some(icon => /\p{RI}|[\u{1f301}\u{1f303}-\u{1f307}\u{1f309}\u{1f30c}\u{1f320}\u{1f386}\u{1f387}\u{1f391}\u{1f30a}\u{1f3c4}\u{1f3d6}\u{1f3d9}\u{1f3dc}\u{1f3dd}\u{1f3de}\u{1f5bc}\u{1f5fe}]/u.test(icon)), 'no picture is a square photo on phones');
+  check(['ko', 'en'].every(l => KINDS.every(kind => TEXT[l].gives[kind] && GIFTS[kind][l])) && IN_RINGS.length === 5, 'every gift has words');
+  check(![...REGIONS, ...LOCAL, ...TROVES, ...BRANDS, ...MODELS].map(({ icon }) => icon).concat(LEVELS, KINDS.map(kind => GIFTS[kind].icon)).some(icon => /\p{RI}|[\u{1f301}\u{1f303}-\u{1f307}\u{1f309}\u{1f30c}\u{1f320}\u{1f386}\u{1f387}\u{1f391}\u{1f30a}\u{1f3c4}\u{1f3d6}\u{1f3d9}\u{1f3dc}\u{1f3dd}\u{1f3de}\u{1f5bc}\u{1f5fe}]/u.test(icon)), 'no picture is a square photo on phones');
   REGIONS.forEach(({ ko, en }, i) => {
     setRegion(i);
     play();
     {
       const ring = rings[0], { gives } = LOCAL[i], still = { turn: 0, climb: 0, boost: 0, fire: false };
+      [...rings.slice(1), ...gifts].forEach(one => { one.visible = false; one.back = Infinity; });
       stars.forEach(star => star.position.set(0, -500, 0));
       Object.assign(state, { health: 2, speed: 45, fuel: 1 });
       plane.position.copy(ring.position);
@@ -7971,6 +8121,27 @@ function selfTest() {
       if (gives === 'magnet') { const had = state.found; stars[0].visible = true; stars[0].position.copy(plane.position).x += 30; update(.01, still); check(state.found === had + 1, 'a star from afar'); }
       if (gives === 'dash') { for (let k = 0; k < 40; k++) update(.05, still); check(state.speed > 95 && state.fuel === 1, 'faster, without fuel'); }
       state.gift = .01; update(.05, still); check(!gifted(gives), 'and it ends');
+      if (i < 2) {
+        alone();
+        gifts[0].visible = true; gifts[0].position.copy(plane.position); update(.01, still);
+        check(!gifts[0].visible && !$('wheel').hidden && state.gift <= 0, 'a box turns the wheel first');
+        state.draw = i ? 'homing' : 'rainbow';
+        for (let k = 0; k < 40; k++) update(.05, still);
+        check($('wheel').hidden && gifted(state.draw) && $('wheel').children[1].textContent === GIFTS[state.draw].icon, 'and gives what it stops at');
+        if (i) { // a plane that turned away after the shot
+          bullets.forEach(bullet => { bullet.visible = false; });
+          plane.position.set(0, 200, 600); Object.assign(state, { yaw: 0, pitch: 0 }); update(.001, still); meet(440, 0); Object.assign(rival, { shield: 0, health: 2 }); update(.001, still); state.gun = 0; shootAhead(0, true);
+          const shot = bullets.find(bullet => bullet.after === rival);
+          check(!!shot, 'a homing shot knows its plane');
+          for (let k = 0; k < 60 && rival.health > 1; k++) moveBullets(.02, true);
+          check(rival.health === 1, 'and finds it, though it starts to one side');
+        } else {
+          const had = state.health; shoot(near.copy(plane.position).add({ x: 0, y: 0, z: 5 }), step3.set(0, 0, -1), 150, true); moveBullets(.01, true);
+          check(plane.bubble === 'rainbow' && plane.visible && state.health === had && state.speed > 80, 'a rainbow dash is fast and safe');
+          for (let k = 0; k < 110; k++) update(.05, still);
+          check(!plane.bubble && state.shield <= 0, 'for five seconds');
+        }
+      }
       play();
     }
     check(ko.length === 2 && en.length === 2 && boards.some(board => board.sea) && boards.some(board => !board.sea) && boards.every((board, i) => boards.every((other, j) => i === j || board.position.distanceTo(other.position) > 60)), en[0] + ': billboards in the sea and on land');
@@ -8503,7 +8674,7 @@ fetch(location.pathname + location.search, { cache: 'no-cache' }).then(({ ok, he
   sessionStorage.setItem('newest', newest);
   location.reload();
 }).catch(() => {}); // opened as a file, or offline
-if (location.hash === '#test') { window.game = { pointAt, trip: () => trip, showTrip, fitNames, boards, advertise, celebrate, TEXT, showUnseen, tellTaken, tellDown, rises, CRIES, BRANDS, chest, TROVES, setTroves: names => { troves = new Set(names); globe.show(); }, setStamps: names => { stamps = new Set(names); globe.show(); }, forgetInstall: () => { install = null; }, take, PAINTS, SMOKES, helper, setRounds: n => { rounds = n; state.flown = false; showInvited(); }, ship, hitShip, shipLeft, SHIP_EVERY, rain, addStars, setTotal: n => { total = n; showLevel(); }, showCrew, MODELS, openHangar, smooth, renderer, REGIONS, setRegion, globe, heightAt, teach: () => { guided = false; guideStep = 0; }, SKINS, boards, bots, hideStar, flyers, link: () => link, rings, bullets, shoot, getHit, setSky, SKIES, sound: () => ({ audio, bus, volume }), state, plane, stars, camera, update, heightAt, render: () => renderer.render(scene, camera) }; selfTest(); }
+if (location.hash === '#test') { window.game = { KINDS, giveGift, gifts, pointAt, trip: () => trip, showTrip, fitNames, boards, advertise, celebrate, TEXT, showUnseen, tellTaken, tellDown, rises, CRIES, BRANDS, chest, TROVES, setTroves: names => { troves = new Set(names); globe.show(); }, setStamps: names => { stamps = new Set(names); globe.show(); }, forgetInstall: () => { install = null; }, take, PAINTS, SMOKES, helper, setRounds: n => { rounds = n; state.flown = false; showInvited(); }, ship, hitShip, shipLeft, SHIP_EVERY, rain, addStars, setTotal: n => { total = n; showLevel(); }, showCrew, MODELS, openHangar, smooth, renderer, REGIONS, setRegion, globe, heightAt, teach: () => { guided = false; guideStep = 0; }, SKINS, boards, bots, hideStar, flyers, link: () => link, rings, bullets, shoot, getHit, setSky, SKIES, sound: () => ({ audio, bus, volume }), state, plane, stars, camera, update, heightAt, render: () => renderer.render(scene, camera) }; selfTest(); }
 
 setTimeout(startAudio, 300); // at once where the browser allows it: in an installed game, or where somebody plays often
 let last = performance.now();
