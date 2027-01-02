@@ -6635,17 +6635,17 @@ try { for (const kind in LISTS) worn[kind] = LISTS[kind].find(one => has(one) &&
 plane.become(worn.planes, worn.paints);
 plane.smoke = worn.smokes;
 let stage;
-function fitted(camera, body, w, h) { // every plane as large as its card allows, in the middle, with the same room around it
-  const box = new THREE.Box2(), at = new THREE.Vector3(), dot = new THREE.Vector2();
+function fitted(camera, body, w, h, side = 6, edge = 6) { // every plane as large as its card allows, in the middle, with the same room around it
+  const box = new THREE.Box2(), hazy = new THREE.Box2(), at = new THREE.Vector3(), dot = new THREE.Vector2();
   body.updateMatrixWorld(true);
   camera.updateMatrixWorld();
   body.traverseVisible(({ isMesh, geometry, matrixWorld }) => {
     if (!isMesh) return;
-    const { position } = geometry.attributes;
-    for (let i = 0; i < position.count; i += 2) box.expandByPoint(dot.copy(at.fromBufferAttribute(position, i).applyMatrix4(matrixWorld).project(camera)));
+    const { position } = geometry.attributes, one = geometry.type === 'RingGeometry' ? hazy : box; // the haze of a propeller needs room, but the eye does not see it as the edge
+    for (let i = 0; i < position.count; i += 2) one.expandByPoint(dot.copy(at.fromBufferAttribute(position, i).applyMatrix4(matrixWorld).project(camera)));
   });
-  const size = box.getSize(new THREE.Vector2()), middle = box.getCenter(new THREE.Vector2());
-  camera.zoom = Math.min((2 - 24 / w) / size.x, (2 - 24 / h) / size.y);
+  const middle = box.getCenter(new THREE.Vector2()), all = hazy.union(box), half = all.max.clone().sub(middle).max(middle.clone().sub(all.min));
+  camera.zoom = Math.min((1 - 2 * side / w) / half.x, (1 - 2 * edge / h) / half.y);
   camera.setViewOffset(w, h, middle.x * camera.zoom * w / 2, -middle.y * camera.zoom * h / 2, w, h); // it sets the picture anew
 }
 function photo(model, colour, smoke, whole) { // whole: larger, with the face and the smoke at once // in a corner of the game's own picture, which is drawn anew right after
@@ -6681,7 +6681,15 @@ function photo(model, colour, smoke, whole) { // whole: larger, with the face an
   puffs.forEach((puff, i) => { const [x, y, z] = body.frame.tip; puff.position.set(i % 2 ? x : -x, y, z + .8 + (i >> 1) * 1.1); puff.visible = !!smoke && !whole; puff.material.color.copy(smokeColor(smoke, null, (i >> 1) / 8)); });
   clouds.forEach((cloud, i) => { const [x, y, z] = body.frame.tip; cloud.position.set(i % 2 ? x : -x, y, z + .7 + (i >> 1) * .62); cloud.visible = !!whole; cloud.material.color.copy(smokeColor(smoke, null, (i >> 1) / 12)); });
   camera.zoom = 1; camera.clearViewOffset();
-  if (!smoke && !whole) fitted(camera, body, w, h);
+  if (!whole) fitted(camera, body, w, h);
+  else { // the plane itself in the middle; its smoke gets the room at the right and ends inside the picture
+    clouds.forEach(cloud => { cloud.visible = false; });
+    fitted(camera, body, w, h, w * .24, 16);
+    const end = new THREE.Vector3(), [x, y, z] = body.frame.tip, reach = long => end.set(-x, y, z + .7 + 11 * long).applyMatrix4(body.matrixWorld).project(camera).x;
+    let long = .62;
+    while (long > .1 && reach(long) > 1 - 36 / w) long -= .02;
+    clouds.forEach((cloud, i) => { cloud.visible = true; cloud.position.z = z + .7 + (i >> 1) * long; cloud.scale.setScalar(.75); });
+  }
   renderer.setScissorTest(true);
   renderer.setViewport(0, 0, w, h);
   renderer.setScissor(0, 0, w, h);
