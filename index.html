@@ -8,7 +8,7 @@
 <meta property="og:description" content="3분 동안 귀여운 동물 비행기로 별을 모으세요. 설치 없이 바로 하는 비행기 게임.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://woojinri.github.io/find-your-stars/">
-<meta property="og:image" content="https://woojinri.github.io/find-your-stars/link.jpg"> <!-- chats need the whole address -->
+<meta property="og:image" content="https://woojinri.github.io/find-your-stars/link.jpg?v=2"> <!-- chats need the whole address -->
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -824,7 +824,7 @@
   button:is([data-t], .pic):not([hidden]) { display: flex; align-items: center; justify-content: center; gap: 8px; }
   button[data-t] > span { display: block; flex: none; width: auto; }
   button[data-t] > span:lang(en) { text-box: trim-both cap alphabetic; }
-  button:is([data-t=quit], [data-t=close], [data-t=cancel], [data-t=ok], [data-t=great], [data-t=copied], [data-t=photoSaved], [data-t=mixTake], [data-t=homeYes], [data-t=homeOk], [data-t=planes], [data-t=hangar], [data-t=paints], [data-t=smokes], [data-t=solo], [data-t=friend], [data-t=invite], [data-t=inFriends], [data-t=pick], [data-t=start], [data-t=stay], [data-t=ranking], [data-t=again], [data-t=share], [data-t=sendLink], [data-t=photoSend], [data-t=adSend], [data-t=photoCopy], [data-t=photoSave], [data-t=resetBest], [data-t=ranksAll], [data-t=adList], [data-t=thisWeek], [data-t=allTime], [data-t=privacy], [data-t=mixAgain], #lang, #luck, #mixOpen, #dice)::before { content: ''; flex: none; width: 22px; height: 22px; background: currentColor; -webkit-mask: var(--icon); mask: var(--icon); }
+  button:is([data-t=quit], [data-t=close], [data-t=cancel], [data-t=ok], [data-t=great], [data-t=copied], [data-t=photoSaved], [data-t=mixTake], [data-t=homeYes], [data-t=homeOk], [data-t=homeAdd], [data-t=planes], [data-t=hangar], [data-t=paints], [data-t=smokes], [data-t=solo], [data-t=friend], [data-t=invite], [data-t=inFriends], [data-t=pick], [data-t=start], [data-t=stay], [data-t=ranking], [data-t=again], [data-t=share], [data-t=sendLink], [data-t=photoSend], [data-t=photoLink], [data-t=adSend], [data-t=photoCopy], [data-t=photoSave], [data-t=resetBest], [data-t=ranksAll], [data-t=adList], [data-t=thisWeek], [data-t=allTime], [data-t=privacy], [data-t=mixAgain], #lang, #luck, #mixOpen, #dice)::before { content: ''; flex: none; width: 22px; height: 22px; background: currentColor; -webkit-mask: var(--icon); mask: var(--icon); }
   button.pic { padding: 0; }
   button.pic::before { width: 24px !important; height: 24px !important; }
   .pic:not([data-t=copied], [data-t=notCopied], [data-t=photoSaved]) > span, .pic:is([data-t=copied], [data-t=notCopied], [data-t=photoSaved])::before { display: none !important; }
@@ -834,7 +834,9 @@
   #winPanel .pair:has(> #share:not([hidden])) { grid-template-columns: 48px 48px minmax(0, 1fr); }
   #bar .pic { width: 48px; }
   body:not([data-mode=play]) #settings #extras { grid-template-columns: 1fr 1fr 48px; }
-  #sendResult[data-t=sendLink] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='1.2 1.2 21.6 21.6'%3E%3Cpath fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round' d='M10 14a5 5 0 0 0 7 0l3.5-3.5a5 5 0 0 0-7-7L12 5M14 10a5 5 0 0 0-7 0l-3.5 3.5a5 5 0 0 0 7 7L12 19'/%3E%3C/svg%3E") center / contain no-repeat; } /* beside the button that sends the picture */
+  body:not([data-mode=play]) #settings #extras:has(#homeAdd:not([hidden])) { grid-template-columns: 1fr 1fr 48px 48px; }
+  [data-mode=play] #homeAdd, #homeAdd[hidden] { display: none; }
+  #sendResult[data-t=sendLink], button[data-t=photoLink] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='1.2 1.2 21.6 21.6'%3E%3Cpath fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round' d='M10 14a5 5 0 0 0 7 0l3.5-3.5a5 5 0 0 0-7-7L12 5M14 10a5 5 0 0 0-7 0l-3.5 3.5a5 5 0 0 0 7 7L12 19'/%3E%3C/svg%3E") center / contain no-repeat; } /* beside the button that sends the picture */
   #kinds .pic::before { width: 20px !important; height: 20px !important; }
   #dice::before { width: 18px !important; height: 18px !important; } /* as far from the right end as the name from the left */
   #teams::before { content: ''; flex: none; width: 24px; height: 24px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='1.63 2.28 20.74 20.74'%3E%3Cg fill='%23e8485c'%3E%3Ccircle cx='7' cy='8.500' r='3.700'/%3E%3Cpath d='M.8 20.500c0-4.300 2.500-7 6.200-7 1.800 0 3.300.6 4.400 1.800V20.500Z'/%3E%3C/g%3E%3Cg fill='%232a7fe0'%3E%3Ccircle cx='17' cy='8.500' r='3.700'/%3E%3Cpath d='M23.200 20.500c0-4.300-2.500-7-6.200-7-1.800 0-3.300.6-4.400 1.800V20.500Z'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat; }
@@ -862,6 +864,7 @@
   button[data-t=ranksAll], button[data-t=adList] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='1.56 1.56 20.89 20.89'%3E%3Cpath fill='none' stroke='%23000' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round' d='M9.500 5.500H20M9.500 12H20M9.500 18.500H20'/%3E%3Ccircle cx='4.500' cy='5.500' r='1.900'/%3E%3Ccircle cx='4.500' cy='12' r='1.900'/%3E%3Ccircle cx='4.500' cy='18.500' r='1.900'/%3E%3C/svg%3E") center / contain no-repeat; }
   button[data-t=thisWeek] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='2.25 2 19.5 19.5'%3E%3Cpath fill-rule='evenodd' d='M7 2h2.500v2.500h5V2H17v2.500h2.500a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2h-15a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2H7ZM5 10v9h14v-9Z'/%3E%3Cpath d='M7.500 12h3.500v3.500H7.500Z'/%3E%3C/svg%3E") center / contain no-repeat; }
   button[data-t=allTime] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='1.93 1.39 20.15 20.15'%3E%3Cpath d='m12 1.800 3.100 6.400 7 1-5 4.900 1.200 7L12 17.800l-6.300 3.300 1.200-7-5-4.900 7-1Z'/%3E%3C/svg%3E") center / contain no-repeat; }
+  button[data-t=homeAdd] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='1.5 1.5 21 21'%3E%3Cpath fill='none' stroke='%23000' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round' d='M8 3h8a2.500 2.500 0 0 1 2.500 2.500v13a2.500 2.500 0 0 1-2.500 2.500H8a2.500 2.500 0 0 1-2.500-2.500v-13A2.500 2.500 0 0 1 8 3ZM12 8.800v6.400M8.800 12h6.400'/%3E%3C/svg%3E") center / contain no-repeat; }
   button[data-t=privacy] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='2 2 20 20'%3E%3Cpath d='M12 2 20.500 5v6.500c0 5-3.400 8.700-8.500 10.500-5.100-1.800-8.500-5.500-8.500-10.500V5Zm-1.200 14.200 6-6.400-1.700-1.600-4.300 4.600-2-2-1.600 1.700Z'/%3E%3C/svg%3E") center / contain no-repeat; }
   button[data-t=mixAgain] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='1.67 1.67 20.65 20.65'%3E%3Cpath d='M6 2.500h12A3.500 3.500 0 0 1 21.500 6v12a3.500 3.500 0 0 1-3.500 3.500H6A3.500 3.500 0 0 1 2.500 18V6A3.500 3.500 0 0 1 6 2.500ZM7.500 5.800a1.700 1.700 0 1 0 0 3.400 1.700 1.700 0 0 0 0-3.400Zm9 0a1.700 1.700 0 1 0 0 3.400 1.700 1.700 0 0 0 0-3.400ZM12 10.300a1.700 1.700 0 1 0 0 3.400 1.700 1.700 0 0 0 0-3.400Zm-4.500 4.500a1.700 1.700 0 1 0 0 3.400 1.700 1.700 0 0 0 0-3.400Zm9 0a1.700 1.700 0 1 0 0 3.400 1.700 1.700 0 0 0 0-3.400Z'/%3E%3C/svg%3E") center / contain no-repeat; }
 </style>
@@ -986,6 +989,7 @@
     <div id="extras">
       <button id="sound" class="pic"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 4V5L7 9Z"/><path class="waves" d="M16 9a4 4 0 0 1 0 6M18.5 6a8 8 0 0 1 0 12"/><path class="mute" d="m16 9 6 6m0-6-6 6"/></svg></button>
       <button id="lang" class="pic"></button>
+      <button id="homeAdd" class="quiet pic" data-t="homeAdd"></button>
     </div>
     <label><span data-t="musicVolume"></span><input type="range" class="volume" data-bus="music" min="0" max="100" step="10"><output></output></label>
     <label><span data-t="effectsVolume"></span><input type="range" class="volume" data-bus="effects" min="0" max="100" step="10"><output></output></label>
@@ -1058,14 +1062,14 @@
         ['바뀐 날', '2026년 12월 31일'],
       ],
       invite: '친구 부르기', inFriends: '🔒 친구', solo: '개인전', teams: '팀전', friend: '친구', meetAt: '만나는 곳', luck: '아무 데나 고르기', everyone: '모두와 함께', friends: '🔒 친구끼리만', sendLink: '링크 보내기', withEveryone: '누구나 만나요', withFriends: '우리만 날아요', inviteFriends: place => `${place}에서 우리끼리만 날자! 링크를 누르면 친구끼리만 나는 하늘로 들어와.`, invitedFriends: place => `친구가 부른 곳은 ${place}! 링크를 받은 친구끼리만 나는 하늘이에요.`, inviteText: place => `${place}에서 같이 날자! 링크를 누르면 같은 하늘로 바로 들어와.`, invited: place => `친구가 부른 곳은 ${place}! 같은 하늘을 날며 3분 동안 별을 모아 보세요.`,
-      share: '친구에게 자랑하기', card: '자랑 사진', photoSend: '사진 보내기', photoCopy: '사진 복사', photoSave: '사진 저장', photoSaved: '저장했어요!', photoAlt: '내 비행기와 별 개수가 담긴 사진', cardDare: '3분 동안 이만큼! 이길 수 있어?', cardKills: n => `명중 ${n}대`, cardPlace: n => `이번 주 ${n}위`, copied: '복사했어요!', notCopied: '복사 실패',
+      share: '친구에게 자랑하기', card: '자랑 사진', photoSend: '사진 보내기', photoLink: '링크도 보내기', photoCopy: '사진 복사', photoSave: '사진 저장', photoSaved: '저장했어요!', photoAlt: '내 비행기와 별 개수가 담긴 사진', cardDare: '3분 동안 이만큼! 이길 수 있어?', cardKills: n => `명중 ${n}대`, cardPlace: n => `이번 주 ${n}위`, copied: '복사했어요!', notCopied: '복사 실패',
       brag: (found, kills, place) => `나는 3분 동안 별 ${found}개${kills ? `, 명중 ${kills}대` : ''}!${place ? ` 이번 주 랭킹 ${place}위!` : ''} 이길 수 있어?`,
       winTitle: '비행 끝!', placeHere: n => `이번 판 ${n}위`, record: '내 최고 기록!', sides: ['빨강 팀!', '파랑 팀!'], us: n => `우리 ${n}`, them: n => `${n} 상대`, ends: ['비겼어요', '승리!', '아쉬워요'], again: '다시 비행',
       noLibrary: '3D 라이브러리를 내려받지 못했습니다. 인터넷 연결을 확인한 뒤 페이지를 새로고침해 주세요.',
       noWebgl: '이 브라우저에서 3D 그래픽을 시작하지 못했습니다. 하드웨어 가속을 켜거나 다른 브라우저를 사용해 주세요.',
       more: (kind, n, what) => `별 ${n}개${n < 6 ? '만' : ''} 더 ${kind === 'all' ? '모으면' : '모았으면'} ${what}!`, nextPlace: n => `${n}위`, myBest: '내 최고 기록',
       levels: ['훈련생', '새내기', '탐험가', '파일럿', '베테랑', '명사수', '에이스', '대장', '사령관', '우주인', '달님', '해님', '챔피언', '마스터', '은하수', '전설'], toLevel: (n, level) => `${level}까지 ★ ${n}`, levelUp: '레벨이 올랐어요!', ranksAll: '계급표', rankUp: '계급이 올랐어요!', toRank: (n, rank) => `별 ${n}개 더 모으면 ${rank}!`, topRank: '가장 높은 계급이에요!', great: '좋아요', topLevel: total => `모은 별 ★ ${total}`,
-      best: found => `최고 별 ${found}개`, noBest: '기록 없음', name: '이름', player: '조종사', ranking: '랭킹 보기', adsTitle: '플레이와 광고 숫자', adsPlays: '플레이한 판', adsBrand: '브랜드', adsToday: '오늘', adsWeek: '7일', adsAll: '전체', ad: '광고', adsNote: (today, all) => `오늘 ${today}번, 전체 ${all}번 지나갔어요.`, adsOpen: '브랜드를 누르면 보고서가 열려요.', adSend: '보고서 보내기', adList: '목록으로', adBest: n => `최근 14일, 최고 ${n}번`, adDay: (day, n) => `${day}: ${n}번`, adSince: (day, plays, n) => `${day}부터 ${plays}판에서 ${n}번 지나갔어요.`, adWords: (brand, day, today, week, all) => `${brand} 광고 보고서 (${day})\n오늘 ${today}번, 7일 ${week}번, 전체 ${all}번`, adsLoading: '불러오는 중…', adsFailed: '숫자를 불러오지 못했습니다. 인터넷을 확인하고 다시 열어 주세요.', online: '전체 랭킹', weekly: '이번 주 랭킹', thisWeek: '이번 주', greet: '인사 보내기', champion: (name, found) => `👑 지난주 1등: ${name} ★ ${found}`, crown: '지난주 1등', crownHint: '👑 이번 주 1등은 다음 주에 왕관!', allTime: '전체', noRanks: '이번 주 첫 기록의 주인공이 되어 보세요! 월요일마다 새로 시작합니다.', onDevice: '이 기기의 랭킹', nameHint: '모두에게 보입니다', dice: '다른 이름 뽑기', nameTaken: '이미 있는 이름이에요', nameNow: name => `새 이름은 ‘${name}’\n언제든 바꿀 수 있습니다.`, nameOk: '좋아요', others: n => `함께 나는 사람 ${n}명`, late: '한발 늦었어요!', place: (n, all) => `${n}/${all}위`, close: '닫기', ok: '확인', resetBest: '내 기록 지우기', homeTitle: '홈 화면에 둘까요?', homeText: '앱처럼 바로 열려요.\n별과 비행기는 그대로예요.', homeYes: '추가하기', homeWay: '홈 화면에 두는 방법', homeHow: '공유 버튼을 누르고\n‘홈 화면에 추가’를 고르세요.\n별과 비행기는 새로 시작돼요.', homeOk: '알겠어요', resetTitle: '내 기록을 지울까요?', resetText: '이 기기에 저장된 기록만 지웁니다. 온라인 랭킹은 그대로입니다. 되돌릴 수 없습니다.', resetYes: '지우기', soundOn: '소리 켜기', soundOff: '소리 끄기',
+      best: found => `최고 별 ${found}개`, noBest: '기록 없음', name: '이름', player: '조종사', ranking: '랭킹 보기', adsTitle: '플레이와 광고 숫자', adsPlays: '플레이한 판', adsBrand: '브랜드', adsToday: '오늘', adsWeek: '7일', adsAll: '전체', ad: '광고', adsNote: (today, all) => `오늘 ${today}번, 전체 ${all}번 지나갔어요.`, adsOpen: '브랜드를 누르면 보고서가 열려요.', adSend: '보고서 보내기', adList: '목록으로', adBest: n => `최근 14일, 최고 ${n}번`, adDay: (day, n) => `${day}: ${n}번`, adSince: (day, plays, n) => `${day}부터 ${plays}판에서 ${n}번 지나갔어요.`, adWords: (brand, day, today, week, all) => `${brand} 광고 보고서 (${day})\n오늘 ${today}번, 7일 ${week}번, 전체 ${all}번`, adsLoading: '불러오는 중…', adsFailed: '숫자를 불러오지 못했습니다. 인터넷을 확인하고 다시 열어 주세요.', online: '전체 랭킹', weekly: '이번 주 랭킹', thisWeek: '이번 주', greet: '인사 보내기', champion: (name, found) => `👑 지난주 1등: ${name} ★ ${found}`, crown: '지난주 1등', crownHint: '👑 이번 주 1등은 다음 주에 왕관!', allTime: '전체', noRanks: '이번 주 첫 기록의 주인공이 되어 보세요! 월요일마다 새로 시작합니다.', onDevice: '이 기기의 랭킹', nameHint: '모두에게 보입니다', dice: '다른 이름 뽑기', nameTaken: '이미 있는 이름이에요', nameNow: name => `새 이름은 ‘${name}’\n언제든 바꿀 수 있습니다.`, nameOk: '좋아요', others: n => `함께 나는 사람 ${n}명`, late: '한발 늦었어요!', place: (n, all) => `${n}/${all}위`, close: '닫기', ok: '확인', resetBest: '내 기록 지우기', homeTitle: '홈 화면에 둘까요?', homeText: '앱처럼 바로 열려요.\n별과 비행기는 그대로예요.', homeYes: '추가하기', homeWay: '홈 화면에 두는 방법', homeHow: '공유 버튼을 누르고\n‘홈 화면에 추가’를 고르세요.\n별과 비행기는 새로 시작돼요.', homeOk: '알겠어요', homeAdd: '홈 화면에 아이콘 만들기', homeMenu: '브라우저 메뉴에서\n‘홈 화면에 추가’를 고르세요.\n이미 했다면 홈 화면에 있어요.', homeApp: '이 앱 안에서는 만들 수 없어요.\n크롬이나 사파리에서 게임을 열고\n다시 눌러 주세요.', resetTitle: '내 기록을 지울까요?', resetText: '이 기기에 저장된 기록만 지웁니다. 온라인 랭킹은 그대로입니다. 되돌릴 수 없습니다.', resetYes: '지우기', soundOn: '소리 켜기', soundOff: '소리 끄기',
       outside: '섬 쪽으로 돌아가는 중', paused: '잠시 멈춤. 톱니바퀴나 Esc를 누르면 이어집니다', pausedTouch: '잠시 멈춤. 톱니바퀴를 누르면 이어집니다',
     },
     en: {
@@ -1097,14 +1101,14 @@
         ['Last changed', '31 December 2026'],
       ],
       invite: 'Call a friend', inFriends: '🔒 Friends', solo: 'Solo', teams: 'Teams', friend: 'Friends', meetAt: 'Meet at', luck: 'Surprise me', everyone: 'Everyone', friends: '🔒 Friends only', sendLink: 'Send link', withEveryone: 'Meet anyone', withFriends: 'Just us', inviteFriends: place => `Fly with me, just us! The place is ${place}. The link takes you to our own sky.`, invitedFriends: place => `A friend called you to ${place}! Only friends with the link fly in this sky.`, inviteText: place => `Fly with me! The place is ${place}. The link takes you to the same sky.`, invited: place => `A friend called you to ${place}! Share the sky and collect stars for three minutes.`,
-      share: 'Challenge a friend', card: 'Your picture', photoSend: 'Send picture', photoCopy: 'Copy picture', photoSave: 'Save picture', photoSaved: 'Saved!', photoAlt: 'A picture of your plane and your stars', cardDare: 'All in 3 minutes! Can you beat me?', cardKills: n => `tagged ${n}`, cardPlace: n => `No. ${n} this week`, copied: 'Copied!', notCopied: 'Not copied',
+      share: 'Challenge a friend', card: 'Your picture', photoSend: 'Send picture', photoLink: 'Send link too', photoCopy: 'Copy picture', photoSave: 'Save picture', photoSaved: 'Saved!', photoAlt: 'A picture of your plane and your stars', cardDare: 'All in 3 minutes! Can you beat me?', cardKills: n => `tagged ${n}`, cardPlace: n => `No. ${n} this week`, copied: 'Copied!', notCopied: 'Not copied',
       brag: (found, kills, place) => `I got ${found} star${found === 1 ? '' : 's'}${kills ? ` and tagged ${kills}` : ''} in 3 minutes!${place ? ` Number ${place} this week!` : ''} Can you beat me?`,
       winTitle: 'Time is up', placeHere: n => `No. ${n} in this sky`, record: 'New best!', sides: ['Red team!', 'Blue team!'], us: n => `Us ${n}`, them: n => `${n} Them`, ends: ['A draw!', 'We won!', 'So close!'], again: 'Fly again',
       noLibrary: 'The 3D library could not be downloaded. Check your internet connection, then reload the page.',
       noWebgl: 'This browser could not start 3D graphics. Turn on hardware acceleration or try another browser.',
       more: (kind, n, what) => `${n < 6 ? 'Only ' : ''}${n} more star${n === 1 ? '' : 's'} for ${what}!`, nextPlace: n => `place ${n}`, myBest: 'your best',
       levels: ['Trainee', 'Rookie', 'Explorer', 'Aviator', 'Veteran', 'Archer', 'Ace', 'Captain', 'Marshal', 'Orbiter', 'Lunar', 'Solar', 'Champ', 'Master', 'Galaxy', 'Legend'], toLevel: (n, level) => `★ ${n} to ${level}`, levelUp: 'You moved up!', ranksAll: 'All ranks', rankUp: 'A new rank!', toRank: (n, rank) => `${n} more star${n === 1 ? '' : 's'} for ${rank}!`, topRank: 'This is the highest rank!', great: 'Great', topLevel: total => `★ ${total} in all`,
-      best: found => `Best: ${found} star${found === 1 ? '' : 's'}`, noBest: 'No record yet', name: 'Name', player: 'Pilot', ranking: 'Ranking', adsTitle: 'Plays and ad passes', adsPlays: 'Rounds played', adsBrand: 'Brand', adsToday: 'Today', adsWeek: '7 days', adsAll: 'All', ad: 'Ad', adsNote: (today, all) => `${today} passes today, ${all} in all.`, adsOpen: 'Tap a brand for its report.', adSend: 'Send report', adList: 'All brands', adBest: n => `Last 14 days, best day: ${n}`, adDay: (day, n) => `${day}: ${n}`, adSince: (day, plays, n) => `${n} passes in ${plays} rounds played since ${day}.`, adWords: (brand, day, today, week, all) => `${brand} ad report (${day})\nToday ${today}, 7 days ${week}, all ${all}`, adsLoading: 'Loading…', adsFailed: 'Could not load the numbers. Check the connection and open this again.', online: 'All time', weekly: 'This week', thisWeek: 'Week', greet: 'Say hello', champion: (name, found) => `👑 Last week: ${name} ★ ${found}`, crown: 'Best of last week', crownHint: '👑 Win this week, wear the crown!', allTime: 'All', noRanks: 'Be the first this week! It starts anew every Monday.', onDevice: 'Ranking on this device', nameHint: 'Everyone can see it', dice: 'Another name', nameTaken: 'This name is taken', nameNow: name => `New: ‘${name}’.\nYou can change it any time.`, nameOk: 'OK', others: n => `${n} other pilot${n > 1 ? 's' : ''} here`, late: 'Someone was faster!', place: (n, all) => `${n}/${all}`, close: 'Close', ok: 'OK', resetBest: 'Clear mine', homeTitle: 'Add to home screen?', homeText: 'It opens like an app.\nYour stars and planes stay.', homeYes: 'Add', homeWay: 'Add to home screen', homeHow: 'Tap the share button, then\n‘Add to Home Screen’.\nStars and planes start anew.', homeOk: 'Got it', resetTitle: 'Clear your rounds?', resetText: 'Clears the rounds saved on this device. The online ranking stays. This cannot be undone.', resetYes: 'Delete', soundOn: 'Turn sound on', soundOff: 'Turn sound off',
+      best: found => `Best: ${found} star${found === 1 ? '' : 's'}`, noBest: 'No record yet', name: 'Name', player: 'Pilot', ranking: 'Ranking', adsTitle: 'Plays and ad passes', adsPlays: 'Rounds played', adsBrand: 'Brand', adsToday: 'Today', adsWeek: '7 days', adsAll: 'All', ad: 'Ad', adsNote: (today, all) => `${today} passes today, ${all} in all.`, adsOpen: 'Tap a brand for its report.', adSend: 'Send report', adList: 'All brands', adBest: n => `Last 14 days, best day: ${n}`, adDay: (day, n) => `${day}: ${n}`, adSince: (day, plays, n) => `${n} passes in ${plays} rounds played since ${day}.`, adWords: (brand, day, today, week, all) => `${brand} ad report (${day})\nToday ${today}, 7 days ${week}, all ${all}`, adsLoading: 'Loading…', adsFailed: 'Could not load the numbers. Check the connection and open this again.', online: 'All time', weekly: 'This week', thisWeek: 'Week', greet: 'Say hello', champion: (name, found) => `👑 Last week: ${name} ★ ${found}`, crown: 'Best of last week', crownHint: '👑 Win this week, wear the crown!', allTime: 'All', noRanks: 'Be the first this week! It starts anew every Monday.', onDevice: 'Ranking on this device', nameHint: 'Everyone can see it', dice: 'Another name', nameTaken: 'This name is taken', nameNow: name => `New: ‘${name}’.\nYou can change it any time.`, nameOk: 'OK', others: n => `${n} other pilot${n > 1 ? 's' : ''} here`, late: 'Someone was faster!', place: (n, all) => `${n}/${all}`, close: 'Close', ok: 'OK', resetBest: 'Clear mine', homeTitle: 'Add to home screen?', homeText: 'It opens like an app.\nYour stars and planes stay.', homeYes: 'Add', homeWay: 'Add to home screen', homeHow: 'Tap the share button, then\n‘Add to Home Screen’.\nStars and planes start anew.', homeOk: 'Got it', homeAdd: 'Add icon to home screen', homeMenu: 'In the browser menu, choose\n‘Add to Home screen’.\nAlready added? It is there.', homeApp: 'It does not work in this app.\nOpen the game in Chrome\nor Safari and tap again.', resetTitle: 'Clear your rounds?', resetText: 'Clears the rounds saved on this device. The online ranking stays. This cannot be undone.', resetYes: 'Delete', soundOn: 'Turn sound on', soundOff: 'Turn sound off',
       outside: 'Turning back to the islands', paused: 'Paused. Press the gear or Esc to continue', pausedTouch: 'Paused. Tap the gear to continue',
     },
   };
@@ -6239,15 +6243,27 @@ function ask(title, text, yes, action, no = 'cancel', loses = false) { // loses:
 $('askNo').onclick = () => $('ask').close();
 // Once, to whoever has finished a few rounds on a phone: the game can go on the home screen.
 let install = null; // the browser's own question, from Chrome and Samsung Internet; it does not come once the game is there
+const inApp = () => /KAKAOTALK|NAVER|Instagram|FBA|Line\//i.test(navigator.userAgent); // the browsers inside other apps cannot do it
+const onIPhone = () => navigator.standalone === false && /Safari\//.test(navigator.userAgent) && !inApp();
+let atHome = navigator.standalone || matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches; // asked at once: the game goes fullscreen itself later
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); install = e; });
+addEventListener('appinstalled', () => { atHome = true; placeExtras(); });
+function askInstall() {
+  const offer = install;
+  install = null; // it can be asked only once; the browser sends a new one
+  offer.prompt();
+}
+$('homeAdd').onclick = () => {
+  if (install) askInstall();
+  else ask('homeWay', inApp() ? 'homeApp' : onIPhone() ? 'homeHow' : 'homeMenu', 'homeOk');
+};
 function offerHome() {
-  const { standalone, userAgent } = navigator, iPhone = standalone === false && /Safari\//.test(userAgent) && !/KAKAOTALK|NAVER|Instagram|FBA|Line\//i.test(userAgent); // the browsers inside other apps cannot do it
-  if (control !== 'touch' || rounds < HELP_ROUNDS || !install && !iPhone) return;
+  if (control !== 'touch' || rounds < HELP_ROUNDS || !install && !onIPhone()) return;
   try {
     if (localStorage.getItem('homeTold')) return;
     localStorage.setItem('homeTold', 'yes');
   } catch { return; } // it would come up every time
-  if (install) ask('homeTitle', 'homeText', 'homeYes', () => install.prompt());
+  if (install) ask('homeTitle', 'homeText', 'homeYes', askInstall);
   else ask('homeWay', 'homeHow', 'homeOk');
 }
 $('showRanks').onclick = () => { $('ranks').showModal(); showResult(); $('allRanks').scrollTop = 0; syncRanks(); };
@@ -6478,8 +6494,12 @@ $('share').onclick = () => {
   $('card').showModal();
 };
 $('photoSend').onclick = async () => {
+  if ($('photoSend').dataset.t === 'photoLink') { setText('photoSend', sendLabel()); return $('sendResult').click(); }
   if (canSend()) {
-    try { return await navigator.share({ files: [photoFile], text: `${brag}\n${linkTo(REGIONS[region])}` }); }
+    try {
+      await navigator.share({ files: [photoFile], text: `${brag}\n${linkTo(REGIONS[region])}` });
+      return setText('photoSend', 'photoLink'); // chats such as KakaoTalk keep only the picture, so the link goes with the next tap
+    }
     catch (error) { if (error.name === 'AbortError') return; }
   }
   let key = 'copied';
@@ -7205,6 +7225,7 @@ $('home').onclick = () => { toStart(); offerHome(); }; // the round is over and 
 function placeExtras() { // sound and language go where the settings are: spread out on the start screen, but behind the gear for touch and in a round
   const home = $(state.mode === 'start' && control !== 'touch' ? 'startOptions' : 'settings');
   if ($('extras').parentElement !== home) home.prepend($('extras'));
+  $('homeAdd').hidden = control !== 'touch' || atHome; // also where it cannot be done: then it says how
   if (home === $('settings')) { if ($('privacyOpen').parentElement !== $('extras')) $('extras').append($('privacyOpen')); }
   else $('bar').prepend($('privacyOpen')); // that screen has no gear
 }
@@ -7770,6 +7791,12 @@ function selfTest() {
     check($('ask').open && $('askTitle').textContent === TEXT[lang].homeTitle, 'after them the home screen is offered');
     $('askYes').click(); $('home').click();
     check(asked === 1 && !$('ask').open, 'once');
+    dispatchEvent(Object.assign(new Event('beforeinstallprompt'), { prompt: () => { asked++; } }));
+    $('homeAdd').click();
+    check(asked === 2 && !$('ask').open, 'the settings ask the browser at once');
+    $('homeAdd').click();
+    check(asked === 2 && $('ask').open && $('askText').textContent === TEXT[lang].homeMenu, 'and without its question they say how');
+    $('askYes').click();
     install = offer; setControl(was);
     told === null ? localStorage.removeItem('homeTold') : localStorage.setItem('homeTold', told);
   }
