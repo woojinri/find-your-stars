@@ -86,7 +86,7 @@
   #settings:not([hidden]) ~ #hud #feed { display: none; }
   #bar { position: fixed; z-index: 1; top: 20px; right: 20px; display: flex; gap: 10px; }
   #gear { width: 48px; padding: 0 12px; }
-  #sound svg { display: block; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  #sound svg { display: block; flex: none; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
   #sound:not(.off) .mute, #sound.off .waves { display: none; }
   #clock { top: 20px; right: 78px; height: 48px; } /* left of the gear */
   #gear svg { display: block; fill: none; stroke: currentColor; stroke-width: 3; }
@@ -95,9 +95,8 @@
   #full[aria-pressed=false] .close, #full[aria-pressed=true] .open { display: none; }
   @media (min-width: 501px) { #bar:has(#full:not([hidden])) ~ #hud #clock { right: 136px; } } /* left of both buttons */
   @media (max-width: 500px) { #full { display: none; } }
-  #invite { margin-top: 10px; }
-  @media (max-height: 500px) { #leaving { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } #leaving button { padding: 0 6px; } } /* a phone on its side */
-  #quit { margin-top: 10px; }
+  #leaving { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+  body:not([data-mode=play]) #leaving { display: none; }
   #ready { margin-bottom: 10px; }
   #hangarOpen, #kinds button { position: relative; }
   :is(#hangarOpen, #kinds button).new::after { content: ''; position: absolute; right: 5px; top: 5px; width: 9px; height: 9px; border-radius: 50%; background: #ff6b57; }
@@ -145,7 +144,6 @@
   #models button:disabled { opacity: 1; --top: #262e5c; --low: #262e5c; --edge: #1b2148; }
   #models :disabled canvas { filter: brightness(.35); }
   #hangarEnd { flex: none; display: grid; grid-template-columns: 48px 1fr; gap: 10px; }
-  #mixOpen { padding: 0; font-size: 22px; line-height: 1; }
   #mixTop { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
   #mixTop h2 { margin: 0; }
   #mixClose { display: grid; place-content: center; width: 40px; height: 40px; padding: 0; }
@@ -173,7 +171,6 @@
   :is(#looks, #tripLooks) .name { display: block; font-size: 15px; line-height: 20px; white-space: nowrap; }
   @media (max-width: 380px) { #mixPhoto, #tripPhoto { height: 152px; } }
   @media (max-width: 359px) { #mixPhoto, #tripPhoto { height: 130px; } :is(#looks, #tripLooks) .name { font-size: 14px; } }
-  #mixAgain { display: flex; align-items: center; justify-content: center; gap: 8px; }
   @media (max-height: 500px) and (min-width: 501px) { /* the picture stands beside the words */
     #mix { width: min(500px, calc(100vw - 40px)); }
     #mixed { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px; }
@@ -184,9 +181,8 @@
     #looks span { display: grid; grid-template-columns: 72px minmax(0, 1fr); align-items: center; padding: 0 12px; text-align: left; }
   }
   @media (max-height: 340px) { #tripPhoto { height: 84px; } #trip p { margin: 6px 0; font-size: 18px; line-height: 24px; } #mixTop { margin-bottom: 6px; } #mixed { margin-bottom: 10px; } }
-  #extras { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+  #extras { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; margin-bottom: 10px; }
   #extras button { width: 100%; }
-  #extras svg { width: 24px; margin: auto; }
   dialog { width: min(380px, calc(100vw - 40px)); max-width: none; /* browsers take off two pixels more */ padding: 24px; border: 0; border-radius: 12px; background: var(--ink); color: var(--cream); }
   dialog::backdrop { background: rgb(18 24 58 / .6); }
   body:has(> dialog[open]) > :not(dialog, canvas) { visibility: hidden; } /* nothing peeks out from behind a window */
@@ -195,7 +191,6 @@
   dialog h2 { margin: 0 0 8px; font-size: 24px; line-height: 32px; }
   .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; } /* always equal; stacked when two do not fit */
   .pair button { padding: 0 4px; }
-  #share { width: 100%; margin-bottom: 10px; }
   #hint { bottom: 20px; left: 0; right: 0; margin-inline: auto; width: max-content; max-width: calc(100vw - 40px); text-align: center; text-wrap: balance; }
   #hint:empty { display: none; }
   #warn { bottom: 84px; left: 0; right: 0; margin-inline: auto; width: max-content; max-width: calc(100vw - 40px); font-weight: 600; background: rgb(190 32 32 / .88); }
@@ -326,12 +321,13 @@
   .options span, [data-control]:not([data-control=touch]) dt { flex: none; width: var(--label); } /* one column edge down the whole panel */
   .options input[type=range] { flex: 1; min-width: 0; }
   .options output { width: 3em; line-height: 28px; text-align: right; font-variant-numeric: tabular-nums; }
-  .options.hud { --label: 5.4em; z-index: 1; width: 300px; max-height: calc(var(--screen) - 98px); overflow: auto; pointer-events: auto; top: 78px; right: 20px; margin: 0; padding: 16px; }
-  :lang(en) .options.hud { --label: 131px; } /* the sliders start where the second button does */
+  .options.hud { --label: calc(50% - 34px); z-index: 1; width: 300px; max-height: calc(var(--screen) - 98px); overflow: auto; pointer-events: auto; top: 78px; right: 20px; margin: 0; padding: 16px; }
+  :lang(en) .options.hud { --label: calc(50% - 5px); } /* the sliders start where the second button does */
   @media (max-height: 500px) and (min-width: 501px) and (max-width: 700px), (max-height: 359px) and (min-width: 501px) { #todayRow { min-height: 48px; display: grid; align-content: center; } :is(#todayRow, #today) { font-size: 13px; line-height: 16px; } } /* three lines take no more room than two */
   .options.hud label { gap: 8px; }
-  .options.hud output { width: 46px; } /* the rest is for the slider */
-  @media (max-width: 359px) { :lang(en) .options.hud { --label: 121px; } :lang(en) .options.hud label { font-size: 16px; } :lang(en) .options.hud output { width: 41px; } }
+  .options.hud label { gap: 10px; }
+  .options.hud output { width: 48px; } /* the rest is for the slider */
+  @media (max-width: 359px) { .options.hud label { font-size: 16px; } :lang(en) .options.hud label { gap: 8px; } :lang(en) .options.hud { --label: calc(50% - 3px); } :lang(en) .options.hud output { width: 41px; } }
   [data-control=touch] .options input { height: 34px; } /* easier to hit with a finger */
   body:not([data-control=touch]) :is(#boost, #fire) { display: none; }
   dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; margin: 0 0 16px; }
@@ -342,7 +338,7 @@
   dd { margin: 0; }
   /* A soft, thick key: lit from above, with a darker lower edge. Yellow is for the main step, navy for the rest. */
   button { --top: #ffeb9c; --low: #ffd04f; --edge: #cf9226; font: inherit; font-size: 18px; font-weight: 600; color: var(--ink); background: linear-gradient(var(--top), var(--low)) border-box; border: 0 solid var(--edge); border-bottom-width: 4px; border-radius: 12px; height: 48px; padding: 0 16px; white-space: nowrap; cursor: pointer; }
-  #start, #quit, #invite { width: 100%; }
+  #start { width: 100%; }
   button:hover { --top: #fff3c2; --low: #ffdb70; }
   :is(.quiet, #askNo, #home, #resetRanks, #sound, #lang, #quit) { --top: #4a548f; --low: #38417a; --edge: #20275a; color: var(--cream); }
   :is(.quiet, #askNo, #home, #resetRanks, #sound, #lang, #quit):hover { --top: #5963a3; --low: #444e8c; }
@@ -355,7 +351,7 @@
   button:focus-visible { outline: 3px solid var(--cream); outline-offset: 3px; }
   button { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; } /* a long press does not mark the words */
   [data-control=touch] :is(button, #models button):not([aria-pressed=true]):focus-visible { outline: none; } /* the line is for a keyboard */
-  .best { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0 0 16px; }
+  .best { display: grid; grid-template-columns: minmax(0, 1fr) 48px; gap: 10px; margin: 0 0 16px; }
   #best { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; padding: 0 10px; text-align: center; font-size: 11px; line-height: 14px; font-weight: 400; color: var(--cream); }
   #best b { font-size: 13px; line-height: 16px; font-weight: 600; color: var(--star); }
   #told { margin: 0 0 16px; }
@@ -451,7 +447,8 @@
   }
   #sky .pair { margin: 0; }
   #card { width: min(380px, calc(100vw - 40px), calc(var(--screen) - 202px)); } /* as tall as the screen allows with a square picture in it */
-  #card .pair { grid-template-columns: 1fr 1fr; margin: 0; }
+  #card .pair { grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; }
+  #photoSend { grid-column: 1 / -1; }
   #card .pair button { padding: 0; font-size: 16px; }
   #photo { display: block; width: 100%; height: auto; margin: 0 0 16px; border-radius: 8px; }
   @media (max-height: 520px) and (min-width: 501px) { /* a phone on its side: the picture beside the buttons */
@@ -481,7 +478,6 @@
   #privacyText h3:first-child { margin-top: 0; }
   #privacyText p { margin: 0; }
   @media (max-height: 340px) { #settings button { height: 43px; } } /* so that nothing has to scroll on the smallest phones */
-  #settings #privacyOpen { width: 100%; margin-top: 10px; }
   [data-mode=play] #privacyOpen { display: none; }
   #allRanks { scroll-snap-type: y mandatory; }
   #allRanks li { scroll-snap-align: start; } /* with wholeRows(): no row is ever cut in half */
@@ -495,24 +491,15 @@
   #nameRow span { color: var(--star); }
   #name { flex: 1; min-width: 0; width: auto; height: 100%; font: inherit; font-weight: 600; color: var(--cream); background: none; border: 0; padding: 0; outline: none; }
   @media (max-width: 359px), (max-width: 600px) and (max-height: 500px) { #nameRow { gap: 8px; } #nameRow span { font-size: 14px; } #name { font-size: 16px; } } /* ten letters fit; under 16px an iPhone zooms in */
-  #startPanel #nameRow #dice { flex: none; width: 32px; height: 100%; margin: 0 -5px 0 0; padding: 0; font-size: 20px; line-height: 1; background: none; border: 0; box-shadow: none; }
+  #startPanel #nameRow #dice { flex: none; width: 48px; height: 100%; margin: 0 -16px 0 0; color: var(--cream); padding: 0; font-size: 20px; line-height: 1; background: none; border: 0; box-shadow: none; }
   #dice:active { transform: rotate(40deg); }
   @media (max-width: 600px), (max-height: 500px) { #nameRow span { display: none; } } /* ten letters and the dice need the room */
   #name::placeholder { color: inherit; opacity: .7; }
   /* Take off stays in reach if the panel scrolls. */
   [data-control=touch] #startPanel .options { display: none; }
-  #showRanks::before { content: ''; position: relative; top: -1px; display: inline-block; width: 22px; height: 22px; margin: -4px 6px -4px 0; vertical-align: -2px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg stroke='%2314183a' stroke-width='2' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M6.5 5H2.5c0 4.5 1.5 7 5 7.5M17.5 5h4c0 4.5-1.5 7-5 7.5' fill='none' stroke-width='5'/%3E%3Cpath d='M6.5 5H2.5c0 4.5 1.5 7 5 7.5M17.5 5h4c0 4.5-1.5 7-5 7.5' fill='none' stroke='%23ffc23d' stroke-width='2'/%3E%3Cpath d='M12 14v5' stroke-width='5'/%3E%3Cpath d='M12 14v5' stroke='%23ffb52e' stroke-width='2'/%3E%3Cpath d='M7 22v-3h10v3Z' fill='%23ffb52e'/%3E%3Cpath d='M6.5 2h11v6.5c0 4-2.5 6.5-5.5 6.5s-5.5-2.5-5.5-6.5Z' fill='%23ffd94a'/%3E%3C/g%3E%3Cpath d='M9.3 4.5v4' stroke='%23fff' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat; }
-  #showRanks:lang(ko)::before { top: -3px; } /* Korean letters stand higher in their line */
-  @media (max-width: 359px), (max-width: 621px) and (max-height: 500px) { #showRanks { font-size: 15px; } #showRanks::before { width: 18px; height: 18px; margin-right: 5px; vertical-align: -1px; } #showRanks:lang(ko)::before { top: -2px; margin-left: -2px; } }
   @media (min-width: 501px) and (max-height: 500px) { .first #startPanel #intro { display: block; grid-area: 2 / 1 / span 2; align-self: center; margin: 0; } .first #startPanel #nameRow { grid-area: 4 / 1; margin: 0; } }
   @media (min-width: 501px) and (min-height: 501px) { body.first:not([data-control=touch]) #startPanel { top: auto; } } /* no taller than what it holds */
   .first :is(#todayRow, .best, #best, #showRanks, #quick) { display: none !important; } /* nothing to show yet */
-  #start::after, #again::after, #send[data-t=sendLink]::after { content: ''; position: relative; top: -1px; display: inline-block; width: 20px; height: 20px; margin: 0 0 0 8px; vertical-align: -4px; background: currentColor; -webkit-mask: var(--icon); mask: var(--icon); }
-  @media (max-width: 500px) { #send[data-t=sendLink]::after { width: 18px; height: 18px; margin-left: 6px; } #sky .pair button { font-size: 16px; } }
-  @media (max-width: 359px) { #sky #send { font-size: 14px; } #send[data-t=sendLink]::after { width: 14px; height: 14px; margin-left: 4px; vertical-align: -2px; } }
-  #start, #again { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='1 1 22 22'%3E%3Cpath d='M21.5 2.5 2.5 10.2l6.7 3.2ZM21.5 2.5 13.8 21.5l-3.2-6.7Z'/%3E%3C/svg%3E") center / contain no-repeat; }
-  #start[data-t=pick] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20ZM2.500 12h19M12 2c-3 2.700-4.300 6-4.300 10s1.300 7.300 4.300 10c3-2.700 4.300-6 4.300-10S15 4.700 12 2Z'/%3E%3C/svg%3E") center / contain no-repeat; }
-  #send { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 14a5 5 0 0 0 7 0l3.500-3.500a5 5 0 0 0-7-7L12 5M14 10a5 5 0 0 0-7 0l-3.500 3.500a5 5 0 0 0 7 7L12 19'/%3E%3C/svg%3E") center / contain no-repeat; }
   #start { position: sticky; bottom: -24px; }
   #settings:not([hidden]) ~ #hud :is(#boost, #fire) { display: none; }
   #settings:not([hidden]) ~ :is(.panel, #globe) { visibility: hidden; } /* nothing peeks out from behind them */
@@ -618,8 +605,8 @@
     #board { margin-bottom: 4px; }
     #board { grid-area: 1 / 2; align-self: end; }
     #topRanks { grid-area: 2 / 2 / span 3; font-size: 16px; }
-    #winPanel :is(.pair, #share) { align-self: end; margin-top: 8px; }
-    #winPanel #newPlane { grid-area: 4 / 2; align-self: end; } /* beside the last buttons, as there is no height to spare */
+    #winPanel .pair { grid-row: 4; align-self: end; margin-top: 8px; }
+    #winPanel #newPlane { grid-area: 4 / 2; align-self: end; margin-top: 8px; } /* beside the last buttons, as there is no height to spare */
     #topRanks:has(+ #newPlane:not([hidden])) { grid-row-end: span 2; }
     [data-control=touch] #settings input { height: 28px; }
     #startPanel { --gap: 20px; left: 20px; width: calc(100vw - 40px); max-height: calc(var(--screen) - 98px); padding: 16px 24px;
@@ -646,7 +633,6 @@
   }
   @media (max-height: 500px) and (min-width: 501px) and (max-width: 700px) {
     #startPanel, #winPanel { font-size: 16px; }
-    #winPanel .pair { grid-template-columns: 1fr 1fr; }
     #winPanel .pair button { padding: 0; font-size: 16px; }
     #winPanel { padding: 12px 16px; column-gap: 20px; }
     h1 { font-size: 24px; line-height: 28px; }
@@ -681,16 +667,12 @@
   #picker { display: grid; grid-template-columns: 48px 1fr 48px; gap: 10px; align-items: center; margin-bottom: 10px; }
   #picker button { display: grid; place-content: center; padding: 0; }
   #picker svg { display: block; width: 24px; height: 24px; fill: currentColor; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; } /* drawn: as letters the arrows sit too low */
-  #pickPanel #ready { grid-template-columns: 48px 1fr 1fr; } /* the dice stand under the arrow */
-  #luck { font-size: 20px; line-height: 1; }
+  #pickPanel #ready { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   #back, #quick { display: none; place-content: center; position: fixed; z-index: 1; left: 20px; top: 20px; width: 48px; padding: 0; } /* level with the gear */
   #quick svg { display: block; width: 28px; height: 28px; fill: currentColor; }
   [data-mode=globe] #back, [data-mode=start][data-control=touch] #quick { display: grid; } /* on a PC the start window stands there */
   #settings:not([hidden]) ~ :is(#back, #quick) { display: none; }
-  :is(#solo, #teams, #hangarOpen, #call) { display: flex; align-items: center; justify-content: center; gap: 8px; } /* off at once; the golden one is what you flew last */
-  :is(#solo, #teams, #hangarOpen, #call) svg { flex: none; width: 16px; height: 16px; fill: currentColor; }
   #back svg { display: block; width: 24px; height: 24px; fill: currentColor; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
-  @media (max-width: 359px), (max-height: 357px) and (min-width: 501px) { #pickPanel #ready { grid-template-columns: 40px 1fr 1fr; } }
   #placeName { display: contents; } /* the name between the arrows, the words under all three: one line each, so that the card never changes its height */
   #local { margin: 0; color: #d9c0ff; }
   #stamp { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 8px 0 10px; }
@@ -705,7 +687,7 @@
   @media (max-width: 359px) { #pickPanel h2 { font-size: 14px; line-height: 24px; } #picker { grid-template-columns: 40px 1fr 40px; } #placeName b { font-size: 17px; } #placeName span, #local { font-size: 14px; } }
   @media (max-height: 500px) and (min-width: 501px) { #stamp { display: none; } #local { margin-bottom: 10px; } } /* no room for both; the pins show the stamps too */
   @media (max-height: 500px) and (min-width: 501px) { #pickPanel { left: auto; right: 20px; width: min(340px, calc(100vw - 320px)); padding: 14px 16px 16px; } }
-  @media (max-height: 500px) and (min-width: 501px) and (max-width: 621px) { #pickPanel { width: calc(100vw - 290px); } #pickPanel .pair { grid-template-columns: 1fr 1fr; } #pickPanel .pair button { padding: 0; font-size: 15px; } #hangarOpen.new::after { right: 3px; top: 3px; } }
+  @media (max-height: 500px) and (min-width: 501px) and (max-width: 621px) { #pickPanel { width: calc(100vw - 290px); } #launch { grid-template-columns: 1fr 1fr; } #pickPanel .pair button { padding: 0; font-size: 15px; } #hangarOpen.new::after { right: 3px; top: 3px; } }
   @media (max-height: 389px) and (min-width: 501px) { #pickPanel h2 { line-height: 20px; } #pickPanel button { height: 40px; } } /* the card ends under the gear */
   @media (max-height: 357px) and (min-width: 501px) {
     #pickPanel { padding: 14px 16px; }
@@ -820,7 +802,7 @@
   @keyframes burst { from { opacity: 1; transform: rotate(var(--a)) translateY(-40px) scale(.4); } 70% { opacity: 1; } to { opacity: 0; transform: rotate(var(--a)) translateY(-150px) scale(1.2); } }
   @media (min-width: 501px) and (min-height: 501px) and (max-height: 562px) { #steps li { padding-block: 5px; } #hud #hint#hint { bottom: 8px; } }
   @media (max-height: 500px) { #ladder { width: min(560px, calc(100vw - 40px)); } #steps { grid-template-columns: repeat(8, minmax(0, 1fr)); } #cheer { height: 128px; } #ladderText, #steps, #cheer { margin-bottom: 10px; } #ladder:not(.up) h2 { float: left; } #ladder:not(.up) #ladderText { display: flow-root; text-align: right; line-height: 32px; } }
-  @media (max-height: 340px) { #ladder { padding-block: 12px; } #ladder h2 { margin-bottom: 2px; } #steps li { padding-block: 4px; } #ladder .pair button { height: 40px; } #cheer { height: 112px; } #cheer span { width: 88px; height: 88px; font-size: 48px; line-height: 88px; } }
+  @media (max-height: 352px) { #ladder { padding-block: 12px; } #ladder h2 { margin-bottom: 2px; } #steps li { padding-block: 4px; } #ladder .pair button { height: 40px; } #cheer { height: 112px; } #cheer span { width: 88px; height: 88px; font-size: 48px; line-height: 88px; } }
   @media (prefers-reduced-motion: reduce) { #cheer *, #cheer::before { animation: none; } }
 
   .hud { border-radius: 16px; }
@@ -838,11 +820,55 @@
   @media (max-width: 500px), (max-height: 500px) { [data-mode=play] #tally { background: rgb(18 24 58 / .62); } #crew .me:last-child { border-radius: 6px 6px 7px 7px; } } /* follows the round corner of the box exactly */
   #pickPanel { background: linear-gradient(rgb(58 66 137 / .94), rgb(38 44 104 / .96)); }
   @media (min-width: 501px) and (min-height: 641px) and (max-height: 819px) { body:not([data-control=touch]) #startPanel { display: flex; flex-direction: column; } body:not([data-control=touch]) #startPanel > * { flex: none; } body:not([data-control=touch]) #startPanel #start { margin-top: auto; } } /* the main button ends as far from the edge as the title begins */
+/* One picture for each thing a button does, the same one everywhere, left of its word. .pic: the picture alone; its word is for screen readers, and shows for a moment as an answer. */
+  button:is([data-t], .pic):not([hidden]) { display: flex; align-items: center; justify-content: center; gap: 8px; }
+  button[data-t] > span { display: block; flex: none; width: auto; }
+  button[data-t] > span:lang(en) { text-box: trim-both cap alphabetic; }
+  button:is([data-t=quit], [data-t=close], [data-t=cancel], [data-t=ok], [data-t=great], [data-t=copied], [data-t=photoSaved], [data-t=mixTake], [data-t=homeYes], [data-t=homeOk], [data-t=planes], [data-t=hangar], [data-t=paints], [data-t=smokes], [data-t=solo], [data-t=friend], [data-t=invite], [data-t=inFriends], [data-t=pick], [data-t=start], [data-t=stay], [data-t=ranking], [data-t=again], [data-t=share], [data-t=sendLink], [data-t=photoSend], [data-t=adSend], [data-t=photoCopy], [data-t=photoSave], [data-t=resetBest], [data-t=ranksAll], [data-t=adList], [data-t=thisWeek], [data-t=allTime], [data-t=privacy], [data-t=mixAgain], #lang, #luck, #mixOpen, #dice)::before { content: ''; flex: none; width: 22px; height: 22px; background: currentColor; -webkit-mask: var(--icon); mask: var(--icon); }
+  button.pic { padding: 0; }
+  button.pic::before { width: 24px !important; height: 24px !important; }
+  .pic:not([data-t=copied], [data-t=notCopied], [data-t=photoSaved]) > span, .pic:is([data-t=copied], [data-t=notCopied], [data-t=photoSaved])::before { display: none !important; }
+  .pic:is([data-t=copied], [data-t=notCopied], [data-t=photoSaved]) { font-size: 14px !important; }
+  #card .pic:is([data-t=copied], [data-t=notCopied], [data-t=photoSaved]) { font-size: 12px !important; }
+  .pair:has(> .pic):not(#ready, #card *) { grid-template-columns: 48px minmax(0, 1fr); } /* what is pressed most has the room */
+  #winPanel .pair:has(> #share:not([hidden])) { grid-template-columns: 48px 48px minmax(0, 1fr); }
+  #bar .pic { width: 48px; }
+  body:not([data-mode=play]) #settings #extras { grid-template-columns: 1fr 1fr 48px; }
+  #sendResult[data-t=sendLink] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='1.2 1.2 21.6 21.6'%3E%3Cpath fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round' d='M10 14a5 5 0 0 0 7 0l3.5-3.5a5 5 0 0 0-7-7L12 5M14 10a5 5 0 0 0-7 0l-3.5 3.5a5 5 0 0 0 7 7L12 19'/%3E%3C/svg%3E") center / contain no-repeat; } /* beside the button that sends the picture */
+  #kinds .pic::before { width: 20px !important; height: 20px !important; }
+  #dice::before { width: 18px !important; height: 18px !important; } /* as far from the right end as the name from the left */
+  #teams::before { content: ''; flex: none; width: 24px; height: 24px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='1.63 2.28 20.74 20.74'%3E%3Cg fill='%23e8485c'%3E%3Ccircle cx='7' cy='8.500' r='3.700'/%3E%3Cpath d='M.8 20.500c0-4.300 2.500-7 6.200-7 1.800 0 3.300.6 4.400 1.800V20.500Z'/%3E%3C/g%3E%3Cg fill='%232a7fe0'%3E%3Ccircle cx='17' cy='8.500' r='3.700'/%3E%3Cpath d='M23.200 20.500c0-4.300-2.500-7-6.200-7-1.800 0-3.300.6-4.400 1.800V20.500Z'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat; }
+  #teams.quiet::before { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='1.63 2.28 20.74 20.74'%3E%3Cg fill='%23ff8d99'%3E%3Ccircle cx='7' cy='8.500' r='3.700'/%3E%3Cpath d='M.8 20.500c0-4.300 2.500-7 6.200-7 1.800 0 3.300.6 4.400 1.800V20.500Z'/%3E%3C/g%3E%3Cg fill='%238fccff'%3E%3Ccircle cx='17' cy='8.500' r='3.700'/%3E%3Cpath d='M23.200 20.500c0-4.300-2.500-7-6.200-7-1.800 0-3.300.6-4.400 1.800V20.500Z'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat; } /* red and blue, lighter on the dark button */
+  #lang { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='1.86 2.36 20.27 20.27'%3E%3Cpath fill='none' stroke='%23000' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round' d='M2.500 4h7c0 4.500-2.500 7.500-6.500 9.500M13 2.500v13M13 8.500h3'/%3E%3Cpath fill='none' stroke='%23000' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round' d='M13.500 22.500l4-10.500 4 10.500M15 19.300h5'/%3E%3C/svg%3E") center / contain no-repeat; }
+  #luck, #mixOpen, #dice { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='1.67 1.67 20.65 20.65'%3E%3Cpath d='M6 2.500h12A3.500 3.500 0 0 1 21.500 6v12a3.500 3.500 0 0 1-3.500 3.500H6A3.500 3.500 0 0 1 2.500 18V6A3.500 3.500 0 0 1 6 2.500ZM7.500 5.800a1.700 1.700 0 1 0 0 3.400 1.700 1.700 0 0 0 0-3.400Zm9 0a1.700 1.700 0 1 0 0 3.400 1.700 1.700 0 0 0 0-3.400ZM12 10.300a1.700 1.700 0 1 0 0 3.400 1.700 1.700 0 0 0 0-3.400Zm-4.500 4.500a1.700 1.700 0 1 0 0 3.400 1.700 1.700 0 0 0 0-3.400Zm9 0a1.700 1.700 0 1 0 0 3.400 1.700 1.700 0 0 0 0-3.400Z'/%3E%3C/svg%3E") center / contain no-repeat; }
+  button[data-t=quit] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='3.5 3.5 17 17'%3E%3Cpath d='M3.500 11.300 12 3.500l8.500 7.800V19a1.500 1.500 0 0 1-1.500 1.500h-4.300v-5.500H9.300v5.500H5A1.500 1.500 0 0 1 3.500 19Z'/%3E%3C/svg%3E") center / contain no-repeat; }
+  button[data-t=close], button[data-t=cancel] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='2.38 2.38 19.23 19.23'%3E%3Cpath fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round' d='M6 6 18 18M18 6 6 18'/%3E%3C/svg%3E") center / contain no-repeat; }
+  button[data-t=ok], button[data-t=great], button[data-t=copied], button[data-t=photoSaved], button[data-t=mixTake], button[data-t=homeYes], button[data-t=homeOk] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='1.77 2.27 20.45 20.45'%3E%3Cpath fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round' d='M4.500 12.800 9.800 18 19.500 7'/%3E%3C/svg%3E") center / contain no-repeat; }
+  button[data-t=planes], button[data-t=hangar] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='2 1.75 20 20'%3E%3Cpath d='M12 2c1 0 1.700 1 1.700 2.400v4.300L22 13.500v2.200l-8.300-2.300v4.400l2.300 1.800v1.900L12 20.300 8 21.500v-1.900l2.300-1.800v-4.400L2 15.700v-2.200l8.300-4.800V4.400C10.300 3 11 2 12 2Z'/%3E%3C/svg%3E") center / contain no-repeat; }
+  button[data-t=paints] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='2.3 2.3 19.4 19.4'%3E%3Cpath d='M12 2.500c-5.500 0-9.700 4-9.700 9.300 0 5.500 4.200 9.700 9.400 9.700 1.600 0 2.400-1 2.400-2.200 0-1.500-1-1.800-1-3 0-1.100.9-1.800 2.100-1.800h2.300c2.600 0 4.200-1.700 4.200-4.300 0-4.500-4.200-7.700-9.700-7.700ZM6.800 9.500a1.500 1.500 0 1 1 0 3 1.500 1.500 0 0 1 0-3Zm3.700-4a1.500 1.500 0 1 1 0 3 1.500 1.500 0 0 1 0-3Zm5.300.6a1.500 1.500 0 1 1 0 3 1.500 1.500 0 0 1 0-3Z'/%3E%3C/svg%3E") center / contain no-repeat; }
+  button[data-t=smokes] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='2.15 2.21 20.6 20.6'%3E%3Cpath d='M7 19.500a4.500 4.500 0 0 1-.7-9 6 6 0 0 1 11.500-1.200 5.100 5.100 0 0 1-.3 10.200Z'/%3E%3C/svg%3E") center / contain no-repeat; }
+  button[data-t=solo] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='2.22 2.22 19.57 19.57'%3E%3Ccircle cx='12' cy='7.500' r='4.500'/%3E%3Cpath d='M3.800 21c0-5 3.500-8 8.200-8s8.200 3 8.200 8Z'/%3E%3C/svg%3E") center / contain no-repeat; }
+  button[data-t=friend], button[data-t=invite] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='1.63 1.13 21.73 21.73'%3E%3Ccircle cx='9' cy='7.500' r='4.300'/%3E%3Cpath d='M1.200 20.800c0-4.800 3.200-7.800 7.800-7.800s7.800 3 7.800 7.800Z'/%3E%3Cpath fill='none' stroke='%23000' stroke-width='2.600' stroke-linecap='round' stroke-linejoin='round' d='M19 4.500v7M15.500 8h7'/%3E%3C/svg%3E") center / contain no-repeat; }
+  button[data-t=inFriends] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='1.63 0.61 21.54 21.54'%3E%3Ccircle cx='9' cy='7.500' r='4.300'/%3E%3Cpath d='M1.200 20.800c0-4.800 3.200-7.800 7.800-7.800s7.800 3 7.800 7.800Z'/%3E%3Cpath d='M16.300 7h6.400a.9.9 0 0 1 .9.9v4.700a.9.9 0 0 1-.9.9h-6.400a.9.9 0 0 1-.9-.9V7.900a.9.9 0 0 1 .9-.9Z'/%3E%3Cpath fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round' d='M17.300 7V5a2.200 2.200 0 0 1 4.400 0V7'/%3E%3C/svg%3E") center / contain no-repeat; }
+  button[data-t=pick] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='1.48 1.48 21.04 21.04'%3E%3Cpath fill='none' stroke='%23000' stroke-width='2.200' stroke-linecap='round' stroke-linejoin='round' d='M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM3.300 12h17.400M12 3c-5 5-5 13 0 18M12 3c5 5 5 13 0 18'/%3E%3C/svg%3E") center / contain no-repeat; }
+  button[data-t=start], button[data-t=stay] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='1.47 1.47 21.06 21.06'%3E%3Cpath d='M21.5 2.5 2.5 10.2l6.700 3.200ZM21.500 2.500 13.800 21.500l-3.200-6.700Z'/%3E%3C/svg%3E") center / contain no-repeat; }
+  button[data-t=ranking] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='2.63 2.63 18.75 18.75'%3E%3Cpath d='M7 3h10v2h3.500v3.500c0 2.700-1.600 4.300-4 4.600-.8 1.300-1.900 2.100-3.200 2.400V18H16a1 1 0 0 1 1 1v2H7v-2a1 1 0 0 1 1-1h2.700v-2.500c-1.300-.3-2.400-1.100-3.200-2.400-2.400-.3-4-1.900-4-4.600V5H7Zm0 4H5.500v1.500c0 1.200.5 2 1.600 2.400Zm10 0v3.900c1.100-.4 1.600-1.200 1.600-2.400V7Z'/%3E%3C/svg%3E") center / contain no-repeat; }
+  button[data-t=again] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='2.2 1.7 20.11 20.11'%3E%3Cpath fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round' d='M19.500 12a7.500 7.500 0 1 1-2.200-5.300'/%3E%3Cpath d='M21.500 2.500v7h-7Z'/%3E%3C/svg%3E") center / contain no-repeat; }
+  button[data-t=share] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='2 1.75 20 20'%3E%3Cpath d='M9 4h6l1.600 2.500H20A2 2 0 0 1 22 8.500v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2h3.400Zm3 4.300a4.500 4.500 0 1 0 0 9 4.500 4.500 0 0 0 0-9Zm0 2.200a2.300 2.300 0 1 1 0 4.600 2.300 2.300 0 0 1 0-4.600Z'/%3E%3C/svg%3E") center / contain no-repeat; }
+  button[data-t=sendLink], button[data-t=photoSend], button[data-t=adSend] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='1.38 1.38 21.25 21.25'%3E%3Ccircle cx='18' cy='5' r='3.200'/%3E%3Ccircle cx='6' cy='12' r='3.200'/%3E%3Ccircle cx='18' cy='19' r='3.200'/%3E%3Cpath fill='none' stroke='%23000' stroke-width='2.200' stroke-linecap='round' stroke-linejoin='round' d='M6 12 18 5M6 12l12 7'/%3E%3C/svg%3E") center / contain no-repeat; }
+  button[data-t=photoCopy] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='1.22 1.22 21.56 21.56'%3E%3Cpath fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round' d='M9 9h11v11.500H9Z'/%3E%3Cpath fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round' d='M5.500 15H4V3.500h11V5'/%3E%3C/svg%3E") center / contain no-repeat; }
+  button[data-t=photoSave] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0.72 0.47 22.56 22.56'%3E%3Cpath fill='none' stroke='%23000' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round' d='M12 3v11.500M7 10l5 5 5-5M4 20.500h16'/%3E%3C/svg%3E") center / contain no-repeat; }
+  button[data-t=resetBest] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='2.35 2.5 19.3 19.3'%3E%3Cpath fill-rule='evenodd' d='M9 2.500h6L16 4.500h4.500v2.700h-17V4.500H8ZM5 8.700h14l-1 11.300a2 2 0 0 1-2 1.800H8A2 2 0 0 1 6 20ZM9 11l.5 8h1.500l-.4-8Zm4.400 0-.4 8h1.500l.5-8Z'/%3E%3C/svg%3E") center / contain no-repeat; }
+  button[data-t=ranksAll], button[data-t=adList] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='1.56 1.56 20.89 20.89'%3E%3Cpath fill='none' stroke='%23000' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round' d='M9.500 5.500H20M9.500 12H20M9.500 18.500H20'/%3E%3Ccircle cx='4.500' cy='5.500' r='1.900'/%3E%3Ccircle cx='4.500' cy='12' r='1.900'/%3E%3Ccircle cx='4.500' cy='18.500' r='1.900'/%3E%3C/svg%3E") center / contain no-repeat; }
+  button[data-t=thisWeek] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='2.25 2 19.5 19.5'%3E%3Cpath fill-rule='evenodd' d='M7 2h2.500v2.500h5V2H17v2.500h2.500a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2h-15a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2H7ZM5 10v9h14v-9Z'/%3E%3Cpath d='M7.500 12h3.500v3.500H7.500Z'/%3E%3C/svg%3E") center / contain no-repeat; }
+  button[data-t=allTime] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='1.93 1.39 20.15 20.15'%3E%3Cpath d='m12 1.800 3.100 6.400 7 1-5 4.900 1.200 7L12 17.800l-6.300 3.300 1.200-7-5-4.900 7-1Z'/%3E%3C/svg%3E") center / contain no-repeat; }
+  button[data-t=privacy] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='2 2 20 20'%3E%3Cpath d='M12 2 20.500 5v6.500c0 5-3.400 8.700-8.500 10.500-5.100-1.800-8.500-5.500-8.500-10.500V5Zm-1.200 14.200 6-6.400-1.700-1.600-4.300 4.600-2-2-1.600 1.700Z'/%3E%3C/svg%3E") center / contain no-repeat; }
+  button[data-t=mixAgain] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='1.67 1.67 20.65 20.65'%3E%3Cpath d='M6 2.500h12A3.500 3.500 0 0 1 21.500 6v12a3.500 3.500 0 0 1-3.500 3.500H6A3.500 3.500 0 0 1 2.500 18V6A3.500 3.500 0 0 1 6 2.500ZM7.500 5.800a1.700 1.700 0 1 0 0 3.400 1.700 1.700 0 0 0 0-3.400Zm9 0a1.700 1.700 0 1 0 0 3.400 1.700 1.700 0 0 0 0-3.400ZM12 10.300a1.700 1.700 0 1 0 0 3.400 1.700 1.700 0 0 0 0-3.400Zm-4.500 4.500a1.700 1.700 0 1 0 0 3.400 1.700 1.700 0 0 0 0-3.400Zm9 0a1.700 1.700 0 1 0 0 3.400 1.700 1.700 0 0 0 0-3.400Z'/%3E%3C/svg%3E") center / contain no-repeat; }
 </style>
 </head>
 <body data-mode="start">
 <div id="bar">
-  <button id="privacyOpen" class="quiet" data-t="privacy"></button>
+  <button id="privacyOpen" class="quiet pic" data-t="privacy"></button>
   <button id="full" data-label="full" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="open" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="close" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button>
   <button id="gear" data-label="settings" aria-expanded="false" aria-controls="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="9" stroke-dasharray="3.534"/></svg></button>
 </div>
@@ -850,7 +876,7 @@
   <label><span data-t="musicVolume"></span><input type="range" class="volume" data-bus="music" min="0" max="100" step="10"><output></output></label>
   <label><span data-t="effectsVolume"></span><input type="range" class="volume" data-bus="effects" min="0" max="100" step="10"><output></output></label>
   <label><span data-t="engineVolume"></span><input type="range" class="volume" data-bus="engine" min="0" max="100" step="10"><output></output></label>
-  <div id="leaving"><button id="invite" class="quiet" data-t="invite"></button><button id="quit" data-t="quit"></button></div>
+  <div id="leaving"><button id="invite" class="quiet pic" data-t="invite"></button><button id="quit" class="pic" data-t="quit"></button></div>
 </div>
 <div id="hud" hidden>
   <div id="foe" aria-hidden="true" hidden>
@@ -888,26 +914,26 @@
   <div id="ranksTop"><h2 id="ranksTitle"></h2><div id="spans"><button id="week" data-t="thisWeek" aria-pressed="true"></button><button id="always" data-t="allTime" aria-pressed="false"></button></div><p id="champion" hidden><span class="name"></span></p></div>
   <p id="noRanks" hidden></p>
   <ol class="ranks" id="allRanks"></ol>
-  <div class="pair"><button id="resetRanks" data-t="resetBest"></button><button id="ranksClose" data-t="close" autofocus></button></div>
+  <div class="pair"><button id="resetRanks" class="pic" data-t="resetBest"></button><button id="ranksClose" data-t="ok" autofocus></button></div>
 </dialog>
 
 <dialog id="sky" aria-labelledby="skyTitle">
   <h2 id="skyTitle" data-t="invite"></h2>
   <div id="ways"><button id="everyone" class="way" aria-pressed="true"><span class="scene" aria-hidden="true">🐼🦊<br>🐧🐰🐸</span><span class="words"><b data-t="everyone"></b><small data-t="withEveryone"></small></span></button><button id="friends" class="way" aria-pressed="false"><span class="scene" aria-hidden="true">🐰🐶</span><span class="words"><b data-t="friends"></b><small data-t="withFriends"></small></span></button></div>
   <p id="meeting"><b data-t="meetAt"></b><span id="where" class="name"></span></p>
-  <div class="pair"><button id="skyClose" class="quiet" data-t="close"></button><button id="send" data-t="sendLink" autofocus></button></div>
+  <div class="pair"><button id="skyClose" class="quiet pic" data-t="close"></button><button id="send" data-t="sendLink" autofocus></button></div>
 </dialog>
 
 <dialog id="card" aria-labelledby="cardTitle">
   <h2 id="cardTitle" data-t="card"></h2>
   <img id="photo" width="1080" height="1080" alt="">
-  <div class="pair"><button id="photoSend" data-t="photoSend" autofocus></button><button id="photoSave" data-t="photoSave"></button><button id="sendResult" class="quiet" data-t="sendLink"></button><button id="cardClose" class="quiet" data-t="close"></button></div>
+  <div class="pair"><button id="photoSend" data-t="photoSend" autofocus></button><button id="photoSave" class="quiet pic" data-t="photoSave"></button><button id="sendResult" class="quiet pic" data-t="sendLink"></button><button id="cardClose" class="quiet pic" data-t="close"></button></div>
 </dialog>
 
 <dialog id="privacy" aria-labelledby="privacyTitle">
   <h2 id="privacyTitle" data-t="privacy"></h2>
   <div id="privacyText" tabindex="0"></div>
-  <button id="privacyClose" data-t="close" autofocus></button>
+  <button id="privacyClose" data-t="ok" autofocus></button>
 </dialog>
 
 <dialog id="ads" aria-labelledby="adsTitle">
@@ -918,21 +944,21 @@
     <dl><div><dt data-t="adsToday"></dt><dd id="adToday"></dd></div><div><dt data-t="adsWeek"></dt><dd id="adWeek"></dd></div><div><dt data-t="adsAll"></dt><dd id="adAll"></dd></div></dl>
     <div><p id="adDay" role="status"></p><ul id="adBars"></ul><div id="adEnds"><span></span><span></span></div></div>
   </div>
-  <button id="adsClose" data-t="close" autofocus></button>
-  <div class="pair"><button id="adBack" class="quiet" data-t="close"></button><button id="adSend" data-t="adSend"></button></div>
+  <button id="adsClose" data-t="ok" autofocus></button>
+  <div class="pair"><button id="adBack" class="quiet pic" data-t="close"></button><button id="adSend" data-t="adSend"></button></div>
 </dialog>
 
 <dialog id="hangar" aria-labelledby="hangarTitle">
-  <div id="hangarTop"><h2 id="hangarTitle" data-t="hangarTitle"></h2><div id="kinds"><button value="planes" data-t="planes"></button><button value="paints" data-t="paints"></button><button value="smokes" data-t="smokes"></button></div></div>
+  <div id="hangarTop"><h2 id="hangarTitle" data-t="hangarTitle"></h2><div id="kinds"><button value="planes" class="pic" data-t="planes"></button><button value="paints" class="pic" data-t="paints"></button><button value="smokes" class="pic" data-t="smokes"></button></div></div>
   <p id="hangarNote"></p>
   <div id="models"></div>
-  <div id="hangarEnd"><button id="mixOpen" class="quiet" data-label="mix">🎲</button><button id="hangarClose" data-t="close" autofocus></button></div>
+  <div id="hangarEnd"><button id="mixOpen" class="quiet pic" data-label="mix"></button><button id="hangarClose" data-t="ok" autofocus></button></div>
 </dialog>
 
 <dialog id="mix" aria-labelledby="mixTitle">
   <div id="mixTop"><h2 id="mixTitle" data-t="mix"></h2><button id="mixClose" class="quiet" data-label="close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button></div>
   <div id="mixed" aria-live="polite"><div id="mixPhoto"></div><div id="looks"><span><small data-t="onePlane"></small><b class="name"></b></span><span><small data-t="oneColour"></small><b class="name"></b></span><span><small data-t="smokes"></small><b class="name"></b></span></div></div>
-  <div class="pair"><button id="mixAgain" class="quiet"><span aria-hidden="true">🎲</span><span data-t="mixAgain"></span></button><button id="mixTake" data-t="mixTake" autofocus></button></div>
+  <div class="pair"><button id="mixAgain" class="quiet pic" data-t="mixAgain"></button><button id="mixTake" data-t="mixTake" autofocus></button></div>
 </dialog>
 
 <dialog id="ladder" aria-labelledby="ladderTitle" aria-describedby="ladderText">
@@ -941,7 +967,7 @@
   <p id="ladderText"></p>
   <p id="prize"></p>
   <ol id="steps"></ol>
-  <div class="pair"><button id="stepsOpen" class="quiet" data-t="ranksAll"></button><button id="ladderClose" autofocus></button></div>
+  <div class="pair"><button id="stepsOpen" class="quiet pic" data-t="ranksAll"></button><button id="ladderClose" autofocus></button></div>
 </dialog>
 
 <dialog id="ask" aria-labelledby="askTitle" aria-describedby="askText">
@@ -954,12 +980,12 @@
   <h1 data-t="title"></h1>
   <p id="intro" data-t="intro"></p>
   <p id="todayRow"><b data-t="today"></b> <span id="today"></span></p>
-  <label id="nameRow"><span data-t="name"></span><input id="name" maxlength="10" autocomplete="off" spellcheck="false" data-label="name"><button id="dice" type="button" data-label="dice">🎲</button></label>
-  <p class="best"><button id="best" class="quiet"><b class="name"></b><span></span></button><button id="showRanks" class="quiet" data-t="ranking"></button></p>
+  <label id="nameRow"><span data-t="name"></span><input id="name" maxlength="10" autocomplete="off" spellcheck="false" data-label="name"><button id="dice" class="pic" type="button" data-label="dice"></button></label>
+  <p class="best"><button id="best" class="quiet"><b class="name"></b><span></span></button><button id="showRanks" class="quiet pic" data-t="ranking"></button></p>
   <div class="options" id="startOptions">
     <div id="extras">
-      <button id="sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 4V5L7 9Z"/><path class="waves" d="M16 9a4 4 0 0 1 0 6M18.5 6a8 8 0 0 1 0 12"/><path class="mute" d="m16 9 6 6m0-6-6 6"/></svg></button>
-      <button id="lang"></button>
+      <button id="sound" class="pic"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 4V5L7 9Z"/><path class="waves" d="M16 9a4 4 0 0 1 0 6M18.5 6a8 8 0 0 1 0 12"/><path class="mute" d="m16 9 6 6m0-6-6 6"/></svg></button>
+      <button id="lang" class="pic"></button>
     </div>
     <label><span data-t="musicVolume"></span><input type="range" class="volume" data-bus="music" min="0" max="100" step="10"><output></output></label>
     <label><span data-t="effectsVolume"></span><input type="range" class="volume" data-bus="effects" min="0" max="100" step="10"><output></output></label>
@@ -985,8 +1011,8 @@
     <div id="picker"><button id="lastPlace" class="quiet" data-label="lastPlace"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 6v12L8 12Z"/></svg></button><p id="placeName" aria-live="polite"><b></b><span></span></p><button id="nextPlace" class="quiet" data-label="nextPlace"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6v12l8-6Z"/></svg></button></div>
     <p id="local"></p>
     <div id="stamp"><p><span class="name"></span></p><p><span class="name"></span></p></div>
-    <div id="ready" class="pair"><button id="luck" class="quiet" data-label="luck">🎲</button><button id="hangarOpen" class="quiet" data-label="hangar"><svg viewBox="2 2 20 20" aria-hidden="true"><path d="M12 2c1 0 1.7 1 1.7 2.4v4.3L22 13.500v2.200l-8.300-2.300v4.400l2.300 1.800V21.500L12 20.300 8 21.500v-1.900l2.300-1.800v-4.400L2 15.700v-2.200l8.300-4.800V4.400C10.300 3 11 2 12 2Z"/></svg><span data-t="planes"></span></button><button id="call" class="quiet" data-label="invite"><svg viewBox="1.5 3 21 18" aria-hidden="true"><path d="M8.500 11.500a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM1.500 20.500c0-4.300 3-7 7-7s7 2.700 7 7ZM16.300 11.500a3.500 3.500 0 1 0-1.600-6.600 6 6 0 0 1-.3 6ZM17.500 20.500h5c0-4-2.400-6.600-6-6.600-.6 0-1.200.1-1.700.3 1.700 1.500 2.700 3.700 2.700 6.300Z"/></svg><span id="callText" data-t="friend"></span></button></div>
-    <div id="launch" class="pair"><button id="solo"><span data-t="solo"></span><svg viewBox="2.5 2.5 19 19" aria-hidden="true"><path d="M21.5 2.5 2.5 10.2l6.7 3.2ZM21.5 2.5 13.8 21.5l-3.2-6.7Z"/></svg></button><button id="teams"><span data-t="teams"></span><svg viewBox="2.5 2.5 19 19" aria-hidden="true"><path d="M21.5 2.5 2.5 10.2l6.7 3.2ZM21.5 2.5 13.8 21.5l-3.2-6.7Z"/></svg></button></div>
+    <div id="ready" class="pair"><button id="luck" class="quiet pic" data-label="luck"></button><button id="hangarOpen" class="quiet pic" data-t="hangar"></button><button id="call" class="quiet pic" data-t="friend"></button></div>
+    <div id="launch" class="pair"><button id="solo" data-t="solo"></button><button id="teams" data-t="teams"></button></div>
   </div>
 </section>
 
@@ -997,8 +1023,7 @@
   <p id="board"></p>
   <ol class="ranks" id="topRanks"></ol>
   <button id="newPlane" class="quiet" hidden></button>
-  <button id="share" class="quiet" data-t="share"></button>
-  <div class="pair"><button id="home" data-t="quit"></button><button id="again" data-t="again"></button></div>
+  <div class="pair"><button id="share" class="quiet pic" data-t="share"></button><button id="home" class="pic" data-t="quit"></button><button id="again" data-t="again"></button></div>
 </section>
 
 <script>
@@ -1013,7 +1038,7 @@
       today: '오늘의 도전', todayDone: streak => `성공!${streak > 1 ? ` 연속 ${streak}일` : ''}`,
       goals: { downs: (n, brand) => `${brand.ko} ${brand.hit} ${n}대 맞히기`, stars: (n, brand) => `${brand.ko} 비행기로 별 ${n}개 모으기`, boards: n => `광고판 ${n}곳 지나기` },
       guide: { steer: '마우스를 움직여 비행기를 조종해 보세요', steerTouch: '화면 왼쪽을 누른 채 밀어 조종해 보세요', shoot: '왼쪽 버튼을 눌러 쏴 보세요', shootTouch: '분홍 총알 버튼을 눌러 쏴 보세요', board: '노란 화살표를 따라 광고판을 지나가 보세요', star: '화살표를 따라 별에 부딪혀 보세요', done: '준비 끝! 별을 많이 모으세요' }, empty: '손을 떼면 연료가 다시 차요', pause: '잠시 멈춤, 설정',
-      musicVolume: '음악 음량', effectsVolume: '효과음 음량', engineVolume: '엔진 음량', quit: '처음 화면으로', quitTitle: '하던 판을 끝낼까요?', quitText: '지금까지 모은 별은 랭킹에 남지 않습니다.', cancel: '취소', stay: '계속 날기', boostButton: '가속', settings: '설정', full: '전체화면',
+      musicVolume: '음악 음량', effectsVolume: '효과음 음량', engineVolume: '엔진 음량', quit: '처음으로', quitTitle: '하던 판을 끝낼까요?', quitText: '지금까지 모은 별은 랭킹에 남지 않습니다.', cancel: '취소', stay: '계속 날기', boostButton: '가속', settings: '설정', full: '전체화면',
       turnMouse: '좌우로 이동', climbMouse: '위아래로 이동', boostMouse: '오른쪽 버튼',
       turnTouch: '끌기', climbTouch: '끌기', boostTouch: '가속',
       pauseMouse: 'Esc', pauseTouch: '톱니바퀴',
@@ -1028,7 +1053,7 @@
         ['숫자만 세는 것', '플레이한 판과 광고를 지난 횟수를 셉니다. 이 숫자에는 누가 했는지가 없습니다.'],
         ['가짜 기록 막기', '게임을 시작하면 이 기기에 이름 없는 번호를 붙입니다. 그 번호로 이름, 마지막 판을 시작한 시각, 랭킹에 올린 기록, 지난 광고를 저장하고, 다음 판을 시작하면 새로 바꿉니다. 가짜를 막고 이름을 지키는 데만 씁니다.'],
         ['이 기기에만 남는 것', '이름, 설정, 최고 기록, 모은 별, 도장, 보물, 비행기와 색과 연기, 처음 세 판을 했는지입니다. 브라우저에서 이 사이트의 데이터를 지우면 사라집니다.'],
-        ['기록 지우기', '랭킹의 내 기록 지우기는 이 기기의 기록만 지웁니다. 온라인 랭킹에 올라간 기록은 남습니다.'],
+        ['기록 지우기', '랭킹의 휴지통 버튼은 이 기기의 기록만 지웁니다. 온라인 랭킹에 올라간 기록은 남습니다.'],
         ['게임이 쓰는 서비스', '게임은 GitHub와 jsDelivr에서 불러오고, 랭킹과 함께 날기는 Google Firebase(싱가포르)를 씁니다. 접속하면 인터넷 주소(IP)가 이 회사들에 전해집니다.'],
         ['바뀐 날', '2026년 12월 31일'],
       ],
@@ -1040,7 +1065,7 @@
       noWebgl: '이 브라우저에서 3D 그래픽을 시작하지 못했습니다. 하드웨어 가속을 켜거나 다른 브라우저를 사용해 주세요.',
       more: (kind, n, what) => `별 ${n}개${n < 6 ? '만' : ''} 더 ${kind === 'all' ? '모으면' : '모았으면'} ${what}!`, nextPlace: n => `${n}위`, myBest: '내 최고 기록',
       levels: ['훈련생', '새내기', '탐험가', '파일럿', '베테랑', '명사수', '에이스', '대장', '사령관', '우주인', '달님', '해님', '챔피언', '마스터', '은하수', '전설'], toLevel: (n, level) => `${level}까지 ★ ${n}`, levelUp: '레벨이 올랐어요!', ranksAll: '계급표', rankUp: '계급이 올랐어요!', toRank: (n, rank) => `별 ${n}개 더 모으면 ${rank}!`, topRank: '가장 높은 계급이에요!', great: '좋아요', topLevel: total => `모은 별 ★ ${total}`,
-      best: found => `최고 별 ${found}개`, noBest: '기록 없음', name: '이름', player: '조종사', ranking: '랭킹 보기', adsTitle: '플레이와 광고 숫자', adsPlays: '플레이한 판', adsBrand: '브랜드', adsToday: '오늘', adsWeek: '7일', adsAll: '전체', ad: '광고', adsNote: (today, all) => `오늘 ${today}번, 전체 ${all}번 지나갔어요.`, adsOpen: '브랜드를 누르면 보고서가 열려요.', adSend: '보고서 보내기', adList: '목록으로', adBest: n => `최근 14일, 최고 ${n}번`, adDay: (day, n) => `${day}: ${n}번`, adSince: (day, plays, n) => `${day}부터 ${plays}판에서 ${n}번 지나갔어요.`, adWords: (brand, day, today, week, all) => `${brand} 광고 보고서 (${day})\n오늘 ${today}번, 7일 ${week}번, 전체 ${all}번`, adsLoading: '불러오는 중…', adsFailed: '숫자를 불러오지 못했습니다. 인터넷을 확인하고 다시 열어 주세요.', online: '전체 랭킹', weekly: '이번 주 랭킹', thisWeek: '이번 주', greet: '인사 보내기', champion: (name, found) => `👑 지난주 1등: ${name} ★ ${found}`, crown: '지난주 1등', crownHint: '👑 이번 주 1등은 다음 주에 왕관!', allTime: '전체', noRanks: '이번 주 첫 기록의 주인공이 되어 보세요! 월요일마다 새로 시작합니다.', onDevice: '이 기기의 랭킹', nameHint: '모두에게 보입니다', dice: '다른 이름 뽑기', nameTaken: '이미 있는 이름이에요', nameNow: name => `새 이름은 ‘${name}’\n언제든 바꿀 수 있습니다.`, nameOk: '좋아요', others: n => `함께 나는 사람 ${n}명`, late: '한발 늦었어요!', place: (n, all) => `${n}/${all}위`, close: '닫기', resetBest: '내 기록 지우기', homeTitle: '홈 화면에 둘까요?', homeText: '앱처럼 바로 열려요.\n별과 비행기는 그대로예요.', homeYes: '추가하기', homeWay: '홈 화면에 두는 방법', homeHow: '공유 버튼을 누르고\n‘홈 화면에 추가’를 고르세요.\n별과 비행기는 새로 시작돼요.', homeOk: '알겠어요', resetTitle: '내 기록을 지울까요?', resetText: '이 기기에 저장된 기록만 지웁니다. 온라인 랭킹은 그대로입니다. 되돌릴 수 없습니다.', resetYes: '지우기', soundOn: '소리 켜기', soundOff: '소리 끄기',
+      best: found => `최고 별 ${found}개`, noBest: '기록 없음', name: '이름', player: '조종사', ranking: '랭킹 보기', adsTitle: '플레이와 광고 숫자', adsPlays: '플레이한 판', adsBrand: '브랜드', adsToday: '오늘', adsWeek: '7일', adsAll: '전체', ad: '광고', adsNote: (today, all) => `오늘 ${today}번, 전체 ${all}번 지나갔어요.`, adsOpen: '브랜드를 누르면 보고서가 열려요.', adSend: '보고서 보내기', adList: '목록으로', adBest: n => `최근 14일, 최고 ${n}번`, adDay: (day, n) => `${day}: ${n}번`, adSince: (day, plays, n) => `${day}부터 ${plays}판에서 ${n}번 지나갔어요.`, adWords: (brand, day, today, week, all) => `${brand} 광고 보고서 (${day})\n오늘 ${today}번, 7일 ${week}번, 전체 ${all}번`, adsLoading: '불러오는 중…', adsFailed: '숫자를 불러오지 못했습니다. 인터넷을 확인하고 다시 열어 주세요.', online: '전체 랭킹', weekly: '이번 주 랭킹', thisWeek: '이번 주', greet: '인사 보내기', champion: (name, found) => `👑 지난주 1등: ${name} ★ ${found}`, crown: '지난주 1등', crownHint: '👑 이번 주 1등은 다음 주에 왕관!', allTime: '전체', noRanks: '이번 주 첫 기록의 주인공이 되어 보세요! 월요일마다 새로 시작합니다.', onDevice: '이 기기의 랭킹', nameHint: '모두에게 보입니다', dice: '다른 이름 뽑기', nameTaken: '이미 있는 이름이에요', nameNow: name => `새 이름은 ‘${name}’\n언제든 바꿀 수 있습니다.`, nameOk: '좋아요', others: n => `함께 나는 사람 ${n}명`, late: '한발 늦었어요!', place: (n, all) => `${n}/${all}위`, close: '닫기', ok: '확인', resetBest: '내 기록 지우기', homeTitle: '홈 화면에 둘까요?', homeText: '앱처럼 바로 열려요.\n별과 비행기는 그대로예요.', homeYes: '추가하기', homeWay: '홈 화면에 두는 방법', homeHow: '공유 버튼을 누르고\n‘홈 화면에 추가’를 고르세요.\n별과 비행기는 새로 시작돼요.', homeOk: '알겠어요', resetTitle: '내 기록을 지울까요?', resetText: '이 기기에 저장된 기록만 지웁니다. 온라인 랭킹은 그대로입니다. 되돌릴 수 없습니다.', resetYes: '지우기', soundOn: '소리 켜기', soundOff: '소리 끄기',
       outside: '섬 쪽으로 돌아가는 중', paused: '잠시 멈춤. 톱니바퀴나 Esc를 누르면 이어집니다', pausedTouch: '잠시 멈춤. 톱니바퀴를 누르면 이어집니다',
     },
     en: {
@@ -1052,7 +1077,7 @@
       today: 'Today\'s challenge', todayDone: streak => `done!${streak > 1 ? ` ${streak} days in a row` : ''}`,
       goals: { downs: (n, brand) => `Tag ${n} planes with ${brand.en}`, stars: (n, brand) => `Collect ${n} stars wearing ${brand.en}`, boards: n => `Fly past ${n} billboards` },
       guide: { steer: 'Move the mouse to steer', steerTouch: 'Hold the left side and slide to steer', shoot: 'Press the left button to shoot', shootTouch: 'Press the pink bullet to shoot', board: 'Follow the yellow arrow past a billboard', star: 'Follow the arrow and fly into a star', done: 'Ready! Collect many stars' }, empty: 'Let go to refill', pause: 'Pause and settings',
-      musicVolume: 'Music volume', effectsVolume: 'Effects volume', engineVolume: 'Engine volume', quit: 'Back to start', quitTitle: 'End this round?', quitText: 'The stars you collected will not be ranked.', cancel: 'Cancel', stay: 'Keep flying', boostButton: 'Boost', settings: 'Settings', full: 'Full screen',
+      musicVolume: 'Music volume', effectsVolume: 'Effects volume', engineVolume: 'Engine volume', quit: 'To start', quitTitle: 'End this round?', quitText: 'The stars you collected will not be ranked.', cancel: 'Cancel', stay: 'Keep flying', boostButton: 'Boost', settings: 'Settings', full: 'Full screen',
       turnMouse: 'Move left, right', climbMouse: 'Move up, down', boostMouse: 'Right button',
       turnTouch: 'Drag', climbTouch: 'Drag', boostTouch: 'Boost',
       pauseMouse: 'Esc', pauseTouch: 'Gear button',
@@ -1067,7 +1092,7 @@
         ['What is only counted', 'Rounds played and advertisements passed. These numbers do not say who did it.'],
         ['Against fake records', 'When you start, this device gets a number without a name. With it the game keeps your name, when your last round began, its row in the ranking and the advertisements you passed, until the next round replaces them. It is only used against fakes and to keep your name.'],
         ['What stays on this device', 'Your name, settings, best rounds, stars, stamps, treasures, planes, colours, smoke and your first three rounds. They are gone when you clear the data of this site in your browser.'],
-        ['Clearing records', 'Clear mine in the ranking clears the records on this device only. Rounds in the online ranking stay there.'],
+        ['Clearing records', 'The bin in the ranking clears the records on this device only. Rounds in the online ranking stay there.'],
         ['Services the game uses', 'The game loads from GitHub and jsDelivr. The ranking and flying together use Google Firebase (Singapore). These companies receive your internet address (IP) when you connect.'],
         ['Last changed', '31 December 2026'],
       ],
@@ -1079,7 +1104,7 @@
       noWebgl: 'This browser could not start 3D graphics. Turn on hardware acceleration or try another browser.',
       more: (kind, n, what) => `${n < 6 ? 'Only ' : ''}${n} more star${n === 1 ? '' : 's'} for ${what}!`, nextPlace: n => `place ${n}`, myBest: 'your best',
       levels: ['Trainee', 'Rookie', 'Explorer', 'Aviator', 'Veteran', 'Archer', 'Ace', 'Captain', 'Marshal', 'Orbiter', 'Lunar', 'Solar', 'Champ', 'Master', 'Galaxy', 'Legend'], toLevel: (n, level) => `★ ${n} to ${level}`, levelUp: 'You moved up!', ranksAll: 'All ranks', rankUp: 'A new rank!', toRank: (n, rank) => `${n} more star${n === 1 ? '' : 's'} for ${rank}!`, topRank: 'This is the highest rank!', great: 'Great', topLevel: total => `★ ${total} in all`,
-      best: found => `Best: ${found} star${found === 1 ? '' : 's'}`, noBest: 'No record yet', name: 'Name', player: 'Pilot', ranking: 'Ranking', adsTitle: 'Plays and ad passes', adsPlays: 'Rounds played', adsBrand: 'Brand', adsToday: 'Today', adsWeek: '7 days', adsAll: 'All', ad: 'Ad', adsNote: (today, all) => `${today} passes today, ${all} in all.`, adsOpen: 'Tap a brand for its report.', adSend: 'Send report', adList: 'All brands', adBest: n => `Last 14 days, best day: ${n}`, adDay: (day, n) => `${day}: ${n}`, adSince: (day, plays, n) => `${n} passes in ${plays} rounds played since ${day}.`, adWords: (brand, day, today, week, all) => `${brand} ad report (${day})\nToday ${today}, 7 days ${week}, all ${all}`, adsLoading: 'Loading…', adsFailed: 'Could not load the numbers. Check the connection and open this again.', online: 'All time', weekly: 'This week', thisWeek: 'Week', greet: 'Say hello', champion: (name, found) => `👑 Last week: ${name} ★ ${found}`, crown: 'Best of last week', crownHint: '👑 Win this week, wear the crown!', allTime: 'All', noRanks: 'Be the first this week! It starts anew every Monday.', onDevice: 'Ranking on this device', nameHint: 'Everyone can see it', dice: 'Another name', nameTaken: 'This name is taken', nameNow: name => `New: ‘${name}’.\nYou can change it any time.`, nameOk: 'OK', others: n => `${n} other pilot${n > 1 ? 's' : ''} here`, late: 'Someone was faster!', place: (n, all) => `${n}/${all}`, close: 'Close', resetBest: 'Clear mine', homeTitle: 'Add to home screen?', homeText: 'It opens like an app.\nYour stars and planes stay.', homeYes: 'Add', homeWay: 'Add to home screen', homeHow: 'Tap the share button, then\n‘Add to Home Screen’.\nStars and planes start anew.', homeOk: 'Got it', resetTitle: 'Clear your rounds?', resetText: 'Clears the rounds saved on this device. The online ranking stays. This cannot be undone.', resetYes: 'Delete', soundOn: 'Turn sound on', soundOff: 'Turn sound off',
+      best: found => `Best: ${found} star${found === 1 ? '' : 's'}`, noBest: 'No record yet', name: 'Name', player: 'Pilot', ranking: 'Ranking', adsTitle: 'Plays and ad passes', adsPlays: 'Rounds played', adsBrand: 'Brand', adsToday: 'Today', adsWeek: '7 days', adsAll: 'All', ad: 'Ad', adsNote: (today, all) => `${today} passes today, ${all} in all.`, adsOpen: 'Tap a brand for its report.', adSend: 'Send report', adList: 'All brands', adBest: n => `Last 14 days, best day: ${n}`, adDay: (day, n) => `${day}: ${n}`, adSince: (day, plays, n) => `${n} passes in ${plays} rounds played since ${day}.`, adWords: (brand, day, today, week, all) => `${brand} ad report (${day})\nToday ${today}, 7 days ${week}, all ${all}`, adsLoading: 'Loading…', adsFailed: 'Could not load the numbers. Check the connection and open this again.', online: 'All time', weekly: 'This week', thisWeek: 'Week', greet: 'Say hello', champion: (name, found) => `👑 Last week: ${name} ★ ${found}`, crown: 'Best of last week', crownHint: '👑 Win this week, wear the crown!', allTime: 'All', noRanks: 'Be the first this week! It starts anew every Monday.', onDevice: 'Ranking on this device', nameHint: 'Everyone can see it', dice: 'Another name', nameTaken: 'This name is taken', nameNow: name => `New: ‘${name}’.\nYou can change it any time.`, nameOk: 'OK', others: n => `${n} other pilot${n > 1 ? 's' : ''} here`, late: 'Someone was faster!', place: (n, all) => `${n}/${all}`, close: 'Close', ok: 'OK', resetBest: 'Clear mine', homeTitle: 'Add to home screen?', homeText: 'It opens like an app.\nYour stars and planes stay.', homeYes: 'Add', homeWay: 'Add to home screen', homeHow: 'Tap the share button, then\n‘Add to Home Screen’.\nStars and planes start anew.', homeOk: 'Got it', resetTitle: 'Clear your rounds?', resetText: 'Clears the rounds saved on this device. The online ranking stays. This cannot be undone.', resetYes: 'Delete', soundOn: 'Turn sound on', soundOff: 'Turn sound off',
       outside: 'Turning back to the islands', paused: 'Paused. Press the gear or Esc to continue', pausedTouch: 'Paused. Tap the gear to continue',
     },
   };
@@ -1089,21 +1114,26 @@
   let lang = langFor(Intl.DateTimeFormat().resolvedOptions().timeZone, navigator.language), onLang = () => {};
   try { const chosen = localStorage.getItem('lang'); if (chosen === 'ko' || chosen === 'en') lang = chosen; } catch {} // storage can be blocked; the choice then lasts until reload
 
+  function say(el) {
+    const words = TEXT[lang][el.dataset.t];
+    if (el.tagName !== 'BUTTON') { el.textContent = words; return; }
+    el.replaceChildren(Object.assign(document.createElement('span'), { textContent: words })); // beside its picture, or hidden where the picture says it
+    el.setAttribute('aria-label', words);
+  }
   function setText(id, key) {
     const el = document.getElementById(id);
     el.dataset.t = key;
-    el.textContent = TEXT[lang][key];
+    say(el);
   }
   function setLang(next) {
     lang = next;
     document.documentElement.lang = lang;
     document.title = TEXT[lang].title;
-    document.querySelectorAll('[data-t]').forEach(el => el.textContent = TEXT[lang][el.dataset.t]);
+    document.querySelectorAll('[data-t]').forEach(say);
     document.querySelectorAll('[data-label]').forEach(el => { // buttons that show only a picture
       el.setAttribute('aria-label', TEXT[lang][el.dataset.label]); // never title: the browser shows that as a white box under the mouse
     });
-    langButton.textContent = lang === 'ko' ? 'English' : '한국어'; // names the language you switch to
-    langButton.lang = lang === 'ko' ? 'en' : 'ko';
+    langButton.setAttribute('aria-label', lang === 'ko' ? 'English' : '한국어'); // names the language you switch to
     onLang();
   }
   langButton.onclick = () => {
@@ -6467,8 +6497,7 @@ sends('adSend', () => adMail);
 function showSky() {
   $('everyone').setAttribute('aria-pressed', !room);
   $('friends').setAttribute('aria-pressed', !!room);
-  setText('callText', room ? 'inFriends' : 'friend');
-  $('call').firstChild.toggleAttribute('hidden', !!room); // the lock stands there
+  setText('call', room ? 'inFriends' : 'friend'); // a lock, or a friend
 }
 $('everyone').onclick = () => { room = 0; showSky(); };
 $('friends').onclick = () => { room = lastRoom ||= 36 ** 4 + Math.floor(Math.random() * 35 * 36 ** 4); showSky(); }; // five letters; the same ones again after a look at the other choice
@@ -6532,7 +6561,7 @@ function showLadder(up) { // up: a new rank was just reached
   $('prize').textContent = prize ? words.newPlane(called(prize), 0) : '';
   $('ladderTitle').textContent = up ? words.rankUp : words.ranksAll;
   $('ladderText').textContent = up ? `Lv.${stepAt(total)} ${levelName(mine)}` : next ? words.toRank(next.need - total, levelName(mine + 1)) : words.topRank;
-  $('ladderClose').textContent = up ? words.great : words.close;
+  setText('ladderClose', up ? 'great' : 'ok');
   $('steps').replaceChildren(...LEVELS.map((icon, i) => {
     const row = document.createElement('li');
     row.classList.toggle('ahead', i > mine);
@@ -7176,7 +7205,7 @@ $('home').onclick = () => { toStart(); offerHome(); }; // the round is over and 
 function placeExtras() { // sound and language go where the settings are: spread out on the start screen, but behind the gear for touch and in a round
   const home = $(state.mode === 'start' && control !== 'touch' ? 'startOptions' : 'settings');
   if ($('extras').parentElement !== home) home.prepend($('extras'));
-  if (home === $('settings')) { if ($('privacyOpen').parentElement !== home) home.append($('privacyOpen')); }
+  if (home === $('settings')) { if ($('privacyOpen').parentElement !== $('extras')) $('extras').append($('privacyOpen')); }
   else $('bar').prepend($('privacyOpen')); // that screen has no gear
 }
 // Some phones report a mouse as their main pointer, so a phone is also known by its name.
